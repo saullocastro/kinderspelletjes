@@ -32,7 +32,7 @@ function solve(lev, d, width, log) {
       for (const b of beam) {
         const p = b.W.p, at = b.W.t[Math.max(0, Math.floor(p.y + .1)) * b.W.w + Math.floor(p.x)], acts = [2, 6, 1, 5, 4, 0]; if (at >= 49 && at <= 57 && p.gr && !p.deur) acts.push(8);
         for (const a of acts) {
-          const V = avKopie(b.W); let ok = true; for (let i = 0; i < STUK && ok; i++) { avStap(V, a); if (V.p.dood || V.verloren) ok = false; if (done(V)) break; } if (!ok) continue; const q = { W: V, s: 0, u: b, a }; if (done(V)) { found = q; break; }
+          const V = avKopie(b.W); let ok = true; for (let i = 0; i < STUK && ok; i++) { avStap(V, a); if (V.p.dood || V.verloren) ok = false; if (V.klaar) break; } if (!ok) continue; const q = { W: V, s: 0, u: b, a }; if (done(V)) { found = q; break; }
           const r = V.p, z = baas ? V.e[V.baas] : null, key = `${Math.round(r.x * 2)},${Math.round(r.y * 2)},${Math.round(r.vx / 3)},${Math.round(r.vy / 5)},${r.groot}${r.pw}${r.hart},${r.jh}${z ? ',' + z.hp + ',' + z.s + ',' + (z.t >> 4) + ',' + Math.round(z.x) : ''}`, when = seen.get(key); if (when !== undefined && n - when < 14) continue; q.s = waarde(V); const o = next.get(key); if (!o || o.s > q.s) next.set(key, q);
         }
         if (found) break;

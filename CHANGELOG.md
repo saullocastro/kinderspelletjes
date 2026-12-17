@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.3 (2026-12-17)
+
+- New game for every age: Wiebelavontuur, a run-and-jump adventure with 20 levels in five worlds
+- The child's own dressed-up Wiebel looks for the lost party lanterns, with power-ups, secret rooms, water, ice and a big animal at the end of every world
+
 ## 3.2 (2026-12-17)
 
 - New game from 6 years: Gazellesprong, with 216 puzzles on boards of 5 by 5, 6 by 6 and 7 by 7

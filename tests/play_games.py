@@ -2,6 +2,7 @@
 
 Usage: python3 tests/play_games.py AGE [GAME ...]     (AGE is 0 to 4; 0 = 4-5 years, 4 = 12+)
 """
+import json
 import pathlib
 import sys
 import time
@@ -118,6 +119,7 @@ with sync_playwright() as p:
     page.on('request', lambda r: r.url.startswith('http') and problems.append(f'internet request: {r.url}'))
     page.goto((ROOT / 'release/Wiebelwoud.html').as_uri())
     page.evaluate("window.GN=''")
+    page.evaluate('a=>{window.AVFILM=a}', json.loads((ROOT / 'tests/avontuur.json').read_text()))
     page.add_script_tag(path=str(ROOT / 'tests/bot.js'))
 
     def tap(selector, index=0):

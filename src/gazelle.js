@@ -71,4 +71,4 @@ function gazelle(api) {
   const st = gzStart; gzStart = null; if (st && st[0] === n && L[st[1]]) speel(st[1]); else galerij();
   return { size: () => B2 && B2.size(), end: () => los && los(), terug: () => !!terug && !app.querySelector('.win') && terug() };
 }
-const gaz = () => ({ name: 'Gazellesprong', go: gazelle, say: 'Kies een puzzel. Help alle gazellen naar het water!', lijst: 1, icon: R(6, 6, 88, 88, '#f3dca4', 12) + R(6, 50, 44, 44, '#e9c987', 12) + R(50, 6, 44, 44, '#e9c987', 12) + at(GZP.o, 52, 52, .4) + at(GZP.m, 30, 50, .3) + line('M22 40 Q44 8 68 46', 4, '#c2386b') + at(GZP.g, 4, 24, .42) });
+const gaz = () => ({ name: 'Gazellesprong', go: gazelle, say: 'Kies een puzzel. Help alle gazellen naar het water!', lijst: 'Alle puzzels', icon: R(6, 6, 88, 88, '#f3dca4', 12) + R(6, 50, 44, 44, '#e9c987', 12) + R(50, 6, 44, 44, '#e9c987', 12) + at(GZP.o, 52, 52, .4) + at(GZP.m, 30, 50, .3) + line('M22 40 Q44 8 68 46', 4, '#c2386b') + at(GZP.g, 4, 24, .42) });

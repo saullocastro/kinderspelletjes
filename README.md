@@ -4,7 +4,7 @@
 
 Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for children aged 4 to 12 and up. It has no ads and no tracking, and it needs no internet once it is installed.
 
-- 5 age groups with their own games, 73 games in total
+- 5 age groups with their own games, 74 games in total
 - An explanation in every game, behind the *?* button
 - Daily training that adapts to the child, and a quiz with questions made by the family
 - 3 difficulty levels in every game (*Makkelijk*, *Gewoon* and *Moeilijk*), except the free ones such as the photo album
@@ -50,8 +50,8 @@ Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for childre
   </tr>
   <tr>
     <td width="33%" valign="top"><img src="manual/img/gazellesprong.png" alt="Gazellesprong: bring the gazelles to the water"><br><sub>Gazellesprong: bring the gazelles to the water</sub></td>
-    <td></td>
-    <td></td>
+    <td width="33%" valign="top"><img src="manual/img/avontuur-kaart.png" alt="Wiebelavontuur: the map with the party tree, all ages"><br><sub>Wiebelavontuur: the map with the party tree, all ages</sub></td>
+    <td width="33%" valign="top"><img src="manual/img/wiebelavontuur.png" alt="Wiebelavontuur: run and jump to find the lanterns"><br><sub>Wiebelavontuur: run and jump to find the lanterns</sub></td>
   </tr>
 </table>
 
@@ -114,7 +114,7 @@ Most photo apps cannot show SVG files. A browser can open them, and so can drawi
 
 ## Manuals
 
-- [All 73 games and their levels](manual/SPELLEN.md), in Dutch
+- [All 74 games and their levels](manual/SPELLEN.md), in Dutch
 - [Childsplay compared with Wiebelwoud](manual/CHILDSPLAY.md): what each part of the Python program does, and where its functions are
 
 ## Privacy
@@ -131,6 +131,7 @@ The app sends nothing anywhere, and the Android app opts out of Google backup. W
 | `src/open.js` | Classic games and puzzles that use open software, and the credits screen |
 | `src/blokken.js` | Programming games and their levels |
 | `src/meer.js`, `src/meer2.js`, `src/quiz.js` | The games of the second page |
+| `src/avontuur-regels.js`, `src/avonturen.js`, `src/avontuur.js` | Wiebelavontuur: the rules, the 20 levels, and the drawing and controls |
 | `src/gazelle.js`, `src/gazellen.js` | Gazellesprong and its puzzles, which are made by `tools/make_gazellen.cpp` |
 | `src/uitleg.js` | The explanation of every game |
 | `src/lijst2.js` | Which game belongs to which age on the second page |
@@ -186,6 +187,7 @@ GitHub Actions runs these checks after every change:
 - bugs that were found earlier stay fixed
 - saved drawings are valid SVG files and look the same as on the screen
 - every puzzle of *Gazellesprong* can be solved in exactly the number of moves that is shown, checked with a separate solver
+- every level of *Wiebelavontuur* can be finished with all golden acorns on every difficulty: `tests/avontuur.mjs` replays a solution of each, found by a search that uses the real rules of the game
 - the Android app builds, with a throwaway key
 
 To run them yourself:
@@ -196,6 +198,7 @@ playwright install chromium
 python3 tests/offline.py
 python3 tests/regressions.py
 python3 tests/puzzles.py
+node tests/avontuur.mjs
 python3 tests/play_games.py 0    # 0 to 4, from 4-5 years up to 12+
 ```
 
@@ -217,5 +220,6 @@ Android accepts an update only if it is signed with the same key as the installe
 - The project is released under the [3-clause BSD licence](LICENSE).
 - The font, the libraries in `src/vendor*.js` and the Dutch word list were made by others and keep their own open licences. See [THIRD_PARTY.md](THIRD_PARTY.md). The app shows the same licences behind the *i* button.
 - The characters, drawings, texts and sounds were made for this project.
+- *Wiebelavontuur* is a run-and-jump game, a kind of game that many makers have made. Its characters, objects, levels, drawings and tunes were made for this project. It is not connected to any other game or its maker.
 - *Gazellesprong* belongs to the family of jumping and sliding puzzles. Its name, drawings, boards and all 216 puzzles were made for this project. It is not connected to any published board game or its maker.
 - The repository name is the Dutch word for "children's games". This project is not connected to the website kinderspelletjes.nl and contains none of its material.
