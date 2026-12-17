@@ -4,6 +4,7 @@ title: "Wiebelwoud"
 type: software
 version: "2.0"
 date-released: 2026-12-17
+license: BSD-3-Clause
 authors:
   - name: "Claude (Anthropic)"
 abstract: >-

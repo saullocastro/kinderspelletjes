@@ -100,9 +100,9 @@ KEYSTORE=path/to/key.jks KEYPASS=your-password ./build_apk.sh
 
 For version 2.0, a script tapped through every age group, game and difficulty in desktop Chromium. The hardest sliding puzzle was not played to the end. The app has not yet been tested by its author on a physical tablet.
 
-## Credits and rights
+## Licence and credits
 
-- Font: Grandstander, under the SIL Open Font License. See [`src/font-license.txt`](src/font-license.txt).
+- The project is released under the [3-clause BSD licence](LICENSE).
+- The font, Grandstander, is not covered by that licence. It has its own, the SIL Open Font License. See [`src/font-license.txt`](src/font-license.txt).
 - The characters, drawings, texts and sounds were made for this project.
 - The repository name is the Dutch word for "children's games". This project is not connected to the website kinderspelletjes.nl and contains none of its material.
-- No licence has been chosen for the project itself yet.
