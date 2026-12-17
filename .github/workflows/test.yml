@@ -1,0 +1,76 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and offline check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Check that docs/ and release/ match src/
+        run: |
+          python build.py
+          git diff --exit-code --stat || { echo "::error::Run 'python3 build.py' and commit the result."; exit 1; }
+      - name: Install the test browser
+        run: |
+          pip install playwright==1.63.0
+          playwright install --with-deps chromium
+      - name: Check the web version offline
+        run: python tests/offline.py
+
+  games:
+    name: Play games (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { age: 0, name: 4-5 years }
+          - { age: 1, name: 6-7 years }
+          - { age: 2, name: 8-9 years }
+          - { age: 3, name: 10-11 years }
+          - { age: 4, name: 12+ years }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install the test browser
+        run: |
+          pip install playwright==1.63.0
+          playwright install --with-deps chromium
+      - name: Play every game on every difficulty
+        run: python tests/play_games.py ${{ matrix.age }}
+
+  android:
+    name: Build Android app
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the Android build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y aapt apksigner zipalign dalvik-exchange libandroid-23-java
+      - name: Build with a throwaway key
+        run: |
+          export KEYSTORE="$RUNNER_TEMP/test.jks" KEYPASS=only-for-this-test
+          keytool -genkeypair -keystore "$KEYSTORE" -storepass "$KEYPASS" -alias test -keyalg RSA -keysize 2048 -validity 2 -dname "CN=Test"
+          ./build_apk.sh

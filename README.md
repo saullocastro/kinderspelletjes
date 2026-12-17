@@ -1,5 +1,7 @@
 # Wiebelwoud
 
+[![Test](https://github.com/saullocastro/kinderspelletjes/actions/workflows/test.yml/badge.svg)](https://github.com/saullocastro/kinderspelletjes/actions/workflows/test.yml)
+
 Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for children aged 4 to 12 and up. It has no ads and no tracking, and it needs no internet once it is installed.
 
 - 5 age groups, each with its own 8 games (40 in total)
@@ -67,6 +69,8 @@ The app sends nothing anywhere. Age choice, difficulty, stars and outfit are sto
 | `docs/` | Web version for GitHub Pages, with offline support |
 | `release/` | Ready-to-use files |
 | `build.py`, `build_apk.sh` | Build scripts |
+| `tests/` | Automatic tests |
+| `.github/workflows/test.yml` | Runs the tests on GitHub after every change |
 
 There is no framework and there are no runtime dependencies.
 
@@ -98,7 +102,25 @@ KEYSTORE=path/to/key.jks KEYPASS=your-password ./build_apk.sh
 
 ## Testing
 
-For version 2.0, a script tapped through every age group, game and difficulty in desktop Chromium. The hardest sliding puzzle was not played to the end. The app has not yet been tested by its author on a physical tablet.
+GitHub Actions runs these checks after every change:
+
+- `docs/` and `release/Wiebelwoud.html` match the source in `src/`
+- every game of every age group is played on every difficulty in Chromium
+- the web version still works without a connection
+- the Android app builds, with a throwaway key
+
+To run them yourself:
+
+```
+pip install playwright
+playwright install chromium
+python3 tests/offline.py
+python3 tests/play_games.py 0    # 0 to 4, from 4-5 years up to 12+
+```
+
+The hardest sliding puzzle is opened but not solved, and the free drawing games are only checked for errors. The tests do not replace trying the app on a physical tablet, which its author has not done.
+
+`release/Wiebelwoud.apk` is not updated by GitHub Actions. Build it with the real signing key, as described above.
 
 ## Licence and credits
 
