@@ -56,7 +56,7 @@ Prik de bubbels lek voordat ze wegvliegen.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 4-5 | Alle bubbels tellen | Alle bubbels, maar sneller | Alleen de kleur die bovenaan staat. De kleur verandert |
+| 4-5 | Alle bubbels tellen | Alle bubbels, maar sneller | Alleen de kleur en vorm die bovenaan staan. Die veranderen |
 
 ### Puzzel
 
@@ -78,7 +78,7 @@ Sleep het ding naar de mand waar het bij hoort. Je mag ook op de mand tikken.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 4-5 | Op kleur, 2 manden | Op kleur, 4 manden | Op soort: eten, dieren, kleren en vervoer |
+| 4-5 | Op kleur en vorm, 2 manden | Op kleur en vorm, 4 manden | Op soort: eten, dieren, kleren en vervoer |
 
 ### Kiekeboe
 
@@ -96,7 +96,7 @@ Tik op de Wiebels die uit de holletjes komen.
 - **Leeftijd:** 4-5 jaar
 - **Je oefent:** creatief zijn
 
-Kies een plaat, kies een kleur en tik op een vlak. Met het pijltje ga je een stap terug. Bij de lege plaat teken je zelf.
+Kies een plaat, kies een kleur en tik op een vlak. Met het pijltje ga je een stap terug. Bij de lege plaat teken je zelf. Met de pijl naar beneden bewaar je je tekening.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -340,9 +340,9 @@ Loop met je vinger door het doolhof en pak de letters in de goede volgorde. Maak
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 6-7 | 7 bij 5 | 9 bij 7 | 9 bij 7, langere woorden |
-| 8-9 | 9 bij 7, langere woorden | 11 bij 9 | 13 bij 9 |
-| 12+ | 11 bij 9 | 13 bij 9 | 15 bij 11 |
+| 6-7 | 7 bij 5, woorden van drie letters | 9 bij 7, woorden van vier letters | 9 bij 7, ook langere woorden |
+| 8-9 | 9 bij 7, ook langere woorden | 11 bij 9, vijf letters of meer | 13 bij 9, zes letters of meer |
+| 12+ | 11 bij 9, vijf letters of meer | 13 bij 9, zes letters of meer | 15 bij 11, zeven of acht letters |
 
 ### Boter-kaas-en-eieren
 
@@ -391,7 +391,7 @@ Sleep je schijf en sla de bes weg. Tegen de muur: raak de bes 20 keer met drie b
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
 | 6-7 | Rustig | Sneller | Snel |
-| 10-11 | Rustig | Sneller | Snel |
+| 10-11 | Snel | Heel snel | Razendsnel |
 
 ### Kaartjes
 
@@ -486,7 +486,7 @@ Tik om te springen. Tik in de lucht nog eens voor een dubbele sprong. Pak bessen
 - **Leeftijd:** 8-9 jaar
 - **Je oefent:** symmetrie
 
-Teken. Je lijnen worden vanzelf gespiegeld. De stip verandert de dikte van de stift, de pijl gaat een stap terug.
+Teken. Je lijnen worden vanzelf gespiegeld. De stip verandert de dikte van de stift, de gebogen pijl gaat een stap terug. Met de pijl naar beneden bewaar je je tekening.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -546,9 +546,9 @@ Kies een onderwerp en beantwoord de vragen. Een fout antwoord wordt lichter en d
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 8-9 | De makkelijkste vragen, drie antwoorden | Makkelijke vragen en een paar gewone | Gewone vragen |
-| 10-11 | Makkelijke vragen en een paar gewone | Gewone vragen | Gewone en moeilijke vragen |
-| 12+ | Gewone vragen | Gewone en moeilijke vragen | De moeilijkste vragen |
+| 8-9 | De makkelijkste vragen, met drie antwoorden | Makkelijke en gewone vragen, met vier antwoorden | Vooral gewone vragen |
+| 10-11 | Makkelijke en gewone vragen, met vier antwoorden | Vooral gewone vragen | Gewone en moeilijke vragen |
+| 12+ | Vooral gewone vragen | Gewone en moeilijke vragen | Vooral moeilijke vragen |
 
 ### Breuken
 
@@ -599,7 +599,7 @@ Laat bessen in een rij vallen. Leg er vier naast elkaar, boven elkaar of schuin,
 - **Leeftijd:** 10-11 jaar
 - **Je oefent:** logisch denken
 
-Tik op een vuurvliegje. Hij gaat aan of uit, en zijn buren ook. Laat ze allemaal schijnen.
+Tik op een vuurvliegje. Het gaat aan of uit, en de buren ook. Laat ze allemaal schijnen.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -665,7 +665,7 @@ Lees de omschrijving en typ het woord. Op een kruispunt wissel je van richting d
 - **Leeftijd:** 10-11 jaar
 - **Je oefent:** programmeren en meetkunde
 
-Bouw een programma dat de grijze lijnen natekent. Je mag ook een andere kleur kiezen.
+Bouw een programma dat de grijze lijnen natekent. Je mag ook een andere kleur kiezen. Met de pijl naar beneden bewaar je je laatste tekening.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -676,7 +676,7 @@ Bouw een programma dat de grijze lijnen natekent. Je mag ook een andere kleur ki
 - **Leeftijd:** 10-11, 12+ jaar
 - **Je oefent:** woordenschat
 
-Bedenk woorden die met de letter beginnen. Alleen woorden uit de woordenlijst tellen. Na een paar letters krijg je voorbeelden, behalve op de twee moeilijkste niveaus.
+Bedenk woorden die met de letter beginnen. Alleen woorden van 3 tot en met 7 letters uit de woordenlijst tellen. Na een paar letters krijg je voorbeelden, behalve op de twee moeilijkste niveaus.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -688,12 +688,12 @@ Bedenk woorden die met de letter beginnen. Alleen woorden uit de woordenlijst te
 - **Leeftijd:** 10-11, 12+ jaar
 - **Je oefent:** woordenschat
 
-Draai de fles. Hij kiest een onderwerp en een letter. Noem dingen die daarbij passen en in de woordenlijst staan. Speel drie rondes.
+Draai de fles. Hij kiest een onderwerp en een letter. Noem dingen die daarbij passen en in de woordenlijst staan. Weet je niets meer, kies dan Andere letter. Dat kost sterren. Speel drie rondes.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
 | 10-11 | 2 woorden per ronde | 3 woorden per ronde | 4 woorden per ronde |
-| 12+ | 2 woorden per ronde | 3 woorden per ronde | 4 woorden per ronde |
+| 12+ | 3 woorden per ronde | 4 woorden per ronde | 5 woorden per ronde |
 
 ### Sudoku
 

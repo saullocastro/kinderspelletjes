@@ -252,3 +252,10 @@ h2{font-size:5vmin;font-size:clamp(26px,5vmin,46px);margin-bottom:2.5vh;text-ali
  .regen{bottom:150px}.stage>.rkb{height:150px}.rkb .toets button{height:32px}.win .dn{height:26vh}.win h2{font-size:20px;margin:0}.win .bt{margin-top:1vh}.big{min-height:48px;padding:12px 22px 8px}}
 @media (max-width:480px){.onder .wis{padding:8px 12px 6px;font-size:17px;margin:0 3px}}
 .lf,.win .dn,.hint,.hint2{pointer-events:none}.win .bt{position:relative;z-index:2}
+
+.hint u.vu{border:0;border-radius:0;width:32px;height:32px;background:#fff6e0;padding:3px;border-radius:8px}
+.kz.platen .ans{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:190px}.kz.platen i{width:130px;height:104px;margin-bottom:10px}@media (max-height:620px){.kz.platen .ans{min-height:130px}.kz.platen i{width:90px;height:70px;margin-bottom:4px}}
+.letop{color:#a82a22;min-height:24px}.foto .letop{background:#fff;border-radius:14px;padding:12px 16px 8px;max-width:640px}
+.onder2 span,.onder .weg,.slots .v,.ans.yes{background:#3a7a24}.rb:not(:first-child){background:rgba(0,0,0,.34)}.donker .rb:not(:first-child){background:rgba(23,59,66,.85)}
+.melding{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:60;width:max-content;max-width:92%;background:#173b42;color:#fff6e0;border-radius:18px;padding:14px 22px 10px;font-size:19px;line-height:1.25;text-align:center;pointer-events:none}
+.wknop .bwk{width:56px;padding:10px;flex:none}@media (max-width:480px){.wknop .big{padding:10px 13px 6px;font-size:18px;min-height:46px}.wknop .bwk{width:46px;padding:8px}}

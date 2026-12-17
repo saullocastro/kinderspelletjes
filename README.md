@@ -7,11 +7,42 @@ Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for childre
 - 5 age groups with their own games, 72 games in total
 - An explanation in every game, behind the *?* button
 - Daily training that adapts to the child, and a quiz with questions made by the family
-- 3 difficulty levels in every game: *Makkelijk*, *Gewoon* and *Moeilijk*
+- 3 difficulty levels in every game (*Makkelijk*, *Gewoon* and *Moeilijk*), except the free ones such as the photo album
+- Artwork from *Kleuren*, *Spiegeltekenen* and *Tekenwiebel* can be saved as a vector image (SVG)
 - Stars and a sticker collection for each age group
 - A character, the *Wiebel*, that each child can dress up
 - Spoken instructions in Dutch, if the device has a Dutch voice
 - Works in portrait and landscape
+
+## Gallery
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><img src="manual/img/start-4-5.png" alt="Start screen, 4-5 years"><br><sub>Start screen, 4-5 years</sub></td>
+    <td width="33%" valign="top"><img src="manual/img/start-12.png" alt="Start screen, 12 and up"><br><sub>Start screen, 12 and up</sub></td>
+    <td width="33%" valign="top"><img src="manual/img/memory.png" alt="Memory, 4-5 years"><br><sub>Memory, 4-5 years</sub></td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><img src="manual/img/bubbels.png" alt="Bubbels: pop by colour and shape, 4-5 years"><br><sub>Bubbels: pop by colour and shape, 4-5 years</sub></td>
+    <td width="33%" valign="top"><img src="manual/img/kleuren.png" alt="Kleuren: colour a picture and save it, 4-5 years"><br><sub>Kleuren: colour a picture and save it, 4-5 years</sub></td>
+    <td width="33%" valign="top"><img src="manual/img/vissenvijver.png" alt="Vissenvijver: catch fish or just watch, 4-5 years"><br><sub>Vissenvijver: catch fish or just watch, 4-5 years</sub></td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><img src="manual/img/letterdoolhof.png" alt="Letterdoolhof: collect the letters in order, 6-7 years"><br><sub>Letterdoolhof: collect the letters in order, 6-7 years</sub></td>
+    <td width="33%" valign="top"><img src="manual/img/klokkijken.png" alt="Klokkijken: tell the time, 6-7 years"><br><sub>Klokkijken: tell the time, 6-7 years</sub></td>
+    <td width="33%" valign="top"><img src="manual/img/mancala.png" alt="Mancala, 6-7 years"><br><sub>Mancala, 6-7 years</sub></td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><img src="manual/img/wiebelsprong.png" alt="Wiebelsprong: run and jump, 8-9 years"><br><sub>Wiebelsprong: run and jump, 8-9 years</sub></td>
+    <td width="33%" valign="top"><img src="manual/img/spiegeltekenen.png" alt="Spiegeltekenen: mirror drawing, 8-9 years"><br><sub>Spiegeltekenen: mirror drawing, 8-9 years</sub></td>
+    <td width="33%" valign="top"><img src="manual/img/wiebelpad.png" alt="Wiebelpad: program with blocks, 8-9 years"><br><sub>Wiebelpad: program with blocks, 8-9 years</sub></td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><img src="manual/img/winkeltje.png" alt="Winkeltje: pay the right amount, 8-9 years"><br><sub>Winkeltje: pay the right amount, 8-9 years</sub></td>
+    <td width="33%" valign="top"><img src="manual/img/schaken.png" alt="Schaken, 10-11 years"><br><sub>Schaken, 10-11 years</sub></td>
+    <td width="33%" valign="top"><img src="manual/img/sudoku.png" alt="Sudoku, 12 and up"><br><sub>Sudoku, 12 and up</sub></td>
+  </tr>
+</table>
 
 ## Authors
 
@@ -55,6 +86,19 @@ The loudspeaker button repeats the instruction. The music-note button turns all 
 
 Every age has a second page with more games: tap *Meer spellen*.
 
+### Saving a drawing
+
+In *Kleuren*, *Spiegeltekenen* and *Tekenwiebel*, tap the button with the arrow pointing down. The drawing is saved as an SVG file, so it stays sharp when you enlarge or print it.
+
+| Device | Where the drawing goes |
+|---|---|
+| Android 10 and later | *Downloads*, in the folder *Wiebelwoud* |
+| Android 5 to 9 | A place you choose |
+| iPad | The share menu, for example *Save to Files* |
+| Computer | The downloads folder of the browser |
+
+Most photo apps cannot show SVG files. A browser can open them, and so can drawing programs such as Inkscape.
+
 ## Manuals
 
 - [All 72 games and their levels](manual/SPELLEN.md), in Dutch
@@ -62,7 +106,7 @@ Every age has a second page with more games: tap *Meer spellen*.
 
 ## Privacy
 
-The app sends nothing anywhere. Age choice, difficulty, stars, outfit, photos and the questions your family writes are stored only on the device. The Android app asks for no permissions: you pick each photo yourself. Removing the app or clearing the browser data erases them.
+The app sends nothing anywhere, and the Android app opts out of Google backup. When you move to a new tablet, Android may offer to copy apps and their data. Age choice, difficulty, stars, outfit, photos and the questions your family writes are stored only on the device. The Android app asks for no permissions: you pick each photo yourself. Removing the app or clearing the browser data erases them. Drawings you saved as a file stay where you saved them until you delete them.
 
 ## Development
 
@@ -75,13 +119,13 @@ The app sends nothing anywhere. Age choice, difficulty, stars, outfit, photos an
 | `src/meer.js`, `src/meer2.js`, `src/quiz.js` | The games of the second page |
 | `src/uitleg.js` | The explanation of every game |
 | `src/lijst2.js` | Which game belongs to which age on the second page |
-| `manual/` | Manuals. `SPELLEN.md` is made by `tools/make_manual.mjs` |
+| `manual/` | Manuals. `SPELLEN.md` is made by `tools/make_manual.mjs`, and the pictures in `img/` by `tools/make_gallery.py` |
 | `src/vendor.js`, `src/vendor-blockly.js` | Open software by others, made by `tools/vendor` |
 | `src/woorden.js` | Dutch words, made by `tools/make_woorden.py` |
 | `src/licenses/` | Licences of the font, engines and word list |
 | `src/style.css` | Layout and colours |
 | `src/font.woff2` | The font |
-| `android/` | Android wrapper: one screen that shows the games, plus the link to the Dutch voice |
+| `android/` | Android wrapper: one screen that shows the games, plus the Dutch voice, choosing photos and saving drawings |
 | `docs/` | Web version for GitHub Pages, with offline support |
 | `release/` | Ready-to-use files |
 | `build.py`, `build_apk.sh` | Build scripts |
@@ -112,9 +156,9 @@ KEYSTORE=path/to/key.jks KEYPASS=your-password ./build_apk.sh
 ### Releasing a change
 
 1. Edit the files in `src/`.
-2. Raise the cache name in `docs/sw.js`, otherwise iPads keep the old version.
-3. Raise `versionCode` and `versionName` in `android/AndroidManifest.xml`.
-4. Run the build scripts and add the change to [CHANGELOG.md](CHANGELOG.md).
+2. Raise `versionCode` and `versionName` in `android/AndroidManifest.xml`.
+3. Run `build.py`, `node tools/make_manual.mjs` and `build_apk.sh`. If the look changed, also run `tools/make_gallery.py`.
+4. Add the change to [CHANGELOG.md](CHANGELOG.md).
 
 ## Testing
 
@@ -125,6 +169,7 @@ GitHub Actions runs these checks after every change:
 - every explanation opens, and the manual matches the explanations
 - the web version still works without a connection
 - bugs that were found earlier stay fixed
+- saved drawings are valid SVG files and look the same as on the screen
 - the Android app builds, with a throwaway key
 
 To run them yourself:
@@ -137,7 +182,7 @@ python3 tests/regressions.py
 python3 tests/play_games.py 0    # 0 to 4, from 4-5 years up to 12+
 ```
 
-The hardest sliding puzzle is opened but not solved, and the free drawing games are only checked for errors. The tests do not replace trying the app on a physical tablet, which its author has not done.
+The hardest sliding puzzle is opened but not solved, and the free drawing games are only checked for errors. The tests do not replace trying the app on a physical tablet. Sound, the voice and the photo album were tried on one Android tablet with version 3.0. Saving drawings has not been tried on a physical tablet yet.
 
 `release/Wiebelwoud.apk` is not updated by GitHub Actions. Build it with the real signing key, as described above.
 

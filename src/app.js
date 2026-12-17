@@ -10,7 +10,7 @@ try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } cat
   const dt = obj(S.dt); S.dt = {}; Object.keys(dt).forEach(k => { S.dt[k] = heel(dt[k], 0, 2, 0); }); S.dagen = (Array.isArray(S.dagen) ? S.dagen : []).filter(t => typeof t === 'string'); S.eigen = (Array.isArray(S.eigen) ? S.eigen : []).filter(q => Array.isArray(q) && q.length > 2 && q.every(t => typeof t === 'string'));
 })();
 let SND0 = null; // geluid dat een luisterspel tijdelijk aanzet
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SND0 === null ? S : Object.assign({}, S, { snd: SND0 }))); } catch (e) { } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SND0 === null ? S : Object.assign({}, S, { snd: SND0 }))); return true; } catch (e) { return false; } };
 const app = document.getElementById('app');
 const rnd = n => Math.floor(Math.random() * n);
 const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -103,7 +103,7 @@ function open(G, dtd) {
   else if (!G.vrij) { const dr = el('div', 'dif', '', bar); DIF.forEach((t, i) => { const b = btn(i === d ? 'on' : '', t, dr, () => { S.dif[age] = i; save(); tick(); open(G); }); b.setAttribute('aria-pressed', i === d); }); }
   const stage = el('div', 'stage', '', app);
   const api = {
-    say: G.say, d, lvl: G.L ? G.L[d] : d, stage, ok: () => my === tok, geluid: () => { if (!S.snd) { SND0 = false; S.snd = true; mute(); } },
+    say: G.say, d, age, lvl: G.L ? G.L[d] : d, stage, ok: () => my === tok, geluid: () => { if (!S.snd) { SND0 = false; S.snd = true; mute(); } },
     later: (f, ms) => { let rest = ms, t0 = Date.now(); const stap = () => { if (my !== tok) return; const n = Date.now(); if (!PAUZE) rest -= n - t0; t0 = n; if (rest <= 3 && !PAUZE) f(); else setTimeout(stap, PAUZE ? 120 : Math.min(rest, 250)); }; setTimeout(stap, Math.min(ms, 250)); },
     win: n => {
       if (my !== tok || stage.querySelector('.win')) return; if (n) tada(); else { note(392, 0, .2); note(330, .18, .3); }
@@ -312,13 +312,16 @@ function race(api, nacht) {
   return { size: cv.size, end: () => { window.removeEventListener('pointerup', up); window.removeEventListener('keydown', key); } };
 }
 
-const BC = [['rode', '#e6483d'], ['gele', '#ffc928'], ['blauwe', '#3f8fd0'], ['groene', '#5da339'], ['paarse', '#9a4f9c']];
+// Elke kleur heeft een vaste vorm, zodat ook kleurenblinde kinderen ze uit elkaar kunnen houden
+const BC = [['rode', '#e6483d'], ['gele', '#ffc928'], ['blauwe', '#2f74b5'], ['groene', '#3f8a2a'], ['paarse', '#9a4f9c']];
+const VORM = f => [C(50, 50, 38, f), P(starPath(50, 54, 46, 22), f), R(14, 14, 72, 72, f, 12), P('M50 10 L92 86 H8Z', f), P('M50 88 Q6 56 14 32 Q22 12 40 20 Q48 24 50 34 Q52 24 60 20 Q78 12 86 32 Q94 56 50 88Z', f)], vormen = f => VORM(f).map(v => svg(v, 100, 100));
 const prime = n => { if (n < 2) return false; for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; };
 function som(v) { const k = rnd(4), d = [2, 3, 4, 6].filter(x => v % x === 0); if (k === 0 && d.length) { const a = pick(d); return `${a}×${v / a}`; } if (k === 1) { const a = 2 + rnd(4); return `${v * a}:${a}`; } if (k === 2) { const a = 3 + rnd(25); return `${v + a}−${a}`; } const a = 1 + rnd(v - 1); return `${a}+${v - a}`; }
 function bubbels(api) {
   const cv = canvas(api), x = cv.x, L = api.lvl, goal = [15, 12, 12, 12, 15][L]; let n = 0, miss = 0, wait = 0, done = false, B = [], bits = [], want = rnd(5); const T = L === 3 ? pick([12, 16, 18, 20, 24, 30, 36]) : pick([[2, 5, 10], [3, 4, 6], [6, 7, 8, 9]][api.d]);
+  const VS = L === 1 ? vormen('#fff').map(sprite) : [];
   const h = el('div', 'hint', '<span></span>', api.stage).firstChild;
-  const upd = () => { h.innerHTML = (L === 0 ? 'Prik de bubbels' : L === 1 ? `Prik de ${BC[want][0]} bubbels<u style="background:${BC[want][1]}"></u>` : L === 2 ? `Prik de tafel van ${T}` : L === 3 ? `Prik alles waar ${T} uitkomt` : 'Prik de priemgetallen') + `&nbsp; ${n}/${goal}`; };
+  const upd = () => { h.innerHTML = (L === 0 ? 'Prik de bubbels' : L === 1 ? `Prik de ${BC[want][0]} bubbels<u class="vu">${vormen(BC[want][1])[want]}</u>` : L === 2 ? `Prik de tafel van ${T}` : L === 3 ? `Prik alles waar ${T} uitkomt` : 'Prik de priemgetallen') + `&nbsp; ${n}/${goal}`; };
   api.say = L === 0 ? 'Prik alle bubbels lek!' : L === 1 ? `Prik alleen de ${BC[want][0]} bubbels!` : L === 2 ? `Prik alleen getallen uit de tafel van ${T}!` : L === 3 ? `Prik alle sommen waar ${T} uitkomt!` : 'Prik alleen de priemgetallen! Die kun je alleen delen door 1 en door zichzelf.'; upd();
   const okB = b => L === 0 || (L === 1 ? b.c === want : L === 2 ? b.v % T === 0 : L === 3 ? b.v === T : prime(b.v));
   cv.c.addEventListener('pointerdown', e => {
@@ -333,6 +336,7 @@ function bubbels(api) {
     B = B.filter(b => b.y > -b.r); B.forEach(b => {
       b.y -= b.s * dt; b.sh = Math.max(0, (b.sh || 0) - dt); const X = b.x + Math.sin(t * 1.4 + b.p) * 12 + (b.sh ? Math.sin(t * 50) * 6 : 0);
       x.globalAlpha = .85; x.fillStyle = BC[b.c][1]; x.beginPath(); x.arc(X, b.y, b.r, 0, 7); x.fill(); x.globalAlpha = 1; x.strokeStyle = '#fff'; x.lineWidth = 4; x.stroke(); x.fillStyle = 'rgba(255,255,255,.75)'; x.beginPath(); x.ellipse(X - b.r * .42, b.y - b.r * .45, b.r * .2, b.r * .12, -.8, 0, 7); x.fill();
+      if (L === 1 && VS[b.c].complete) x.drawImage(VS[b.c], X - b.r * .42, b.y - b.r * .38, b.r * .84, b.r * .84);
       if (L > 1) { x.fillStyle = b.c === 1 ? K : '#fff'; x.font = `700 ${b.tx ? b.r * 2.6 / Math.max(4, b.tx.length) : b.r}px Grandstander`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(b.tx || b.v, X, b.y + b.r * .1); }
     });
     bits = bits.filter(b => (b.l -= dt) > 0); bits.forEach(b => { const d = b.r * (1.6 - b.l * 1.6); x.fillStyle = b.c; x.beginPath(); x.arc(b.x + Math.cos(b.a) * d, b.y + Math.sin(b.a) * d, 7 * b.l / .4, 0, 7); x.fill(); });
@@ -354,6 +358,26 @@ function zingna(api) {
 
 const BGS = ['#d9f2c7', '#bfe8ee', '#ffd9e6', '#ffe6a8', '#cfc8ee'];
 const INK = ['#e6483d', '#f7a13d', '#ffd24a', '#b9dc7e', '#4c8a2e', '#4a9fbe', '#37367d', '#9a4f9c', '#ff9cc0', '#8a5a35', '#f3c9a5', '#ffffff', '#9aa5a8', '#173b42'];
+// ---------- Een tekening bewaren als vectorbestand (SVG) ----------
+const PIJL = () => svg(line('M50 12 V58 M30 40 L50 60 L70 40 M16 62 V86 H84 V62', 10), 100, 100);
+const getal = n => +n.toFixed(1), pad = p => 'M' + p.map(a => getal(a[0]) + ' ' + getal(a[1])).join('L') + (p.length === 1 ? 'h.1' : '');
+function meld(api, t) { const oud = api.stage.querySelector('.melding'); if (oud) oud.remove(); const m = el('div', 'melding', t, api.stage); m.setAttribute('role', 'status'); zeg(t); api.later(() => m.remove(), 5000); }
+// maak() geeft de hele SVG als tekst, of niets als er nog geen tekening is
+function bewaren(api, maak) {
+  let laatst = '', bezig = 0;
+  return () => {
+    if (bezig && Date.now() - bezig < 2000) return; const s = maak(); if (!s) { bad(); return meld(api, 'Maak eerst een tekening.'); }
+    if (s === laatst) { tick(); return meld(api, 'Deze tekening is al bewaard.'); }
+    bezig = Date.now(); const t = '<?xml version="1.0" encoding="UTF-8"?>\n' + s, n = x => ('0' + x).slice(-2), d = new Date(), naam = `tekening-${d.getFullYear()}-${n(d.getMonth() + 1)}-${n(d.getDate())}-${n(d.getHours())}${n(d.getMinutes())}${n(d.getSeconds())}.svg`;
+    const klaar = (ok, tekst) => { if (!api.ok()) return; if (ok) { laatst = s; good(); } else bad(); meld(api, tekst); }, mis = () => klaar(false, 'Het bewaren is niet gelukt.');
+    window.bewaard = r => r === 'map' ? klaar(true, 'Bewaard! Je tekening staat bij Downloads, in de map Wiebelwoud.') : r === 'ok' ? klaar(true, 'Je tekening is bewaard!') : r === 'nee' ? klaar(false, 'Je tekening is niet bewaard.') : mis();
+    if (window.Android && Android.bewaar) return Android.bewaar(naam, t);
+    const los = () => { try { const u = URL.createObjectURL(new Blob([t], { type: 'image/svg+xml' })), a = el('a', '', '', document.body); a.href = u; a.download = naam; a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); good(); meld(api, 'Je tekening staat bij je downloads.'); } catch (e) { mis(); } };
+    // Op een iPad of telefoon kiest het kind (of een ouder) zelf waar de tekening heen gaat
+    try { const f = new File([t], naam, { type: 'image/svg+xml' }); if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) return void navigator.share({ files: [f] }).then(() => bewaard('ok'), e => e && e.name === 'AbortError' ? bewaard('nee') : los()); } catch (e) { }
+    los();
+  };
+}
 function kleur(api, sym) {
   let resize = null; const outline = s => { const t = el('div', '', svg(s, 600, 400)); t.querySelectorAll('[fill]').forEach(e => { if (e.getAttribute('fill') === 'none') { e.setAttribute('stroke', K); e.setAttribute('pointer-events', 'none'); return; } if (e.classList.contains('k')) { e.setAttribute('pointer-events', 'none'); return; } e.setAttribute('fill', '#ffffff'); e.setAttribute('stroke', K); e.setAttribute('stroke-width', '2.5'); e.setAttribute('vector-effect', 'non-scaling-stroke'); e.dataset.f = 1; }); return t.innerHTML; };
   const een = p => () => R(0, 0, 600, 400, '#fff') + at(PIC[p], 110, 10, 3.8), pages = sym ? [] : [['appel', 'vis', 'bloem', 'huis', 'ballon'].map(een), ['vlinder', 'slak'].map(een).concat(SCENE.slice(0, 3)), SCENE.concat(MANDALA)][api.d];
@@ -365,20 +389,23 @@ function kleur(api, sym) {
   const work = scene => {
     api.stage.innerHTML = ''; let ink = INK[0], wide = 16; const s = el('div', 'split kl', '', api.stage), sh = el('div', 'sheet', '', s), p = el('div', 'paint', '', s);
     INK.forEach(c => { const b = btn(c === ink ? 'on' : '', '', p, () => { ink = c; p.querySelectorAll('.on').forEach(e => e.classList.remove('on')); b.classList.add('on'); tick(); }, 'kleur'); b.style.background = c; });
-    const undo = []; let un;
+    const undo = []; let un, maak;
     if (scene) {
       sh.innerHTML = outline(scene()); sh.addEventListener('pointerdown', e => { if (e.target.dataset && e.target.dataset.f) { undo.push([e.target, e.target.getAttribute('fill')]); e.target.setAttribute('fill', ink); note(420 + rnd(5) * 60, 0, .08, 'sine', .2); } });
       un = () => { const u = undo.pop(); if (u) u[0].setAttribute('fill', u[1]); };
+      maak = () => { const k = sh.querySelector('svg').cloneNode(true); k.querySelectorAll('*').forEach(e => ['class', 'data-f', 'pointer-events'].forEach(a => e.removeAttribute(a))); return new XMLSerializer().serializeToString(k); };
     } else {
       const c = el('canvas', '', null, sh), x = c.getContext('2d'); let l = null; c.style.top = c.style.left = '10px'; c.style.borderRadius = '8px';
       const lines = []; let W0 = 0, H0, kk = 1, kx = 0, ky = 0; const op = e => { const q = pos(e, c); return [(q[0] - kx) / kk, (q[1] - ky) / kk]; }, seg1 = q => { x.strokeStyle = q.c; x.lineWidth = q.w; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(q.p[0][0], q.p[0][1]); q.p.forEach(a => x.lineTo(a[0], a[1])); x.lineTo(q.p[q.p.length - 1][0] + .1, q.p[q.p.length - 1][1]); x.stroke(); }, seg = q => { if (!sym) return seg1(q); const cx = W0 / 2, cy = H0 / 2; for (let i = 0; i < sym; i++) for (let f = 1; f > -2; f -= 2) { x.save(); x.translate(cx, cy); x.rotate(i * 2 * Math.PI / sym); x.scale(f, 1); x.translate(-cx, -cy); seg1(q); x.restore(); } };
       resize = () => { const d = Math.min(window.devicePixelRatio || 1, 2), w = sh.clientWidth - 20, h = sh.clientHeight - 20; c.width = w * d; c.height = h * d; c.style.width = w + 'px'; c.style.height = h + 'px'; if (!lines.length) { W0 = w; H0 = h; } kk = Math.min(w / W0, h / H0); kx = (w - W0 * kk) / 2; ky = (h - H0 * kk) / 2; x.setTransform(d, 0, 0, d, 0, 0); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); if (sym) { x.strokeStyle = '#e8ddc2'; x.lineWidth = 2; for (let i = 0; i < sym * 2; i++) { const a = i * Math.PI / sym; x.beginPath(); x.moveTo(w / 2, h / 2); x.lineTo(w / 2 + 2000 * Math.sin(a), h / 2 - 2000 * Math.cos(a)); x.stroke(); } } x.translate(kx, ky); x.scale(kk, kk); lines.forEach(seg); }; resize();
       c.addEventListener('pointerdown', e => { try { c.setPointerCapture(e.pointerId); } catch (q) { } l = { c: ink, w: wide, p: [op(e)] }; lines.push(l); seg(l); }); c.addEventListener('pointermove', e => { if (l) { l.p.push(op(e)); seg({ c: l.c, w: l.w, p: l.p.slice(-2) }); } });['pointerup', 'pointercancel'].forEach(t => c.addEventListener(t, () => l = null));
       un = () => { lines.pop(); resize(); };
+      maak = () => { if (!lines.length) return ''; const b = [-kx / kk, -ky / kk, (sh.clientWidth - 20) / kk, (sh.clientHeight - 20) / kk].map(getal), cx = getal(W0 / 2), cy = getal(H0 / 2); return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${b.join(' ')}" width="${b[2]}" height="${b[3]}"><rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" fill="#ffffff"/><g fill="none" stroke-linecap="round" stroke-linejoin="round">${lines.map((q, n) => `<path id="l${n}" d="${pad(q.p)}" stroke="${q.c}" stroke-width="${q.w}"/>` + range((sym || .5) * 2 - 1).map(j => { const i = (j + 1) >> 1, f = j % 2 ? 1 : -1; return `<use xlink:href="#l${n}" transform="translate(${cx} ${cy}) rotate(${getal(i * 360 / sym)}) scale(${f} 1) translate(${-cx} ${-cy})"/>`; }).join('')).join('')}</g></svg>`; };
       const wb = btn('tl', '', p, () => { wide = wide === 16 ? 34 : wide === 34 ? 6 : 16; dot(); }, 'Dikte van de stift'), dot = () => wb.innerHTML = svg(C(50, 50, wide * 1.3, K), 100, 100); dot();
     }
     btn('tl', svg(line('M34 22 L14 44 L36 64 M16 44 H62 Q88 46 86 70 Q84 86 64 86', 10), 100, 100), p, () => { un(); tick(); }, 'Stap terug');
-    btn('tl', svg(line('M18 18 H82 V82 H18Z M18 50 H82 M50 18 V82', 8), 100, 100), p, menu, 'Andere plaat');
+    btn('tl', svg(line('M18 18 H82 V82 H18Z M18 50 H82 M50 18 V82', 8), 100, 100), p, menu, sym ? 'Nieuwe tekening' : 'Andere plaat');
+    btn('tl', PIJL(), p, bewaren(api, maak), 'Tekening bewaren');
     if (!scene) resize();
   };
   menu(); return { size: () => resize && resize() };
@@ -423,10 +450,10 @@ function tellen(api) {
 }
 const SOORT = [['eten', ['appel', 'peer', 'wortel', 'ijs'], 'appel'], ['dieren', ['vis', 'slak', 'vlinder'], 'vis'], ['kleren', ['sok', 'pet'], 'sok'], ['om mee te reizen', ['bus', 'boot'], 'bus']];
 function opruimen(api) {
-  const d = api.d, kl = shuf(BC).slice(0, [2, 4, 4][d]), bins = d < 2 ? kl.map(k => ({ k: k[1], h: `<b style="background:${k[1]}"></b>` })) : SOORT.map(s => ({ k: s[0], h: pSvg(s[2]) })), total = [6, 10, 12][d];
-  const list = range(total).map(i => { if (d < 2) { const k = kl[i % kl.length][1], vorm = rnd(3); return { k, h: svg(vorm === 0 ? C(50, 50, 38, k) + E(36, 34, 8, 5, '#fff', -40) : vorm === 1 ? R(14, 14, 72, 72, k, 14) + E(32, 30, 8, 5, '#fff', -40) : P(starPath(50, 52, 46, 24), k), 100, 100) }; } const s = SOORT[i % 4]; return { k: s[0], h: pSvg(pick(s[1])) }; });
+  const d = api.d, kl = shuf(BC).slice(0, [2, 4, 4][d]), bins = d < 2 ? kl.map(k => ({ k: k[1], h: vormen(k[1])[BC.indexOf(k)] })) : SOORT.map(s => ({ k: s[0], h: pSvg(s[2]) })), total = [6, 10, 12][d];
+  const list = range(total).map(i => { if (d < 2) { const q2 = kl[i % kl.length]; return { k: q2[1], h: vormen(q2[1])[BC.indexOf(q2)] }; } const s = SOORT[i % 4]; return { k: s[0], h: pSvg(pick(s[1])) }; });
   const it = shuf(list); let q = 0, miss = 0; const c = el('div', 'center ruim', '', api.stage), pr = el('div', '', '', c), z = el('div', 'ding', '', c), bs = el('div', 'manden', '', c);
-  let item, busy = false; api.say = d < 2 ? 'Sleep alles in de mand met dezelfde kleur.' : 'Wat hoort bij elkaar? Sleep het in de goede mand.';
+  let item, busy = false; api.say = d < 2 ? 'Sleep alles in de mand met dezelfde kleur en vorm.' : 'Wat hoort bij elkaar? Sleep het in de goede mand.';
   const put = (i, b) => { if (busy || !it[q]) return; if (bins[i].k === it[q].k) { busy = true; good(); b.classList.add('blij'); z.innerHTML = ''; api.later(() => { b.classList.remove('blij'); busy = false; q++; toon(); }, 450); } else { miss++; bad(); item.style.transform = ''; } };
   const bb = bins.map((x, i) => { const b = btn('mand', `<i>${x.h}</i>`, bs, () => put(i, b), 'mand'); b.dataset.k = x.k; return b; });
   const toon = () => { pr.innerHTML = prog(q, total); if (q === total) return api.win(starsFor(miss, 1, 4)); z.innerHTML = ''; item = el('div', '', it[q].h, z); z.dataset.k = it[q].k; let a = null; const me = item; me.style.touchAction = 'none'; me.addEventListener('pointerdown', e => { a = [e.clientX, e.clientY]; try { me.setPointerCapture(e.pointerId); } catch (x) { } }); me.addEventListener('pointermove', e => { if (a) me.style.transform = `translate(${e.clientX - a[0]}px,${e.clientY - a[1]}px)`; }); const los = e => { if (!a) return; a = null; const i = bb.findIndex(b => { const r = b.getBoundingClientRect(); return e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom; }); if (i >= 0) put(i, bb[i]); else me.style.transform = ''; }; me.addEventListener('pointerup', los); me.addEventListener('pointercancel', los); };

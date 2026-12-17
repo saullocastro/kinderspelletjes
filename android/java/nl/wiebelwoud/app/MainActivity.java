@@ -2,8 +2,10 @@ package nl.wiebelwoud.app;
 
 import android.app.Activity;
 import android.content.ClipData;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
 import android.view.View;
@@ -13,10 +15,17 @@ import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
-    private static final int FOTO = 7;
+    private static final int FOTO = 7, TEKENING = 8;
     private WebView web;
     private ValueCallback<Uri[]> gekozen;
     private TextToSpeech tts;
@@ -25,6 +34,70 @@ public class MainActivity extends Activity {
     public class Bridge {
         @JavascriptInterface public void zeg(String t) { if (ready) tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "w"); }
         @JavascriptInterface public void stil() { if (ready) tts.stop(); }
+
+        // Bewaart een tekening. Vanaf Android 10 direct in Downloads/Wiebelwoud, zonder toestemming.
+        // Op oudere tablets kies je zelf een plek.
+        @JavascriptInterface public void bewaar(String naam, String tekst) {
+            final String n = naam.replaceAll("[^A-Za-z0-9._-]", "-");
+            byte[] b = tekst.getBytes(java.nio.charset.Charset.forName("UTF-8"));
+            if (Build.VERSION.SDK_INT >= 29) {
+                Uri u = null;
+                try {
+                    ContentValues v = new ContentValues();
+                    v.put("_display_name", n);
+                    v.put("mime_type", "image/svg+xml");
+                    v.put("relative_path", "Download/Wiebelwoud");
+                    v.put("is_pending", 1);
+                    u = getContentResolver().insert(Uri.parse("content://media/external/downloads"), v);
+                    schrijf(u, b);
+                    v = new ContentValues();
+                    v.put("is_pending", 0);
+                    getContentResolver().update(u, v, null, null);
+                    meld("map");
+                    return;
+                } catch (Exception e) {
+                    if (u != null) try { getContentResolver().delete(u, null, null); } catch (RuntimeException f) { }
+                }
+            }
+            try (OutputStream o = new FileOutputStream(wacht())) { o.write(b); } catch (IOException e) { meld("fout"); return; }
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/svg+xml").putExtra(Intent.EXTRA_TITLE, n);
+                    try { startActivityForResult(i, TEKENING); } catch (RuntimeException e) { meld("fout"); }
+                }
+            });
+        }
+    }
+
+    private File wacht() { return new File(getCacheDir(), "tekening.svg"); }
+
+    private void schrijf(Uri u, byte[] b) throws IOException {
+        if (u == null) throw new IOException("geen plek");
+        try (OutputStream o = getContentResolver().openOutputStream(u)) {
+            if (o == null) throw new IOException("geen plek");
+            o.write(b);
+        }
+    }
+
+    // Vertelt het spel hoe het bewaren ging: map, ok, nee of fout
+    private void meld(final String hoe) {
+        runOnUiThread(new Runnable() {
+            @Override public void run() { if (web != null) web.evaluateJavascript("window.bewaard&&bewaard('" + hoe + "')", null); }
+        });
+    }
+
+    private void bewaarGekozen(final Uri u) {
+        new Thread(new Runnable() {
+            @Override public void run() {
+                try (InputStream in = new FileInputStream(wacht())) {
+                    ByteArrayOutputStream o = new ByteArrayOutputStream();
+                    byte[] d = new byte[8192];
+                    for (int n; (n = in.read(d)) > 0; ) o.write(d, 0, n);
+                    schrijf(u, o.toByteArray());
+                    meld("ok");
+                } catch (IOException | RuntimeException e) { meld("fout"); }
+            }
+        }).start();
     }
 
     @Override protected void onCreate(Bundle b) {
@@ -66,6 +139,10 @@ public class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int vraag, int antwoord, Intent data) {
         super.onActivityResult(vraag, antwoord, data);
+        if (vraag == TEKENING) {
+            if (antwoord == RESULT_OK && data != null && data.getData() != null) bewaarGekozen(data.getData()); else meld("nee");
+            return;
+        }
         if (vraag != FOTO || gekozen == null) return;
         Uri[] uit = null;
         if (antwoord == RESULT_OK && data != null) {

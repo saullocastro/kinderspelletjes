@@ -10,7 +10,7 @@
 | [monkey-nonogram](https://github.com/monkeyArms/nonogram) | 0.2.1 | monkeyArms | [MIT](src/licenses/monkey-nonogram.txt) | Checks that each *Japanse puzzel* can be solved |
 | [cwg](https://www.npmjs.com/package/cwg) | 0.2.2 | gaoryrt | [MIT](src/licenses/cwg.txt) | Arranges the crosswords |
 | [Blockly](https://github.com/google/blockly) | 13.5.1 | Google and others | [Apache-2.0](src/licenses/blockly.txt) | The code blocks of *Wiebelpad*, *Tekenwiebel* and *Bessenrobot*, with its Dutch translation |
-| [OpenTaal](https://github.com/OpenTaal/opentaal-hunspell), through [dictionary-nl](https://www.npmjs.com/package/dictionary-nl) 2.0.0 | 2020 | Stichting OpenTaal and others | [BSD-3-Clause or CC BY 3.0](src/licenses/opentaal.txt) | Words of *Woordenbos* |
+| [OpenTaal](https://github.com/OpenTaal/opentaal-hunspell), through [dictionary-nl](https://www.npmjs.com/package/dictionary-nl) 2.0.0 | 2020 | Stichting OpenTaal and others | [BSD-3-Clause or CC BY 3.0](src/licenses/opentaal.txt) | Words of *Woordenbos* and *Letterwoorden* |
 
 **Note on mancala.js:** the package has no licence file, but its author declares the MIT licence in `package.json`.
 

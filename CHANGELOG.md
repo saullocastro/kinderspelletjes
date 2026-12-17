@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.1 (2026-12-17)
+
+- Words with *ij* are accepted in Letterwoorden and Woordenbos
+- Children can save their artwork as a vector image (SVG) in Kleuren, Spiegeltekenen and Tekenwiebel
+- Much longer word lists in Draaifles, and a button for another letter
+- Colours always have their own shape, for colour-blind children
+- More spoken help for children who cannot read yet
+- A message when a photo or question cannot be saved
+- The web version always updates, and the Android app is no longer copied to Google backup
+- Many smaller fixes after a second independent test
+
 ## 3.0 (2026-12-17)
 
 - Twenty new games on a second page for every age, 72 in total
