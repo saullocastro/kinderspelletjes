@@ -102,13 +102,13 @@ function home() {
   AGE.forEach((l, i) => { const b = btn(i === S.lvl ? 'on' : '', `<b>${l.n}</b>jaar`, lv, () => { S.lvl = i; S.blad = 0; save(); tick(); home(); app.querySelector('.grid').classList.add('nieuw'); zeg('Spelletjes voor ' + AGE[i].zeg); }, l.n + ' jaar'); b.setAttribute('aria-pressed', i === S.lvl); });
   DT = null; const B2 = S.blad === 1, L = B2 ? MEER[S.lvl].concat(STK, TERUG) : GAMES[S.lvl].concat(VERDER), g = el('div', 'grid' + (L.length > 12 ? ' meer veel' : L.length > 9 ? ' meer' : ''), '', h);
   btn('info', 'i', h, () => { tick(); open(OVER); }, 'Over dit spel');
-  L.forEach((G, i) => { const c = G === STK ? ['#24544a'] : G === VERDER || G === TERUG ? ['#fff6e0', 1] : KL[i], b = btn('tile' + (c[1] ? ' dark' : ''), `<i>${svg(G.icon, 100, 100)}</i>${G.name}`, g, () => { tick(); if (G.blad !== undefined) { S.blad = G.blad; save(); home(); app.querySelector('.grid').classList.add('nieuw'); } else open(G); }); b.style.background = c[0]; b.style.animationDelay = i * .04 + 's'; G.color = c[0]; G.dark = c[1]; });
+  L.forEach((G, i) => { const c = G === STK ? ['#24544a'] : G === VERDER || G === TERUG ? ['#fff6e0', 1] : KL[i], b = btn('tile' + (c[1] ? ' dark' : ''), `<i>${svg(G.icon, 100, 100)}</i>${G.name.replace('Geluidenmemory', 'Geluiden&shy;memory')}`, g, () => { tick(); if (G.blad !== undefined) { S.blad = G.blad; save(); home(); app.querySelector('.grid').classList.add('nieuw'); } else open(G); }); b.style.background = c[0]; b.style.animationDelay = i * .04 + 's'; G.color = c[0]; G.dark = c[1]; });
 }
 function open(G, dtd) {
   stop(); const my = tok, age = S.lvl, d = G.vrij ? 0 : dtd !== undefined ? dtd : S.dif[age]; document.body.style.background = G.color; app.innerHTML = '';
   const bar = el('div', 'bar' + (G.dark ? ' donker' : ''), '', app); bar.style.background = G.color;
   btn('rb', IC.home, bar, home, 'Naar het begin');
-  el('h1', G.name.length > 13 ? 'lang' : '', G.name, bar);
+  el('h1', G.name.length > 12 ? 'lang' : '', G.name, bar);
   el('div', 'cnt', `<i>${IC.star}</i><span>${S.ster[age]}</span>`, bar);
   btn('rb', IC.say, bar, () => { api.geluid(); zeg(api.say); }, 'Vertel wat ik moet doen');
   const mb = btn('rb', '', bar, () => { SND0 = null; S.snd = !S.snd; save(); if (!S.snd) { stil(); stilLang(); } mute(); }, 'Geluid aan of uit');
@@ -126,8 +126,8 @@ function open(G, dtd) {
       bar.querySelector('.cnt span').textContent = S.ster[age];
       const txt = n ? pick(['Goed gedaan!', 'Knap hoor!', 'Super gespeeld!', 'Wat goed!']) : pick(['Bijna! Probeer het nog eens', 'Jammer! Nog een keer?']), NS = stikkers(age)[a], nw = z > a && !!NS;
       const w = el('div', 'win', '', stage);
-      if (api.slot) el('p', '', api.slot, w); if (n) for (let i = 0; i < 14; i++) { const l = el('div', 'lf', pSvg('blad'), w); l.style.left = rnd(100) + '%'; l.style.animationDelay = (-Math.random() * 3.4) + 's'; }
-      el('div', 'dn', wSvg(S.me.k, Object.assign({}, S.me, n ? { zing: 1 } : {})), w); el('h2', '', txt, w);
+      if (api.slot || nw) w.className += ' vol'; if (n) for (let i = 0; i < 14; i++) { const l = el('div', 'lf', pSvg('blad'), w); l.style.left = rnd(100) + '%'; l.style.animationDelay = (-Math.random() * 3.4) + 's'; }
+      el('div', 'dn', wSvg(S.me.k, Object.assign({}, S.me, n ? { zing: 1 } : {})), w); el('h2', '', txt, w); if (api.slot) el('p', 'slot', api.slot, w);
       if (n) el('div', 'st', [0, 1, 2].map(i => `<i class="${i < n ? '' : 'nt'}" style="animation-delay:${.2 + i * .2}s">${IC.star}</i>`).join(''), w);
       if (nw) el('div', 'new', `Nieuwe sticker: ${NS}<i>${stSvg(NS)}</i>`, w);
       if (DT) dtKlaar(n);
@@ -138,7 +138,7 @@ function open(G, dtd) {
   cur = G.go(api) || {};
   zeg(api.say);
 }
-window.terug = () => { if (cur) { home(); return true; } return false; };
+window.terug = () => { if (cur && cur.terug && cur.terug()) return true; if (cur) { home(); return true; } return false; };
 window.addEventListener('resize', () => { if (cur && cur.size) cur.size(); });
 document.addEventListener('contextmenu', e => e.preventDefault());
 

@@ -32,13 +32,12 @@ function gzOplossing(b, g, l) {
 const gzBord = t => { const b = gzLees(t), n = b.n; let s = R(0, 0, n * 100, n * 100, '#f3dca4'); range(n * n).forEach(i => { if ((i % n + Math.floor(i / n)) % 2) s += R(i % n * 100, Math.floor(i / n) * 100, 100, 100, '#e9c987'); }); const op = (k, i) => gzUse(k, i % n, Math.floor(i / n)); b.water.forEach(i => { s += op('o', i); }); b.vast.forEach(i => { s += op('m', i); }); b.l.forEach((a, i) => { s += op(b.as[i] === 1 ? 'h' : 'v', a); }); b.g.forEach(a => { s += op('g', a); }); return `<svg viewBox="0 0 ${n * 100} ${n * 100}">${s}</svg>`; };
 let gzStart = null;
 function gazelle(api) {
-  const n = 5 + api.d, L = GAZELLEN[n], G2 = api.G; if (!S.gaz || typeof S.gaz !== 'object' || Array.isArray(S.gaz)) S.gaz = {}; const ster = i => { const v = S.gaz[n + '-' + i]; return v === 1 || v === 2 || v === 3 ? v : 0; }; let B2 = null, los = null;
+  const n = 5 + api.d, L = GAZELLEN[n], G2 = api.G; if (!S.gaz || typeof S.gaz !== 'object' || Array.isArray(S.gaz)) S.gaz = {}; const ster = i => { const v = S.gaz[n + '-' + i]; return v === 1 || v === 2 || v === 3 ? v : 0; }; let B2 = null, los = null, terug = null;
   const galerij = () => {
     const s = el('div', 'stkp gzg', gzDefs(), api.stage), op = L.filter((_, i) => ster(i)).length; api.say = 'Kies een puzzel. Help alle gazellen naar het water!';
     el('h2', '', `Borden van ${n} bij ${n}`, s); el('p', '', `${op} van ${L.length} opgelost. Onder elk bord staat het kleinste aantal zetten.`, s); const g = el('div', 'gzk', '', s);
     const knop = L.map((p, i) => btn(ster(i) ? 'op' : '', '', g, () => { tick(); rust(); s.remove(); speel(i); }, `Puzzel ${i + 1}, minimaal ${p[1]} zetten`));
-    const vul = i => { knop.slice(i, i + 12).forEach((b, k) => { const j = i + k, p = L[j]; b.innerHTML = `${gzBord(p[0])}<span><b>${j + 1}</b><small>min. ${p[1]}</small></span><i class="gzs">${range(3).map(q => `<u class="${q < ster(j) ? '' : 'nt'}">${IC.star}</u>`).join('')}</i>`; }); if (i + 12 < L.length) api.later(() => vul(i + 12), 16); }; vul(0);
-    const eerst = knop.find((b, i) => !ster(i)); if (eerst && op) api.later(() => { s.scrollTop = Math.max(0, eerst.offsetTop - 40); }, 60);
+    const vul = i => { knop.slice(i, i + 12).forEach((b, k) => { const j = i + k, p = L[j]; b.innerHTML = `${gzBord(p[0])}<span><b>${j + 1}</b><small>min. ${p[1]}</small></span><i class="gzs">${range(3).map(q => `<u class="${q < ster(j) ? '' : 'nt'}">${IC.star}</u>`).join('')}</i>`; }); if (i + 12 < L.length) return api.later(() => vul(i + 12), 16); const eerst = knop.find((b, k) => !ster(k)); if (eerst && op && !s.scrollTop) s.scrollTop = Math.max(0, eerst.offsetTop - 40); }; vul(0);
   };
   const speel = i => {
     const [t, min] = L[i], b = gzLees(t); let g = b.g.slice(), l = b.l.slice(), oud = [], kies = null, hulp = 0, klaar = false, sleep = null, slik = false;
@@ -48,15 +47,14 @@ function gazelle(api) {
     const zet1 = (e, a) => { e.style.left = a % n * 100 / n + '%'; e.style.top = Math.floor(a / n) * 100 / n + '%'; }, wie = c => { const p = g.indexOf(c); if (p >= 0) return { t: 'g', i: p }; const q = l.findIndex((a, k) => a === c || a + b.as[k] === c); return q >= 0 ? { t: 'l', i: q } : null; }, mag = () => kies && !klaar ? gzZetten(b, g, l).filter(z => z.t === kies.t && z.i === kies.i) : [];
     const teken = () => {
       g.forEach((a, k) => { zet1(gs[k], a); gs[k].classList.toggle('kies', !!kies && kies.t === 'g' && kies.i === k); gs[k].classList.toggle('nat', b.water.has(a)); }); l.forEach((a, k) => { zet1(ls[k], a); ls[k].classList.toggle('kies', !!kies && kies.t === 'l' && kies.i === k); });
-      const m = mag(); cel.forEach((e, c) => { e.classList.toggle('mag', m.some(z => z.vak === c)); e.classList.remove('wenk'); }); kop(`Puzzel ${i + 1} &nbsp; Zetten: ${oud.length} &nbsp; Minimaal: ${min}`);
+      const m = mag(); cel.forEach((e, c) => { e.classList.toggle('mag', m.some(z => z.vak === c)); e.classList.remove('wenk'); }); kop(`Puzzel&nbsp;${i + 1} &nbsp; Zetten:&nbsp;${oud.length} &nbsp; Minimaal:&nbsp;${min}`);
     };
     const doe = z => {
       oud.push([g.slice(), l.slice()]); if (z.t === 'g') { g[z.i] = z.naar; const e = gs[z.i]; e.classList.remove('hup'); void e.offsetWidth; e.classList.add('hup'); veeg(320, 620, 0, .14, 'triangle', .25); } else { l[z.i] = z.naar; note(300, 0, .09); }
       kies = { t: z.t, i: z.i }; teken();
-      if (gzKlaar(b, g)) { klaar = true; kies = null; teken(); api.later(good, 260); const k = oud.length, w = k <= min && !hulp ? 3 : k <= Math.ceil(min * 1.5) + 1 ? 2 : 1, sl = n + '-' + i; S.gaz[sl] = Math.max(w, ster(i)); save(); gzStart = null; G2.na = { t: i + 1 < L.length ? 'Volgende puzzel' : '', f: () => { gzStart = [n, i + 1]; open(G2); } }; api.later(() => { if (k > min) zegKort(k, min); api.win(w); }, 1000); }
+      if (gzKlaar(b, g)) { klaar = true; kies = null; teken(); api.later(good, 260); const k = oud.length, w = k <= min && !hulp ? 3 : k <= Math.ceil(min * 1.5) + 1 ? 2 : 1, sl = n + '-' + i; S.gaz[sl] = Math.max(w, ster(i)); save(); gzStart = null; G2.na = { t: i + 1 < L.length ? 'Volgende puzzel' : '', f: () => { gzStart = [n, i + 1]; open(G2); } }; api.later(() => { if (k > min) api.slot = `Jij deed ${k} zetten. Het kan in ${min}.`; else if (hulp) api.slot = 'Zonder tip krijg je drie sterren.'; api.win(w); }, 1000); }
     };
-    const zegKort = (k, m) => { api.slot = `Jij deed ${k} zetten. Het kan in ${m}.`; };
-    const tik = c => { if (klaar) return; const z = mag().find(q => q.vak === c); if (z) return doe(z); const w = wie(c); kies = w; if (w) tick(); teken(); };
+    const tik = c => { if (klaar || (sleep && slik)) return; const z = mag().find(q => q.vak === c); if (z) return doe(z); const w = wie(c); kies = w; if (w) tick(); teken(); };
     // Slepen: een gazelle springt in de richting van je vinger, een leeuw schuift mee
     V.e.addEventListener('pointerdown', e => { slik = false; if (klaar || sleep) return; const r = V.e.getBoundingClientRect(), c = Math.min(n - 1, Math.max(0, Math.floor((e.clientX - r.left) / V.s))) + n * Math.min(n - 1, Math.max(0, Math.floor((e.clientY - r.top) / V.s))), w = wie(c); if (w) sleep = { w, x: e.clientX, y: e.clientY, id: e.pointerId, p: 0 }; });
     const beweeg = e => {
@@ -65,12 +63,12 @@ function gazelle(api) {
       const s = b.as[w.i], a = l[w.i], d = (s === 1 ? dx : dy) / V.s, m = mag().map(z => (z.naar - a) / s), p = Math.max(Math.min(0, ...m), Math.min(Math.max(0, ...m), d)); sleep.p = p; ls[w.i].classList.add('vrij'); ls[w.i].style[s === 1 ? 'left' : 'top'] = ((s === 1 ? a % n : Math.floor(a / n)) + p) * 100 / n + '%';
     }, laat = e => { if (!sleep || e.pointerId !== sleep.id) return; const w = sleep.w, p = Math.round(sleep.p); sleep = null; if (w.t === 'l') { ls[w.i].classList.remove('vrij'); const z = p && mag().find(q => q.naar === l[w.i] + p * b.as[w.i]); if (z) doe(z); else teken(); } if (slik) setTimeout(() => { slik = false; }, 120); };
     window.addEventListener('pointermove', beweeg); window.addEventListener('pointerup', laat); window.addEventListener('pointercancel', laat); los = () => { window.removeEventListener('pointermove', beweeg); window.removeEventListener('pointerup', laat); window.removeEventListener('pointercancel', laat); };
-    btn('wis', 'Stap terug', o, () => { if (klaar || !oud.length) return; [g, l] = oud.pop(); kies = null; tick(); teken(); }); btn('wis', 'Opnieuw', o, () => { if (klaar || !oud.length) return; oud = []; g = b.g.slice(); l = b.l.slice(); kies = null; tick(); teken(); });
-    btn('wis', 'Tip', o, eens(() => { if (klaar) return; const p = gzOplossing(b, g, l); if (!p || !p.length) return; hulp++; tick(); kies = { t: p[0].t, i: p[0].i }; teken(); cel[p[0].vak].classList.add('wenk'); })); btn('wis', 'Alle puzzels', o, () => { tick(); gzStart = null; open(G2); });
-    api.say = `Help ${g.length === 1 ? 'de gazelle' : 'alle gazellen'} naar het water. Een gazelle springt over leeuwen, heuvels en andere gazellen heen.${l.length ? ' Leeuwen kun je schuiven.' : ''}`; zeg(api.say);
+    btn('wis', 'Stap terug', o, () => { if (klaar || !oud.length) return; [g, l] = oud.pop(); kies = null; tick(); teken(); }); btn('wis', 'Opnieuw', o, () => { if (klaar) return; oud = []; hulp = 0; g = b.g.slice(); l = b.l.slice(); kies = null; tick(); teken(); });
+    btn('wis', 'Tip', o, eens(() => { if (klaar) return; const p = gzOplossing(b, g, l); if (!p || !p.length) return; hulp++; tick(); kies = { t: p[0].t, i: p[0].i }; teken(); cel[p[0].vak].classList.add('wenk'); })); const naarG = () => { if (klaar) return; tick(); gzStart = null; open(G2); }; btn('wis', 'Alle puzzels', o, naarG); terug = () => { naarG(); return true; };
+    api.say = `Help ${g.length === 1 ? 'de gazelle' : 'alle gazellen'} naar het water. Een gazelle kan niet lopen, maar springt over leeuwen, heuvels en andere gazellen heen.${l.length ? ' Leeuwen kun je schuiven.' : ''}`; zeg(api.say);
     api.stage.volg = () => { if (klaar) return null; const p = gzOplossing(b, g, l), z = p[0]; return [cel[z.t === 'g' ? g[z.i] : l[z.i]], cel[z.vak]]; }; api.stage.kijk = () => ({ g, l, zetten: oud.length, min, klaar }); teken();
   };
   const st = gzStart; gzStart = null; if (st && st[0] === n && L[st[1]]) speel(st[1]); else galerij();
-  return { size: () => B2 && B2.size(), end: () => los && los() };
+  return { size: () => B2 && B2.size(), end: () => los && los(), terug: () => !!terug && !app.querySelector('.win') && terug() };
 }
 const gaz = () => ({ name: 'Gazellesprong', go: gazelle, say: 'Kies een puzzel. Help alle gazellen naar het water!', lijst: 1, icon: R(6, 6, 88, 88, '#f3dca4', 12) + R(6, 50, 44, 44, '#e9c987', 12) + R(50, 6, 44, 44, '#e9c987', 12) + at(GZP.o, 52, 52, .4) + at(GZP.m, 30, 50, .3) + line('M22 40 Q44 8 68 46', 4, '#c2386b') + at(GZP.g, 4, 24, .42) });

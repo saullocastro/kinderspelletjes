@@ -336,7 +336,7 @@ Tik op een woord en schrijf wat je op het plaatje ziet. Op een kruispunt wissel 
 - **Leeftijd:** 6-7, 8-9, 10-11, 12+ jaar
 - **Je oefent:** vooruitdenken
 
-Kies een bord uit de galerij en breng alle gazellen naar het water. Een gazelle springt recht vooruit, opzij of achteruit over alles wat naast haar staat: leeuwen, termietenheuvels en andere gazellen. Ze landt op het eerste lege vakje. Ze moet altijd ergens overheen springen. Een leeuw is twee vakjes lang en schuift alleen in zijn eigen richting. Hij gaat niet door het water. Heuvels blijven staan. Tik op een dier en dan op een stip, of sleep met je vinger. Elke sprong of schuif is één zet. Haal je het kleinste aantal zetten zonder tip, dan krijg je drie sterren.
+Breng alle gazellen naar het water. Een gazelle kan niet lopen, alleen springen: recht over alles wat naast haar staat, ook over meer dingen achter elkaar. Ze landt op het eerste lege vakje. Een leeuw schuift vooruit of achteruit, zo ver als je wilt, maar niet door het water. Heuvels blijven staan. Tik op een dier en dan op een stip, of sleep. Elke sprong of schuif is één zet. Met het kleinste aantal zetten en zonder tip krijg je drie sterren.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
