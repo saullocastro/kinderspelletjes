@@ -39,6 +39,8 @@ jobs:
         run: python tests/offline.py
       - name: Solve all puzzles of Gazellesprong again
         run: python tests/puzzles.py
+      - name: Finish all levels of Wiebelavontuur again
+        run: node tests/avontuur.mjs
       - name: Check that earlier bugs stay fixed
         run: python tests/regressions.py
 

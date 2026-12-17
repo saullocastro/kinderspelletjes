@@ -6,11 +6,11 @@ Elk spel heeft drie niveaus: makkelijk, gewoon en moeilijk. Een spel dat bij mee
 
 ## Overzicht per leeftijd
 
-- **4-5 jaar:** Memory, Tellen, Schaduw, Bubbels, Puzzel, Opruimen, Kiekeboe, Kleuren, Pijlenpad, Legpuzzel, Wie hoor je?, Vissenvijver, Krasplaat, Geluidenmemory, Wat hoort bij elkaar?, Wat is er anders?, Letterregen, Fotoalbum, Dagtraining
-- **6-7 jaar:** Sommen, Woorden, Klokkijken, Doolhof, Verschillen, Notenrace, Zing na, Namaken, Mancala, Kruiswoordjes, Gazellesprong, Letterregen, Letterdoolhof, Boter-kaas-en-eieren, Eikelgolf, Getallen onthouden, Bessenveld, Wie hoor je?, Kaartjes, Fotoalbum, Dagtraining
-- **8-9 jaar:** Tafels, Winkeltje, Schuifpuzzel, Hongerige rups, Woordzoeker, Tafelbubbels, Wiebelsprong, Spiegeltekenen, Dammen, Springstenen, Wiebelpad, Gazellesprong, Kastanjeboom, Letterregen, Quiz, Legpuzzel, Letterdoolhof, Eikelgolf, Wat is er anders?, Vissenvijver, Fotoalbum, Dagtraining
-- **10-11 jaar:** Breuken, Hoofdsteden, Raad het woord, Vier bessen, Vuurvliegjes, Engels, Bijenveld, Nachtrace, Schaken, Kruiswoord, Tekenwiebel, Gazellesprong, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Bessenveld, Geluidenmemory, Wat hoort bij elkaar?, Letterregen, Fotoalbum, Dagtraining
-- **12+ jaar:** Sudoku, Code kraken, Omdraaien, Geheimschrift, Getallenreeks, Hersenkrakers, Donker doolhof, Priembubbels, Woordenbos, Japanse puzzel, Bessenrobot, Gazellesprong, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Wat is er anders?, Kastanjeboom, Eikelgolf, Letterdoolhof, Fotoalbum, Dagtraining
+- **4-5 jaar:** Memory, Tellen, Schaduw, Bubbels, Puzzel, Opruimen, Kiekeboe, Kleuren, Pijlenpad, Wiebelavontuur, Legpuzzel, Wie hoor je?, Vissenvijver, Krasplaat, Geluidenmemory, Wat hoort bij elkaar?, Wat is er anders?, Letterregen, Fotoalbum, Dagtraining
+- **6-7 jaar:** Sommen, Woorden, Klokkijken, Doolhof, Verschillen, Notenrace, Zing na, Namaken, Mancala, Kruiswoordjes, Gazellesprong, Wiebelavontuur, Letterregen, Letterdoolhof, Boter-kaas-en-eieren, Eikelgolf, Getallen onthouden, Bessenveld, Wie hoor je?, Kaartjes, Fotoalbum, Dagtraining
+- **8-9 jaar:** Tafels, Winkeltje, Schuifpuzzel, Hongerige rups, Woordzoeker, Tafelbubbels, Wiebelsprong, Spiegeltekenen, Dammen, Springstenen, Wiebelpad, Gazellesprong, Wiebelavontuur, Kastanjeboom, Letterregen, Quiz, Legpuzzel, Letterdoolhof, Eikelgolf, Wat is er anders?, Vissenvijver, Fotoalbum, Dagtraining
+- **10-11 jaar:** Breuken, Hoofdsteden, Raad het woord, Vier bessen, Vuurvliegjes, Engels, Bijenveld, Nachtrace, Schaken, Kruiswoord, Tekenwiebel, Gazellesprong, Wiebelavontuur, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Bessenveld, Geluidenmemory, Wat hoort bij elkaar?, Letterregen, Fotoalbum, Dagtraining
+- **12+ jaar:** Sudoku, Code kraken, Omdraaien, Geheimschrift, Getallenreeks, Hersenkrakers, Donker doolhof, Priembubbels, Woordenbos, Japanse puzzel, Bessenrobot, Gazellesprong, Wiebelavontuur, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Wat is er anders?, Kastanjeboom, Eikelgolf, Letterdoolhof, Fotoalbum, Dagtraining
 
 ## De spellen
 
@@ -112,6 +112,21 @@ Leg met pijlen de weg naar huis en tik op Start. Tik op een pijl in de rij om he
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
 | 4-5 | Veld van 3 bij 3 | Veld van 4 bij 4 | Veld van 5 bij 5 |
+
+### Wiebelavontuur
+
+- **Leeftijd:** 4-5, 6-7, 8-9, 10-11, 12+ jaar
+- **Je oefent:** reageren en volhouden
+
+De wind heeft de lampionnen van het feest weggeblazen. Zoek ze in vijf werelden. Loop met de pijlen en spring met de grote knop. Houd de knop langer vast om hoger te springen. Spring op dieren om ze weg te jagen, maar niet op stekels en spinnen. Stoot met je hoofd tegen de bloemknoppen. Houd bij klimop de springknop vast om te klimmen, en tik bij een holle boom op de pijl naar beneden. Elke 25 bessen geven een hart terug. Vind in elk level drie gouden eikels. Honing maakt je groot, met dennenappels kun je gooien en met een veer spring je in de lucht nog een keer. Aan het eind van elke wereld wacht een groot dier.
+
+| Leeftijd | Makkelijk | Gewoon | Moeilijk |
+|---|---|---|---|
+| 4-5 | 5 harten en je mag het altijd opnieuw proberen. Wie valt, begint dichtbij | 4 harten en 5 pogingen per level | 3 harten en 3 pogingen. De dieren zijn sneller en op een groot dier spring je vier keer |
+| 6-7 | 5 harten en je mag het altijd opnieuw proberen. Wie valt, begint dichtbij | 4 harten en 5 pogingen per level | 3 harten en 3 pogingen. De dieren zijn sneller en op een groot dier spring je vier keer |
+| 8-9 | 5 harten en je mag het altijd opnieuw proberen. Wie valt, begint dichtbij | 4 harten en 5 pogingen per level | 3 harten en 3 pogingen. De dieren zijn sneller en op een groot dier spring je vier keer |
+| 10-11 | 5 harten en je mag het altijd opnieuw proberen. Wie valt, begint dichtbij | 4 harten en 5 pogingen per level | 3 harten en 3 pogingen. De dieren zijn sneller en op een groot dier spring je vier keer |
+| 12+ | 5 harten en je mag het altijd opnieuw proberen. Wie valt, begint dichtbij | 4 harten en 5 pogingen per level | 3 harten en 3 pogingen. De dieren zijn sneller en op een groot dier spring je vier keer |
 
 ### Legpuzzel
 

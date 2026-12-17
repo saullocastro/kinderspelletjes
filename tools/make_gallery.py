@@ -3,7 +3,9 @@
 Needs: pip install playwright pillow, and: playwright install chromium
 """
 import io
+import json
 import pathlib
+import re
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -106,4 +108,17 @@ with sync_playwright() as p:
     page.evaluate("document.querySelector('.stage').volg()[0].click()")
     page.wait_for_timeout(300)
     shot(page, 'gazellesprong')
+    page.evaluate("S.lvl=2;S.dif[2]=0;S.av={0:8,1:8,2:4,4:3};open(MEER[2].find(g=>g.name==='Wiebelavontuur'))")
+    page.wait_for_timeout(500)
+    page.evaluate("document.querySelector('.avkaart').scrollTop=0")
+    shot(page, 'avontuur-kaart')
+    film = json.loads((ROOT / 'tests/avontuur.json').read_text())['0-0']
+    keys = [ord(a) - 97 for a, n in re.findall(r'([a-z])(\d+)', film) for _ in range(int(n))]
+    page.locator('.avw button').first.click()
+    page.wait_for_timeout(400)
+    page.evaluate("f=>document.querySelector('.stage').film(f)", keys)
+    page.wait_for_function("document.querySelector('.stage').kijk().n>150")
+    page.evaluate("document.querySelector('.stage').snel=.001")
+    page.wait_for_timeout(300)
+    shot(page, 'wiebelavontuur')
 print(len(list(OUT.glob('*.png'))), 'pictures,', sum(f.stat().st_size for f in OUT.glob('*.png')) // 1024, 'kB')
