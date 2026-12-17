@@ -10,9 +10,9 @@ const legp = L => N_('Legpuzzel', legpuzzel, '', L), hoor = L => N_('Wie hoor je
 const FOTO = N_('Fotoalbum', fotoalbum, 'Bekijk foto’s.', null, 1), DAG = N_('Dagtraining', dagtraining, 'Vijf korte oefeningen achter elkaar.', null, 1), BESV = N_('Bessenveld', bessenveld, 'Sleep je schijf en sla de bes terug.');
 const MEER = [
   [legp([0, 1, 2]), hoor([0, 1, 2]), vijv([0, 1, 2]), N_('Krasplaat', krasplaat, 'Kies een soort plaat.', null, 1), gel([0, 1, 2]), hbij([0, 1, 2]), wand([0, 1, 2]), lreg([0, 1, 2]), FOTO, DAG],
-  [lreg([1, 2, 3]), ldool([0, 1, 2]), N_('Boter-kaas-en-eieren', boterkaas, 'Maak drie op een rij.'), eik([0, 1, 2]), onth([0, 1, 2]), BESV, hoor([3, 4, 5]), N_('Kaartjes', kaartjes, 'Wat staat er op de achterkant?'), FOTO, DAG],
-  [kastj([0, 1, 3]), lreg([2, 3, 4]), quz([0, 1, 2]), legp([3, 4, 5]), ldool([2, 3, 4]), eik([2, 3, 4]), wand([2, 3, 4]), vijv([3, 4, 5]), FOTO, DAG],
-  [quz([1, 2, 3]), lwrd([0, 1, 2]), N_('Draaifles', draaifles, ''), onth([2, 3, 4]), N_('Bessenveld', bessenveld, 'Sleep je schijf en sla de bes terug.', [2, 3, 4]), gel([3, 4, 5]), hbij([3, 4, 5]), lreg([3, 4, 5]), FOTO, DAG],
-  [quz([2, 3, 4]), lwrd([2, 3, 5]), N_('Draaifles', draaifles, '', [1, 2, 3]), onth([3, 4, 5]), wand([3, 4, 5]), kastj([2, 4, 5]), eik([3, 4, 5]), ldool([3, 4, 5]), FOTO, DAG]
+  [gaz(), lreg([1, 2, 3]), ldool([0, 1, 2]), N_('Boter-kaas-en-eieren', boterkaas, 'Maak drie op een rij.'), eik([0, 1, 2]), onth([0, 1, 2]), BESV, hoor([3, 4, 5]), N_('Kaartjes', kaartjes, 'Wat staat er op de achterkant?'), FOTO, DAG],
+  [gaz(), kastj([0, 1, 3]), lreg([2, 3, 4]), quz([0, 1, 2]), legp([3, 4, 5]), ldool([2, 3, 4]), eik([2, 3, 4]), wand([2, 3, 4]), vijv([3, 4, 5]), FOTO, DAG],
+  [gaz(), quz([1, 2, 3]), lwrd([0, 1, 2]), N_('Draaifles', draaifles, ''), onth([2, 3, 4]), N_('Bessenveld', bessenveld, 'Sleep je schijf en sla de bes terug.', [2, 3, 4]), gel([3, 4, 5]), hbij([3, 4, 5]), lreg([3, 4, 5]), FOTO, DAG],
+  [gaz(), quz([2, 3, 4]), lwrd([2, 3, 5]), N_('Draaifles', draaifles, '', [1, 2, 3]), onth([3, 4, 5]), wand([3, 4, 5]), kastj([2, 4, 5]), eik([3, 4, 5]), ldool([3, 4, 5]), FOTO, DAG]
 ];
 home();

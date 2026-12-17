@@ -498,6 +498,77 @@ with sync_playwright() as p:
         check(f'{name}: buttons fit on a phone on its side', r[0] >= 0 and r[1] <= 390 and r[2] > 3, str(r))
     page.context.close()
 
+    # Gazellesprong
+    page = start(1280, 800, {'ster': [0, 0, 0, 0, 0], 'gaz': {'5-3': 2, '5-4': 99, 'x': 1}})
+    send, tap = finger(page)
+    r = page.evaluate("Object.keys(GAZELLEN).map(n=>{const L=GAZELLEN[n];return [+n,L.length,...[0,20,40,60,L.length-1].map(i=>{const b=gzLees(L[i][0]),t=performance.now(),o=gzOplossing(b,b.g,b.l);return o.length===L[i][1]&&performance.now()-t<3000})]})")
+    check('the tip finds the shortest way, and fast', all(q[1] >= 60 and all(q[2:]) for q in r), str(r))
+    for d, n in enumerate((5, 6, 7)):
+        go(page, 'Gazellesprong', 3, d, 700)
+        k = page.locator('.gzk button')
+        check(f'gallery of {n} by {n}', k.count() >= 60 and page.locator('.gzk button>svg').count() == k.count() and 'min. ' in k.last.text_content() and f'{n} bij {n}' in page.locator('.gzg h2').text_content())
+    go(page, 'Gazellesprong', 3, 0, 600)
+    check('solved puzzles are marked', page.locator('.gzk .op').count() == 1 and '1 van' in page.locator('.gzg p').text_content())
+    page.locator('.gzk button').first.click()
+    page.wait_for_timeout(450)
+
+    def swipe(x, y, dx, dy):
+        v = page.locator('.gz').bounding_box()
+        s = v['width'] / round(page.locator('.gz>button').count() ** .5)
+        x, y = v['x'] + (x + .5) * s, v['y'] + (y + .5) * s
+        send('touchStart', (x, y))
+        for k in range(1, 7):
+            send('touchMove', (x + dx * s * k / 6, y + dy * s * k / 6))
+        send('touchEnd')
+        page.wait_for_timeout(350)
+    KIJK = "document.querySelector('.stage').kijk()"
+    # A board of our own, to try every kind of move: a lion in row 1, a gazelle beside it, a mound
+    page.evaluate("GAZELLEN[5][0]=['.....g.AA......m....o....',3]")
+    page.evaluate("gzStart=[5,0];S.lvl=3;S.dif[3]=0;open(MEER[3][0])")
+    page.wait_for_timeout(450)
+    swipe(0, 1, 1, 0)
+    check('a gazelle does not walk', page.evaluate(KIJK)['g'] == [5] and page.evaluate(KIJK)['zetten'] == 0)
+    swipe(2, 1, -1.1, 0)
+    check('a lion slides with the finger', page.evaluate(KIJK)['l'] == [6] and page.evaluate(KIJK)['zetten'] == 1, str(page.evaluate(KIJK)))
+    swipe(0, 1, 1, 0)
+    check('a gazelle jumps over a lion', page.evaluate(KIJK)['g'] == [8] and page.evaluate(KIJK)['zetten'] == 2, str(page.evaluate(KIJK)))
+    page.get_by_text('Stap terug', exact=True).click()
+    page.get_by_text('Stap terug', exact=True).click()
+    check('steps can be taken back', page.evaluate(KIJK)['g'] == [5] and page.evaluate(KIJK)['l'] == [7] and page.evaluate(KIJK)['zetten'] == 0)
+    page.reload()
+    go(page, 'Gazellesprong', 3, 0, 600)
+    page.locator('.gzk button').first.click()
+    page.wait_for_timeout(450)
+    page.get_by_text('Tip', exact=True).click()
+    check('a tip points at one square', page.locator('.gz .wenk.mag').count() == 1)
+    page.get_by_text('Alle puzzels', exact=True).click()
+    page.wait_for_timeout(450)
+    page.locator('.gzk button').first.click()
+    page.wait_for_timeout(450)
+    for _ in range(page.evaluate(KIJK)['min']):
+        page.evaluate("(()=>{const v=document.querySelector('.stage').volg();v[0].click();v[1].click()})()")
+        page.wait_for_timeout(60)
+    page.wait_for_selector('.win', timeout=5_000)
+    check('the shortest way gives three stars', page.evaluate("S.gaz['5-0']") == 3 and page.locator('.win .st i:not(.nt)').count() == 3)
+    page.wait_for_timeout(900)
+    page.get_by_text('Volgende puzzel', exact=True).click()
+    page.wait_for_timeout(400)
+    check('on to the next puzzle', 'Puzzel 2' in page.locator('.hint').text_content() and not page.errors, str(page.errors))
+    page.context.close()
+    for w, h in ((1280, 800), (800, 1280), (960, 540), (600, 960), (390, 760), (760, 390)):
+        page = start(w, h)
+        for lvl in (1, 4):
+            page.evaluate('a=>{S.lvl=a;S.blad=1;home()}', lvl)
+            page.wait_for_timeout(100)
+            r = page.evaluate("[...document.querySelectorAll('.tile')].map(t=>{const r=t.getBoundingClientRect();return r.top>=-1&&r.bottom<=innerHeight+1&&r.right<=innerWidth+1&&r.height>40})")
+            check(f'thirteen games fit on the start screen {w}x{h}', len(r) == 13 and all(r), str(r))
+        go(page, 'Gazellesprong', 4, 2)
+        page.locator('.gzk button').last.click()
+        page.wait_for_timeout(450)
+        r = page.evaluate("(()=>{const b=document.querySelector('.gz').getBoundingClientRect(),o=[...document.querySelectorAll('.onder button')].map(q=>q.getBoundingClientRect());return [b.left,b.top,b.right<=innerWidth,b.bottom<=innerHeight,b.width/7,o.every(q=>q.bottom<=innerHeight&&q.right<=innerWidth&&(q.top>=b.bottom-1||q.left>=b.right-1))]})()")
+        check(f'Gazellesprong fits {w}x{h}', r[0] >= 0 and r[1] >= 0 and r[2] and r[3] and r[4] >= 36 and r[5], str(r))
+        page.context.close()
+
 if bad:
     sys.exit(f'\n{len(bad)} problems: ' + '; '.join(bad))
 print('All earlier bugs are still fixed.')

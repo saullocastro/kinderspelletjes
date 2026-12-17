@@ -36,6 +36,8 @@ jobs:
           playwright install --with-deps chromium
       - name: Check the web version offline
         run: python tests/offline.py
+      - name: Solve all puzzles of Gazellesprong again
+        run: python tests/puzzles.py
       - name: Check that earlier bugs stay fixed
         run: python tests/regressions.py
 

@@ -17,7 +17,7 @@ LICENSES = [
     ('OpenTaal', 'woorden van Woordenbos en Letterwoorden, BSD-3-Clause of CC BY 3.0', 'src/licenses/opentaal.txt'),
 ]
 licenses = 'const LICENTIES = ' + json.dumps([[n, k, (B / f).read_text(encoding='utf-8')] for n, k, f in LICENSES], ensure_ascii=False).replace('</', '<\\/') + ';\n'
-SCRIPT = r('art.js') + r('stickers.js') + r('vendor.js') + licenses + r('woorden.js') + r('app.js') + r('open.js') + r('blokken.js') + r('meer.js') + r('meer2.js') + r('quiz.js') + r('uitleg.js') + r('lijst2.js')
+SCRIPT = r('art.js') + r('stickers.js') + r('vendor.js') + licenses + r('woorden.js') + r('app.js') + r('open.js') + r('blokken.js') + r('meer.js') + r('meer2.js') + r('quiz.js') + r('gazellen.js') + r('gazelle.js') + r('uitleg.js') + r('lijst2.js')
 def page(head='', tail=''):
     return ('<!DOCTYPE html>\n<html lang="nl"><head><meta charset="utf-8"><title>Wiebelwoud</title>'
             '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">'
