@@ -3,3 +3,4 @@
 *.idsig
 android/assets/
 __pycache__/
+node_modules/

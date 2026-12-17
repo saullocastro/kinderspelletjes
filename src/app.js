@@ -71,8 +71,9 @@ function home() {
   btn('me', wSvg(S.me.k, S.me) + '<b>Kleed mij aan</b>', s, () => { tick(); open(KLEED); }, 'Kleed jouw Wiebel aan');
   const lv = el('div', 'lv', '', s); el('p', '', 'Hoe oud ben je?', lv);
   AGE.forEach((l, i) => { const b = btn(i === S.lvl ? 'on' : '', `<b>${l.n}</b>jaar`, lv, () => { S.lvl = i; save(); tick(); home(); app.querySelector('.grid').classList.add('nieuw'); zeg('Spelletjes voor ' + AGE[i].zeg); }, l.n + ' jaar'); b.setAttribute('aria-pressed', i === S.lvl); });
-  const g = el('div', 'grid', '', h);
-  GAMES[S.lvl].concat(STK).forEach((G, i) => { const c = KL[i], b = btn('tile' + (c[1] ? ' dark' : ''), `<i>${svg(G.icon, 100, 100)}</i>${G.name}`, g, () => { tick(); open(G); }); b.style.background = c[0]; b.style.animationDelay = i * .04 + 's'; G.color = c[0]; G.dark = c[1]; });
+  const L = GAMES[S.lvl].concat(STK), g = el('div', 'grid' + (L.length > 9 ? ' meer' : ''), '', h);
+  btn('info', 'i', h, () => { tick(); open(OVER); }, 'Over dit spel');
+  L.forEach((G, i) => { const c = G === STK ? ['#24544a'] : KL[i], b = btn('tile' + (c[1] ? ' dark' : ''), `<i>${svg(G.icon, 100, 100)}</i>${G.name}`, g, () => { tick(); open(G); }); b.style.background = c[0]; b.style.animationDelay = i * .04 + 's'; G.color = c[0]; G.dark = c[1]; });
 }
 function open(G) {
   stop(); const my = tok, age = S.lvl, d = G.vrij ? 0 : S.dif[age]; document.body.style.background = G.color; app.innerHTML = '';
@@ -616,7 +617,7 @@ function reeks(api) {
 }
 
 // ---------- Elke leeftijd zijn eigen spellen ----------
-const KL = [['#c2386b'], ['#2d7d9c'], ['#f2b134', 1], ['#4b4a9c'], ['#3f7d2c'], ['#e0583a'], ['#8bc34a', 1], ['#9a4f9c'], ['#24544a']];
+const KL = [['#c2386b'], ['#2d7d9c'], ['#f2b134', 1], ['#4b4a9c'], ['#3f7d2c'], ['#e0583a'], ['#8bc34a', 1], ['#9a4f9c'], ['#ff9cc0', 1]];
 const G_ = (name, go, say, icon, L) => ({ name, go, say, icon, L });
 const mini = (p, x, y, s) => at(PIC[p], x, y, s);
 const vak = (n, f) => { let t = ''; for (let i = 0; i < n * n; i++) { const w = 84 / n; t += R(+(8 + i % n * w + 1.5).toFixed(1), +(8 + Math.floor(i / n) * w + 1.5).toFixed(1), +(w - 3).toFixed(1), +(w - 3).toFixed(1), f(i), 4); } return t; };
@@ -670,4 +671,3 @@ const GAMES = [
 ];
 const STK = { name: 'Stickers', go: stickers, say: '', vrij: 1, icon: `<g transform="rotate(-8 50 50)">${R(14, 12, 72, 76, '#fff', 10)}${at(PIC.ster, 18, 16, .32)}${at(PIC.bloem, 50, 16, .32)}${at(PIC.vis, 18, 52, .32)}${at(PIC.vlinder, 50, 52, .32)}</g>` };
 const KLEED = { name: 'Aankleden', go: kleed, say: 'Kleed jouw Wiebel aan!', vrij: 1, color: '#ff9cc0', dark: 1 };
-home();

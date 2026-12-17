@@ -28,6 +28,10 @@ window.BOT=()=>{ const q=s=>[...document.querySelectorAll(s)],$=s=>document.quer
  if(n==='Bijenveld'){ const c=q('.bijen button'); if(!st.bij.size){c[0].click();return} const i=c.findIndex((e,k)=>!e.classList.contains('open')&&!st.bij.has(k)); if(i>=0)c[i].click(); return }
  if(n==='Sudoku'){ const c=q('.sud button'),i=c.findIndex(e=>!e.textContent); if(i>=0){c[i].click();q('.cijfers button')[st.op[i]-1].click()} return }
  if(n==='Code kraken'){ if(st.gd)return; st.gd=1; const g=st.geheim,m=q('.munten button'); g.map(v=>(v+1)%m.length).forEach(v=>m[v].click()); q('.acties .big')[1].click(); g.forEach(v=>m[v].click()); q('.acties .big')[1].click(); return }
+ if(n==='Schaken'){ const V=v=>$(`.schaak [aria-label="${v}"]`); if(!st.fase){ V('e2').click(); V('e4').click(); st.fase=1; return } if(st.fase===1&&st.ch.history().length===2){ st.fase=2; st.laad('6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1'); V('a1').click(); V('a8').click(); } return }
+ if(n==='Dammen'){ const m=q('.dam .kan'); if(m.length){ m[rnd(m.length)].click(); const t=q('.dam .mag'); if(!t.length)wrong('geen zet'); else t[rnd(t.length)].click(); } return }
+ if(n==='Mancala'){ const k=st.kan(); if(k.length)$('.manc .k'+k[rnd(k.length)]).click(); return }
+ if(n==='Woordenbos'){ const al=q('.onder2 span').map(x=>x.textContent),w=st.goed.find(x=>!al.includes(x)); if(q('.prog i:not(.on)').length===0)return; [...w].forEach(l=>{const b=q('.lets button:not(.weg)').find(x=>x.dataset.l===l); if(!b)wrong('letter '+l+' ontbreekt voor '+w); else b.click()}); q('.acties .big').pop().click(); return }
  if(n==='Omdraaien'){ const m=q('.omd .mag'); if(m.length)m[rnd(m.length)].click(); return }
 };
 setInterval(window.BOT,110);

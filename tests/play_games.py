@@ -1,6 +1,6 @@
 """Taps through every game of one age group, on every difficulty, and plays it to the end.
 
-Usage: python3 tests/play_games.py AGE     (AGE is 0 to 4; 0 = 4-5 years, 4 = 12+)
+Usage: python3 tests/play_games.py AGE [GAME ...]     (AGE is 0 to 4; 0 = 4-5 years, 4 = 12+)
 """
 import pathlib
 import sys
@@ -12,6 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 FREE_PLAY = ('Kleuren', 'Spiegeltekenen')       # no end, so only checked for errors
 TRIES, LIMIT = 2, 150_000                       # chance plays a part in some games
 age = int(sys.argv[1])
+ONLY = sys.argv[2:]                             # optional: names of the games to play
 size = {'width': 800, 'height': 1180} if age % 2 else {'width': 1180, 'height': 800}
 problems = []
 
@@ -74,7 +75,9 @@ with sync_playwright() as p:
 
     tap('.lv button', age)
     page.wait_for_timeout(700)
-    for index in range(8):
+    for index in range(page.evaluate('GAMES[S.lvl].length')):
+        if ONLY and page.evaluate('i=>GAMES[S.lvl][i].name', index) not in ONLY:
+            continue
         for level in range(3):
             start = time.time()
             for _ in range(TRIES):

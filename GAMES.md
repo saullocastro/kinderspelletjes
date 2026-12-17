@@ -27,6 +27,7 @@ Every game has three levels: *Makkelijk* (easy), *Gewoon* (normal) and *Moeilijk
 | Notenrace | Collect berries, avoid the mud | Slow | Faster | Fastest |
 | Zing na | Repeat the tune | 4 notes | 6 notes | 8 notes |
 | Namaken | Copy the outfit | 3 parts, example stays visible | 4 parts from memory | 6 parts from memory |
+| Mancala | Collect more berries than the Wiebel | Wiebel often guesses | Wiebel thinks ahead a little | Wiebel thinks further ahead |
 
 ## 8-9 years
 
@@ -40,6 +41,7 @@ Every game has three levels: *Makkelijk* (easy), *Gewoon* (normal) and *Moeilijk
 | Tafelbubbels | Pop numbers from one times table | 2, 5 or 10 | 3, 4 or 6 | 6, 7, 8 or 9 |
 | Wiebelsprong | Jump over obstacles | Slow | Faster | Fastest |
 | Spiegeltekenen | Draw with mirrored lines | 2 halves | 4-fold pattern | 10-fold pattern |
+| Dammen | Draughts on 64 squares, English rules | Wiebel often guesses | Wiebel thinks ahead a little | Wiebel thinks further ahead |
 
 ## 10-11 years
 
@@ -53,6 +55,7 @@ Every game has three levels: *Makkelijk* (easy), *Gewoon* (normal) and *Moeilijk
 | Engels | Learn English words | Pictures | Dutch to English | English to Dutch |
 | Bijenveld | Open every square without a bee | 5 bees | 10 bees | 18 bees |
 | Nachtrace | Race in the dark | Fast | Faster, more puddles | Fastest, most puddles |
+| Schaken | Chess against the Wiebel | Wiebel often guesses | Wiebel thinks ahead a little | Wiebel thinks for up to 1.6 seconds |
 
 ## 12+ years
 
@@ -66,6 +69,7 @@ Every game has three levels: *Makkelijk* (easy), *Gewoon* (normal) and *Moeilijk
 | Hersenkrakers | Solve harder sums | Large numbers | Mixed | Percentages, squares and unknowns |
 | Donker doolhof | Find the way with little light | 15 x 10 | 20 x 13 | 26 x 17 |
 | Priembubbels | Pop only prime numbers | Below 30 | Below 60 | Below 100 |
+| Woordenbos | Make Dutch words from a set of letters | 5 words | 8 words | 12 words |
 
 ## Stars and stickers
 

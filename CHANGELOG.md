@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1 (2026-12-17)
+
+- Four classic games that use open software: Mancala, Dammen, Schaken and Woordenbos
+- Screen with credits and licences, behind the *i* button on the start screen
+- Automatic tests with GitHub Actions
+- 3-clause BSD licence
+
 ## 2.0 (2026-12-17)
 
 - Every age group now has its own eight games

@@ -4,7 +4,7 @@
 
 Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for children aged 4 to 12 and up. It has no ads and no tracking, and it needs no internet once it is installed.
 
-- 5 age groups, each with its own 8 games (40 in total)
+- 5 age groups with their own games, 44 in total
 - 3 difficulty levels in every game: *Makkelijk*, *Gewoon* and *Moeilijk*
 - Stars and a sticker collection for each age group
 - A character, the *Wiebel*, that each child can dress up
@@ -62,7 +62,11 @@ The app sends nothing anywhere. Age choice, difficulty, stars and outfit are sto
 | Path | Contents |
 |---|---|
 | `src/art.js` | All drawings, as SVG made in code |
-| `src/app.js` | Start screen, sound, saving and all games |
+| `src/app.js` | Start screen, sound, saving and 40 games |
+| `src/open.js` | The four games that use open software, and the credits screen |
+| `src/vendor.js` | Game engines by others, made by `tools/vendor` |
+| `src/woorden.js` | Dutch words, made by `tools/make_woorden.py` |
+| `src/licenses/` | Licences of the font, engines and word list |
 | `src/style.css` | Layout and colours |
 | `src/font.woff2` | The font |
 | `android/` | Android wrapper: one screen that shows the games, plus the link to the Dutch voice |
@@ -72,7 +76,7 @@ The app sends nothing anywhere. Age choice, difficulty, stars and outfit are sto
 | `tests/` | Automatic tests |
 | `.github/workflows/test.yml` | Runs the tests on GitHub after every change |
 
-There is no framework and there are no runtime dependencies.
+There is no framework, and nothing is downloaded while playing.
 
 ### Build the web version
 
@@ -125,6 +129,6 @@ The hardest sliding puzzle is opened but not solved, and the free drawing games 
 ## Licence and credits
 
 - The project is released under the [3-clause BSD licence](LICENSE).
-- The font, Grandstander, is not covered by that licence. It has its own, the SIL Open Font License. See [`src/font-license.txt`](src/font-license.txt).
+- The font, three game engines and the Dutch word list were made by others and keep their own open licences. See [THIRD_PARTY.md](THIRD_PARTY.md). The app shows the same licences behind the *i* button.
 - The characters, drawings, texts and sounds were made for this project.
 - The repository name is the Dutch word for "children's games". This project is not connected to the website kinderspelletjes.nl and contains none of its material.

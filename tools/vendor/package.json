@@ -1,0 +1,15 @@
+{
+  "private": true,
+  "description": "Bouwt src/vendor.js: npm install && npm run build",
+  "scripts": {
+    "build": "esbuild entry.js --bundle --minify --charset=utf8 --target=es2017 --format=iife --global-name=OSS --legal-comments=none --outfile=../../src/vendor.js"
+  },
+  "dependencies": {
+    "chess.js": "1.4.0",
+    "mancala.js": "0.0.2-beta.3",
+    "rapid-draughts": "1.0.6"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
