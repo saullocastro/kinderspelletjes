@@ -63,6 +63,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y aapt apksigner zipalign dalvik-exchange libandroid-23-java
+          pip install pillow
       - name: Make a release for every version that has none
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}

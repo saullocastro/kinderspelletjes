@@ -11,6 +11,7 @@ installed app, so there are two ways:
 """
 import base64
 import hashlib
+import io
 import os
 import pathlib
 import re
@@ -42,9 +43,20 @@ def versions():
 
 
 def contents(apk):
+    # Pictures are compared by their pixels, because every version of aapt packs them a little differently.
     # Versions 2.1 to 3.0 held a second copy of the font licence. The licence itself is in the HTML file.
+    from PIL import Image
+    found = {}
     with zipfile.ZipFile(apk) as z:
-        return {n: hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist() if not n.startswith('META-INF/') and n != 'assets/font-license.txt'}
+        for name in z.namelist():
+            if name.startswith('META-INF/') or name == 'assets/font-license.txt':
+                continue
+            data = z.read(name)
+            if name.endswith('.png'):
+                picture = Image.open(io.BytesIO(data)).convert('RGBA')
+                data = repr(picture.size).encode() + picture.tobytes()
+            found[name] = hashlib.sha256(data).hexdigest()
+    return found
 
 
 def certificate(apk):
