@@ -5,7 +5,7 @@ try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } cat
 // Opgeslagen gegevens kunnen oud of beschadigd zijn: alles wat niet klopt, krijgt een veilige waarde.
 (() => {
   const heel = (v, min, max, d) => Number.isInteger(v) && v >= min && v <= max ? v : d, vijf = (l, max) => [0, 1, 2, 3, 4].map(i => heel(Array.isArray(l) ? l[i] : 0, 0, max, 0)), obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-  if (!S || typeof S !== 'object') S = {}; S.lvl = heel(S.lvl, 0, 4, 0); S.blad = S.blad === 1 ? 1 : 0; S.snd = S.snd !== false; if (!Array.isArray(S.ster)) { const n = heel(S.stars, 0, 1e6, 0); S.ster = [0, 0, 0, 0, 0]; S.ster[S.lvl] = n; } S.ster = vijf(S.ster, 1e6); S.dif = vijf(S.dif, 2);
+  if (!S || typeof S !== 'object') S = {}; S.lvl = heel(S.lvl, 0, 4, 0); S.blad = S.blad === 1 ? 1 : 0; S.snd = S.snd !== false; S.muz = S.muz === undefined ? S.snd : S.muz !== false; if (!Array.isArray(S.ster)) { const n = heel(S.stars, 0, 1e6, 0); S.ster = [0, 0, 0, 0, 0]; S.ster[S.lvl] = n; } S.ster = vijf(S.ster, 1e6); S.dif = vijf(S.dif, 2);
   const m = obj(S.me), me = { k: heel(m.k, 0, 4, 0), bg: heel(m.bg, 0, 4, 0) }; [['hat', HAT], ['face', FACE], ['neck', NECK], ['hand', HAND]].forEach(r => { me[r[0]] = typeof m[r[0]] === 'string' && Object.prototype.hasOwnProperty.call(r[1], m[r[0]]) ? m[r[0]] : ''; }); S.me = me;
   const dt = obj(S.dt); S.dt = {}; Object.keys(dt).forEach(k => { S.dt[k] = heel(dt[k], 0, 2, 0); }); S.dagen = (Array.isArray(S.dagen) ? S.dagen : []).filter(t => typeof t === 'string'); S.eigen = (Array.isArray(S.eigen) ? S.eigen : []).filter(q => Array.isArray(q) && q.length > 2 && q.every(t => typeof t === 'string'));
 })();
@@ -26,10 +26,11 @@ const uitgang = () => BUS || ac.destination;
 function stilLang() { if (LANG) { try { LANG.disconnect(); } catch (e) { } LANG = null; } }
 // Speelt een langer geluid dat ophoudt als je weggaat of iets anders laat horen
 function lang(f) { stilLang(); if (!S.snd) return; try { note(1, 0, .01, 'sine', .0001); LANG = ac.createGain(); LANG.connect(ac.destination); BUS = LANG; f(); } catch (e) { } BUS = null; }
-function note(f, t, d, type, v) {
-  if (!S.snd) return;
+function geluidAan() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') { const p = ac.resume(); if (p && p.catch) p.catch(() => { }); } } catch (e) { } }
+function note(f, t, d, type, v) { if (S.snd) toon(f, t, d, type, v); }
+function toon(f, t, d, type, v) {
   try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+    geluidAan();
     const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime + (t || 0); d = d || .18;
     o.type = type || 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v || .22, n + .015); g.gain.exponentialRampToValueAtTime(.001, n + d);
     o.connect(g); g.connect(uitgang()); o.start(n); o.stop(n + d + .02);
@@ -40,7 +41,7 @@ const bad = () => note(190, 0, .22, 'sine', .25);
 const tick = () => note(520, 0, .07, 'sine', .14);
 const tada = () => [523, 659, 784, 1047].forEach((f, i) => note(f, i * .12, .3));
 function zeg(t) {
-  if (!S.snd) return;
+  if (!S.snd || !t) return; MZzacht = Date.now() + 700 + t.length * 80;
   try {
     if (window.Android && Android.zeg) return Android.zeg(t);
     if (window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'nl-NL'; u.rate = .95; speechSynthesis.speak(u); }
@@ -53,10 +54,18 @@ const ic = (d, c) => svg(line(d, 9, c || '#fff'), 100, 100);
 const IC = {
   home: ic('M14 50 L50 16 L86 50 M26 44 V84 H74 V44', K),
   say: svg(P('M12 38 H32 L56 16 V84 L32 62 H12Z', '#fff') + line('M70 36 Q80 50 70 64 M82 24 Q98 50 82 76', 8, '#fff'), 100, 100),
+  praat: svg(P('M10 16 H90 Q96 16 96 24 V62 Q96 70 88 70 H48 L26 90 V70 H14 Q4 70 4 62 V24 Q4 16 10 16Z', '#fff') + C(30, 43, 7, K) + C(50, 43, 7, K) + C(70, 43, 7, K), 100, 100),
+  noot: uit => svg(line('M34 74 V24 L78 16 V64', 8, '#fff') + E(24, 76, 13, 10, '#fff') + E(68, 66, 13, 10, '#fff') + (uit ? line('M10 10 L92 92', 16, '#173b42') + line('M10 10 L92 92', 9, '#ff6b5e') : ''), 100, 100),
   mute: svg(P('M12 38 H32 L56 16 V84 L32 62 H12Z', '#fff') + line('M70 38 L92 62 M92 38 L70 62', 9, '#fff'), 100, 100),
   star: svg(P(starPath(50, 54, 46, 21), '#ffd24a'), 100, 100),
   leaf: pSvg('blad')
 };
+
+// Twee knoppen: de luidspreker is voor geluiden en praten, het muzieknootje alleen voor muziek
+function geluidKnoppen(par, cls, weer) {
+  const g = btn(cls, '', par, () => { SND0 = null; S.snd = !S.snd; save(); if (S.snd) weer(); else { stil(); stilLang(); } toon(); }), m = btn(cls, '', par, () => { S.muz = !S.muz; save(); tick(); if (S.muz) muziekAan(); muziekTik(); toon(); });
+  const toon = () => { g.innerHTML = S.snd ? IC.say : IC.mute; m.innerHTML = IC.noot(!S.muz); g.setAttribute('aria-label', 'Geluid en stem'); g.setAttribute('aria-pressed', S.snd); m.setAttribute('aria-label', 'Muziek'); m.setAttribute('aria-pressed', S.muz); }; toon(); return toon;
+}
 
 // ---------- Schermen ----------
 let cur = null, tok = 0;
@@ -78,7 +87,7 @@ document.addEventListener('touchend', e => [...e.changedTouches].forEach(t => {
   WACHT.push(v); setTimeout(() => { WACHT = WACHT.filter(q => q !== v); if (v.klik || !v.b.isConnected || Date.now() < RUST) return; v.b.zelf = Date.now(); v.b.click(); }, 80);
 }), { capture: true, passive: true });
 document.addEventListener('click', e => { const b = e.isTrusted && knopVan(e); if (!b) return; WACHT.forEach(v => { if (v.b === b) v.klik = 1; }); if (b.zelf && Date.now() - b.zelf < 500) { b.zelf = 0; e.stopPropagation(); e.preventDefault(); } }, true);
-function stop() { tok++; stil(); stilLang(); PAUZE = false; rust(); if (SND0 !== null) { S.snd = SND0; SND0 = null; } if (cur && cur.end) cur.end(); cur = null; }
+function stop() { tok++; MZzacht = 0; stil(); stilLang(); PAUZE = false; rust(); if (SND0 !== null) { S.snd = SND0; SND0 = null; } if (cur && cur.end) cur.end(); cur = null; }
 const STICK = Object.keys(PIC), PER = 4;
 const tx = (t, x, y, s, f) => `<text x="${x}" y="${y}" font-family="Grandstander" font-weight="700" font-size="${s}" fill="${f || '#fff'}" text-anchor="middle">${t}</text>`;
 
@@ -97,46 +106,47 @@ function home() {
   if (A.nacht) { const z = el('div', 'sterren', '', h); for (let i = 0; i < 14; i++) { const q = el('i', '', '', z); q.style.left = (i * 37 + 5) % 97 + '%'; q.style.top = (i * 23 + 4) % 60 + '%'; } }
   const s = el('div', 'side', '', h);
   el('div', 'logo', [...'Wiebelwoud'].map(c => `<span>${c}</span>`).join(''), s).setAttribute('aria-label', 'Wiebelwoud');
+  btn('hoi', S.naam ? groet() : 'Wie ben jij?', s, () => { tick(); open(WIE); }, S.naam ? `${S.naam}. Andere naam kiezen` : 'Vul je naam in');
   btn('me', wSvg(S.me.k, S.me) + '<b>Kleed mij aan</b>', s, () => { tick(); open(KLEED); }, 'Kleed jouw Wiebel aan');
   const lv = el('div', 'lv', '', s); el('p', '', 'Hoe oud ben je?', lv);
   AGE.forEach((l, i) => { const b = btn(i === S.lvl ? 'on' : '', `<b>${l.n}</b>jaar`, lv, () => { S.lvl = i; S.blad = 0; save(); tick(); home(); app.querySelector('.grid').classList.add('nieuw'); zeg('Spelletjes voor ' + AGE[i].zeg); }, l.n + ' jaar'); b.setAttribute('aria-pressed', i === S.lvl); });
   DT = null; const B2 = S.blad === 1, L = B2 ? MEER[S.lvl].concat(STK, TERUG) : GAMES[S.lvl].concat(VERDER), g = el('div', 'grid' + (L.length > 12 ? ' meer veel' : L.length > 9 ? ' meer' : ''), '', h);
-  btn('info', 'i', h, () => { tick(); open(OVER); }, 'Over dit spel');
+  const kn = el('div', 'hkn', '', h); btn('info', 'i', kn, () => { tick(); open(OVER); }, 'Over dit spel'); geluidKnoppen(kn, 'info', () => zeg(groet()));
   L.forEach((G, i) => { const c = G === STK ? ['#24544a'] : G === VERDER || G === TERUG ? ['#fff6e0', 1] : KL[i], b = btn('tile' + (c[1] ? ' dark' : ''), `<i>${svg(G.icon, 100, 100)}</i>${G.name.replace('Geluidenmemory', 'Geluiden&shy;memory')}`, g, () => { tick(); if (G.blad !== undefined) { S.blad = G.blad; save(); home(); app.querySelector('.grid').classList.add('nieuw'); } else open(G); }); b.style.background = c[0]; b.style.animationDelay = i * .04 + 's'; G.color = c[0]; G.dark = c[1]; });
 }
 function open(G, dtd) {
   stop(); const my = tok, age = S.lvl, d = G.vrij ? 0 : dtd !== undefined ? dtd : S.dif[age]; document.body.style.background = G.color; app.innerHTML = '';
-  const bar = el('div', 'bar' + (G.dark ? ' donker' : ''), '', app); bar.style.background = G.color;
+  const bar = el('div', 'bar' + (G.dark ? ' donker' : '') + (G.vrij ? ' vrij' : ''), '', app); bar.style.background = G.color;
   btn('rb', IC.home, bar, home, 'Naar het begin');
   el('h1', G.name.length > 12 ? 'lang' : '', G.name, bar);
   el('div', 'cnt', `<i>${IC.star}</i><span>${S.ster[age]}</span>`, bar);
-  btn('rb', IC.say, bar, () => { api.geluid(); zeg(api.say); }, 'Vertel wat ik moet doen');
-  const mb = btn('rb', '', bar, () => { SND0 = null; S.snd = !S.snd; save(); if (!S.snd) { stil(); stilLang(); } mute(); }, 'Geluid aan of uit');
-  const mute = () => { mb.innerHTML = svg(line('M34 74 V24 L78 16 V64', 8, '#fff') + E(24, 76, 13, 10, '#fff') + E(68, 66, 13, 10, '#fff') + (S.snd ? '' : line('M10 10 L92 92', 10, '#e6483d')), 100, 100); }; mute();
+  btn('rb herh', IC.praat, bar, () => { api.geluid(); zeg(api.say); }, 'Vertel wat ik moet doen');
+  const mute = geluidKnoppen(bar, 'rb', () => zeg(api.say));
   if (UITLEG[G.name]) btn('rb vr', '?', bar, () => hulp(G, () => api.geluid()), 'Uitleg');
   if (DT) el('div', 'dif dtb', `<span>Oefening ${DT.i + 1} van ${DT.l.length}</span>`, bar);
   else if (!G.vrij) { const dr = el('div', 'dif', '', bar); DIF.forEach((t, i) => { const b = btn(i === d ? 'on' : '', t, dr, () => { S.dif[age] = i; save(); tick(); if (cur && cur.graad) cur.graad(); open(G); }); b.setAttribute('aria-pressed', i === d); }); }
   const stage = el('div', 'stage', '', app);
   const api = {
     G, say: G.say, d, age, lvl: G.L ? G.L[d] : d, stage, ok: () => my === tok, geluid: () => { if (!S.snd) { SND0 = false; S.snd = true; mute(); } },
+    knop: () => mute(), luister: () => { MZstil = tok; api.geluid(); muziekTik(); }, // spellen waarin je goed moet luisteren: geen muziek
     later: (f, ms) => { let rest = ms, t0 = Date.now(); const stap = () => { if (my !== tok) return; const n = Date.now(); if (!PAUZE) rest -= n - t0; t0 = n; if (rest <= 3 && !PAUZE) f(); else setTimeout(stap, PAUZE ? 120 : Math.min(rest, 250)); }; setTimeout(stap, Math.min(ms, 250)); },
     win: n => {
       if (my !== tok || stage.querySelector('.win')) return; rust(800); if (n) tada(); else { note(392, 0, .2); note(330, .18, .3); }
       const a = Math.floor(S.ster[age] / PER); S.ster[age] += n; save(); const z = Math.floor(S.ster[age] / PER);
       bar.querySelector('.cnt span').textContent = S.ster[age];
-      const txt = n ? pick(['Goed gedaan!', 'Knap hoor!', 'Super gespeeld!', 'Wat goed!']) : pick(['Bijna! Probeer het nog eens', 'Jammer! Nog een keer?']), NS = stikkers(age)[a], nw = z > a && !!NS;
+      const txt = n ? metJouw(pick(['Goed gedaan!', 'Knap hoor!', 'Super gespeeld!', 'Wat goed!'])) : S.naam ? pick([`Bijna, ${S.naam}! Probeer het nog eens`, `Jammer, ${S.naam}! Nog een keer?`]) : pick(['Bijna! Probeer het nog eens', 'Jammer! Nog een keer?']), NS = stikkers(age)[a], nw = z > a && !!NS;
       const w = el('div', 'win', '', stage);
       if (api.slot || nw) w.className += ' vol'; if (n) for (let i = 0; i < 14; i++) { const l = el('div', 'lf', pSvg('blad'), w); l.style.left = rnd(100) + '%'; l.style.animationDelay = (-Math.random() * 3.4) + 's'; }
-      el('div', 'dn', wSvg(S.me.k, Object.assign({}, S.me, n ? { zing: 1 } : {})), w); el('h2', '', txt, w); if (api.slot) el('p', 'slot', api.slot, w);
+      el('div', 'dn', wSvg(S.me.k, Object.assign({}, S.me, n ? { zing: 1 } : {})), w); el('h2', '', txt, w); if (api.slot) el('p', 'slot', persoonlijk(api.slot), w);
       if (n) el('div', 'st', [0, 1, 2].map(i => `<i class="${i < n ? '' : 'nt'}" style="animation-delay:${.2 + i * .2}s">${IC.star}</i>`).join(''), w);
-      if (nw) el('div', 'new', `Nieuwe sticker: ${NS}<i>${stSvg(NS)}</i>`, w);
+      if (nw) el('div', 'new', `Nieuwe sticker${S.naam ? ' voor ' + S.naam : ''}: ${NS}<i>${stSvg(NS)}</i>`, w);
       if (DT) dtKlaar(n);
       const b = el('div', 'bt', '', w); if (DT) btn('big', DT.i < DT.l.length ? 'Volgende oefening' : 'Bekijk je resultaat', b, dtVolg); else { if (G.lijst) { if (G.na && G.na.t) btn('big b3', G.na.t, b, G.na.f); } else if (n > 1 && d < 2) btn('big b3', 'Moeilijker!', b, () => { S.dif[age] = d + 1; save(); open(G); }); btn('big', G.lijst || 'Nog een keer', b, () => open(G)); btn('big b2', 'Ander spel', b, home); }
       zeg(txt + (nw ? ' Je hebt een nieuwe sticker!' : ''));
     }
   };
   cur = G.go(api) || {};
-  zeg(api.say);
+  zeg(G === WIE ? api.say : metNaam(api.say));
 }
 window.terug = () => { if (cur && cur.terug && cur.terug()) return true; if (cur) { home(); return true; } return false; };
 window.addEventListener('resize', () => { if (cur && cur.size) cur.size(); });
@@ -362,6 +372,7 @@ function bubbels(api) {
 }
 
 function zingna(api) {
+  api.luister();
   const goal = [4, 6, 8, 10, 12][api.lvl], who = api.lvl > 2 ? [0, 1, 2, 3, 4] : [0, 1, 3, 4], N = who.length, F = [262, 330, 392, 523, 659], gap = [750, 620, 500, 420, 360][api.lvl], c = el('div', 'center', '', api.stage), pr = el('div', 'prog', '', c), h2 = el('h2', '', '', c), ch = el('div', 'choir wait', '', c), seq = [rnd(N)]; let i = 0, turn = false, miss = 0;
   const sing = k => { const b = ch.children[k]; b.classList.add('zing'); note(F[k], 0, Math.min(.42, gap / 1000), 'triangle', .3); api.later(() => b.classList.remove('zing'), Math.min(360, gap * .7)); };
   const show = () => { turn = false; i = 0; ch.classList.add('wait'); h2.textContent = 'Luister goed...'; pr.innerHTML = Array.from({ length: goal }, (_, k) => `<i class="${k < seq.length - 1 ? 'on' : ''}"></i>`).join(''); seq.forEach((k, n) => api.later(() => sing(k), 900 + n * gap)); api.later(() => { turn = true; ch.classList.remove('wait'); h2.textContent = 'Nu jij!'; }, 900 + seq.length * gap); };
@@ -385,7 +396,7 @@ function bewaren(api, maak) {
   return () => {
     if (bezig && Date.now() - bezig < 2000) return; const s = maak(); if (!s) { bad(); return meld(api, 'Maak eerst een tekening.'); }
     if (s === laatst) { tick(); return meld(api, 'Deze tekening is al bewaard.'); }
-    bezig = Date.now(); const t = '<?xml version="1.0" encoding="UTF-8"?>\n' + s, n = x => ('0' + x).slice(-2), d = new Date(), naam = `tekening-${d.getFullYear()}-${n(d.getMonth() + 1)}-${n(d.getDate())}-${n(d.getHours())}${n(d.getMinutes())}${n(d.getSeconds())}.svg`;
+    bezig = Date.now(); const t = '<?xml version="1.0" encoding="UTF-8"?>\n' + s, n = x => ('0' + x).slice(-2), d = new Date(), naam = `${S.naam ? S.naam.normalize('NFD').replace(/[^A-Za-z]+/g, '').toLowerCase() || 'tekening' : 'tekening'}-${d.getFullYear()}-${n(d.getMonth() + 1)}-${n(d.getDate())}-${n(d.getHours())}${n(d.getMinutes())}${n(d.getSeconds())}.svg`;
     const klaar = (ok, tekst) => { bezig = 0; if (!api.ok()) return; if (ok) { laatst = s; good(); } else bad(); meld(api, tekst); }, mis = () => klaar(false, 'Het bewaren is niet gelukt.');
     window.bewaard = r => r === 'map' ? klaar(true, 'Bewaard! Je tekening staat bij Downloads, in de map Wiebelwoud.') : r === 'ok' ? klaar(true, 'Je tekening is bewaard!') : r === 'nee' ? klaar(false, 'Je tekening is niet bewaard.') : mis();
     if (window.Android) { try { Android.bewaar(naam, t); } catch (e) { mis(); } return; }
@@ -451,7 +462,7 @@ function bord(api, c, r, o) {
   b.size = () => { const n = o.naast && o.naast(), W = api.stage.clientWidth * (n ? .56 : 1), H = api.stage.clientHeight, z = !n && terzij(api), t = n || z ? 0 : o.top || 0, u = n || z ? 0 : o.bot || 0, s = Math.floor(Math.min((W - 20 - (z ? 320 : 0)) / c, (H - t - u - 20) / r, o.max || 120)); kant(api, W, s * c); b.s = s; e.style.width = s * c + 'px'; e.style.height = s * r + 'px'; e.style.left = (W - s * c) / 2 + 'px'; e.style.top = t + (H - t - u - s * r) / 2 + 'px'; e.style.gridTemplateColumns = `repeat(${c},${s}px)`; e.style.gridTemplateRows = `repeat(${r},${s}px)`; e.style.fontSize = s * .55 + 'px'; };
   b.size(); return b;
 }
-const pil = (api, t) => { const h = el('div', 'hint', `<span>${t}</span>`, api.stage).firstChild; return v => { h.innerHTML = v; }; };
+const pil = (api, t) => { const h = el('div', 'hint', `<span>${persoonlijk(t)}</span>`, api.stage).firstChild; return v => { h.innerHTML = persoonlijk(v); }; };
 const onder = api => el('div', 'onder', '', api.stage);
 const ALLW = () => [].concat(WORDS[0], WORDS[1], WORDS[2]);
 

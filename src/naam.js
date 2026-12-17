@@ -1,0 +1,32 @@
+// ---------- Hoe heet je? ----------
+// De naam staat alleen in het geheugen van dit apparaat. Meer kinderen kunnen hun naam bewaren en wisselen.
+const NMAX = 14, NVOL = 6, GOEDN = /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ' -]*$/;
+(() => { const ok = n => typeof n === 'string' && n.length <= NMAX && GOEDN.test(n); S.namen = [...new Set((Array.isArray(S.namen) ? S.namen : []).filter(ok))].slice(0, NVOL); S.naam = ok(S.naam) ? S.naam : ''; if (S.naam && !S.namen.includes(S.naam)) S.namen = [S.naam].concat(S.namen).slice(0, NVOL); })();
+let begroet = ''; // wie al 'Hoi' heeft gehoord
+// Eerste keer 'Hoi Noor!', daarna af en toe alleen de naam
+function metNaam(t) { const n = S.naam; if (!n || !t) return t; if (begroet !== n) { begroet = n; return `Hoi ${n}! ${t}`; } return Math.random() < .34 ? `${n}! ${t}` : t; }
+// 'Jij bent aan de beurt' wordt 'Noor is aan de beurt'
+function persoonlijk(t) { const n = S.naam; return !n || typeof t !== 'string' ? t : t.replace(/\bJij bent\b/, n + ' is').replace(/\. Jij bent aan de beurt/, '. ' + n + ' is aan de beurt').replace(/\bJij wint\b/, n + ' wint').replace(/\bJij hebt gewonnen\b/, n + ' heeft gewonnen').replace(/^Jij(:| \(rood\)| \d)/, n + '$1').replace(/<br>Jij /, '<br>' + n + ' ').replace('Jij mag nog een keer', n + ' mag nog een keer').replace('Jij kunt niet', n + ' kan niet').replace(/^Jij deed (\d+) zetten/, n + ' deed $1 zetten'); }
+const metJouw = t => S.naam ? t.replace(/!$/, '') + `, ${S.naam}!` : t;
+const groet = () => S.naam ? `Hoi ${S.naam}!` : 'Hoe heet jij?';
+function wie(api) {
+  const c = el('div', 'center wie', '', api.stage); let n = '';
+  const zegt = t => { api.say = t; zeg(t); };
+  const kiezen = () => {
+    c.innerHTML = ''; el('h2', '', 'Wie speelt er nu?', c); const l = el('div', 'wnamen', '', c);
+    S.namen.forEach(q => { const r = el('div', 'wrij', '', l); btn('big' + (q === S.naam ? ' b3' : ''), q, r, () => { S.naam = q; begroet = q; save(); good(); zeg(`Hoi ${q}!`); rust(); home(); }); btn('wweg', svg(line('M24 24 L76 76 M76 24 L24 76', 13, '#173b42'), 100, 100), r, () => { rust(); tick(); weg(q); }, q + ' weghalen'); });
+    const o = el('div', 'acties', '', c); if (S.namen.length < NVOL) btn('big b2', 'Nieuwe naam', o, () => { rust(); tick(); n = ''; schrijf(); }); if (S.naam) btn('big b2', 'Zonder naam', o, () => { S.naam = ''; save(); tick(); rust(); home(); }); zegt('Wie speelt er nu? Tik op je naam.');
+  };
+  const weg = q => { c.innerHTML = ''; el('h2', '', `${q} weghalen?`, c); el('p', 'tip', 'Alleen de naam gaat weg. Sterren en stickers blijven.', c); const o = el('div', 'acties', '', c); btn('big b2', 'Nee', o, () => { rust(); tick(); kiezen(); }); btn('big weg2', 'Ja', o, () => { rust(); tick(); S.namen = S.namen.filter(v => v !== q); if (S.naam === q) S.naam = ''; save(); S.namen.length ? kiezen() : schrijf(); }); };
+  let key = null; const schrijf = () => {
+    c.innerHTML = ''; el('h2', '', 'Hoe heet jij?', c); const v = el('div', 'wvak', '', c), kb = el('div', 'toets wkb', '', c); let hoog = true, meer = false;
+    // Een hoofdletter aan het begin en na een spatie of streepje
+    const toon = () => { const groot = !n || /[ '-]$/.test(n); v.innerHTML = (n ? n.replace(/ /g, '&nbsp;') : '') + '<i></i>'; if (groot !== hoog || !kb.firstChild) { hoog = groot; toetsen(); } klaar.disabled = !GOEDN.test(n.trim()); };
+    const bij = l => { if (n.length >= NMAX) return bad(); if (!n && /[ '-]/.test(l)) return; if (/[ '-]$/.test(n) && /[ '-]/.test(l)) return; n += l; tick(); if (/[^ '-]/.test(l)) zeg(l.toLowerCase()); toon(); }, terug = () => { n = n.slice(0, -1); tick(); toon(); };
+    const toetsen = () => { kb.innerHTML = ''; const L = meer ? [...'éèëêáàäâíìïîóòöôúùüûçñåøæœß'] : [...'abcdefghijklmnopqrstuvwxyz']; L.forEach(l => { const t = hoog && l !== 'ß' ? l.toUpperCase() : l; btn('', t, kb, () => bij(t)).dataset.l = l; }); if (!meer) { btn('', '-', kb, () => bij('-'), 'streepje'); btn('breed', 'spatie', kb, () => bij(' ')); } btn('breed', meer ? 'a b c' : 'é ë ï', kb, () => { meer = !meer; tick(); toetsen(); }, meer ? 'gewone letters' : 'letters met een teken'); btn('breed wis', '⌫', kb, terug, 'letter weghalen'); };
+    const o = el('div', 'acties', '', c); if (S.namen.length) btn('big b2', 'Terug', o, () => { rust(); tick(); kiezen(); }); const klaar = btn('big', 'Klaar', o, () => { const q = n.trim().replace(/[-']+$/, '').trim(); if (!GOEDN.test(q)) return bad(); S.naam = q; if (!S.namen.includes(q)) S.namen.push(q); begroet = q; save(); tada(); rust(); home(); zeg(`Hoi ${q}! Wat fijn dat je er bent.`); });
+    if (key) window.removeEventListener('keydown', key); key = e => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Backspace') { terug(); e.preventDefault(); } else if (e.key === 'Enter') { if (!klaar.disabled) klaar.click(); e.preventDefault(); } else if (e.key.length === 1 && /[A-Za-zÀ-ÖØ-öø-ÿ' -]/.test(e.key)) { bij(hoog ? e.key.toUpperCase() : e.key.toLowerCase()); e.preventDefault(); } }; window.addEventListener('keydown', key); toon(); zegt('Hoe heet jij? Typ je naam en tik op klaar.');
+  };
+  S.namen.length ? kiezen() : schrijf(); return { end: () => key && window.removeEventListener('keydown', key) };
+}
+const WIE = { name: 'Wie ben jij?', go: wie, say: '', vrij: 1, color: '#f2b134', dark: 1 };
