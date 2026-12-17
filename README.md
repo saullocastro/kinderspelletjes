@@ -60,7 +60,8 @@ Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for childre
 | Who | Role |
 |---|---|
 | **Claude** (Anthropic) | Author: game design, code, drawings, sounds, texts and documentation |
-| **Saullo G. P. Castro** | Contributor: conceptualisation and querying |
+| **Lis Isler Castro** | Author: requirements and testing |
+| **Saullo G. P. Castro** | Contributor: conceptualisation, definition of requirements, game and music curation |
 
 See also [AUTHORS.md](AUTHORS.md) and [CITATION.cff](CITATION.cff).
 
@@ -94,8 +95,9 @@ Download the file that ends in `.html` from the [latest release](https://github.
 2. Tap a game. Choose the difficulty at the top of the screen.
 3. Finishing a game earns up to three stars. Every four stars give a new sticker. Tap *Meer spellen* and then *Stickers* to see them and to open the sticker book.
 4. Tap the Wiebel on the start screen to dress it up.
+5. Tap *Wie ben jij?* on the start screen to type your name. The games then use it in their texts and when they speak. Up to six children can each keep their own name and switch between them.
 
-The loudspeaker button repeats the instruction. The music-note button turns all sound on or off.
+The speech-bubble button repeats the instruction. The loudspeaker turns the game sounds and the spoken texts on or off. The music note turns the music on or off: more than a hundred classical pieces, from Bach, Mozart and Beethoven to Chopin, Albéniz and Joplin, in a random order. The app plays the notes itself with a piano sound that it computes, so the music needs no recordings and very little space. The list of pieces is in [MUZIEK.md](manual/MUZIEK.md). Games where listening matters pause the music.
 
 Every age has a second page with more games: tap *Meer spellen*.
 
@@ -115,11 +117,12 @@ Most photo apps cannot show SVG files. A browser can open them, and so can drawi
 ## Manuals
 
 - [All 74 games and their levels](manual/SPELLEN.md), in Dutch
+- [All music and where the notes come from](manual/MUZIEK.md), in Dutch
 - [Childsplay compared with Wiebelwoud](manual/CHILDSPLAY.md): what each part of the Python program does, and where its functions are
 
 ## Privacy
 
-The app sends nothing anywhere, and the Android app opts out of Google backup. When you move to a new tablet, Android may offer to copy apps and their data. Age choice, difficulty, stars, outfit, sticker book, photos and the questions your family writes are stored only on the device. The Android app asks for no permissions: you pick each photo yourself. Removing the app or clearing the browser data erases them. Drawings you saved as a file stay where you saved them until you delete them.
+The app sends nothing anywhere, and the Android app opts out of Google backup. When you move to a new tablet, Android may offer to copy apps and their data. Names, age choice, difficulty, stars, outfit, sticker book, photos and the questions your family writes are stored only on the device. The Android app asks for no permissions: you pick each photo yourself. Removing the app or clearing the browser data erases them. Drawings you saved as a file stay where you saved them until you delete them.
 
 ## Development
 
@@ -134,6 +137,8 @@ The app sends nothing anywhere, and the Android app opts out of Google backup. W
 | `src/avontuur-regels.js`, `src/avonturen.js`, `src/avontuur.js` | Wiebelavontuur: the rules, the 20 levels, and the drawing and controls |
 | `src/gazelle.js`, `src/gazellen.js` | Gazellesprong and its puzzles, which are made by `tools/make_gazellen.cpp` |
 | `src/uitleg.js` | The explanation of every game |
+| `src/naam.js` | *Wie ben jij?*: the names of the children and how the games use them |
+| `src/muziek.js`, `src/muziek-noten.js` | The music player and its piano sound, and the notes of all pieces, made by `tools/make_muziek.py` from sheet music read by `tools/lees_lilypond.py` and `tools/lees_kern.py` |
 | `src/lijst2.js` | Which game belongs to which age on the second page |
 | `manual/` | Manuals. `SPELLEN.md` is made by `tools/make_manual.mjs`, and the pictures in `img/` by `tools/make_gallery.py` |
 | `src/vendor.js`, `src/vendor-blockly.js` | Open software by others, made by `tools/vendor` |
@@ -220,6 +225,7 @@ Android accepts an update only if it is signed with the same key as the installe
 - The project is released under the [3-clause BSD licence](LICENSE).
 - The font, the libraries in `src/vendor*.js` and the Dutch word list were made by others and keep their own open licences. See [THIRD_PARTY.md](THIRD_PARTY.md). The app shows the same licences behind the *i* button.
 - The characters, drawings, texts and sounds were made for this project.
+- The music is by composers whose work is in the public domain. Most notes come from the Mutopia Project (CC0). The Chopin pieces come from Chopin First Editions, copyright 2017-2021 The Fryderyk Chopin Institute (https://nifc.pl), licence CC BY 4.0. See [MUZIEK.md](manual/MUZIEK.md).
 - *Wiebelavontuur* is a run-and-jump game, a kind of game that many makers have made. Its characters, objects, levels, drawings and tunes were made for this project. It is not connected to any other game or its maker.
 - *Gazellesprong* belongs to the family of jumping and sliding puzzles. Its name, drawings, boards and all 216 puzzles were made for this project. It is not connected to any published board game or its maker.
 - The repository name is the Dutch word for "children's games". This project is not connected to the website kinderspelletjes.nl and contains none of its material.
