@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.DocumentsContract;
 import android.speech.tts.TextToSpeech;
 import android.view.View;
 import android.view.WindowManager;
@@ -73,7 +74,7 @@ public class MainActivity extends Activity {
 
     private void schrijf(Uri u, byte[] b) throws IOException {
         if (u == null) throw new IOException("geen plek");
-        try (OutputStream o = getContentResolver().openOutputStream(u)) {
+        try (OutputStream o = getContentResolver().openOutputStream(u, "wt")) {
             if (o == null) throw new IOException("geen plek");
             o.write(b);
         }
@@ -95,7 +96,10 @@ public class MainActivity extends Activity {
                     for (int n; (n = in.read(d)) > 0; ) o.write(d, 0, n);
                     schrijf(u, o.toByteArray());
                     meld("ok");
-                } catch (IOException | RuntimeException e) { meld("fout"); }
+                } catch (IOException | RuntimeException e) {
+                    try { DocumentsContract.deleteDocument(getContentResolver(), u); } catch (Exception f) { }
+                    meld("fout");
+                }
             }
         }).start();
     }

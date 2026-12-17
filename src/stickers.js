@@ -136,9 +136,9 @@ const heelBoek = b => (Array.isArray(b) ? b : []).filter(p => p && ACHTER.hasOwn
 const plakG = t => t.n === 'wiebel' ? at(wiebel(t.w.k, t.w), 8, 0, .42) : tekening(t.n), plakT = t => `translate(${t.x.toFixed(1)} ${t.y.toFixed(1)}) rotate(${t.r.toFixed(1)}) scale(${(t.s * t.f).toFixed(3)} ${t.s.toFixed(3)}) translate(-50 -50)`;
 const bladSvg = p => svg(ACHTER[p.bg]() + p.l.map(t => `<g transform="${plakT(t)}">${plakG(t)}</g>`).join(''), 600, 400).replace(/ class="k"/g, '');
 function boek(api) {
-  S.boek = heelBoek(S.boek); let melding = false;
+  S.boek = heelBoek(S.boek); let melding = false; const OUD = new Map();
   const bewaar = () => { if (!save() && !melding) { melding = true; meld(api, 'Let op: het boek kan niet worden bewaard, want de opslag is vol of uitgeschakeld.'); } }, ruim = () => { S.boek = S.boek.filter(p => p.l.length); };
-  const leeg = () => { rust(); api.stage.innerHTML = ''; api.stage.kijk = null; return el('div', 'stkp boekl', '', api.stage); };
+  const leeg = () => { rust(); api.stage.innerHTML = ''; api.stage.kijk = null; app.querySelectorAll('.geest').forEach(g => g.remove()); return el('div', 'stkp boekl', '', api.stage); };
   const zegt = t => { api.say = t; zeg(t); };
   const vraag = (t, ja) => { rust(); const v = el('div', 'hulp', '', api.stage), k = el('div', 'hulpk', `<h2>${t}</h2>`, v), a = el('div', 'acties', '', k); zeg(t); btn('big b2', 'Nee', a, () => { rust(); tick(); v.remove(); }); btn('big weg2', 'Ja', a, () => { rust(); v.remove(); ja(); }); };
   // Alle bladzijden
@@ -150,7 +150,7 @@ function boek(api) {
   const kies4 = klaar => { const s = leeg(); el('h2', '', 'Kies een achtergrond', s); const g = el('div', 'blz', '', s); zegt('Kies een achtergrond.'); Object.keys(ACHTER).forEach(k => { const d = el('div', '', '', g), b = btn('', '', d, () => { tick(); klaar(k); }, k === 'leeg' ? 'leeg blad' : k), m = new Image(); m.alt = ''; m.src = uri(svg(ACHTER[k](), 600, 400)); b.appendChild(m); }); };
   // Eén bladzijde plakken
   const plak = nr => {
-    leeg().remove(); const p = S.boek[nr], s = el('div', 'plak', '', api.stage), vel = el('div', 'sheet', '', s), tl = el('div', 'ptl', '', s), bak = el('div', 'sbak', '', s), oud = []; let kies = null, vast = new Map();
+    leeg().remove(); const p = S.boek[nr], s = el('div', 'plak', '', api.stage), vel = el('div', 'sheet', '', s), tl = el('div', 'ptl', '', s), bak = el('div', 'sbak', '', s), oud = OUD.get(p) || []; OUD.set(p, oud); let kies = null, vast = new Map();
     vel.innerHTML = '<svg viewBox="0 0 600 400"><g class="ag"></g><g class="pl"></g><circle class="kz2" fill="none" stroke="#fff" stroke-width="5"/><circle class="kz2" fill="none" stroke="#173b42" stroke-width="3" stroke-dasharray="9 8"/></svg>';
     const vg = vel.firstChild, ag = vg.querySelector('.ag'), pl = vg.querySelector('.pl'), kr = [...vg.querySelectorAll('.kz2')], G = new Map();
     const punt = e => { const m = vg.getScreenCTM().inverse(); return [e.clientX * m.a + m.e, e.clientY * m.d + m.f]; };
@@ -162,7 +162,7 @@ function boek(api) {
     // Slepen met één vinger, met twee vingers groter maken en draaien
     const raak2 = a => { for (let i = p.l.length - 1; i >= 0; i--) { const t = p.l[i]; if (Math.hypot(a[0] - t.x, a[1] - t.y) < Math.max(22, 46 * t.s)) return t; } return null; };
     vg.addEventListener('pointerdown', e => {
-      const a = punt(e); let t = raak2(a); const bezig = [...vast.values()]; if (bezig.length && (!t || bezig.some(q => q.t === t))) t = bezig[0].t; if (bezig.filter(q => q.t === t).length > 1) return;
+      const a = punt(e); let t = raak2(a); const bezig = [...vast.values()]; if (!t && bezig.length) t = bezig[0].t; if (bezig.filter(q => q.t === t).length > 1) return;
       if (!t) { kies = null; return ring(); } e.preventDefault(); try { vg.setPointerCapture(e.pointerId); } catch (x) { } vast.set(e.pointerId, { t, a, om: JSON.stringify(p), weg: 0 }); if (kies !== t) { kies = t; tick(); if (t.n !== 'wiebel') zeg(t.n); } ring();
     });
     vg.addEventListener('pointermove', e => {
@@ -180,7 +180,7 @@ function boek(api) {
     k('Naar voren', R(10, 10, 50, 50, '#c9d8dc', 8) + R(36, 36, 54, 54, '#f2b134', 8), iets(t => { p.l.splice(p.l.indexOf(t), 1); p.l.push(t); }));
     k('Sticker weghalen', line('M16 28 H84 M40 28 V14 H60 V28 M26 28 L32 88 H68 L74 28 M44 44 V72 M56 44 V72', 8, '#c2386b'), iets(t => { p.l.splice(p.l.indexOf(t), 1); kies = null; }));
     k('Stap terug', line('M34 22 L14 44 L36 64 M16 44 H62 Q88 46 86 70 Q84 86 64 86', 10), () => { const o = oud.pop(); if (!o) return bad(); const q = JSON.parse(o), i = kies ? p.l.indexOf(kies) : -1; p.bg = q.bg; p.l = q.l; kies = i >= 0 ? p.l[i] || null : null; teken(); tick(); bewaar(); }, 'vrij');
-    k('Andere achtergrond', R(8, 18, 84, 64, '#bfe8ee', 8) + P('M8 74 L34 42 L52 62 L66 48 L92 74 V76 Q90 82 84 82 H16 Q8 82 8 74Z', '#6cab3f') + C(70, 34, 7, '#ffd24a') + `<rect x="8" y="18" width="84" height="64" rx="8" fill="none" stroke="${K}" stroke-width="7"/>`, () => { tick(); kies4(bg => { p.bg = bg; bewaar(); plak(nr); }); }, 'vrij');
+    k('Andere achtergrond', R(8, 18, 84, 64, '#bfe8ee', 8) + P('M8 74 L34 42 L52 62 L66 48 L92 74 V76 Q90 82 84 82 H16 Q8 82 8 74Z', '#6cab3f') + C(70, 34, 7, '#ffd24a') + `<rect x="8" y="18" width="84" height="64" rx="8" fill="none" stroke="${K}" stroke-width="7"/>`, () => { tick(); kies4(bg => { foto(); p.bg = bg; bewaar(); plak(nr); }); }, 'vrij');
     k('Bladzijde bewaren als plaatje', PIJL().replace(/^<svg[^>]*>|<\/svg>$/g, ''), bewaren(api, () => p.l.length ? bladSvg(p) : ''), 'vrij');
     k('Alle bladzijden', R(10, 10, 36, 36, K, 6) + R(54, 10, 36, 36, K, 6) + R(10, 54, 36, 36, K, 6) + R(54, 54, 36, 36, K, 6), () => { tick(); overzicht(); }, 'vrij');
     // De bak met stickers: tikken of naar het blad slepen

@@ -67,15 +67,17 @@ const rust = ms => { RUST = Date.now() + (ms || 320); };
 // Een tip kost sterren, dus een dubbele tik telt één keer
 const eens = f => { let t = 0; return () => { if (Date.now() - t < 700) return; t = Date.now(); f(); }; };
 // Bij een tik met twee vingers tegelijk, of met een vinger die een beetje schuift, stuurt de browser geen klik. Dan doen wij het.
-const VING = new Map(); let WACHT = [];
+const VING = new Map(); let WACHT = [], SCROL = 0;
 const knopVan = e => e.target && e.target.closest && e.target.closest('#app button');
-document.addEventListener('touchstart', e => { const b = e.isTrusted && knopVan(e); if (b) { b.zelf = 0; if (Date.now() >= RUST) [...e.changedTouches].forEach(t => VING.set(t.identifier, { b, x: t.clientX, y: t.clientY })); } }, { capture: true, passive: true });
-['touchcancel', 'scroll'].forEach(n => document.addEventListener(n, () => VING.clear(), { capture: true, passive: true }));
+document.addEventListener('touchstart', e => { const b = e.isTrusted && knopVan(e); if (b) { b.zelf = 0; if (Date.now() >= RUST && Date.now() - SCROL > 150) [...e.changedTouches].forEach(t => VING.set(t.identifier, { b, x: t.clientX, y: t.clientY })); } }, { capture: true, passive: true });
+// Wie een lijst laat glijden en met een vinger stopt, wil niets kiezen
+document.addEventListener('touchcancel', () => VING.clear(), { capture: true, passive: true });
+document.addEventListener('scroll', () => { VING.clear(); SCROL = Date.now(); }, { capture: true, passive: true });
 document.addEventListener('touchend', e => [...e.changedTouches].forEach(t => {
   const v = VING.get(t.identifier); VING.delete(t.identifier); if (!v || Math.hypot(t.clientX - v.x, t.clientY - v.y) > 48 || !v.b.contains(document.elementFromPoint(t.clientX, t.clientY))) return;
-  WACHT.push(v); setTimeout(() => { WACHT = WACHT.filter(q => q !== v); if (v.klik || !v.b.isConnected || Date.now() < RUST) return; v.b.zelf = 1; v.b.click(); }, 80);
+  WACHT.push(v); setTimeout(() => { WACHT = WACHT.filter(q => q !== v); if (v.klik || !v.b.isConnected || Date.now() < RUST) return; v.b.zelf = Date.now(); v.b.click(); }, 80);
 }), { capture: true, passive: true });
-document.addEventListener('click', e => { const b = e.isTrusted && knopVan(e); if (!b) return; WACHT.forEach(v => { if (v.b === b) v.klik = 1; }); if (b.zelf) { b.zelf = 0; e.stopPropagation(); e.preventDefault(); } }, true);
+document.addEventListener('click', e => { const b = e.isTrusted && knopVan(e); if (!b) return; WACHT.forEach(v => { if (v.b === b) v.klik = 1; }); if (b.zelf && Date.now() - b.zelf < 500) { b.zelf = 0; e.stopPropagation(); e.preventDefault(); } }, true);
 function stop() { tok++; stil(); stilLang(); PAUZE = false; rust(); if (SND0 !== null) { S.snd = SND0; SND0 = null; } if (cur && cur.end) cur.end(); cur = null; }
 const STICK = Object.keys(PIC), PER = 4;
 const tx = (t, x, y, s, f) => `<text x="${x}" y="${y}" font-family="Grandstander" font-weight="700" font-size="${s}" fill="${f || '#fff'}" text-anchor="middle">${t}</text>`;
@@ -384,9 +386,9 @@ function bewaren(api, maak) {
     if (bezig && Date.now() - bezig < 2000) return; const s = maak(); if (!s) { bad(); return meld(api, 'Maak eerst een tekening.'); }
     if (s === laatst) { tick(); return meld(api, 'Deze tekening is al bewaard.'); }
     bezig = Date.now(); const t = '<?xml version="1.0" encoding="UTF-8"?>\n' + s, n = x => ('0' + x).slice(-2), d = new Date(), naam = `tekening-${d.getFullYear()}-${n(d.getMonth() + 1)}-${n(d.getDate())}-${n(d.getHours())}${n(d.getMinutes())}${n(d.getSeconds())}.svg`;
-    const klaar = (ok, tekst) => { if (!api.ok()) return; if (ok) { laatst = s; good(); } else bad(); meld(api, tekst); }, mis = () => klaar(false, 'Het bewaren is niet gelukt.');
+    const klaar = (ok, tekst) => { bezig = 0; if (!api.ok()) return; if (ok) { laatst = s; good(); } else bad(); meld(api, tekst); }, mis = () => klaar(false, 'Het bewaren is niet gelukt.');
     window.bewaard = r => r === 'map' ? klaar(true, 'Bewaard! Je tekening staat bij Downloads, in de map Wiebelwoud.') : r === 'ok' ? klaar(true, 'Je tekening is bewaard!') : r === 'nee' ? klaar(false, 'Je tekening is niet bewaard.') : mis();
-    if (window.Android && Android.bewaar) return Android.bewaar(naam, t);
+    if (window.Android) { try { Android.bewaar(naam, t); } catch (e) { mis(); } return; }
     const los = () => { try { const u = URL.createObjectURL(new Blob([t], { type: 'image/svg+xml' })), a = el('a', '', '', document.body); a.href = u; a.download = naam; a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); good(); meld(api, 'Je tekening staat bij je downloads.'); } catch (e) { mis(); } };
     // Op een iPad of telefoon kiest het kind (of een ouder) zelf waar de tekening heen gaat
     try { const f = new File([t], naam, { type: 'image/svg+xml' }); if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) return void navigator.share({ files: [f] }).then(() => bewaard('ok'), e => e && e.name === 'AbortError' ? bewaard('nee') : los()); } catch (e) { }
@@ -411,11 +413,11 @@ function kleur(api, sym) {
       un = () => { const u = undo.pop(); if (u) u[0].setAttribute('fill', u[1]); };
       maak = () => { const k = sh.querySelector('svg').cloneNode(true); k.querySelectorAll('*').forEach(e => ['class', 'data-f', 'pointer-events'].forEach(a => e.removeAttribute(a))); return new XMLSerializer().serializeToString(k); };
     } else {
-      const c = el('canvas', '', null, sh), x = c.getContext('2d'); let l = null; c.style.top = c.style.left = '10px'; c.style.borderRadius = '8px';
+      const c = el('canvas', '', null, sh), x = c.getContext('2d'); const L2 = new Map(); c.style.top = c.style.left = '10px'; c.style.borderRadius = '8px';
       const lines = []; let W0 = 0, H0, kk = 1, kx = 0, ky = 0; const op = e => { const q = pos(e, c); return [(q[0] - kx) / kk, (q[1] - ky) / kk]; }, seg1 = q => { x.strokeStyle = q.c; x.lineWidth = q.w; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(q.p[0][0], q.p[0][1]); q.p.forEach(a => x.lineTo(a[0], a[1])); x.lineTo(q.p[q.p.length - 1][0] + .1, q.p[q.p.length - 1][1]); x.stroke(); }, seg = q => { if (!sym) return seg1(q); const cx = W0 / 2, cy = H0 / 2; for (let i = 0; i < sym; i++) for (let f = 1; f > -2; f -= 2) { x.save(); x.translate(cx, cy); x.rotate(i * 2 * Math.PI / sym); x.scale(f, 1); x.translate(-cx, -cy); seg1(q); x.restore(); } };
       resize = () => { const d = Math.min(window.devicePixelRatio || 1, 2), w = sh.clientWidth - 20, h = sh.clientHeight - 20; c.width = w * d; c.height = h * d; c.style.width = w + 'px'; c.style.height = h + 'px'; if (!lines.length) { W0 = w; H0 = h; } kk = Math.min(w / W0, h / H0); kx = (w - W0 * kk) / 2; ky = (h - H0 * kk) / 2; x.setTransform(d, 0, 0, d, 0, 0); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); if (sym) { x.strokeStyle = '#e8ddc2'; x.lineWidth = 2; for (let i = 0; i < sym * 2; i++) { const a = i * Math.PI / sym; x.beginPath(); x.moveTo(w / 2, h / 2); x.lineTo(w / 2 + 2000 * Math.sin(a), h / 2 - 2000 * Math.cos(a)); x.stroke(); } } x.translate(kx, ky); x.scale(kk, kk); lines.forEach(seg); }; resize();
-      c.addEventListener('pointerdown', e => { try { c.setPointerCapture(e.pointerId); } catch (q) { } l = { c: ink, w: wide, p: [op(e)] }; lines.push(l); seg(l); }); c.addEventListener('pointermove', e => { if (l) { l.p.push(op(e)); seg({ c: l.c, w: l.w, p: l.p.slice(-2) }); } });['pointerup', 'pointercancel'].forEach(t => c.addEventListener(t, () => l = null));
-      un = () => { lines.pop(); resize(); };
+      c.addEventListener('pointerdown', e => { try { c.setPointerCapture(e.pointerId); } catch (q) { } const l = { c: ink, w: wide, p: [op(e)] }; L2.set(e.pointerId, l); lines.push(l); seg(l); }); c.addEventListener('pointermove', e => { const l = L2.get(e.pointerId); if (l) { l.p.push(op(e)); seg({ c: l.c, w: l.w, p: l.p.slice(-2) }); } });['pointerup', 'pointercancel'].forEach(t => c.addEventListener(t, e => L2.delete(e.pointerId)));
+      un = () => { L2.clear(); lines.pop(); resize(); };
       maak = () => { if (!lines.length) return ''; const b = [-kx / kk, -ky / kk, (sh.clientWidth - 20) / kk, (sh.clientHeight - 20) / kk].map(getal), cx = getal(W0 / 2), cy = getal(H0 / 2); return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${b.join(' ')}" width="${b[2]}" height="${b[3]}"><rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" fill="#ffffff"/><g fill="none" stroke-linecap="round" stroke-linejoin="round">${lines.map((q, n) => `<path id="l${n}" d="${pad(q.p)}" stroke="${q.c}" stroke-width="${q.w}"/>` + range((sym || .5) * 2 - 1).map(j => { const i = (j + 1) >> 1, f = j % 2 ? 1 : -1; return `<use xlink:href="#l${n}" transform="translate(${cx} ${cy}) rotate(${getal(i * 360 / sym)}) scale(${f} 1) translate(${-cx} ${-cy})"/>`; }).join('')).join('')}</g></svg>`; };
       const wb = btn('tl', '', p, () => { wide = wide === 16 ? 34 : wide === 34 ? 6 : 16; dot(); }, 'Dikte van de stift'), dot = () => wb.innerHTML = svg(C(50, 50, wide * 1.3, K), 100, 100); dot();
     }

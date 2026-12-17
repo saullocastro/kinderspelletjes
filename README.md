@@ -98,9 +98,9 @@ In *Kleuren*, *Spiegeltekenen*, *Tekenwiebel* and the sticker book, tap the butt
 
 | Device | Where the drawing goes |
 |---|---|
-| Android 10 and later | *Downloads*, in the folder *Wiebelwoud* |
-| Android 5 to 9 | A place you choose |
-| iPad | The share menu, for example *Save to Files* |
+| Android app, Android 10 and later | *Downloads*, in the folder *Wiebelwoud* |
+| Android app, Android 5 to 9 | A place you choose |
+| iPad, or the web version on another tablet or phone | The share menu, for example *Save to Files* |
 | Computer | The downloads folder of the browser |
 
 Most photo apps cannot show SVG files. A browser can open them, and so can drawing programs such as Inkscape.

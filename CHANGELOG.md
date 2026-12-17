@@ -15,7 +15,7 @@
 - Taps with two fingers, or with a finger that slides a little, now count
 - Bigger boards on low screens: the text and buttons are beside the board
 - Eikelgolf: an acorn no longer gets stuck in the pond after rotating the tablet
-- Many smaller fixes after a second independent test
+- Many smaller fixes after a second and third independent test
 
 ## 3.0 (2026-12-17)
 
