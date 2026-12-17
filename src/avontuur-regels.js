@@ -41,7 +41,7 @@ function avRaak(W, x) { // de speler wordt geraakt
 }
 function avTerug(W) { // opnieuw vanaf de laatste lantaarn
   const p = W.p; W.poging++; if (p.weer || p.hart <= 0) { if (W.d && --W.levens <= 0) { W.verloren = 1; return; } const n = avSpeler(W, W.cp); W.p = n; } else { const n = avSpeler(W, W.d === 0 ? p.veilig : W.cp); n.hart = p.hart; n.groot = p.groot; n.pw = p.pw; W.p = n; }
-  W.wacht = 1; const x = W.p.x; W.e.forEach(e => { if (e.d || e.k === 'Z' || Math.min(Math.abs(e.x - x), Math.abs(e.x0 - x)) > 9) return; e.x = e.x0; e.y = e.k === 'o' ? e.y0 - 1 : 'wvx'.includes(e.k) ? e.y0 + .1 : e.y0; e.vy = e.s = 0; e.t = e.k === 'o' ? Math.floor(e.x0) * 17 % 90 : 0; if ('ksp'.includes(e.k)) e.vx = (e.x < x ? -1.5 : 1.5) * e.z; if (e.k === 'r') e.vx = (e.x < x ? -2.8 : 2.8) * e.z; });
+  W.wacht = 1; const x = W.p.x; W.e.forEach(e => { if (e.d || e.k === 'Z' || Math.min(Math.abs(e.x - x), Math.abs(e.x0 - x)) > 9) return; e.x = Math.abs(e.x0 - x) < 2 && !'mwov'.includes(e.k) ? x + (e.x0 < x ? -3 : 3) : e.x0; if (avMuur(W, e.x, e.y0 + .1) || !avMuur(W, e.x, e.y0 - .3) && 'ksprg'.includes(e.k)) e.x = e.x0; e.y = e.k === 'o' ? e.y0 - 1 : 'wvx'.includes(e.k) ? e.y0 + .1 : e.y0; e.vy = e.s = 0; e.t = e.k === 'o' ? Math.floor(e.x0) * 17 % 90 : 0; if ('ksp'.includes(e.k)) e.vx = (e.x < x ? -1.5 : 1.5) * e.z; if (e.k === 'r') e.vx = (e.x < x ? -2.8 : 2.8) * e.z; });
   W.sch = []; if (W.baas >= 0 && W.e[W.baas].s !== 9) { const b = W.e[W.baas]; b.x = b.x0; b.y = b.y0; b.vx = b.vy = 0; b.s = 0; b.t = 0; b.hp = Math.max(b.hp, 2); }
 }
 function avBots(W, x, y) { // met het hoofd tegen een vakje
@@ -62,7 +62,7 @@ function avLoop(W, e, rand) {
 function avStap(W, k) {
   W.n++; let p = W.p; if (W.klaar || W.verloren) return;
   if (p.dood) { p.vy -= 30 * AVDT; p.y += p.vy * AVDT; if (--p.dood === 0) avTerug(W); return; }
-  if (W.wacht && k) { W.wacht = 0; p.inv = Math.max(p.inv, 90); } const oy0 = p.y; p.op2 = p.op; if (Math.floor(W.bes / 25) > W.harten) { W.harten = Math.floor(W.bes / 25); if (p.hart < [5, 4, 3][W.d]) { p.hart++; W.ev.push(['hartje', p.x, p.y + 1]); } } // elke 25 bessen: een hart terug
+  if (W.wacht && k) { W.wacht = 0; p.inv = Math.max(p.inv, 90); } const oy0 = p.y; p.op2 = p.op; if (Math.floor(W.bes / 25) > W.harten && p.hart < [5, 4, 3][W.d]) { W.harten = Math.floor(W.bes / 25); if (p.hart < [5, 4, 3][W.d]) { p.hart++; W.ev.push(['hartje', p.x, p.y + 1]); } } // elke 25 bessen: een hart terug
   // platen die bewegen
   for (let i = 0; i < W.pl.length; i++) {
     const q = W.pl[i], ox = q.x, oy = q.y, t = W.n * AVDT; if (q.k === '>') q.x = q.x0 + 2.6 * Math.sin(t * 1.25 + q.f); else if (q.k === '|') q.y = q.y0 + 2.2 * Math.sin(t * 1.2 + q.f); else if (q.t) { q.t++; if (q.t > 34) { q.vy -= 26 * AVDT; q.y += q.vy * AVDT; } if (q.t > 200) { q.t = 0; q.vy = 0; q.y = q.y0; } }
@@ -72,7 +72,7 @@ function avStap(W, k) {
   const half = p.groot ? .38 : .34, ri = (k & 2 ? 1 : 0) - (k & 1 ? 1 : 0), spring = k & 4, nieuw = spring && !p.jh; p.jh = spring ? 1 : 0; if (ri) p.dir = ri;
   const wat = avNat(W, p.x, p.y + .45); if (wat !== !!p.wat) W.ev.push(['plons', p.x, p.y + .5]); p.wat = wat ? 1 : 0;
   p.ren = ri && ri * p.vx > 0 && !wat ? Math.min(60, p.ren + 1) : ri ? 0 : Math.max(0, p.ren - 4);
-  const glad = W.wereld === 3 && p.gr && !wat, mx = (wat ? 3.8 : p.ren > 26 ? 7.6 : 5.2), acc = glad ? 9 : p.gr ? 30 : 20; const v0 = Math.abs(p.vx); if (ri) { p.vx += ri * acc * (ri * p.vx < 0 && !glad ? 1.8 : 1) * AVDT; } else { const r = (glad ? 3 : p.gr ? 28 : 8) * AVDT; p.vx = Math.abs(p.vx) < r ? 0 : p.vx - Math.sign(p.vx) * r; } if (Math.abs(p.vx) > mx) p.vx = Math.sign(p.vx) * Math.max(mx, v0 - 20 * AVDT);
+  const glad = W.wereld === 3 && p.gr && !wat, mx = (wat ? 3.8 : p.ren > 26 ? 7.6 : 5.2), acc = glad ? 9 : p.gr ? 30 : 20; const v0 = Math.abs(p.vx); if (ri) { p.vx += ri * acc * (ri * p.vx < 0 && !glad ? 1.8 : 1) * AVDT; } else { const r = (glad ? 3 : p.gr ? 28 : 8) * AVDT; p.vx = Math.abs(p.vx) < r ? 0 : p.vx - Math.sign(p.vx) * r; } if (Math.abs(p.vx) > mx) p.vx = Math.sign(p.vx) * Math.max(mx, Math.min(Math.abs(p.vx), v0 - 20 * AVDT));
   p.jb = nieuw ? 7 : Math.max(0, p.jb - 1); p.coy = p.gr ? 6 : Math.max(0, p.coy - 1);
   const aan = avT(W, Math.floor(p.x), Math.floor(p.y + .45)) === KLIM, was = p.kl; p.kl = aan && (spring ? p.vy <= 5 || was : was) ? 1 : 0;
   if (p.kl) { p.vy = spring ? 4.8 : -1.8; p.dub = 0; if (!ri) p.vx *= .7; else p.vx = Math.max(-3, Math.min(3, p.vx)); if (nieuw && ri) { p.vy = 13; p.kl = 0; p.vrij = 0; } }
@@ -93,7 +93,7 @@ function avStap(W, k) {
     if (p.vy <= 0 && !p.gr) { p.op = -1; for (let i = 0; i < W.pl.length; i++) { const q = W.pl[i]; if (q.k === '_' && q.t > 60) continue; if (Math.abs(q.x - p.x) < q.w + .25 && p.y >= Math.min(q.oy, q.y) - .12 && ny <= q.y + .03) { ny = q.y; p.gr = 1; p.op = i; } } } else if (p.gr) p.op = -1;
     if (p.gr) { if (!los && p.vy < -9) W.ev.push(['land', p.x, ny]); p.vy = 0; p.dub = 0; p.kl = 0; }
   }
-  p.y = ny; if (p.gr && p.op < 0 && W.n % 8 === 0 && avMuur(W, p.x - 1, p.y - .5) && avMuur(W, p.x + 1, p.y - .5) && avT(W, Math.floor(p.x), Math.floor(p.y)) !== 94) { p.veilig[0] = p.x; p.veilig[1] = p.y; }
+  p.y = ny; if (p.gr && p.op < 0 && W.n % 8 === 0 && avMuur(W, p.x - 1, p.y - .5) && avMuur(W, p.x + 1, p.y - .5) && ![-1, 0, 1].some(d => avT(W, Math.floor(p.x) + d, Math.floor(p.y)) === 94)) { p.veilig[0] = p.x; p.veilig[1] = p.y; }
   if (p.inv) p.inv--; if (p.ster) p.ster--; if (p.gooi) p.gooi--; if (p.deur) p.deur--;
   if (p.y < -1.2) { if (W.d && --p.hart <= 0) p.weer = 1; p.dood = 40; p.vy = 0; W.ev.push(['val', p.x, 0]); return; }
   // Een lantaarn of lampion telt ook als je eroverheen springt
