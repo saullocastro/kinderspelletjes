@@ -59,6 +59,17 @@ if (process.argv[2] === 'solve') {
   }
 } else {
   AVONTUREN.forEach((lev, i) => { for (let d = 0; d < 3; d++) { const key = `${i}-${d}`, W = store[key] ? replay(lev, d, store[key]) : null; if (!W || !W.klaar || W.eiken.length !== 3 || W.eik !== 7 || W.poging) { bad++; console.log(`FAIL level ${i >> 2 | 0}-${i % 4} "${lev.naam}", difficulty ${d + 1}: the stored solution no longer works. Run: node tests/avontuur.mjs solve ${i}`); } } });
+  // Mistakes that were found before
+  const fout = t => { bad++; console.log('FAIL ' + t); }, stil = (W, n, k) => { for (let i = 0; i < n; i++) avStap(W, k || 0); return W; };
+  AVONTUREN.forEach((lev, i) => {
+    let W = avMaak(lev, 2); const n = c => W.mast.filter(m => m[2] === c).length; if (n('C') !== 1 || n('F') !== 1) fout(`${lev.naam}: needs one checkpoint and one lantern`);
+    for (let y = 0; y < AVH; y++) for (let x = W.zone[0][0] + 1; x < W.w - 1; x++) if (W.nat[y * W.w + x] && [-1, 1].some(d => W.t[y * W.w + x + d] === 46)) return fout(`${lev.naam}: water without a bank at ${x},${y}`);
+    stil(W, 900); if (W.p.hart !== 3 || W.poging) fout(`${lev.naam}: hurt while standing still at the start`);
+    W = avMaak(lev, 2); W.cp = [W.mast.find(m => m[2] === 'C')[0], W.mast.find(m => m[2] === 'C')[1]]; W.wacht = 0; W.p.dood = 1; W.p.weer = 1; stil(W, 900); if (W.p.hart !== 3 || W.poging !== 1) fout(`${lev.naam}: hurt while standing still after a restart`);
+    for (const m of avMaak(lev, 1).mast) { W = avMaak(lev, 1); W.e = []; W.baas = -1; W.p.x = m[0] - 1.5; W.p.y = Math.min(m[1] + 3.5, 11); W.p.vx = 7; W.p.vy = 4; stil(W, 24, 6); if (m[2] === 'F' ? !W.klaar : W.cp[0] !== m[0]) fout(`${lev.naam}: one can jump over the lantern at ${m[0]}`); }
+  });
+  { const W = avMaak({ wereld: 0, stuk: ['90*2 | S2,2 C5,2 F88,2'] }, 1); let top = 0; for (let i = 0; i < 400; i++) { avStap(W, 2); top = Math.max(top, W.p.vx); } if (top > 7.7 || top < 7) fout('running: top speed ' + top); const v = W.p.x; stil(W, 60); if (W.p.x - v > 1.5) fout('running: slides on too far'); }
+  { const W = avMaak(AVONTUREN[0], 0); for (let i = 0; i < 120; i++) { W.p.dood = 1; W.p.weer = 1; avStap(W, 0); } if (W.verloren) fout('easy: the game ended'); }
   if (!bad) console.log(`All ${AVONTUREN.length} levels can be finished with three golden acorns on every difficulty, without losing a life.`);
 }
 process.exit(bad ? 1 : 0);

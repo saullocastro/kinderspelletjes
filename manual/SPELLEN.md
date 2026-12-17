@@ -118,15 +118,15 @@ Leg met pijlen de weg naar huis en tik op Start. Tik op een pijl in de rij om he
 - **Leeftijd:** 4-5, 6-7, 8-9, 10-11, 12+ jaar
 - **Je oefent:** reageren en volhouden
 
-De wind heeft de lampionnen van het feest weggeblazen. Zoek ze in vijf werelden. Loop met de pijlen en spring met de grote knop. Houd de knop langer vast om hoger te springen. Spring op dieren om ze weg te jagen, maar niet op stekels. Stoot met je hoofd tegen knoppen en zoek holle bomen, klimop en drie gouden eikels. Honing maakt je groot, met dennenappels kun je gooien en met een veer spring je in de lucht nog een keer. Aan het eind van elke wereld wacht een groot dier.
+De wind heeft de lampionnen van het feest weggeblazen. Zoek ze in vijf werelden. Loop met de pijlen en spring met de grote knop. Houd de knop langer vast om hoger te springen. Spring op dieren om ze weg te jagen, maar niet op stekels en spinnen. Stoot met je hoofd tegen de bloemknoppen. Houd bij klimop de springknop vast om te klimmen, en tik bij een holle boom op de pijl naar beneden. Elke 25 bessen geven een hart terug. Vind in elk level drie gouden eikels. Honing maakt je groot, met dennenappels kun je gooien en met een veer spring je in de lucht nog een keer. Aan het eind van elke wereld wacht een groot dier.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 4-5 | 5 harten en je mag het altijd opnieuw proberen. Wie valt, begint dichtbij | 4 harten en 5 pogingen per level | 3 harten en 3 pogingen. De dieren zijn sneller |
-| 6-7 | 5 harten en je mag het altijd opnieuw proberen. Wie valt, begint dichtbij | 4 harten en 5 pogingen per level | 3 harten en 3 pogingen. De dieren zijn sneller |
-| 8-9 | 5 harten en je mag het altijd opnieuw proberen. Wie valt, begint dichtbij | 4 harten en 5 pogingen per level | 3 harten en 3 pogingen. De dieren zijn sneller |
-| 10-11 | 5 harten en je mag het altijd opnieuw proberen. Wie valt, begint dichtbij | 4 harten en 5 pogingen per level | 3 harten en 3 pogingen. De dieren zijn sneller |
-| 12+ | 5 harten en je mag het altijd opnieuw proberen. Wie valt, begint dichtbij | 4 harten en 5 pogingen per level | 3 harten en 3 pogingen. De dieren zijn sneller |
+| 4-5 | 5 harten en je mag het altijd opnieuw proberen. Wie valt, begint dichtbij | 4 harten en 5 pogingen per level | 3 harten en 3 pogingen. De dieren zijn sneller en op een groot dier spring je vier keer |
+| 6-7 | 5 harten en je mag het altijd opnieuw proberen. Wie valt, begint dichtbij | 4 harten en 5 pogingen per level | 3 harten en 3 pogingen. De dieren zijn sneller en op een groot dier spring je vier keer |
+| 8-9 | 5 harten en je mag het altijd opnieuw proberen. Wie valt, begint dichtbij | 4 harten en 5 pogingen per level | 3 harten en 3 pogingen. De dieren zijn sneller en op een groot dier spring je vier keer |
+| 10-11 | 5 harten en je mag het altijd opnieuw proberen. Wie valt, begint dichtbij | 4 harten en 5 pogingen per level | 3 harten en 3 pogingen. De dieren zijn sneller en op een groot dier spring je vier keer |
+| 12+ | 5 harten en je mag het altijd opnieuw proberen. Wie valt, begint dichtbij | 4 harten en 5 pogingen per level | 3 harten en 3 pogingen. De dieren zijn sneller en op een groot dier spring je vier keer |
 
 ### Legpuzzel
 

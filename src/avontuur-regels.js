@@ -7,12 +7,12 @@ const LEEG = AVC('.'), WATER = AVC('~'), KLIM = AVC('V'), TAK = AVC('=');
 function avLees(stukken) {
   const deel = stukken.map(s => { const streep = s.indexOf('|'), g = streep < 0 ? s : s.slice(0, streep), o = streep < 0 ? '' : s.slice(streep + 1), kol = [].concat(...g.trim().split(/\s+/).map(q => { const [n, h] = q.split('*'); return Array(+n).fill(+h); })); return { kol, o: o.trim().split(/\s+/).filter(Boolean) }; });
   const w = deel.reduce((t, q) => t + q.kol.length, 0), t = new Uint8Array(w * AVH).fill(LEEG); let x0 = 0;
-  deel.forEach(q => { q.kol.forEach((h, x) => { for (let y = 0; y < h; y++) t[y * w + x0 + x] = AVC('#'); }); q.o.forEach(s => { const m = /^(.)(\d+),(\d+)(?:x(\d+))?(?:\^(\d+))?$/.exec(s); if (!m) throw new Error('level: ' + s); for (let i = 0; i < +(m[4] || 1); i++) for (let j = 0; j < +(m[5] || 1); j++) { const x = x0 + +m[2] + i, y = +m[3] + j; if (x >= w || y >= AVH) throw new Error('buiten het level: ' + s); t[y * w + x] = AVC(m[1]); } }); x0 += q.kol.length; });
+  deel.forEach(q => { q.kol.forEach((h, x) => { for (let y = 0; y < h; y++) t[y * w + x0 + x] = AVC('#'); }); q.o.forEach(s => { const m = /^(.)(\d+),(\d+)(?:x(\d+))?(?:\^(\d+))?$/.exec(s); if (!m) throw new Error('level: ' + s); for (let i = 0; i < +(m[4] || 1); i++) for (let j = 0; j < +(m[5] || 1); j++) { const x = x0 + +m[2] + i, y = +m[3] + j; if (x >= w || y >= AVH) throw new Error('buiten het level: ' + s); const oud = String.fromCharCode(t[y * w + x]); if (!'.~'.includes(oud) && m[1] === 'b') continue; if (!'.~#Xb'.includes(oud)) throw new Error(`${s} staat op ${oud}`); t[y * w + x] = AVC(m[1]); } }); x0 += q.kol.length; });
   return { w, t };
 }
 const AVDIER = { k: [.4, .7], s: [.42, .75], p: [.4, .7], m: [.38, .6], g: [.42, .7], w: [.42, .7], o: [.4, .9], v: [.45, .5], r: [.48, .6], x: [.25, .9] };
 function avMaak(lev, d) {
-  const W = { n: 0, d, w: 0, wereld: lev.wereld, t: null, e: [], pl: [], sch: [], it: [], zone: [], deur: {}, eik: 0, eiken: [], bes: 0, klaar: 0, verloren: 0, levens: [99, 5, 3][d], poging: 0, ev: [], baas: -1, r: 7 + d };
+  const W = { n: 0, d, w: 0, wereld: lev.wereld, t: null, e: [], pl: [], sch: [], it: [], zone: [], deur: {}, eik: 0, eiken: [], bes: 0, klaar: 0, verloren: 0, levens: [99, 5, 3][d], poging: 0, ev: [], baas: -1, r: 7 + d, wacht: 1, mast: [], harten: 0 }; // wacht: de dieren beginnen pas als je iets doet
   const hoofd = avLees(lev.stuk), kamers = (lev.kamer || []).map(k => avLees(k)), al = [hoofd].concat(kamers); W.w = al.reduce((t, q) => t + q.w, 0) + al.length - 1; W.t = new Uint8Array(W.w * AVH).fill(AVC('X')); let x0 = 0;
   al.forEach(q => { for (let y = 0; y < AVH; y++) for (let x = 0; x < q.w; x++) W.t[y * W.w + x0 + x] = q.t[y * q.w + x]; W.zone.push([x0, x0 + q.w]); x0 += q.w + 1; });
   const snel = [.7, 1, 1.25][d]; let s = [2.5, 3];
@@ -23,7 +23,7 @@ function avMaak(lev, d) {
     else if (c === '>' || c === '|' || c === '_') W.pl.push({ k: c, x: x + .5, y: y + 1, x0: x + .5, y0: y + 1, w: c === '_' ? 1 : 1.3, t: 0, vy: 0, f: x % 7 });
     else if (c === 'S') s = [x + .5, y]; else weg = false;
     if (c === 'E') W.eiken.push(i); if (c >= '1' && c <= '9') (W.deur[c] = W.deur[c] || []).push([x, y]);
-    if (weg) W.t[i] = LEEG;
+    if (c === 'C' || c === 'F') W.mast.push([x + .5, y, c]); if (weg) W.t[i] = LEEG;
   }
   // Waar is het nat? Ook achter bessen, doorns en dieren die in het water zitten.
   const nat = W.nat = new Uint8Array(W.t.length), boven = W.w; for (let i = 0; i < nat.length; i++) nat[i] = W.t[i] === WATER ? 1 : 0;
@@ -40,7 +40,8 @@ function avRaak(W, x) { // de speler wordt geraakt
   if (p.pw) p.pw = ''; else if (p.groot) p.groot = 0; else if (--p.hart <= 0) { p.dood = 70; p.vy = 12; p.weer = 1; }
 }
 function avTerug(W) { // opnieuw vanaf de laatste lantaarn
-  const p = W.p; W.poging++; if (p.weer || p.hart <= 0) { if (--W.levens <= 0) { W.verloren = 1; return; } const n = avSpeler(W, W.cp); W.p = n; } else { const n = avSpeler(W, W.d === 0 ? p.veilig : W.cp); n.hart = p.hart; n.groot = p.groot; n.pw = p.pw; W.p = n; }
+  const p = W.p; W.poging++; if (p.weer || p.hart <= 0) { if (W.d && --W.levens <= 0) { W.verloren = 1; return; } const n = avSpeler(W, W.cp); W.p = n; } else { const n = avSpeler(W, W.d === 0 ? p.veilig : W.cp); n.hart = p.hart; n.groot = p.groot; n.pw = p.pw; W.p = n; }
+  W.wacht = 1; const x = W.p.x; W.e.forEach(e => { if (e.d || e.k === 'Z' || Math.min(Math.abs(e.x - x), Math.abs(e.x0 - x)) > 9) return; e.x = e.x0; e.y = e.k === 'o' ? e.y0 - 1 : 'wvx'.includes(e.k) ? e.y0 + .1 : e.y0; e.vy = e.s = 0; e.t = e.k === 'o' ? Math.floor(e.x0) * 17 % 90 : 0; if ('ksp'.includes(e.k)) e.vx = (e.x < x ? -1.5 : 1.5) * e.z; if (e.k === 'r') e.vx = (e.x < x ? -2.8 : 2.8) * e.z; });
   W.sch = []; if (W.baas >= 0 && W.e[W.baas].s !== 9) { const b = W.e[W.baas]; b.x = b.x0; b.y = b.y0; b.vx = b.vy = 0; b.s = 0; b.t = 0; b.hp = Math.max(b.hp, 2); }
 }
 function avBots(W, x, y) { // met het hoofd tegen een vakje
@@ -61,7 +62,7 @@ function avLoop(W, e, rand) {
 function avStap(W, k) {
   W.n++; let p = W.p; if (W.klaar || W.verloren) return;
   if (p.dood) { p.vy -= 30 * AVDT; p.y += p.vy * AVDT; if (--p.dood === 0) avTerug(W); return; }
-  const oy0 = p.y; p.op2 = p.op;
+  if (W.wacht && k) { W.wacht = 0; p.inv = Math.max(p.inv, 90); } const oy0 = p.y; p.op2 = p.op; if (Math.floor(W.bes / 25) > W.harten) { W.harten = Math.floor(W.bes / 25); if (p.hart < [5, 4, 3][W.d]) { p.hart++; W.ev.push(['hartje', p.x, p.y + 1]); } } // elke 25 bessen: een hart terug
   // platen die bewegen
   for (let i = 0; i < W.pl.length; i++) {
     const q = W.pl[i], ox = q.x, oy = q.y, t = W.n * AVDT; if (q.k === '>') q.x = q.x0 + 2.6 * Math.sin(t * 1.25 + q.f); else if (q.k === '|') q.y = q.y0 + 2.2 * Math.sin(t * 1.2 + q.f); else if (q.t) { q.t++; if (q.t > 34) { q.vy -= 26 * AVDT; q.y += q.vy * AVDT; } if (q.t > 200) { q.t = 0; q.vy = 0; q.y = q.y0; } }
@@ -71,7 +72,7 @@ function avStap(W, k) {
   const half = p.groot ? .38 : .34, ri = (k & 2 ? 1 : 0) - (k & 1 ? 1 : 0), spring = k & 4, nieuw = spring && !p.jh; p.jh = spring ? 1 : 0; if (ri) p.dir = ri;
   const wat = avNat(W, p.x, p.y + .45); if (wat !== !!p.wat) W.ev.push(['plons', p.x, p.y + .5]); p.wat = wat ? 1 : 0;
   p.ren = ri && ri * p.vx > 0 && !wat ? Math.min(60, p.ren + 1) : ri ? 0 : Math.max(0, p.ren - 4);
-  const glad = W.wereld === 3 && p.gr && !wat, mx = (wat ? 3.8 : p.ren > 26 ? 7.6 : 5.2), acc = glad ? 9 : p.gr ? 30 : 20; if (ri) { p.vx += ri * acc * (ri * p.vx < 0 && !glad ? 1.8 : 1) * AVDT; } else { const r = (glad ? 3 : p.gr ? 28 : 8) * AVDT; p.vx = Math.abs(p.vx) < r ? 0 : p.vx - Math.sign(p.vx) * r; } if (Math.abs(p.vx) > mx) p.vx = Math.sign(p.vx) * Math.max(mx, Math.abs(p.vx) - 20 * AVDT);
+  const glad = W.wereld === 3 && p.gr && !wat, mx = (wat ? 3.8 : p.ren > 26 ? 7.6 : 5.2), acc = glad ? 9 : p.gr ? 30 : 20; const v0 = Math.abs(p.vx); if (ri) { p.vx += ri * acc * (ri * p.vx < 0 && !glad ? 1.8 : 1) * AVDT; } else { const r = (glad ? 3 : p.gr ? 28 : 8) * AVDT; p.vx = Math.abs(p.vx) < r ? 0 : p.vx - Math.sign(p.vx) * r; } if (Math.abs(p.vx) > mx) p.vx = Math.sign(p.vx) * Math.max(mx, v0 - 20 * AVDT);
   p.jb = nieuw ? 7 : Math.max(0, p.jb - 1); p.coy = p.gr ? 6 : Math.max(0, p.coy - 1);
   const aan = avT(W, Math.floor(p.x), Math.floor(p.y + .45)) === KLIM, was = p.kl; p.kl = aan && (spring ? p.vy <= 5 || was : was) ? 1 : 0;
   if (p.kl) { p.vy = spring ? 4.8 : -1.8; p.dub = 0; if (!ri) p.vx *= .7; else p.vx = Math.max(-3, Math.min(3, p.vx)); if (nieuw && ri) { p.vy = 13; p.kl = 0; p.vrij = 0; } }
@@ -95,15 +96,17 @@ function avStap(W, k) {
   p.y = ny; if (p.gr && p.op < 0 && W.n % 8 === 0 && avMuur(W, p.x - 1, p.y - .5) && avMuur(W, p.x + 1, p.y - .5) && avT(W, Math.floor(p.x), Math.floor(p.y)) !== 94) { p.veilig[0] = p.x; p.veilig[1] = p.y; }
   if (p.inv) p.inv--; if (p.ster) p.ster--; if (p.gooi) p.gooi--; if (p.deur) p.deur--;
   if (p.y < -1.2) { if (W.d && --p.hart <= 0) p.weer = 1; p.dood = 40; p.vy = 0; W.ev.push(['val', p.x, 0]); return; }
+  // Een lantaarn of lampion telt ook als je eroverheen springt
+  for (const [x, y, c] of W.mast) { if (Math.abs(p.x - x) > .9 || p.y < y - .6) continue; if (c === 'F') { W.klaar = 1; W.ev.push(['klaar', x, y]); return; } if (W.cp[0] !== x) { W.cp = [x, y]; W.ev.push(['lamp', x, y]); if (p.hart < [5, 4, 3][W.d]) p.hart++; } }
   // wat raken we aan?
   for (let y = Math.max(0, Math.floor(p.y)); y <= Math.min(AVH - 1, Math.floor(p.y + h - .05)); y++) for (let x = Math.max(0, Math.floor(p.x - half)); x <= Math.min(W.w - 1, Math.floor(p.x + half)); x++) {
     const i = y * W.w + x, c = W.t[i]; if (c === LEEG || c === WATER || avVast[c]) continue;
     if (c === 98) { W.t[i] = W.nat[i] ? WATER : LEEG; W.bes++; W.ev.push(['bes', x + .5, y + .5, 1]); } else if (c === 69) { W.t[i] = W.nat[i] ? WATER : LEEG; W.eik |= 1 << W.eiken.indexOf(i); W.ev.push(['eik', x + .5, y + .5]); }
-    else if (c === 94 && p.y < y + .5 && Math.abs(p.x - x - .5) < .72) avRaak(W, x + .5 + (p.vx > 0 ? .01 : -.01)); else if (c === 67) { if (W.cp[0] !== x + .5) { W.cp = [x + .5, y]; W.ev.push(['lamp', x + .5, y]); if (p.hart < [5, 4, 3][W.d]) p.hart++; } } else if (c === 70) { W.klaar = 1; W.ev.push(['klaar', x + .5, y]); return; }
+    else if (c === 94 && p.y < y + .5 && Math.abs(p.x - x - .5) < .72) avRaak(W, x + .5 + (p.vx > 0 ? .01 : -.01));
     else if (c >= 49 && c <= 57 && (k & 8) && p.gr && !p.deur && Math.abs(p.x - x - .5) < .75) { const q = W.deur[String.fromCharCode(c)], z = q && q.find(a => a[0] !== x || a[1] !== y); if (z) { p.x = z[0] + .5; p.y = z[1]; p.vx = p.vy = 0; p.deur = 45; p.op = -1; W.ev.push(['deur', p.x, p.y]); return; } }
   }
   // spullen uit knoppen
-  W.it = W.it.filter(q => { q.n++; if (q.n < 16 || Math.abs(q.x - p.x) > .8 || q.y > p.y + h || q.y + .7 < p.y) return true; if (q.k === 'P') { if (p.groot) p.hart = Math.min([5, 4, 3][W.d], p.hart + 1); p.groot = 1; } else if (q.k === 'D') { p.groot = 1; p.pw = 'den'; } else if (q.k === 'Q') { p.groot = 1; p.pw = 'veer'; } else if (q.k === 'I') p.ster = 600; else p.hart = Math.min([5, 4, 3][W.d] + 1, p.hart + 1); W.ev.push(['kracht', q.x, q.y, q.k]); return false; });
+  W.it = W.it.filter(q => { q.n++; if (q.n < 16 || Math.abs(q.x - p.x) > .8 || q.y > p.y + h || q.y + .7 < p.y) return true; if (q.k === 'P') { if (p.groot) p.hart = Math.max(p.hart, Math.min([5, 4, 3][W.d], p.hart + 1)); p.groot = 1; } else if (q.k === 'D') { p.groot = 1; p.pw = 'den'; } else if (q.k === 'Q') { p.groot = 1; p.pw = 'veer'; } else if (q.k === 'I') p.ster = 600; else p.hart = Math.min([5, 4, 3][W.d] + 1, p.hart + 1); W.ev.push(['kracht', q.x, q.y, q.k]); return false; });
   if ((k & 16) && p.pw === 'den' && !p.gooi && W.sch.filter(s => s.k === 'd').length < 3) { p.gooi = 18; W.sch.push({ k: 'd', x: p.x + p.dir * .5, y: p.y + .6, vx: p.dir * 11, vy: 1, w: .2, h: .4, n: 0 }); W.ev.push(['gooi', p.x, p.y]); }
   W.sch = W.sch.filter(s => {
     if (++s.n > 150 || s.y < -1) return false; if (s.k === 'f') { s.x += s.vx * AVDT; s.y += s.vy * AVDT; if (s.zw) s.vy -= 16 * AVDT; if (avMuur(W, s.x, s.y + .2)) { W.ev.push(['stof', s.x, s.y]); return false; } } else { const v = s.vy; if (avLoop(W, s)) { W.ev.push(['stof', s.x, s.y]); return false; } if (s.op) s.vy = Math.min(9, Math.max(6, -v * .7)); }
@@ -111,13 +114,13 @@ function avStap(W, k) {
     else if (Math.abs(s.x - p.x) < half + .25 && s.y < p.y + h && s.y + .4 > p.y) { avRaak(W, s.x); return false; } return true;
   });
   // dieren
-  for (const e of W.e) {
+  if (!W.wacht) for (const e of W.e) {
     if (e.d) { e.t++; continue; } if (Math.abs(e.x - p.x) > 17 && !(e.k === 'p' && e.s === 2)) continue; if (e.k === 'Z') { avBaas(W, e); } else avDier(W, e); if (e.d) continue;
     if (e.y < -2) { e.d = 1; e.t = 99; continue; } if (e.k === 'Z' && e.s === 9) continue; if (e.k === 'o' && e.s !== 1) continue;
     if (Math.abs(e.x - p.x) < e.w + half - .06 && p.y < e.y + e.h && p.y + h > e.y + .08) {
       if (p.ster && e.k !== 'Z') { avWeg(W, e); continue; } const op = p.vy < (e.vy > 0 ? e.vy : 0) && oy0 > e.y + e.h * .4 && !wat;
       if (e.k === 'Z') { if (op) { p.vy = spring ? 16 : 12; p.vrij = 1; p.dub = 0; if (!e.i) avBaasAu(W, e); } else if (!e.i) avRaak(W, e.x); continue; }
-      if (op && 'sowx'.indexOf(e.k) < 0) { p.vy = spring ? 16 : 9.5; p.vrij = spring ? 0 : 1; p.dub = 0; if (e.k === 'p') { if (e.s === 0 || e.s === 2) { e.s = 1; e.t = 0; e.vx = 0; W.ev.push(['rol', e.x, e.y]); } else { e.s = 2; e.t = 0; e.vx = p.x < e.x ? 9 : -9; W.ev.push(['rol', e.x, e.y]); } } else avWeg(W, e); continue; }
+      if (op && 'swx'.indexOf(e.k) < 0) { p.vy = spring ? 16 : 9.5; p.vrij = spring ? 0 : 1; p.dub = 0; if (e.k === 'p') { if (e.s === 0 || e.s === 2) { e.s = 1; e.t = 0; e.vx = 0; W.ev.push(['rol', e.x, e.y]); } else { e.s = 2; e.t = 0; e.vx = p.x < e.x ? 9 : -9; W.ev.push(['rol', e.x, e.y]); } } else avWeg(W, e); continue; }
       if (e.k === 'p' && e.s === 1) { e.s = 2; e.t = 0; e.vx = p.x < e.x ? 9 : -9; W.ev.push(['rol', e.x, e.y]); continue; } if (e.k === 'p' && e.s === 2 && e.t < 16) continue; avRaak(W, e.x);
     }
   }
