@@ -8,6 +8,8 @@
 - Quizzes, including questions made by the family
 - Photo album. The photos stay on the device
 - Memory shows the cards first, and Verschillen has a hint button
+- Games wait while the explanation is open, and turning the tablet keeps your progress
+- Many fixes after an independent test: covered buttons, taps that did nothing, small screens, unsuitable words
 - Comparison with the functions of the Python program Childsplay
 
 ## 2.2 (2026-12-17)

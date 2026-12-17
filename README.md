@@ -124,6 +124,7 @@ GitHub Actions runs these checks after every change:
 - every game of every age group is played on every difficulty in Chromium
 - every explanation opens, and the manual matches the explanations
 - the web version still works without a connection
+- bugs that were found earlier stay fixed
 - the Android app builds, with a throwaway key
 
 To run them yourself:
@@ -132,6 +133,7 @@ To run them yourself:
 pip install playwright
 playwright install chromium
 python3 tests/offline.py
+python3 tests/regressions.py
 python3 tests/play_games.py 0    # 0 to 4, from 4-5 years up to 12+
 ```
 

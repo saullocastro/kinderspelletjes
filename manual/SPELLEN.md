@@ -534,8 +534,8 @@ Richt met je vinger en laat los. De kastanje stuitert tegen de bladeren. Gele en
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 8-9 | 3 rijen, 12 kastanjes | 3 rijen, 13 kastanjes | 4 rijen, 15 kastanjes |
-| 12+ | 4 rijen, 14 kastanjes | 5 rijen, 16 kastanjes | 5 rijen, 18 kastanjes |
+| 8-9 | 3 rijen, elk blad één keer raken | 3 rijen, een paar gele bladeren | 4 rijen met gaten |
+| 12+ | 4 rijen, meer gele bladeren | 5 rijen, ook oranje bladeren | 5 rijen, veel gele en oranje bladeren |
 
 ### Quiz
 
@@ -546,9 +546,9 @@ Kies een onderwerp en beantwoord de vragen. Een fout antwoord wordt lichter en d
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 8-9 | Makkelijke vragen | Gewone vragen | Moeilijke vragen |
-| 10-11 | Makkelijke vragen | Gewone vragen | Moeilijke vragen |
-| 12+ | Makkelijke vragen | Gewone vragen | Moeilijke vragen |
+| 8-9 | De makkelijkste vragen, drie antwoorden | Makkelijke vragen en een paar gewone | Gewone vragen |
+| 10-11 | Makkelijke vragen en een paar gewone | Gewone vragen | Gewone en moeilijke vragen |
+| 12+ | Gewone vragen | Gewone en moeilijke vragen | De moeilijkste vragen |
 
 ### Breuken
 
@@ -608,7 +608,7 @@ Tik op een vuurvliegje. Hij gaat aan of uit, en zijn buren ook. Laat ze allemaal
 ### Engels
 
 - **Leeftijd:** 10-11 jaar
-- **Je oefent:** engelse woorden
+- **Je oefent:** Engelse woorden
 
 Kies de goede vertaling.
 
@@ -722,7 +722,7 @@ Kies plaatjes en tik op Check. Groen: goed plaatje op de goede plek. Geel: goed 
 - **Leeftijd:** 12+ jaar
 - **Je oefent:** vooruitdenken
 
-Leg een rode bes zodat gele bessen tussen twee rode liggen. Die draaien om. Wie heeft aan het eind de meeste?
+Leg een rode bes zodat gele bessen tussen twee rode liggen. Die draaien om. Kun je niets omdraaien, dan is de ander nog een keer. Wie heeft aan het eind de meeste?
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|

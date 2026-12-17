@@ -17,7 +17,7 @@ jobs:
   build:
     name: Build and offline check
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -34,6 +34,8 @@ jobs:
           playwright install --with-deps chromium
       - name: Check the web version offline
         run: python tests/offline.py
+      - name: Check that earlier bugs stay fixed
+        run: python tests/regressions.py
 
   games:
     name: Play games (${{ matrix.name }})

@@ -19,6 +19,9 @@ WEG = ('anaal', 'anus', 'aars', 'bal' 'zak', 'beha', 'bordeel', 'borst', 'dild',
        'geil', 'genita', 'hasj', 'heroin', 'hoer', 'homo', 'joint', 'kak', 'kank', 'klit', 'klote', 'kont', 'kots', 'kut', 'lesb', 'lijk', 'lul', 'moord', 'naakt',
        'nazi', 'neger', 'neuk', 'orgas', 'penis', 'pies', 'pik', 'poep', 'porno', 'pot' 'en', 'reet', 'scheet', 'schijt', 'seks', 'sex', 'sletten', 'slet', 'snol',
        'sperma', 'strip' 't', 'teef', 'teel', 'tepel', 'tering', 'tiet', 'trut', 'tyfus', 'urine', 'vagina', 'verkracht', 'wijf', 'zaad', 'zak' 'ken', 'zelfmoord')
+WEG += ('aambei', 'abort', 'alco', 'bastaard', 'beff', 'besnij', 'bitch', 'blowe', 'bloot', 'bongo', 'bonk', 'bimbo', 'castr', 'cocai', 'coke', 'condo', 'crack', 'cunni', 'debiel', 'dealer', 'dope', 'doof', 'ecstasy', 'ejac', 'escort', 'executi', 'fag', 'fella', 'fetisj', 'flapdrol', 'fuck', 'gaskamer', 'galg', 'genoc', 'gevloe', 'gigolo', 'goddom', 'graf', 'gvd', 'harem', 'hash', 'heks', 'hitler', 'hufter', 'idioot', 'imbeciel', 'incest', 'jap', 'jezus', 'jod', 'jood', 'junk', 'kaffer', 'kanker', 'klap', 'kloot', 'klote', 'koloniaal', 'krank', 'kreng', 'kruisig', 'kwezel', 'lebber', 'lijk', 'loeder', 'lust', 'maagd', 'macho', 'mars', 'masoch', 'mastur', 'menstr', 'minna', 'mof', 'mokk', 'mongo', 'nicht', 'nik', 'nuk', 'ontuch', 'orgie', 'orale', 'ovul', 'pedo', 'pees', 'pijp', 'pis', 'poot', 'poppers', 'pooier', 'potente', 'preuts', 'prosti', 'prut', 'rape', 'rassen', 'retard', 'ruk', 'sadis', 'satan', 'schaam', 'schoft', 'secre', 'shema', 'shit', 'slaaf', 'slavin', 'slijm', 'sloer', 'smeerl', 'snuiv', 'sodom', 'spast', 'spuit', 'stoned', 'strip', 'stront', 'suici', 'swing', 'takke', 'temei', 'teler', 'terror', 'tet', 'tiet', 'tipp', 'transs', 'travest', 'trip', 'tuig', 'tyf', 'verdo', 'vloek', 'voetjeb', 'vrij', 'vulva', 'wied', 'wiet', 'wip', 'xtc', 'zeik', 'zigeun', 'zuip', 'zwart')
+# Deze woorden beginnen toevallig hetzelfde, maar zijn wel goed.
+TOCH = {'eikel', 'eikels', 'bonken', 'bongo', 'doofpot', 'galgje', 'graf', 'grafiek', 'heks', 'heksen', 'japon', 'japonnen', 'klap', 'klappen', 'klapper', 'klapt', 'mars', 'marsen', 'mokken', 'nicht', 'nichten', 'nichtje', 'nuk', 'nukkig', 'pees', 'pijp', 'pijpen', 'poot', 'poten', 'pootje', 'pootjes', 'poten', 'prut', 'ruk', 'rukt', 'rukwind', 'slijm', 'spuit', 'spuiten', 'spuitje', 'strip', 'strips', 'stripje', 'swing', 'tetter', 'tippen', 'tipt', 'trip', 'triplex', 'tuig', 'vloek', 'vrij', 'vrijdag', 'vrijer', 'vrijheid', 'wipt', 'wip', 'wippen', 'wipneus', 'zwart', 'zwarte', 'zwartst', 'lust', 'lusten', 'kreng', 'bloot', 'blote', 'potentie', 'sloerie'} - {'sloerie', 'potentie', 'ruk', 'rukt', 'pijpen', 'kreng', 'bloot', 'blote', 'lusten', 'vrijer'}
 d = pathlib.Path(sys.argv[1])
 rules = collections.defaultdict(list)
 for line in (d / 'index.aff').read_text(encoding='utf-8').splitlines():
@@ -41,7 +44,7 @@ for line in (d / 'index.dic').read_text(encoding='utf-8').splitlines()[1:]:
         for strip, add, cond in rules.get(flag, ()):
             if (not strip or w.endswith(strip)) and (cond == '.' or re.search('(?:' + cond + ')$', w)) and re.fullmatch('[a-z]*', add):
                 words.add((w[:-len(strip)] if strip else w) + add)
-words = {w for w in words if 3 <= len(w) <= 9 and not w.startswith(WEG) and re.search('[aeiouy]', w)}
+words = {w for w in words if 3 <= len(w) <= 9 and (w in TOCH or not w.startswith(WEG)) and not re.search('kanker|neuk|shit|fuck|kut(?!$)|lul$|hoer|porno|seks|sperma|tiet|bitch|pisser|klote|nazi|anaal|penis|vagina|zeiker|mongool|rukker|debiel', w) and re.search('[aeiouy]', w)}
 out = []
 for group in BASE:
     g = {}

@@ -11,6 +11,9 @@ from playwright.sync_api import TimeoutError as Timeout, sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FREE_PLAY = ('Kleuren', 'Spiegeltekenen')       # no end, so only checked for errors
 TRIES, LIMIT = 2, 150_000                       # chance plays a part in some games
+REST = 350                                      # taps straight after a change of screen are ignored
+# The script plays these at random, so it may lose. Everything else has to be won.
+MAY_LOSE = ('Dammen', 'Mancala', 'Vier bessen', 'Omdraaien', 'Boter-kaas-en-eieren', 'Bessenveld', 'Kastanjeboom', 'Springstenen', 'Letterregen')
 age = int(sys.argv[1])
 ONLY = sys.argv[2:]                             # optional: names of the games to play
 size = {'width': 800, 'height': 1180} if age % 2 else {'width': 1180, 'height': 800}
@@ -22,9 +25,9 @@ def play(page, tap, index, level):
     page.evaluate("window.GN='';window.WQ=''")
     name, sheet, position, free = page.evaluate("""i=>{const a=GAMES[S.lvl].length,b=i>=a;S.blad=b?1:0;home();
         const l=b?MEER[S.lvl]:GAMES[S.lvl],k=b?i-a:i;return [l[k].name,S.blad,k,!!l[k].vrij]}""", index)
-    page.wait_for_timeout(60)
+    page.wait_for_timeout(REST)
     tap('.tile', position)
-    page.wait_for_timeout(60)
+    page.wait_for_timeout(REST)
     if page.locator('.vr').count():              # the explanation opens and closes
         tap('.vr')
         if page.locator('.hulp h2').text_content() != name:
@@ -35,7 +38,7 @@ def play(page, tap, index, level):
     if free:
         return name, free_play(page, tap, name) if level == 0 else None
     tap('.dif button', level)
-    page.wait_for_timeout(60)
+    page.wait_for_timeout(REST)
     if page.evaluate('[S.lvl,S.dif[S.lvl]]') != [age, level]:
         return name, 'age or difficulty button did not work'
     if name == 'Kleuren':
@@ -57,13 +60,16 @@ def play(page, tap, index, level):
         page.wait_for_selector('.win', timeout=LIMIT)
     except Timeout:
         return name, 'was not finished in time'
+    if name not in MAY_LOSE and not page.locator('.win .st').count():
+        return name, 'was lost'
     return name, None
 
 
 def free_play(page, tap, name):
     if name == 'Krasplaat':
+        page.wait_for_timeout(REST)
         tap('.keuze .ans')
-        page.wait_for_timeout(100)
+        page.wait_for_timeout(REST)
         box = page.locator('.kras').bounding_box()
         page.mouse.move(box['x'] + 5, box['y'] + 5)
         page.mouse.down()
@@ -79,8 +85,10 @@ def free_play(page, tap, name):
         page.set_input_files('.foto input[type=file]', [str(ROOT / 'docs/icon192.png'), str(ROOT / 'docs/icon512.png')])
         page.wait_for_function('n=>document.querySelectorAll(".albk").length>n', arg=before, timeout=10_000)
         page.evaluate("home()")
+        page.wait_for_timeout(REST)
         tap('.tile', page.evaluate("MEER[S.lvl].findIndex(g=>g.name==='Fotoalbum')"))
         page.wait_for_function('n=>document.querySelectorAll(".albk").length>n', arg=before, timeout=10_000)   # photos are kept
+        page.wait_for_timeout(REST)
         tap('.albk', before)
         page.wait_for_timeout(100)
         if page.locator('.fk span').text_content() != '1 / 2':
@@ -89,6 +97,7 @@ def free_play(page, tap, name):
         page.wait_for_function("document.querySelector('.fk span').textContent==='2 / 2'", timeout=10_000)
         return None
     if name == 'Dagtraining':
+        page.wait_for_timeout(REST)
         page.locator('.stage .big').click()
         page.evaluate('window.GD=0;window.AUTO=1;window.H=[];window.ME=0')
         try:
@@ -113,6 +122,7 @@ with sync_playwright() as p:
         b = page.locator(selector).nth(index).bounding_box()
         page.touchscreen.tap(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2)
 
+    page.wait_for_timeout(REST)
     tap('.lv button', age)
     page.wait_for_timeout(700)
     for index in range(page.evaluate('GAMES[S.lvl].length+MEER[S.lvl].length')):
