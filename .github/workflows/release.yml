@@ -3,7 +3,7 @@ name: Release
 # Every new version on main gets a tag and a release by itself, after all checks have passed.
 # To make a new version, raise versionName and versionCode in android/AndroidManifest.xml.
 # Pushing a tag such as v3.3 also works. It has to match versionName.
-# Older versions on main that have no release yet get one as well.
+# An older version without a release gets one as well, once it has a tag.
 on:
   push:
     branches: [main]
@@ -76,6 +76,10 @@ jobs:
             # A release made by hand on the website has no files yet: they are added below.
             files=$(gh release view "v$version" --json assets --jq '[.assets[].name | select(endswith(".apk"))] | length' 2> /dev/null || echo none)
             if [ "$files" != none ] && [ "$files" != 0 ]; then echo "v$version is complete"; continue; fi
+            # GitHub does not let a workflow put a tag on an old commit that has other workflow files.
+            if [ "$version" != "$newest" ] && [ -z "$(git ls-remote --tags origin "refs/tags/v$version")" ]; then
+              echo "::notice::Version $version has no release. To get one: git tag v$version $commit && git push origin v$version, and run this workflow again."; continue
+            fi
             if ! python tools/release.py make "$version" "$commit" "out/$version" < /dev/null; then
               echo "::error::Version $version could not be released"; failed=1; continue
             fi
