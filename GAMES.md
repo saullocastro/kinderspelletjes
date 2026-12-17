@@ -14,6 +14,7 @@ Every game has three levels: *Makkelijk* (easy), *Gewoon* (normal) and *Moeilijk
 | Opruimen | Sort things into baskets | 2 colours | 4 colours | 4 kinds of things |
 | Kiekeboe | Tickle the Wiebels that pop up | 6 holes | 9 holes | 12 holes, avoid the snail |
 | Kleuren | Colour a picture or draw freely | Single objects | Objects and scenes | Scenes and a mandala |
+| Pijlenpad | Plan the way home with arrows | 3 x 3 | 4 x 4 | 5 x 5 |
 
 ## 6-7 years
 
@@ -28,6 +29,7 @@ Every game has three levels: *Makkelijk* (easy), *Gewoon* (normal) and *Moeilijk
 | Zing na | Repeat the tune | 4 notes | 6 notes | 8 notes |
 | Namaken | Copy the outfit | 3 parts, example stays visible | 4 parts from memory | 6 parts from memory |
 | Mancala | Collect more berries than the Wiebel | Wiebel often guesses | Wiebel thinks ahead a little | Wiebel thinks further ahead |
+| Kruiswoordjes | Crossword with pictures as clues | 4 words | 5 words | 7 words |
 
 ## 8-9 years
 
@@ -42,6 +44,8 @@ Every game has three levels: *Makkelijk* (easy), *Gewoon* (normal) and *Moeilijk
 | Wiebelsprong | Jump over obstacles | Slow | Faster | Fastest |
 | Spiegeltekenen | Draw with mirrored lines | 2 halves | 4-fold pattern | 10-fold pattern |
 | Dammen | Draughts on 64 squares, English rules | Wiebel often guesses | Wiebel thinks ahead a little | Wiebel thinks further ahead |
+| Springstenen | Jump until one berry is left | 6 berries | 12 berries | Full board, 32 berries |
+| Wiebelpad | Program the way home with blocks | Steps and turns | Repeating | Repeat until home, and conditions |
 
 ## 10-11 years
 
@@ -56,6 +60,8 @@ Every game has three levels: *Makkelijk* (easy), *Gewoon* (normal) and *Moeilijk
 | Bijenveld | Open every square without a bee | 5 bees | 10 bees | 18 bees |
 | Nachtrace | Race in the dark | Fast | Faster, more puddles | Fastest, most puddles |
 | Schaken | Chess against the Wiebel | Wiebel often guesses | Wiebel thinks ahead a little | Wiebel thinks for up to 1.6 seconds |
+| Kruiswoord | Crossword with Dutch clues | 5 words | 7 words | 9 words |
+| Tekenwiebel | Program a drawing with blocks | Lines and corners | Repeating | Repeats inside repeats |
 
 ## 12+ years
 
@@ -70,6 +76,8 @@ Every game has three levels: *Makkelijk* (easy), *Gewoon* (normal) and *Moeilijk
 | Donker doolhof | Find the way with little light | 15 x 10 | 20 x 13 | 26 x 17 |
 | Priembubbels | Pop only prime numbers | Below 30 | Below 60 | Below 100 |
 | Woordenbos | Make Dutch words from a set of letters | 5 words | 8 words | 12 words |
+| Japanse puzzel | Colour squares using number clues | 5 x 5 | 8 x 8 | 10 x 10 |
+| Bessenrobot | Program the Wiebel to collect all berries | Repeats inside repeats | Conditions | Any maze, with if and else |
 
 ## Stars and stickers
 

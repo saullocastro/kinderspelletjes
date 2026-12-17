@@ -10,14 +10,18 @@ LICENSES = [
     ('chess.js', 'spelregels van Schaken, BSD-2-Clause', 'src/licenses/chess.js.txt'),
     ('rapid-draughts', 'spelregels en tegenstander van Dammen, MIT', 'src/licenses/rapid-draughts.txt'),
     ('mancala.js', 'spelregels van Mancala, MIT', 'src/licenses/mancala.js.txt'),
+    ('tobiishi', 'spelregels van Springstenen, MIT', 'src/licenses/tobiishi.txt'),
+    ('monkey-nonogram', 'controle van de Japanse puzzel, MIT', 'src/licenses/monkey-nonogram.txt'),
+    ('cwg', 'maakt de kruiswoordpuzzels, MIT', 'src/licenses/cwg.txt'),
+    ('Blockly', 'blokken van Wiebelpad, Tekenwiebel en Bessenrobot, Apache License 2.0', 'src/licenses/blockly.txt'),
     ('OpenTaal', 'woorden van Woordenbos, BSD-3-Clause of CC BY 3.0', 'src/licenses/opentaal.txt'),
 ]
 licenses = 'const LICENTIES = ' + json.dumps([[n, k, (B / f).read_text(encoding='utf-8')] for n, k, f in LICENSES], ensure_ascii=False).replace('</', '<\\/') + ';\n'
-SCRIPT = r('art.js') + r('vendor.js') + licenses + r('woorden.js') + r('app.js') + r('open.js')
+SCRIPT = r('art.js') + r('vendor.js') + licenses + r('woorden.js') + r('app.js') + r('open.js') + r('blokken.js') + 'home();\n'
 def page(head='', tail=''):
     return ('<!DOCTYPE html>\n<html lang="nl"><head><meta charset="utf-8"><title>Wiebelwoud</title>'
             '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">'
-            '<meta name="theme-color" content="#bfe8ee">' + head + '<style>' + css + '</style></head><body><div id="app"></div><script>'
+            '<meta name="theme-color" content="#bfe8ee">' + head + '<style>' + css + '</style></head><body><div id="app"></div><script>' + r('vendor-blockly.js').replace('</script', '<\\/script') + '</script><script>'
             + SCRIPT + '</script>' + tail + '</body></html>')
 for d in ('docs', 'release', 'android/assets'): (B / d).mkdir(parents=True, exist_ok=True)
 for f in ('release/Wiebelwoud.html', 'android/assets/index.html'): (B / f).write_text(page(), encoding='utf-8')

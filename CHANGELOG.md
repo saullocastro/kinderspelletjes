@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2 (2026-12-17)
+
+- Programming games: Pijlenpad, Wiebelpad, Tekenwiebel and Bessenrobot
+- Puzzles that use open software: Kruiswoordjes, Kruiswoord, Springstenen and Japanse puzzel
+
 ## 2.1 (2026-12-17)
 
 - Four classic games that use open software: Mancala, Dammen, Schaken and Woordenbos

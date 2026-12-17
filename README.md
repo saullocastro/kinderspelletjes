@@ -4,7 +4,7 @@
 
 Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for children aged 4 to 12 and up. It has no ads and no tracking, and it needs no internet once it is installed.
 
-- 5 age groups with their own games, 44 in total
+- 5 age groups with their own games, 52 in total
 - 3 difficulty levels in every game: *Makkelijk*, *Gewoon* and *Moeilijk*
 - Stars and a sticker collection for each age group
 - A character, the *Wiebel*, that each child can dress up
@@ -63,8 +63,9 @@ The app sends nothing anywhere. Age choice, difficulty, stars and outfit are sto
 |---|---|
 | `src/art.js` | All drawings, as SVG made in code |
 | `src/app.js` | Start screen, sound, saving and 40 games |
-| `src/open.js` | The four games that use open software, and the credits screen |
-| `src/vendor.js` | Game engines by others, made by `tools/vendor` |
+| `src/open.js` | Classic games and puzzles that use open software, and the credits screen |
+| `src/blokken.js` | Programming games and their levels |
+| `src/vendor.js`, `src/vendor-blockly.js` | Open software by others, made by `tools/vendor` |
 | `src/woorden.js` | Dutch words, made by `tools/make_woorden.py` |
 | `src/licenses/` | Licences of the font, engines and word list |
 | `src/style.css` | Layout and colours |
@@ -129,6 +130,6 @@ The hardest sliding puzzle is opened but not solved, and the free drawing games 
 ## Licence and credits
 
 - The project is released under the [3-clause BSD licence](LICENSE).
-- The font, three game engines and the Dutch word list were made by others and keep their own open licences. See [THIRD_PARTY.md](THIRD_PARTY.md). The app shows the same licences behind the *i* button.
+- The font, the libraries in `src/vendor*.js` and the Dutch word list were made by others and keep their own open licences. See [THIRD_PARTY.md](THIRD_PARTY.md). The app shows the same licences behind the *i* button.
 - The characters, drawings, texts and sounds were made for this project.
 - The repository name is the Dutch word for "children's games". This project is not connected to the website kinderspelletjes.nl and contains none of its material.

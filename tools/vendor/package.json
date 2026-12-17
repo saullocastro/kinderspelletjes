@@ -2,11 +2,15 @@
   "private": true,
   "description": "Bouwt src/vendor.js: npm install && npm run build",
   "scripts": {
-    "build": "esbuild entry.js --bundle --minify --charset=utf8 --target=es2017 --format=iife --global-name=OSS --legal-comments=none --outfile=../../src/vendor.js"
+    "build": "esbuild entry.js --bundle --minify --charset=utf8 --target=es2017 --format=iife --global-name=OSS --legal-comments=none --outfile=../../src/vendor.js && esbuild entry-blockly.js --bundle --minify --charset=utf8 --target=es2017 --format=iife --global-name=BLK --legal-comments=none --outfile=../../src/vendor-blockly.js"
   },
   "dependencies": {
+    "@johnmorrisdotca/tobiishi": "0.4.0",
+    "blockly": "13.5.1",
     "chess.js": "1.4.0",
+    "cwg": "0.2.2",
     "mancala.js": "0.0.2-beta.3",
+    "monkey-nonogram": "0.2.1",
     "rapid-draughts": "1.0.6"
   },
   "devDependencies": {

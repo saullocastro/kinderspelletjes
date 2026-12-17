@@ -25,6 +25,7 @@ with sync_playwright() as p:
     server.server_close()
     page.reload()
     tiles = page.locator('.tile').count()
-if tiles != 9:
-    sys.exit(f'Offline version shows {tiles} tiles instead of 9')
+    expected = page.evaluate('GAMES[S.lvl].length + 1')      # the games plus the stickers
+if tiles != expected:
+    sys.exit(f'Offline version shows {tiles} tiles instead of {expected}')
 print('The web version works offline.')
