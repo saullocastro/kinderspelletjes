@@ -68,7 +68,7 @@ See also [AUTHORS.md](AUTHORS.md) and [CITATION.cff](CITATION.cff).
 
 ### Android tablet
 
-1. Open [`release/Wiebelwoud.apk`](release/Wiebelwoud.apk) on the tablet.
+1. Download the file that ends in `-Android.apk` from the [latest release](https://github.com/saullocastro/kinderspelletjes/releases/latest) on the tablet, and open it.
 2. Allow installing from this source if Android asks. Android may warn about an unknown developer, because the app is not in the Play Store.
 3. Turn that permission off again afterwards.
 
@@ -76,15 +76,17 @@ The app is built for Android 5.0 and later and asks for no permissions.
 
 ### iPad
 
-iPads cannot install an APK, so the web version has to be hosted once:
+iPads cannot install an APK, so they use the web version, which has to be on a website once. GitHub Pages can do that:
 
-1. Host the [`docs/`](docs) folder. With GitHub Pages: *Settings > Pages > Deploy from a branch*, then choose `main` and `/docs`.
-2. Open the address in Safari and choose *Share > Add to Home Screen*.
+1. Once only, the owner of the repository opens *Settings > Pages* and chooses *GitHub Actions* under *Source*. From then on every release is put there automatically.
+2. Open <https://saullocastro.github.io/kinderspelletjes/> in Safari and choose *Share > Add to Home Screen*.
 3. Open it once while online. After that it should work offline.
+
+The web version is also in every release, as the file that ends in `-iPad-web.zip`, for anyone who wants to put it on another website.
 
 ### Computer
 
-Download [`release/Wiebelwoud.html`](release/Wiebelwoud.html) and open it in a browser. Everything is inside that one file.
+Download the file that ends in `.html` from the [latest release](https://github.com/saullocastro/kinderspelletjes/releases/latest) and open it in a browser. Everything is inside that one file.
 
 ## Playing
 
@@ -199,7 +201,21 @@ python3 tests/play_games.py 0    # 0 to 4, from 4-5 years up to 12+
 
 The hardest sliding puzzle is opened but not solved, and the free drawing games are only checked for errors. The tests do not replace trying the app on a physical tablet. Sound, the voice and the photo album were tried on one Android tablet with version 3.0. Saving drawings has not been tried on a physical tablet yet.
 
-`release/Wiebelwoud.apk` is not updated by GitHub Actions. Build it with the real signing key, as described above.
+### Releases
+
+Push a tag to make a [release](https://github.com/saullocastro/kinderspelletjes/releases):
+
+```
+git tag v3.3
+git push origin v3.3
+```
+
+The tag has to match `versionName` in `android/AndroidManifest.xml`. [`release.yml`](.github/workflows/release.yml) first runs all checks. Then it makes the Android app, the HTML file, the web version for iPads and a file with checksums. After that, [`ipad.yml`](.github/workflows/ipad.yml) puts the web version on GitHub Pages. Older versions that have no release yet get one too.
+
+Android accepts an update only if it is signed with the same key as the installed app. There are two ways, and the workflow picks the right one itself:
+
+- **Without secrets:** the workflow builds the app, compares it file by file with `release/Wiebelwoud.apk`, and publishes the signed one only if the contents are the same.
+- **With the secrets `KEYSTORE_BASE64` and `KEYPASS`:** the workflow signs the app itself.
 
 ## Licence and credits
 
