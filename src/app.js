@@ -63,7 +63,20 @@ let cur = null, tok = 0;
 let PAUZE = false, RUST = 0;
 // Een dubbele tik op een knop mag niet ook nog iets op het volgende scherm doen
 ['click', 'pointerdown'].forEach(t => document.addEventListener(t, e => { if (e.isTrusted && Date.now() < RUST) { e.stopPropagation(); e.preventDefault(); } }, true));
-function stop() { tok++; stil(); stilLang(); PAUZE = false; RUST = Date.now() + 320; if (SND0 !== null) { S.snd = SND0; SND0 = null; } if (cur && cur.end) cur.end(); cur = null; }
+const rust = ms => { RUST = Date.now() + (ms || 320); };
+// Een tip kost sterren, dus een dubbele tik telt één keer
+const eens = f => { let t = 0; return () => { if (Date.now() - t < 700) return; t = Date.now(); f(); }; };
+// Bij een tik met twee vingers tegelijk, of met een vinger die een beetje schuift, stuurt de browser geen klik. Dan doen wij het.
+const VING = new Map(); let WACHT = [];
+const knopVan = e => e.target && e.target.closest && e.target.closest('#app button');
+document.addEventListener('pointerdown', e => { const b = e.isTrusted && e.pointerType === 'touch' && knopVan(e); if (!b) return; b.zelf = 0; if (Date.now() >= RUST) VING.set(e.pointerId, { b, x: e.clientX, y: e.clientY }); }, true);
+document.addEventListener('pointercancel', e => VING.delete(e.pointerId), true);
+document.addEventListener('pointerup', e => {
+  const v = VING.get(e.pointerId); VING.delete(e.pointerId); if (!v || Math.hypot(e.clientX - v.x, e.clientY - v.y) > 48 || !v.b.contains(document.elementFromPoint(e.clientX, e.clientY))) return;
+  WACHT.push(v); setTimeout(() => { WACHT = WACHT.filter(q => q !== v); if (v.klik || !v.b.isConnected || Date.now() < RUST) return; v.b.zelf = 1; v.b.click(); }, 80);
+}, true);
+document.addEventListener('click', e => { const b = e.isTrusted && knopVan(e); if (!b) return; WACHT.forEach(v => { if (v.b === b) v.klik = 1; }); if (b.zelf) { b.zelf = 0; e.stopPropagation(); e.preventDefault(); } }, true);
+function stop() { tok++; stil(); stilLang(); PAUZE = false; rust(); if (SND0 !== null) { S.snd = SND0; SND0 = null; } if (cur && cur.end) cur.end(); cur = null; }
 const STICK = Object.keys(PIC), PER = 4;
 const tx = (t, x, y, s, f) => `<text x="${x}" y="${y}" font-family="Grandstander" font-weight="700" font-size="${s}" fill="${f || '#fff'}" text-anchor="middle">${t}</text>`;
 
@@ -106,7 +119,7 @@ function open(G, dtd) {
     say: G.say, d, age, lvl: G.L ? G.L[d] : d, stage, ok: () => my === tok, geluid: () => { if (!S.snd) { SND0 = false; S.snd = true; mute(); } },
     later: (f, ms) => { let rest = ms, t0 = Date.now(); const stap = () => { if (my !== tok) return; const n = Date.now(); if (!PAUZE) rest -= n - t0; t0 = n; if (rest <= 3 && !PAUZE) f(); else setTimeout(stap, PAUZE ? 120 : Math.min(rest, 250)); }; setTimeout(stap, Math.min(ms, 250)); },
     win: n => {
-      if (my !== tok || stage.querySelector('.win')) return; if (n) tada(); else { note(392, 0, .2); note(330, .18, .3); }
+      if (my !== tok || stage.querySelector('.win')) return; rust(800); if (n) tada(); else { note(392, 0, .2); note(330, .18, .3); }
       const a = Math.floor(S.ster[age] / PER); S.ster[age] += n; save(); const z = Math.floor(S.ster[age] / PER);
       bar.querySelector('.cnt span').textContent = S.ster[age];
       const txt = n ? pick(['Goed gedaan!', 'Knap hoor!', 'Super gespeeld!', 'Wat goed!']) : pick(['Bijna! Probeer het nog eens', 'Jammer! Nog een keer?']), nw = z > a && a < STICK.length;
@@ -132,6 +145,8 @@ function fit(W, H, n, ratio, gap) { let best = { s: 0 }; for (let c = 1; c <= n;
 function canvas(api) {
   const c = el('canvas', '', null, api.stage), x = c.getContext('2d'), o = { c, x, w: 0, h: 0 };
   o.size = () => { const d = Math.min(window.devicePixelRatio || 1, 2); o.w = api.stage.clientWidth; o.h = api.stage.clientHeight; c.width = o.w * d; c.height = o.h * d; c.style.width = o.w + 'px'; c.style.height = o.h + 'px'; x.setTransform(d, 0, 0, d, 0, 0); };
+  // Past de tekening aan als het vak intussen een andere maat heeft
+  o.pas = () => { if (api.stage.clientWidth !== o.w || api.stage.clientHeight !== o.h) o.size(); };
   o.size(); return o;
 }
 function loop(api, f) { let last = 0; const r = t => { if (!api.ok()) return; if (PAUZE) { last = 0; return requestAnimationFrame(r); } const dt = last ? Math.min((t - last) / 1000, .05) : 0; last = t; if (f(dt, t / 1000) !== false) requestAnimationFrame(r); }; requestAnimationFrame(r); }
@@ -200,7 +215,7 @@ function tafels(api) {
   const hi = 0;
   const c = el('div', 'center', '', api.stage); el('h2', '', 'Welke tafel wil je oefenen?', c); const p = el('div', 'pick', '', c);
   const start = t => {
-    tick(); c.remove(); const order = api.lvl ? shuf([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    tick(); rust(); c.remove(); const order = api.lvl ? shuf([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
     quiz(api, 10, q => {
       const n = t || hi + 1 + rnd(10), k = order[q];
       if (api.lvl > 2 && rnd(2)) return sm(`${k * n} : ${n}`, k, `${k * n} gedeeld door ${n}`);
@@ -382,11 +397,12 @@ function kleur(api, sym) {
   let resize = null; const outline = s => { const t = el('div', '', svg(s, 600, 400)); t.querySelectorAll('[fill]').forEach(e => { if (e.getAttribute('fill') === 'none') { e.setAttribute('stroke', K); e.setAttribute('pointer-events', 'none'); return; } if (e.classList.contains('k')) { e.setAttribute('pointer-events', 'none'); return; } e.setAttribute('fill', '#ffffff'); e.setAttribute('stroke', K); e.setAttribute('stroke-width', '2.5'); e.setAttribute('vector-effect', 'non-scaling-stroke'); e.dataset.f = 1; }); return t.innerHTML; };
   const een = p => () => R(0, 0, 600, 400, '#fff') + at(PIC[p], 110, 10, 3.8), pages = sym ? [] : [['appel', 'vis', 'bloem', 'huis', 'ballon'].map(een), ['vlinder', 'slak'].map(een).concat(SCENE.slice(0, 3)), SCENE.concat(MANDALA)][api.d];
   const menu = () => {
-    if (sym) return work(null);
+    rust(); if (sym) return work(null);
     resize = null; api.stage.innerHTML = ''; const c = el('div', 'center', '', api.stage); el('h2', '', 'Kies een plaat', c); const p = el('div', 'pages', '', c);
     pages.forEach((s, i) => btn('', outline(s()), p, () => { tick(); work(s); }, 'Kleurplaat ' + (i + 1))); btn('', svg(R(0, 0, 600, 400, '#fff') + line('M120 280 Q200 80 300 220 T490 130', 22, '#c2386b') + line('M470 330 L540 250', 26, '#f2b134'), 600, 400), p, () => { tick(); work(null); }, 'Zelf tekenen');
   };
   const work = scene => {
+    rust();
     api.stage.innerHTML = ''; let ink = INK[0], wide = 16; const s = el('div', 'split kl', '', api.stage), sh = el('div', 'sheet', '', s), p = el('div', 'paint', '', s);
     INK.forEach(c => { const b = btn(c === ink ? 'on' : '', '', p, () => { ink = c; p.querySelectorAll('.on').forEach(e => e.classList.remove('on')); b.classList.add('on'); tick(); }, 'kleur'); b.style.background = c; });
     const undo = []; let un, maak;
@@ -431,9 +447,11 @@ function kies(api, total, make) {
   }; next();
 }
 // Speelbord van vierkante vakjes, altijd passend
+// Op een laag scherm staan de tekst en de knoppen naast het speelveld, zodat de vakjes groter zijn
+const terzij = api => { const z = api.stage.clientWidth > api.stage.clientHeight * 1.45 && api.stage.clientHeight < 580; api.stage.classList.toggle('zij', z); return z; }, kant = (api, W, b) => api.stage.style.setProperty('--zij', Math.floor((W - b) / 2 - 22) + 'px');
 function bord(api, c, r, o) {
   o = o || {}; const e = el('div', 'bord ' + (o.cls || ''), '', api.stage), b = { e, s: 0, c, r };
-  b.size = () => { const n = o.naast && o.naast(), W = api.stage.clientWidth * (n ? .56 : 1), H = api.stage.clientHeight, t = n ? 0 : o.top || 0, u = n ? 0 : o.bot || 0, s = Math.floor(Math.min((W - 20) / c, (H - t - u - 20) / r, o.max || 120)); b.s = s; e.style.width = s * c + 'px'; e.style.height = s * r + 'px'; e.style.left = (W - s * c) / 2 + 'px'; e.style.top = t + (H - t - u - s * r) / 2 + 'px'; e.style.gridTemplateColumns = `repeat(${c},${s}px)`; e.style.gridTemplateRows = `repeat(${r},${s}px)`; e.style.fontSize = s * .55 + 'px'; };
+  b.size = () => { const n = o.naast && o.naast(), W = api.stage.clientWidth * (n ? .56 : 1), H = api.stage.clientHeight, z = !n && terzij(api), t = n || z ? 0 : o.top || 0, u = n || z ? 0 : o.bot || 0, s = Math.floor(Math.min((W - 20 - (z ? 320 : 0)) / c, (H - t - u - 20) / r, o.max || 120)); kant(api, W, s * c); b.s = s; e.style.width = s * c + 'px'; e.style.height = s * r + 'px'; e.style.left = (W - s * c) / 2 + 'px'; e.style.top = t + (H - t - u - s * r) / 2 + 'px'; e.style.gridTemplateColumns = `repeat(${c},${s}px)`; e.style.gridTemplateRows = `repeat(${r},${s}px)`; e.style.fontSize = s * .55 + 'px'; };
   b.size(); return b;
 }
 const pil = (api, t) => { const h = el('div', 'hint', `<span>${t}</span>`, api.stage).firstChild; return v => { h.innerHTML = v; }; };
@@ -473,7 +491,7 @@ function verschil(api) {
   const A = plek.map((p, i) => ({ x: p % 4 * 148 + 8 + rnd(30), y: Math.floor(p / 4) * 130 + 4 + rnd(16), s: .95 + Math.random() * .25, p: pool[i] })), B = A.map(a => Object.assign({}, a)), df = shuf(range(A.length)).slice(0, nd);
   df.forEach((i, k) => { const t = k % 3; if (t === 0) B[i].p = null; else if (t === 1) B[i].p = pool[12 + k % 8]; else { B[i].s = A[i].s * .6; B[i].x += 20; B[i].y += 22; } });
   const bg = pick([['#bfe8ee', '#8bc34a'], ['#ffe3b3', '#e0a35a'], ['#d9d4f2', '#6f9f8c']]), teken = L => svg(R(0, 0, 600, 400, bg[0]) + P('M0 270 Q160 210 330 260 T600 240 V400 H0Z', bg[1]) + L.map(a => a.p ? at(PIC[a.p], a.x, a.y, a.s) : '').join('') + '<g class="rings"></g>', 600, 400);
-  const el2 = [A, B].map(L => el('div', '', teken(L), s)), vond = new Set(); let miss = 0; btn('wis hlp', 'Tip', api.stage, () => { const i = df.find(k => !vond.has(k)); if (i === undefined) return; miss += 2; tick(); el2.forEach(q => { const r = q.querySelector('.rings'), o = r.innerHTML; r.innerHTML = o + `<circle class="tipr" cx="${A[i].x + 50}" cy="${A[i].y + 50}" r="74" fill="#ffd24a" opacity=".5"/>`; api.later(() => { const t = r.querySelector('.tipr'); if (t) t.remove(); }, 900); }); }); const upd = () => zet(`Verschillen: ${vond.size}/${nd}`); upd(); s.dataset.df = JSON.stringify(df.map(i => [A[i].x + 50, A[i].y + 50]));
+  const el2 = [A, B].map(L => el('div', '', teken(L), s)), vond = new Set(); let miss = 0; btn('wis hlp', 'Tip', api.stage, eens(() => { const i = df.find(k => !vond.has(k)); if (i === undefined) return; miss += 2; tick(); el2.forEach(q => { const r = q.querySelector('.rings'), o = r.innerHTML; r.innerHTML = o + `<circle class="tipr" cx="${A[i].x + 50}" cy="${A[i].y + 50}" r="74" fill="#ffd24a" opacity=".5"/>`; api.later(() => { const t = r.querySelector('.tipr'); if (t) t.remove(); }, 900); }); })); const upd = () => zet(`Verschillen: ${vond.size}/${nd}`); upd(); s.dataset.df = JSON.stringify(df.map(i => [A[i].x + 50, A[i].y + 50]));
   el2.forEach(p => p.addEventListener('pointerdown', e => {
     const v = p.firstChild, m = v.getScreenCTM().inverse(), x = e.clientX * m.a + m.e, y = e.clientY * m.d + m.f; if (vond.size === nd) return;
     const i = df.find(k => !vond.has(k) && Math.hypot(A[k].x + 50 * A[k].s - x, A[k].y + 50 * A[k].s - y) < 64);

@@ -259,3 +259,8 @@ h2{font-size:5vmin;font-size:clamp(26px,5vmin,46px);margin-bottom:2.5vh;text-ali
 .onder2 span,.onder .weg,.slots .v,.ans.yes{background:#3a7a24}.rb:not(:first-child){background:rgba(0,0,0,.34)}.donker .rb:not(:first-child){background:rgba(23,59,66,.85)}
 .melding{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:60;width:max-content;max-width:92%;background:#173b42;color:#fff6e0;border-radius:18px;padding:14px 22px 10px;font-size:19px;line-height:1.25;text-align:center;pointer-events:none}
 .wknop .bwk{width:56px;padding:10px;flex:none}@media (max-width:480px){.wknop .big{padding:10px 13px 6px;font-size:18px;min-height:46px}.wknop .bwk{width:46px;padding:8px}}
+/* laag scherm: tekst links en knoppen rechts van het speelveld */
+.stage.zij>.hint{top:0;bottom:0;left:8px;right:auto;width:var(--zij);display:flex;align-items:center;justify-content:center}.stage.zij>.hint span{display:block;font-size:18px;line-height:1.25;padding:12px 14px 9px;border-radius:20px}
+.stage.zij>.onder{left:auto;right:8px;top:0;bottom:0;height:auto;width:var(--zij);padding:0}.stage.zij>.onder .wis{margin:5px 0;font-size:18px;padding:8px 14px 6px}.stage.zij>.cijfers{flex-wrap:wrap}.stage.zij>.cijfers button{flex:0 0 46px;height:46px;font-size:25px}
+@media (orientation:landscape) and (max-height:480px){.split.kl{grid-template-columns:1fr 200px}.paint{grid-template-columns:repeat(4,1fr);grid-gap:6px;padding:8px}.paint button{width:40px;height:40px}.paint .tl{padding:7px}.tile{font-size:13px;padding:5px 2px 7px}}
+@media (orientation:portrait) and (max-width:480px){.tile{font-size:13px;padding-left:2px;padding-right:2px}}
