@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Wiebelwoud"
+type: software
+version: "2.0"
+date-released: 2026-12-17
+authors:
+  - name: "Claude (Anthropic)"
+abstract: >-
+  Original offline Dutch-language games for children aged 4 to 12 and up.
+  Written by Claude, with contributions by Saullo G. P. Castro
+  (conceptualisation and querying).
+repository-code: "https://github.com/saullocastro/kinderspelletjes"

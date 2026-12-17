@@ -1,0 +1,5 @@
+*.jks
+*.keystore
+*.idsig
+android/assets/
+__pycache__/

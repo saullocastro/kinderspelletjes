@@ -1,0 +1,1 @@
+{"name": "Wiebelwoud", "short_name": "Wiebelwoud", "lang": "nl", "start_url": "./index.html", "scope": "./", "display": "fullscreen", "background_color": "#bfe8ee", "theme_color": "#bfe8ee", "icons": [{"src": "icon192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon512.png", "sizes": "512x512", "type": "image/png"}]}
