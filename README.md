@@ -4,7 +4,7 @@
 
 Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for children aged 4 to 12 and up. It has no ads and no tracking, and it needs no internet once it is installed.
 
-- 5 age groups with their own games, 72 games in total
+- 5 age groups with their own games, 73 games in total
 - An explanation in every game, behind the *?* button
 - Daily training that adapts to the child, and a quiz with questions made by the family
 - 3 difficulty levels in every game (*Makkelijk*, *Gewoon* and *Moeilijk*), except the free ones such as the photo album
@@ -46,6 +46,11 @@ Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for childre
   <tr>
     <td width="33%" valign="top"><img src="manual/img/stickers.png" alt="Sticker collection"><br><sub>Sticker collection</sub></td>
     <td width="33%" valign="top"><img src="manual/img/stickerboek.png" alt="Stickerboek: make your own pictures with stickers"><br><sub>Stickerboek: make your own pictures with stickers</sub></td>
+    <td width="33%" valign="top"><img src="manual/img/gazellen-galerij.png" alt="Gazellesprong: choose one of 216 puzzles, from 6 years"><br><sub>Gazellesprong: choose one of 216 puzzles, from 6 years</sub></td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><img src="manual/img/gazellesprong.png" alt="Gazellesprong: bring the gazelles to the water"><br><sub>Gazellesprong: bring the gazelles to the water</sub></td>
+    <td></td>
     <td></td>
   </tr>
 </table>
@@ -107,7 +112,7 @@ Most photo apps cannot show SVG files. A browser can open them, and so can drawi
 
 ## Manuals
 
-- [All 72 games and their levels](manual/SPELLEN.md), in Dutch
+- [All 73 games and their levels](manual/SPELLEN.md), in Dutch
 - [Childsplay compared with Wiebelwoud](manual/CHILDSPLAY.md): what each part of the Python program does, and where its functions are
 
 ## Privacy
@@ -124,6 +129,7 @@ The app sends nothing anywhere, and the Android app opts out of Google backup. W
 | `src/open.js` | Classic games and puzzles that use open software, and the credits screen |
 | `src/blokken.js` | Programming games and their levels |
 | `src/meer.js`, `src/meer2.js`, `src/quiz.js` | The games of the second page |
+| `src/gazelle.js`, `src/gazellen.js` | Gazellesprong and its puzzles, which are made by `tools/make_gazellen.cpp` |
 | `src/uitleg.js` | The explanation of every game |
 | `src/lijst2.js` | Which game belongs to which age on the second page |
 | `manual/` | Manuals. `SPELLEN.md` is made by `tools/make_manual.mjs`, and the pictures in `img/` by `tools/make_gallery.py` |
@@ -177,6 +183,7 @@ GitHub Actions runs these checks after every change:
 - the web version still works without a connection
 - bugs that were found earlier stay fixed
 - saved drawings are valid SVG files and look the same as on the screen
+- every puzzle of *Gazellesprong* can be solved in exactly the number of moves that is shown, checked with a separate solver
 - the Android app builds, with a throwaway key
 
 To run them yourself:
@@ -186,6 +193,7 @@ pip install playwright
 playwright install chromium
 python3 tests/offline.py
 python3 tests/regressions.py
+python3 tests/puzzles.py
 python3 tests/play_games.py 0    # 0 to 4, from 4-5 years up to 12+
 ```
 
@@ -198,4 +206,5 @@ The hardest sliding puzzle is opened but not solved, and the free drawing games 
 - The project is released under the [3-clause BSD licence](LICENSE).
 - The font, the libraries in `src/vendor*.js` and the Dutch word list were made by others and keep their own open licences. See [THIRD_PARTY.md](THIRD_PARTY.md). The app shows the same licences behind the *i* button.
 - The characters, drawings, texts and sounds were made for this project.
+- *Gazellesprong* belongs to the family of jumping and sliding puzzles. Its name, drawings, boards and all 216 puzzles were made for this project. It is not connected to any published board game or its maker.
 - The repository name is the Dutch word for "children's games". This project is not connected to the website kinderspelletjes.nl and contains none of its material.

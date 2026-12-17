@@ -7,10 +7,10 @@ Elk spel heeft drie niveaus: makkelijk, gewoon en moeilijk. Een spel dat bij mee
 ## Overzicht per leeftijd
 
 - **4-5 jaar:** Memory, Tellen, Schaduw, Bubbels, Puzzel, Opruimen, Kiekeboe, Kleuren, Pijlenpad, Legpuzzel, Wie hoor je?, Vissenvijver, Krasplaat, Geluidenmemory, Wat hoort bij elkaar?, Wat is er anders?, Letterregen, Fotoalbum, Dagtraining
-- **6-7 jaar:** Sommen, Woorden, Klokkijken, Doolhof, Verschillen, Notenrace, Zing na, Namaken, Mancala, Kruiswoordjes, Letterregen, Letterdoolhof, Boter-kaas-en-eieren, Eikelgolf, Getallen onthouden, Bessenveld, Wie hoor je?, Kaartjes, Fotoalbum, Dagtraining
-- **8-9 jaar:** Tafels, Winkeltje, Schuifpuzzel, Hongerige rups, Woordzoeker, Tafelbubbels, Wiebelsprong, Spiegeltekenen, Dammen, Springstenen, Wiebelpad, Kastanjeboom, Letterregen, Quiz, Legpuzzel, Letterdoolhof, Eikelgolf, Wat is er anders?, Vissenvijver, Fotoalbum, Dagtraining
-- **10-11 jaar:** Breuken, Hoofdsteden, Raad het woord, Vier bessen, Vuurvliegjes, Engels, Bijenveld, Nachtrace, Schaken, Kruiswoord, Tekenwiebel, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Bessenveld, Geluidenmemory, Wat hoort bij elkaar?, Letterregen, Fotoalbum, Dagtraining
-- **12+ jaar:** Sudoku, Code kraken, Omdraaien, Geheimschrift, Getallenreeks, Hersenkrakers, Donker doolhof, Priembubbels, Woordenbos, Japanse puzzel, Bessenrobot, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Wat is er anders?, Kastanjeboom, Eikelgolf, Letterdoolhof, Fotoalbum, Dagtraining
+- **6-7 jaar:** Sommen, Woorden, Klokkijken, Doolhof, Verschillen, Notenrace, Zing na, Namaken, Mancala, Kruiswoordjes, Gazellesprong, Letterregen, Letterdoolhof, Boter-kaas-en-eieren, Eikelgolf, Getallen onthouden, Bessenveld, Wie hoor je?, Kaartjes, Fotoalbum, Dagtraining
+- **8-9 jaar:** Tafels, Winkeltje, Schuifpuzzel, Hongerige rups, Woordzoeker, Tafelbubbels, Wiebelsprong, Spiegeltekenen, Dammen, Springstenen, Wiebelpad, Gazellesprong, Kastanjeboom, Letterregen, Quiz, Legpuzzel, Letterdoolhof, Eikelgolf, Wat is er anders?, Vissenvijver, Fotoalbum, Dagtraining
+- **10-11 jaar:** Breuken, Hoofdsteden, Raad het woord, Vier bessen, Vuurvliegjes, Engels, Bijenveld, Nachtrace, Schaken, Kruiswoord, Tekenwiebel, Gazellesprong, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Bessenveld, Geluidenmemory, Wat hoort bij elkaar?, Letterregen, Fotoalbum, Dagtraining
+- **12+ jaar:** Sudoku, Code kraken, Omdraaien, Geheimschrift, Getallenreeks, Hersenkrakers, Donker doolhof, Priembubbels, Woordenbos, Japanse puzzel, Bessenrobot, Gazellesprong, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Wat is er anders?, Kastanjeboom, Eikelgolf, Letterdoolhof, Fotoalbum, Dagtraining
 
 ## De spellen
 
@@ -330,6 +330,20 @@ Tik op een woord en schrijf wat je op het plaatje ziet. Op een kruispunt wissel 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
 | 6-7 | 4 woorden | 5 woorden | 7 woorden |
+
+### Gazellesprong
+
+- **Leeftijd:** 6-7, 8-9, 10-11, 12+ jaar
+- **Je oefent:** vooruitdenken
+
+Breng alle gazellen naar het water. Een gazelle kan niet lopen, alleen springen: recht over alles wat naast haar staat, ook over meer dingen achter elkaar. Ze landt op het eerste lege vakje. Een leeuw schuift vooruit of achteruit, zo ver als je wilt, maar niet door het water. Heuvels blijven staan. Tik op een dier en dan op een stip, of sleep. Elke sprong of schuif is één zet. Met het kleinste aantal zetten en zonder tip krijg je drie sterren.
+
+| Leeftijd | Makkelijk | Gewoon | Moeilijk |
+|---|---|---|---|
+| 6-7 | Borden van 5 bij 5 | Borden van 6 bij 6 | Borden van 7 bij 7 |
+| 8-9 | Borden van 5 bij 5 | Borden van 6 bij 6 | Borden van 7 bij 7 |
+| 10-11 | Borden van 5 bij 5 | Borden van 6 bij 6 | Borden van 7 bij 7 |
+| 12+ | Borden van 5 bij 5 | Borden van 6 bij 6 | Borden van 7 bij 7 |
 
 ### Letterdoolhof
 

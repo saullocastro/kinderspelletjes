@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.2 (2026-12-17)
+
+- New game from 6 years: Gazellesprong, with 216 puzzles on boards of 5 by 5, 6 by 6 and 7 by 7
+- Choose a puzzle from a gallery of pictures. Each one shows the smallest number of moves that solves it
+
 ## 3.1 (2026-12-17)
 
 - Words with *ij* are accepted in Letterwoorden and Woordenbos
