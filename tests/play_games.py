@@ -30,9 +30,11 @@ def play(page, tap, index, level):
     page.wait_for_timeout(REST)
     if page.locator('.vr').count():              # the explanation opens and closes
         tap('.vr')
+        page.wait_for_timeout(REST)
         if page.locator('.hulp h2').text_content() != name:
             return name, 'explanation does not open'
         tap('.hulp .big', 1)
+        page.wait_for_timeout(REST)
     else:
         return name, 'has no explanation'
     if free:
@@ -43,7 +45,7 @@ def play(page, tap, index, level):
         return name, 'age or difficulty button did not work'
     if name == 'Kleuren':
         tap('.pages button')
-        page.wait_for_timeout(80)
+        page.wait_for_timeout(REST)
         tap('.sheet')
         return name, None if page.locator('.sheet [fill="#e6483d"]').count() else 'nothing was coloured'
     if name == 'Spiegeltekenen':

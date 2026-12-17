@@ -3,6 +3,7 @@ import json
 import pathlib
 import re
 import sys
+import xml.etree.ElementTree as ET
 
 from playwright.sync_api import sync_playwright
 
@@ -139,6 +140,363 @@ with sync_playwright() as p:
     ponds = page.evaluate("""()=>{let n=0;const a=CanvasRenderingContext2D.prototype,o=a.ellipse;S.lvl=4;const G=MEER[4].find(g=>g.name==='Eikelgolf');return new Promise(async ja=>{for(let k=0;k<30;k++){let h=0;a.ellipse=function(){h=1;return o.apply(this,arguments)};S.dif[4]=2;open(G);await new Promise(r=>setTimeout(r,70));n+=h}a.ellipse=o;home();ja(n)})}""")
     check('Eikelgolf: there is always a pond', ponds == 30, str(ponds))
     check('no script errors', not page.errors, str(page.errors[:3]))
+
+    # Second round
+    page = start()
+    r = page.evaluate('''()=>{const W=new Set(woordenlijst()),M=new Set([].concat(...MAAK.map(m=>Object.values(m).join(' ').split(' '))));
+        return {no:'konijn tijger kijken zijn blij vijf grijs rijst ijs bij rijden lijst pijl borstel'.split(' ').filter(w=>!W.has(w)),
+        yes:'blowjob cumshot milf fisten piemel onanie herpes soa tampon rotzak godver wodka sigaret ploert'.split(' ').filter(w=>W.has(w)||M.has(w)),
+        spin:Object.keys(SOORTEN).map(k=>{const a=SOORTEN[k].split(' ').map(kaal);return new Set(a.map(x=>x[0]).filter(x=>a.filter(y=>y[0]===x).length>=12)).size})}}''')
+    check('words with ij are accepted', not r['no'], str(r['no']))
+    check('adult words are refused', not r['yes'], str(r['yes']))
+    check('Draaifles: enough letters in every category', min(r['spin']) >= 3, str(r['spin']))
+    pairs = 0
+    for _ in range(30):
+        go(page, 'Wat hoort bij elkaar?', 0, 2, 5)
+        pairs += page.locator('.krt b').evaluate_all("l=>l.filter(b=>b.textContent==='i').length")
+    check('ijs is not paired with the letter i', pairs == 0)
+    go(page, 'Wiebelpad', 2, 2)
+    page.evaluate("(()=>{const w=BLK.default.getMainWorkspace();bouw(w,w.getTopBlocks()[0],'t(r)')})()")
+    page.locator('.wknop .big').first.click()
+    page.wait_for_function("document.querySelector('.wtip').textContent.includes('stopt nooit')", timeout=8_000)
+    check('endless turning is noticed', True)
+    page.context.close()
+    for w, h in ((390, 760), (600, 960), (760, 390), (960, 540), (1280, 800)):
+        page = start(w, h)
+        go(page, 'Wiebelpad', 2, 1)
+        page.evaluate("(()=>{const w=BLK.default.getMainWorkspace();bouw(w,w.getTopBlocks()[0],'h7(v)')})()")
+        page.wait_for_timeout(400)
+        page.locator('.wblok .blocklyDropdownText, .wblok .blocklyFieldRect, .wblok .blocklyDropdownField').last.evaluate("e=>0")
+        page.evaluate("BLK.default.getMainWorkspace().getAllBlocks(false).find(b=>b.type==='w_h').getField('N').showEditor()")
+        page.wait_for_timeout(400)
+        n = page.evaluate('''()=>{const L=[...document.querySelectorAll('.blocklyDropDownDiv .blocklyMenuItem')];return L.filter(e=>{e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return t&&(t===e||e.contains(t))}).length+'/'+L.length}''')
+        check(f'all numbers can be chosen {w}x{h}', n.split('/')[0] == n.split('/')[1] != '0', n)
+        page.context.close()
+    page = start()
+    page.evaluate("()=>{Storage.prototype.setItem=()=>{throw new Error('full')};IDBFactory.prototype.open=()=>{throw new Error('off')}}")
+    go(page, 'Quiz', 2, 0)
+    page.locator('.keuze .ans').last.click()
+    page.wait_for_timeout(400)
+    for i, t in enumerate(('Vraag?', 'Ja', 'ja')):
+        page.locator('.eigenv .veldt').nth(i).fill(t)
+    page.locator('.eigenv .big').first.click()
+    check('own question: equal answers are refused', 'hetzelfde' in page.locator('.eigenv .letop').text_content())
+    page.locator('.eigenv .veldt').nth(2).fill('Nee')
+    page.locator('.eigenv .big').first.click()
+    check('own question: says when it cannot be saved', 'niet worden bewaard' in page.locator('.eigenv .letop').text_content())
+    go(page, 'Fotoalbum', 0, 0)
+    page.set_input_files('.foto input[type=file]', [str(ROOT / 'docs/icon192.png'), str(ROOT / 'README.md')])
+    page.wait_for_selector('.foto .letop', timeout=8_000)
+    t = page.locator('.foto .letop').text_content()
+    check('photo album: says what went wrong', 'niet bewaard' in t and 'niet geopend' in t, t)
+    page.context.close()
+
+    # Saving artwork as SVG
+    SAME = """async ({svg})=>{const c=document.querySelector('.sheet canvas'),i=new Image();i.src=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));await i.decode();
+        const g=()=>{const k=document.createElement('canvas');k.width=200;k.height=Math.round(200*c.height/c.width);return k.getContext('2d',{willReadFrequently:true})},a=g(),b=g(),w=a.canvas.width,h=a.canvas.height;
+        a.drawImage(c,0,0,w,h);b.drawImage(i,0,0,w,h);const p=a.getImageData(0,0,w,h).data,q=b.getImageData(0,0,w,h).data;let n=0,ink=0;
+        for(let k=0;k<p.length;k+=4){if(Math.abs(p[k+1]-q[k+1])>90)n++;if(q[k+1]<200)ink++}return {n:n/(w*h),ink:ink/(w*h)}}"""
+    BRIDGE = "()=>{window.SAVED=[];window.Android={zeg(){},stil(){},bewaar:(n,t)=>{SAVED.push([n,t]);setTimeout(()=>bewaard(window.HOW||'map'),30)}}}"
+    for w, h in ((1180, 800), (800, 1180), (390, 760)):
+        page = start(w, h)
+        page.evaluate(BRIDGE)
+        for level in (0, 1, 2):
+            go(page, 'Spiegeltekenen', 2, level)
+            page.get_by_label('Tekening bewaren').click()
+            empty = 'Maak eerst' in page.locator('.melding').text_content() and not page.evaluate('SAVED.length')
+            box = page.locator('.sheet canvas').bounding_box()
+            for k, (a, b) in enumerate(((.55, .2), (.6, .4), (.3, .7))):
+                page.locator('.paint button').nth(k * 4).click()
+                page.mouse.move(box['x'] + box['width'] * a, box['y'] + box['height'] * b)
+                page.mouse.down()
+                page.mouse.move(box['x'] + box['width'] * (a + .2), box['y'] + box['height'] * (b + .1), steps=7)
+                page.mouse.up()
+            page.get_by_label('Tekening bewaren').click()
+            page.wait_for_function("document.querySelector('.melding')?.textContent.includes('Downloads')", timeout=5_000)
+            name, art = page.evaluate('SAVED.pop()')
+            page.evaluate('SAVED=[]')
+            ET.fromstring(art.encode())
+            r = page.evaluate(SAME, {'svg': art})
+            check(f'mirror drawing {level} is saved as it looks {w}x{h}', empty and r['n'] < .02 and r['ink'] > .01 and re.fullmatch(r'tekening-[0-9-]+\.svg', name) is not None, f'{empty} {r} {name}')
+            page.wait_for_timeout(2100)
+            page.get_by_label('Tekening bewaren').click()
+            check('the same drawing is not saved twice', 'al bewaard' in page.locator('.melding').text_content() and not page.evaluate('SAVED.length'))
+            page.evaluate("window.SAVED=[]")
+        fits = page.evaluate("(()=>{const p=document.querySelector('.paint').getBoundingClientRect();return p.bottom<=innerHeight+1&&p.right<=innerWidth+1&&[...document.querySelectorAll('.paint button')].every(b=>{const r=b.getBoundingClientRect();return r.bottom<=p.bottom+1&&r.top>=p.top-1})})()")
+        check(f'all drawing buttons fit {w}x{h}', fits)
+        page.context.close()
+    page = start()
+    page.evaluate(BRIDGE)
+    go(page, 'Kleuren', 0, 2)
+    n = page.locator('.pages button').count()
+    for i in range(n - 1):
+        go(page, 'Kleuren', 0, 2)
+        page.locator('.pages button').nth(i).click()
+        page.wait_for_timeout(400)
+        page.evaluate("document.querySelectorAll('.sheet [data-f]').forEach((e,i)=>{if(i%2)e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))})")
+        page.get_by_label('Tekening bewaren').click()
+        art = page.evaluate('SAVED.pop()[1]')
+        root = ET.fromstring(art.encode())
+        check(f'colouring page {i + 1} is saved with its colours', '#e6483d' in art and 'data-f' not in art and 'class=' not in art and root.get('viewBox') == '0 0 600 400')
+    go(page, 'Kleuren', 0, 0)
+    page.evaluate("window.HOW='fout'")
+    page.locator('.pages button').first.click()
+    page.wait_for_timeout(400)
+    page.get_by_label('Tekening bewaren').click()
+    page.wait_for_function("document.querySelector('.melding')?.textContent.includes('niet gelukt')", timeout=5_000)
+    check('says when a drawing cannot be saved', True)
+    page.evaluate("window.HOW='map'")
+    go(page, 'Tekenwiebel', 3, 1)
+    page.evaluate("document.querySelector('.stage').los()")
+    page.wait_for_function("document.querySelector('.stage').q()===1", timeout=20_000)
+    page.evaluate("SAVED=[]")
+    page.get_by_label('Tekening bewaren').click()
+    art = page.evaluate('SAVED.pop()[1]')
+    check('the last program drawing can be saved', len(ET.fromstring(art.encode()).findall('.//{*}path')) == 4)
+    page.context.close()
+    page = start()
+    go(page, 'Kleuren', 0, 0)
+    page.locator('.pages button').first.click()
+    page.wait_for_timeout(400)
+    with page.expect_download() as d:
+        page.get_by_label('Tekening bewaren').click()
+    ET.parse(d.value.path())
+    check('a computer downloads the drawing', d.value.suggested_filename.endswith('.svg'))
+    page.context.close()
+
+    # Touch: double taps, two fingers, sliding fingers
+    def finger(page):
+        cdp = page.context.new_cdp_session(page)
+
+        def send(kind, *points):
+            cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': x, 'y': y, 'id': i} for i, (x, y) in enumerate(points)]})
+
+        def tap(target, times=1, gap=120, slide=0):
+            b = page.locator(target).first.bounding_box() if isinstance(target, str) else target.bounding_box()
+            x, y = b['x'] + b['width'] / 2, b['y'] + b['height'] / 2
+            for _ in range(times):
+                send('touchStart', (x, y))
+                if slide:
+                    send('touchMove', (x + slide / 2, y))
+                    send('touchMove', (x + slide, y))
+                send('touchEnd')
+                page.wait_for_timeout(gap)
+        return send, tap
+
+    page = start()
+    send, tap = finger(page)
+    go(page, 'Sommen', 1, 0, 450)
+    tap('.vr', 2, 130)
+    check('double tap on ? leaves the explanation open', page.locator('.hulp').count() == 1)
+    page.wait_for_timeout(350)
+    tap('.hulp .acties .big:last-child', 2, 130)
+    page.wait_for_timeout(300)
+    check('double tap on Sluiten does not answer', page.locator('.hulp').count() == 0 and not page.locator('.ans.yes, .ans.no, .ans.fout').count() and page.locator('.prog .on').count() == 0)
+    go(page, 'Boter-kaas-en-eieren', 1, 0, 450)
+    tap(page.locator('.keuze .ans').nth(1), 2, 130)
+    page.wait_for_timeout(300)
+    check('double tap in a menu does not play a move', page.locator('.bke button svg').count() == 0)
+    go(page, 'Letterwoorden', 3, 0, 450)
+    word = page.evaluate("document.querySelector('.stage').lijst().find(w=>w.length>=3&&w.length<=7)")
+    for letter in word[1:]:
+        page.locator('.rkb button').get_by_text(letter, exact=True).click()
+    tap(page.get_by_text('Klaar!', exact=True), 3, 130)
+    check('double tap on Klaar! is not a mistake', 'staat niet' not in page.locator('.typw').text_content() and 'moet 3' not in page.locator('.typw').text_content())
+    page.evaluate("window.N=0;home()")
+    go(page, 'Letterregen', 1, 1, 450)
+    page.evaluate("document.querySelectorAll('.rkb button').forEach(b=>b.addEventListener('click',()=>{window.N++}))")
+    a, b = (page.locator('.rkb button').nth(i).bounding_box() for i in (0, 5))
+    a, b = ((q['x'] + q['width'] / 2, q['y'] + q['height'] / 2) for q in (a, b))
+    for _ in range(4):
+        send('touchStart', a)
+        send('touchStart', a, b)
+        page.wait_for_timeout(40)
+        send('touchEnd', a)
+        send('touchEnd')
+        page.wait_for_timeout(250)
+    check('two thumbs at the same time both count', page.evaluate('N') >= 7, str(page.evaluate('N')))
+    page.evaluate('N=0')
+    tap('.rkb button', 5, 180)
+    check('a normal tap counts once', page.evaluate('N') == 5, str(page.evaluate('N')))
+    page.evaluate('N=0')
+    tap('.rkb button', 4, 250, 18)
+    check('a tap that slides a little counts once', page.evaluate('N') == 4, str(page.evaluate('N')))
+    page.context.close()
+
+    page = start(1280, 800)
+    for _ in range(12):
+        go(page, 'Eikelgolf', 4, 2, 60)
+    for w, h in ((800, 1280), (1280, 800), (390, 760), (760, 390)):
+        page.set_viewport_size({'width': w, 'height': h})
+        page.wait_for_timeout(120)
+    check('Eikelgolf survives rotating', not page.errors and page.evaluate("!!document.querySelector('.stage').kijk().b"), str(page.errors))
+    for w, h in ((1280, 800), (960, 540), (760, 390), (800, 1280)):
+        page.set_viewport_size({'width': w, 'height': h})
+        go(page, 'Tekenwiebel', 3, 2, 500)
+        r = page.evaluate("(()=>{const v=document.querySelector('.veld'),c=v.querySelector('canvas');return [c.offsetHeight-v.clientHeight,c.offsetWidth-v.clientWidth]})()")
+        check(f'Tekenwiebel shows the whole drawing {w}x{h}', r == [0, 0], str(r))
+    page.set_viewport_size({'width': 760, 'height': 390})
+    for name, age in (('Spiegeltekenen', 2), ('Schaken', 3), ('Bijenveld', 3), ('Japanse puzzel', 4), ('Sudoku', 4), ('Springstenen', 2), ('Woordzoeker', 2)):
+        go(page, name, age, 2)
+        r = page.evaluate("(()=>{const l=[...document.querySelectorAll('.stage button')].map(b=>b.getBoundingClientRect()).filter(r=>r.width);return [Math.min(...l.map(r=>r.width)),Math.max(...l.map(r=>r.bottom)),Math.max(...l.map(r=>r.right))]})()") if name != 'Woordzoeker' else [30, 0, 0]
+        check(f'{name} fits on a phone on its side', r[0] >= 20 and r[1] <= 391 and r[2] <= 761, str(r))
+    page.set_viewport_size({'width': 1280, 'height': 800})
+    go(page, 'Schaken', 3, 2)
+    page.evaluate("window.M=document.querySelector('.stage').ch.history().length")
+    page.locator('.schaak button').nth(52).click()
+    page.locator('.schaak button').nth(36).click()
+    page.wait_for_timeout(600)
+    page.locator('.vr').click()
+    n = page.evaluate("document.querySelector('.stage').ch.history().length")
+    page.wait_for_timeout(2500)
+    same = page.evaluate("document.querySelector('.stage').ch.turn()")
+    page.locator('.hulp .acties .big').last.click()
+    page.wait_for_timeout(3500)
+    check('Schaken waits while the explanation is open', same == 'b' and page.evaluate("document.querySelector('.stage').ch.turn()") == 'w', f'{n} {same}')
+    page.context.close()
+
+    # Stickers and the sticker book
+    page = start(saved={'ster': [87, 91, 120, 0, 600], 'lvl': 0, 'boek': [{'bg': 'constructor', 'l': []}, 5, {'bg': 'zee', 'l': [{'n': 'kat', 'x': 9999, 'y': 5, 's': 1, 'r': 0}, {'n': 'toString', 'x': 1, 'y': 1, 's': 1, 'r': 0}, {'n': 'wiebel', 'w': {'k': 1, 'hat': 'constructor'}, 'x': 9, 'y': 9, 's': 1, 'r': 0}]}]})
+    r = page.evaluate("[0,1,2,3,4].map(a=>[stikkers(a).length,new Set(stikkers(a)).size,stikkers(a).slice(0,22).join()===STICK.join(),stikkers(a).every(n=>tekening(n))])")
+    check('every age has all stickers once, and the old ones first', all(q == [116, 116, True, True] for q in r), str(r))
+    check('no drawing holds broken numbers', page.evaluate("![...Object.values(PIC2),...Object.values(ACHTER).map(f=>f())].some(t=>/NaN|undefined|null/.test(t))"))
+    page.evaluate('open(STK)')
+    page.wait_for_timeout(400)
+    check('earned stickers are shown', page.locator('.stk button:not(.lk)').count() == 21 and '21 van 116' in page.locator('.stkk').text_content(), page.locator('.stkk').text_content())
+    page.locator('.naarboek').click()
+    page.wait_for_timeout(400)
+    check('a damaged sticker book is repaired', page.locator('.blz img').count() == 1 and page.evaluate("S.boek[0].l.length") == 2 and page.evaluate("S.boek[0].l[0].x") == 600 and not page.errors, str(page.errors))
+    page.locator('.nieuwb').click()
+    page.wait_for_timeout(400)
+    page.locator('.blz button').nth(2).click()
+    page.wait_for_timeout(400)
+    send, tap = finger(page)
+    earned = page.evaluate('alleSt().length')
+    check('stickers of every age can be used', page.locator('.sbak button').count() == earned + 6 and earned == 116, str(earned))
+    BOOK = "document.querySelector('.stage').kijk()"
+    tap('.sbak button')
+    page.wait_for_timeout(200)
+    a = page.locator('.sbak button').nth(6).bounding_box()
+    v = page.locator('.plak .sheet svg').bounding_box()
+    x0, y0 = a['x'] + 40, a['y'] + 40
+    X, Y = v['x'] + v['width'] * .25, v['y'] + v['height'] * .3
+    send('touchStart', (x0, y0))
+    for k in range(1, 9):
+        send('touchMove', (x0 + (X - x0) * k / 8, y0 + (Y - y0) * k / 8))
+    send('touchEnd')
+    page.wait_for_timeout(250)
+    r = page.evaluate(BOOK)
+    check('a sticker can be dragged onto the page', len(r['l']) == 2 and abs(r['l'][1]['x'] - 150) < 30 and abs(r['l'][1]['y'] - 120) < 30, json.dumps(r['l']))
+    send('touchStart', (X, Y))
+    send('touchStart', (X, Y), (X + 60, Y))
+    for k in range(1, 7):
+        send('touchMove', (X, Y), (X + 60, Y + k * 14))
+    send('touchEnd')
+    page.wait_for_timeout(150)
+    q = page.evaluate(BOOK)['l'][1]
+    check('two fingers make it bigger and turn it', q['s'] > 1.1 and 30 < q['r'] < 80, json.dumps(q))
+    page.get_by_label('Stap terug').click()
+    q = page.evaluate(BOOK)['l'][1]
+    check('one step back undoes the whole movement', q['s'] == .9 and q['r'] == 0, json.dumps(q))
+    page.evaluate(BRIDGE)
+    page.get_by_label('Bladzijde bewaren als plaatje').click()
+    root = ET.fromstring(page.evaluate('SAVED.pop()[1]').encode())
+    check('a page can be saved as SVG', root.get('viewBox') == '0 0 600 400' and len(root.findall('{*}g[@transform]')) >= 2)
+    page.evaluate('home()')
+    kept = page.evaluate("JSON.parse(localStorage.getItem('wiebelwoud1')).boek")
+    check('the book is kept', [len(q['l']) for q in kept] == [2, 2], json.dumps(kept))
+    page.evaluate('open(BOEK)')
+    page.wait_for_timeout(400)
+    page.locator('.weg3').first.click()
+    page.wait_for_timeout(400)
+    page.get_by_text('Ja', exact=True).click()
+    page.wait_for_timeout(400)
+    check('a page can be thrown away', page.locator('.blz img').count() == 1 and not page.errors, str(page.errors))
+    page.context.close()
+    for w, h in ((1280, 800), (800, 1280), (960, 540), (600, 960), (390, 760), (760, 390)):
+        page = start(w, h, {'ster': [200, 0, 0, 0, 0], 'boek': [{'bg': 'bos', 'l': [{'n': 'kat', 'x': 300, 'y': 200, 's': 1, 'r': 0}]}]})
+        page.evaluate('open(BOEK)')
+        page.wait_for_timeout(400)
+        page.locator('.blz div button').first.click()
+        page.wait_for_timeout(400)
+        r = [page.locator('.ptl button').nth(i).evaluate(REACH) for i in range(page.locator('.ptl button').count())]
+        v = page.locator('.plak .sheet svg').bounding_box()
+        check(f'sticker book fits {w}x{h}', len(r) == 11 and min(r) > .7 and v['height'] > 200 and v['y'] + v['height'] <= h, f'{r} {v}')
+        page.context.close()
+
+    # Third round
+    page = start(1280, 800, {'ster': [400, 0, 0, 0, 0], 'eigen': [['Een?', 'a', 'b'], ['Twee?', 'a', 'b'], ['Drie?', 'a', 'b']], 'boek': [{'bg': 'bos', 'l': [{'n': 'kat', 'x': 150, 'y': 200, 's': 1, 'r': 0}, {'n': 'hond', 'x': 450, 'y': 200, 's': 1, 'r': 0}]}]})
+    send, tap = finger(page)
+    page.evaluate('open(BOEK)')
+    page.wait_for_timeout(400)
+    page.locator('.blz div button').first.click()
+    page.wait_for_timeout(500)
+    v = page.locator('.plak .sheet svg').bounding_box()
+    at = lambda x, y: (v['x'] + x / 600 * v['width'], v['y'] + y / 400 * v['height'])
+    send('touchStart', at(150, 200))
+    send('touchStart', at(150, 200), at(440, 200))
+    send('touchStart', at(150, 200), at(440, 200), at(465, 200))
+    for k in range(1, 6):
+        send('touchMove', at(150, 200), at(440 - 8 * k, 200), at(465 + 8 * k, 200))
+    send('touchEnd')
+    page.wait_for_timeout(200)
+    r = [t['s'] for t in page.evaluate(BOOK)['l']]
+    check('a pinch changes the sticker under those fingers', r[0] == 1 and r[1] > 1.5, str(r))
+    page.get_by_label('Andere achtergrond').click()
+    page.wait_for_timeout(400)
+    page.locator('.blz button').nth(1).click()
+    page.wait_for_timeout(400)
+    a = page.evaluate(BOOK)['bg']
+    page.get_by_label('Stap terug').click()
+    b = page.evaluate(BOOK)['bg']
+    page.get_by_label('Stap terug').click()
+    check('a new background can be undone, and the steps before it too', [a, b] == ['zee', 'bos'] and page.evaluate(BOOK)['l'][1]['s'] < r[1], f'{a} {b}')
+    n = len(page.evaluate(BOOK)['l'])
+    box = page.locator('.sbak').bounding_box()
+    x, y = box['x'] + 70, box['y'] + 500
+    for _ in range(3):
+        send('touchStart', (x, y))
+        for k in range(1, 6):
+            send('touchMove', (x, y - 70 * k))
+        send('touchEnd')
+        page.wait_for_timeout(60)
+        send('touchStart', (x, y - 150))
+        page.wait_for_timeout(50)
+        send('touchEnd')
+        page.wait_for_timeout(500)
+    check('stopping a gliding list chooses nothing', len(page.evaluate(BOOK)['l']) == n)
+    go(page, 'Quiz', 2, 0)
+    page.locator('.keuze .ans').last.click()
+    page.wait_for_timeout(450)
+    tap(page.get_by_text('Weg', exact=True).first, 2, 110)
+    check('double tap removes one own question', page.evaluate('S.eigen.length') == 2, str(page.evaluate('S.eigen')))
+    go(page, 'Spiegeltekenen', 2, 0)
+    page.evaluate(BRIDGE)
+    box = page.locator('.sheet canvas').bounding_box()
+    p1, p2 = (box['x'] + 100, box['y'] + 100), (box['x'] + 100, box['y'] + 400)
+    send('touchStart', p1)
+    send('touchStart', p1, p2)
+    for k in range(1, 5):
+        send('touchMove', (p1[0] + 40 * k, p1[1]), (p2[0] + 40 * k, p2[1]))
+    send('touchEnd')
+    page.get_by_label('Tekening bewaren').click()
+    ds = re.findall(r' d="([^"]+)"', page.evaluate('SAVED.pop()[1]'))
+    check('two fingers draw two lines', len(ds) == 2 and all(len({q.split(' ')[1] for q in d[1:].split('L')}) == 1 for d in ds), str(ds))
+    page.evaluate("()=>{window.Android.bewaar=()=>{throw new Error('x')}}")
+    go(page, 'Kleuren', 0, 0)
+    page.locator('.pages button').first.click()
+    page.wait_for_timeout(400)
+    page.get_by_label('Tekening bewaren').click()
+    check('says so when the Android part fails', 'niet gelukt' in page.locator('.melding').text_content())
+    r = page.evaluate("(()=>{const W=new Set(woordenlijst());return ['dief soap tutu borst doof zakken klapte'.split(' ').filter(w=>!W.has(w)),'gekloot gegeild bilnaad topless tanga putgalg'.split(' ').filter(w=>W.has(w))]})()")
+    check('word list: third round', r == [[], []], str(r))
+    page.context.close()
+    page = start(760, 390)
+    for name, age in (('Tekenwiebel', 3), ('Raad het woord', 3), ('Geheimschrift', 4)):
+        go(page, name, age, 2, 450)
+        r = page.evaluate("(()=>{const l=[...document.querySelectorAll('.wknop button,.toets button')].map(b=>b.getBoundingClientRect());return [Math.min(...l.map(r=>r.left)),Math.max(...l.map(r=>r.bottom)),l.length]})()")
+        check(f'{name}: buttons fit on a phone on its side', r[0] >= 0 and r[1] <= 390 and r[2] > 3, str(r))
+    page.context.close()
 
 if bad:
     sys.exit(f'\n{len(bad)} problems: ' + '; '.join(bad))

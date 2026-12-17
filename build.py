@@ -1,5 +1,5 @@
 """Bouwt docs/ (webversie) en release/Wiebelwoud.html uit src/."""
-import base64, json, pathlib
+import base64, hashlib, json, pathlib, re
 B = pathlib.Path(__file__).resolve().parent
 r = lambda f: (B / 'src' / f).read_text(encoding='utf-8')
 font = base64.b64encode((B / 'src/font.woff2').read_bytes()).decode()
@@ -14,10 +14,10 @@ LICENSES = [
     ('monkey-nonogram', 'controle van de Japanse puzzel, MIT', 'src/licenses/monkey-nonogram.txt'),
     ('cwg', 'maakt de kruiswoordpuzzels, MIT', 'src/licenses/cwg.txt'),
     ('Blockly', 'blokken van Wiebelpad, Tekenwiebel en Bessenrobot, Apache License 2.0', 'src/licenses/blockly.txt'),
-    ('OpenTaal', 'woorden van Woordenbos, BSD-3-Clause of CC BY 3.0', 'src/licenses/opentaal.txt'),
+    ('OpenTaal', 'woorden van Woordenbos en Letterwoorden, BSD-3-Clause of CC BY 3.0', 'src/licenses/opentaal.txt'),
 ]
 licenses = 'const LICENTIES = ' + json.dumps([[n, k, (B / f).read_text(encoding='utf-8')] for n, k, f in LICENSES], ensure_ascii=False).replace('</', '<\\/') + ';\n'
-SCRIPT = r('art.js') + r('vendor.js') + licenses + r('woorden.js') + r('app.js') + r('open.js') + r('blokken.js') + r('meer.js') + r('meer2.js') + r('quiz.js') + r('uitleg.js') + r('lijst2.js')
+SCRIPT = r('art.js') + r('stickers.js') + r('vendor.js') + licenses + r('woorden.js') + r('app.js') + r('open.js') + r('blokken.js') + r('meer.js') + r('meer2.js') + r('quiz.js') + r('uitleg.js') + r('lijst2.js')
 def page(head='', tail=''):
     return ('<!DOCTYPE html>\n<html lang="nl"><head><meta charset="utf-8"><title>Wiebelwoud</title>'
             '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">'
@@ -28,3 +28,7 @@ for f in ('release/Wiebelwoud.html', 'android/assets/index.html'): (B / f).write
 (B / 'docs/index.html').write_text(page(
     '<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Wiebelwoud">',
     '<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>'), encoding='utf-8')
+# Een nieuwe naam voor de cache zodra er iets verandert, anders houden iPads de oude versie
+sw = B / 'docs/sw.js'
+h = hashlib.sha256(b''.join((B / 'docs' / f).read_bytes() for f in ('index.html', 'manifest.json', 'icon180.png', 'icon192.png', 'icon512.png'))).hexdigest()[:12]
+sw.write_text(re.sub(r'const C="[^"]*"', 'const C="wiebelwoud-%s"' % h, sw.read_text(encoding='utf-8')), encoding='utf-8')

@@ -1,0 +1,101 @@
+"""Makes the pictures of the gallery in README.md. Usage: python3 tools/make_gallery.py
+
+Needs: pip install playwright pillow, and: playwright install chromium
+"""
+import io
+import pathlib
+
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / 'manual/img'
+OUT.mkdir(exist_ok=True)
+COLOUR = """()=>{const B=[...document.querySelectorAll('.paint button')],N=[2,5,0,3,8,1,7,4,9];document.querySelectorAll('.sheet [data-f]').forEach((e,i)=>{B[i?N[i%9]:5].click();e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))})}"""
+SEED = "(()=>{let s=%d;Math.random=()=>{s=(s*16807)%%2147483647;return s/2147483647}})()"
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+
+    def start(w=1280, h=800, seed=11):
+        page = browser.new_page(viewport={'width': w, 'height': h})
+        page.add_init_script(SEED % seed)
+        page.goto((ROOT / 'release/Wiebelwoud.html').as_uri())
+        page.evaluate("S.snd=false;S.ster=[46,62,38,30,52]")
+        return page
+
+    def shot(page, name, width=640):
+        im = Image.open(io.BytesIO(page.screenshot())).convert('RGB')
+        im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+        im.quantize(256, dither=Image.Dither.NONE).save(OUT / f'{name}.png')
+
+    def go(page, name, age, level):
+        page.evaluate('([n,a,d])=>{S.lvl=a;S.dif[a]=d;open(GAMES[a].concat(MEER[a]).find(g=>g.name===n))}', [name, age, level])
+        page.wait_for_timeout(500)
+
+    def home(page, age, extra=0):
+        page.evaluate('([a,b])=>{S.lvl=a;S.blad=b;home()}', [age, extra])
+        page.wait_for_timeout(900)
+
+    page = start()
+    page.evaluate("S.me={k:1,hat:Object.keys(HAT)[2],neck:Object.keys(NECK)[1]}")
+    home(page, 0)
+    shot(page, 'start-4-5')
+    home(page, 4)
+    shot(page, 'start-12')
+
+    go(page, 'Memory', 0, 1)
+    page.locator('.onder .big').click()
+    page.wait_for_timeout(900)
+    page.evaluate("()=>{const c=[...document.querySelectorAll('.card')];c[0].click();c.find(x=>x!==c[0]&&x.p===c[0].p).click()}")
+    page.wait_for_timeout(1100)
+    page.evaluate("document.querySelector('.card:not(.op)').click()")
+    page.wait_for_timeout(700)
+    shot(page, 'memory')
+
+    go(page, 'Kleuren', 0, 2)
+    page.locator('.pages button').nth(0).click()
+    page.wait_for_timeout(400)
+    page.evaluate(COLOUR)
+    shot(page, 'kleuren')
+
+    go(page, 'Spiegeltekenen', 2, 2)
+    box = page.locator('.sheet canvas').bounding_box()
+    x, y, r = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2, box['height'] / 2
+    for ink, path in ((6, ((.1, -.9), (.25, -.62), (.02, -.5))), (0, ((.0, -.42), (.12, -.3), (.0, -.16))), (2, ((.2, -.86), (.29, -.86))), (8, ((.12, -.56), (.17, -.42))), (5, ((.0, -.08), (.03, -.06)))):
+        page.locator('.paint button').nth(ink).click()
+        page.mouse.move(x + path[0][0] * r, y + path[0][1] * r)
+        page.mouse.down()
+        for a, b in path[1:]:
+            page.mouse.move(x + a * r, y + b * r, steps=12)
+        page.mouse.up()
+    shot(page, 'spiegeltekenen')
+
+    go(page, 'Bubbels', 0, 2)
+    page.wait_for_timeout(5000)
+    shot(page, 'bubbels')
+
+    go(page, 'Wiebelpad', 2, 2)
+    for i in (1, 2):                             # on to the third level, which has a real path
+        page.evaluate("document.querySelector('.stage').los()")
+        page.wait_for_function("i=>document.querySelector('.stage').q()===i", arg=i, timeout=30_000)
+        page.wait_for_timeout(300)
+    page.evaluate("(()=>{const w=BLK.default.getMainWorkspace();bouw(w,w.getTopBlocks()[0],PAD[2][2].o)})()")
+    page.wait_for_timeout(500)
+    shot(page, 'wiebelpad')
+
+    for name, age, level, file in (('Schaken', 3, 1, 'schaken'), ('Sudoku', 4, 0, 'sudoku'), ('Letterdoolhof', 1, 2, 'letterdoolhof'), ('Klokkijken', 1, 1, 'klokkijken'), ('Vissenvijver', 0, 1, 'vissenvijver'), ('Winkeltje', 2, 1, 'winkeltje'), ('Mancala', 1, 1, 'mancala'), ('Wiebelsprong', 2, 1, 'wiebelsprong')):
+        go(page, name, age, level)
+        if page.locator('.keuze .ans').count():
+            page.locator('.keuze .ans').first.click()
+            page.wait_for_timeout(2500)
+        shot(page, file)
+    page.evaluate("S.lvl=0;S.ster=[140,62,38,30,52];open(STK)")
+    page.wait_for_timeout(500)
+    shot(page, 'stickers')
+    page.evaluate('''()=>{S.boek=[{bg:'kasteel',l:[{n:'wiebel',w:S.me,x:300,y:290,s:1.5,r:0},{n:'eenhoorn',x:470,y:262,s:1.25,r:0},{n:'draak',x:96,y:214,s:1.3,r:0,f:-1},{n:'regenboog',x:150,y:78,s:1.6,r:0},{n:'vlinder',x:420,y:120,s:.6,r:20},{n:'taart',x:190,y:338,s:.9,r:0},{n:'cadeau',x:400,y:348,s:.7,r:-6},{n:'kat',x:530,y:350,s:.9,r:0}]}];open(BOEK)}''')
+    page.wait_for_timeout(500)
+    page.locator('.blz div button').first.click()
+    page.wait_for_timeout(600)
+    shot(page, 'stickerboek')
+print(len(list(OUT.glob('*.png'))), 'pictures,', sum(f.stat().st_size for f in OUT.glob('*.png')) // 1024, 'kB')

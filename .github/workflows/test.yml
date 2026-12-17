@@ -23,6 +23,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+      - name: Is the Android app in release/ up to date?
+        run: unzip -p release/Wiebelwoud.apk assets/index.html | cmp - release/Wiebelwoud.html || echo "::warning::release/Wiebelwoud.apk is older than release/Wiebelwoud.html. Build it again with the signing key."
       - name: Check that docs/, release/ and manual/ match src/
         run: |
           python build.py

@@ -118,8 +118,18 @@ h2{font-size:5vmin;font-size:clamp(26px,5vmin,46px);margin-bottom:2.5vh;text-ali
 .hint span{display:inline-flex;align-items:center;background:#173b42;color:#fff6e0;border-radius:30px;padding:9px 24px 6px;font-size:3.6vmin;font-size:clamp(20px,3.6vmin,32px)}
 .hint u{display:inline-block;width:30px;height:30px;border-radius:50%;margin-left:12px;border:3px solid #fff6e0}
 /* stickers */
-.stk{position:absolute;top:0;left:0;right:0;bottom:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));grid-gap:14px;padding:18px;align-content:start;-webkit-overflow-scrolling:touch}
-.stk div{height:120px;padding:10px;background:#fff;border-radius:24px}.stk .lk svg{filter:brightness(0);opacity:.13}
+.stkp{position:absolute;top:0;left:0;right:0;bottom:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px}
+.stkk{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;margin-bottom:12px}.stkk p{font-size:22px;margin:6px 18px}.naarboek{display:flex;align-items:center;background:#f2b134;border-radius:28px;font-size:28px;padding:8px 28px 8px 14px;min-height:84px;margin:4px}.naarboek i{width:68px;height:68px;margin-right:14px}
+.stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));grid-gap:12px}
+.stk button{height:142px;padding:10px 6px 4px;background:#d9eef3;border-radius:24px;display:flex;flex-direction:column;align-items:center;min-width:0}.stk button svg{flex:1;min-height:0;overflow:visible}.stk small{font-size:15px;line-height:1.3;margin-top:5px}.stk .lk{background:#f0e7cd}.stk .lk svg{filter:brightness(0);opacity:.13}
+.boekl h2{text-align:center;margin:0 0 12px}.blz{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));grid-gap:16px}.blz>div{position:relative}.blz>div>button:first-child{display:block;width:100%;background:#fff;border-radius:20px;padding:8px;box-shadow:inset 0 0 0 4px #f0d9a8}.blz img{display:block;width:100%;border-radius:12px;pointer-events:none}.nieuwb{background:#fff;border-radius:20px;box-shadow:inset 0 0 0 4px #f0d9a8;min-height:150px;padding:20px}.nieuwb svg{height:100px}.nieuwb.vol{opacity:.4}
+.blz .weg3{position:absolute;right:-4px;top:-8px;width:48px;height:48px;border-radius:50%;background:#c23a2e;padding:8px;border:3px solid #fff6e0}.weg2{background:#c23a2e;color:#fff}
+.plak{position:absolute;top:0;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 250px;grid-template-rows:1fr auto}.plak .sheet{padding:8px}.plak .sheet svg{touch-action:none;background:none;border-radius:0}.ptl{display:flex;flex-wrap:wrap;justify-content:center;background:#f0d9a8;padding:2px 4px 8px}.ptl button{width:56px;height:56px;background:#fff6e0;border-radius:16px;padding:9px;margin:3px}.ptl.uit2 button:not(.vrij){opacity:.45}
+.sbak{grid-column:2;grid-row:1/3;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:#fff;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:104px;grid-gap:8px;padding:10px;align-content:start}.sbak button{background:#d9eef3;border-radius:18px;padding:8px;min-width:0;min-height:0;touch-action:pan-y}.sbak svg{overflow:visible;pointer-events:none}
+.geest{position:fixed;width:90px;height:90px;z-index:70;pointer-events:none}.geest svg{overflow:visible}
+@media (orientation:portrait){.plak{grid-template-columns:100%;grid-template-rows:auto auto 1fr}.plak .sheet{height:calc(66.67vw + 8px)}.sbak{grid-column:1;grid-row:3;overflow-x:auto;overflow-y:hidden;grid-template-columns:none;grid-auto-rows:auto;grid-template-rows:repeat(3,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:104px;align-content:stretch}.sbak button{touch-action:pan-x}}
+@media (max-height:480px){.plak{grid-template-columns:1fr 170px}.ptl button{width:38px;height:38px;border-radius:12px;padding:6px;margin:1px 2px}.ptl{padding:0 2px 4px}.sbak{grid-auto-rows:70px}.naarboek{min-height:56px;font-size:21px}.naarboek i{width:42px;height:42px}}
+@media (max-width:480px){.plak{grid-template-columns:100%}.ptl button{width:48px;height:48px;margin:2px}.sbak{grid-auto-columns:82px}.blz{grid-template-columns:1fr 1fr;grid-gap:12px}.nieuwb{min-height:110px;padding:10px}.nieuwb svg{height:70px}.stk{grid-template-columns:repeat(3,1fr)}}
 /* gewonnen */
 .win{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(23,59,66,.86);color:#fff6e0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;animation:fd .25s;overflow:hidden}
 @keyframes fd{from{opacity:0}}
@@ -252,3 +262,17 @@ h2{font-size:5vmin;font-size:clamp(26px,5vmin,46px);margin-bottom:2.5vh;text-ali
  .regen{bottom:150px}.stage>.rkb{height:150px}.rkb .toets button{height:32px}.win .dn{height:26vh}.win h2{font-size:20px;margin:0}.win .bt{margin-top:1vh}.big{min-height:48px;padding:12px 22px 8px}}
 @media (max-width:480px){.onder .wis{padding:8px 12px 6px;font-size:17px;margin:0 3px}}
 .lf,.win .dn,.hint,.hint2{pointer-events:none}.win .bt{position:relative;z-index:2}
+
+.hint u.vu{border:0;border-radius:0;width:32px;height:32px;background:#fff6e0;padding:3px;border-radius:8px}
+.kz.platen .ans{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:190px}.kz.platen i{width:130px;height:104px;margin-bottom:10px}@media (max-height:620px){.kz.platen .ans{min-height:130px}.kz.platen i{width:90px;height:70px;margin-bottom:4px}}
+.letop{color:#a82a22;min-height:24px}.foto .letop{background:#fff;border-radius:14px;padding:12px 16px 8px;max-width:640px}
+.onder2 span,.onder .weg,.slots .v,.ans.yes{background:#3a7a24}.rb:not(:first-child){background:rgba(0,0,0,.34)}.donker .rb:not(:first-child){background:rgba(23,59,66,.85)}
+.melding{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:60;width:max-content;max-width:92%;background:#173b42;color:#fff6e0;border-radius:18px;padding:14px 22px 10px;font-size:19px;line-height:1.25;text-align:center;pointer-events:none}
+.wknop .bwk{width:56px;padding:10px;flex:none}@media (max-width:480px){.wknop .big{padding:10px 13px 6px;font-size:18px;min-height:46px}.wknop .bwk{width:46px;padding:8px}}
+/* laag scherm: tekst links en knoppen rechts van het speelveld */
+.stage.zij>.hint{top:0;bottom:0;left:8px;right:auto;width:var(--zij);display:flex;align-items:center;justify-content:center}.stage.zij>.hint span{display:block;font-size:18px;line-height:1.25;padding:12px 14px 9px;border-radius:20px}
+.stage.zij>.onder{left:auto;right:8px;top:0;bottom:0;height:auto;width:var(--zij);padding:0}.stage.zij>.onder .wis{margin:5px 0;font-size:18px;padding:8px 14px 6px}.stage.zij>.cijfers{flex-wrap:wrap}.stage.zij>.cijfers button{flex:0 0 46px;height:46px;font-size:25px}
+@media (orientation:landscape) and (max-height:480px){.split.kl{grid-template-columns:1fr 200px}.paint{grid-template-columns:repeat(4,1fr);grid-gap:6px;padding:8px}.paint button{width:40px;height:40px}.paint .tl{padding:7px}.tile{font-size:13px;padding:5px 2px 7px}}
+@media (orientation:portrait) and (max-width:480px){.tile{font-size:13px;padding-left:2px;padding-right:2px}}
+@media (max-height:480px){.wknop .big{padding:8px 11px 5px;font-size:17px;min-height:44px;margin:3px}.wknop .bwk{width:44px;padding:8px}.center .toets button{height:34px;min-height:34px;width:min(8.6vw,50px);margin:2px}.center .toets{margin-top:4px}}
+.blocklyDropDownDiv .blocklyMenuItem{min-height:42px;display:flex;align-items:center}
