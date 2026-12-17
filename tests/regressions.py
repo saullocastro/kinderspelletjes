@@ -137,7 +137,7 @@ with sync_playwright() as p:
     check('word list is suitable for children', not wrong, str(wrong[:20]))
     sets = page.evaluate("[2,3,4].map(a=>MEER[a].find(g=>g.name==='Quiz').L)")
     check('Quiz: every level is different', all(len(set(s)) == 3 for s in sets))
-    ponds = page.evaluate("""()=>{let n=0;const a=CanvasRenderingContext2D.prototype,o=a.ellipse;S.lvl=4;const G=MEER[4].find(g=>g.name==='Eikelgolf');return new Promise(async ja=>{for(let k=0;k<30;k++){let h=0;a.ellipse=function(){h=1;return o.apply(this,arguments)};S.dif[4]=2;open(G);await new Promise(r=>setTimeout(r,70));n+=h}a.ellipse=o;home();ja(n)})}""")
+    ponds = page.evaluate("""()=>{let n=0;const a=CanvasRenderingContext2D.prototype,o=a.ellipse;S.lvl=4;const G=MEER[4].find(g=>g.name==='Eikelgolf');return new Promise(async ja=>{for(let k=0;k<30;k++){let h=0;a.ellipse=function(){h=1;return o.apply(this,arguments)};S.dif[4]=2;open(G);for(let f=0;f<60&&!h;f++)await new Promise(r=>requestAnimationFrame(r));n+=h}a.ellipse=o;home();ja(n)})}""")
     check('Eikelgolf: there is always a pond', ponds == 30, str(ponds))
     check('no script errors', not page.errors, str(page.errors[:3]))
 
