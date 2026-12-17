@@ -1,0 +1,108 @@
+// ---------- Quiz: eigen vragen. Elke regel: niveau|vraag|goed|fout|fout|fout ----------
+const QV = {
+  Algemeen: `1|Hoeveel poten heeft een spin?|acht|zes|vier|tien
+1|Welke kleur krijg je als je blauw en geel mengt?|groen|paars|oranje|bruin
+1|Hoeveel dagen heeft een week?|zeven|vijf|zes|tien
+1|Wat maken bijen?|honing|melk|kaas|jam
+1|Hoe heet een jonge hond?|pup|kalf|veulen|kuiken
+1|In welk seizoen vallen de bladeren?|herfst|lente|zomer|winter
+1|Hoe heet een jong paard?|veulen|lam|kalf|big
+1|Waarvan wordt kaas gemaakt?|melk|meel|suiker|eieren
+2|Welke planeet staat het dichtst bij de zon?|Mercurius|Mars|Aarde|Jupiter
+2|Hoeveel minuten heeft een uur?|60|100|30|24
+2|Wat is het grootste dier op aarde?|de blauwe vinvis|de olifant|de giraf|de witte haai
+2|Bij hoeveel graden kookt water?|100|50|80|200
+2|Hoeveel spelers van één team staan er bij voetbal op het veld?|elf|negen|tien|twaalf
+2|Welk gas hebben wij nodig om te ademen?|zuurstof|helium|koolstof|waterstof
+2|Hoe heet de ster waar de aarde omheen draait?|de zon|de maan|de poolster|Venus
+2|Welk dier kan zijn hoofd heel ver draaien?|de uil|de koe|de kip|de eend
+3|Hoeveel botten heeft een volwassen mens ongeveer?|206|106|306|506
+3|Wat is de langste rivier van Europa?|de Wolga|de Rijn|de Donau|de Maas
+3|Hoe heet het onderzoek naar sterren en planeten?|astronomie|biologie|geologie|archeologie
+3|Welk metaal is vloeibaar bij kamertemperatuur?|kwik|ijzer|goud|lood
+3|Hoeveel tanden en kiezen heeft een volwassene met alle verstandskiezen?|32|28|24|36
+3|Welk orgaan pompt het bloed rond?|het hart|de lever|de longen|de maag
+3|Wat is de grootste planeet van ons zonnestelsel?|Jupiter|Saturnus|Neptunus|Uranus
+3|In welk werelddeel ligt Egypte?|Afrika|Azië|Europa|Australië`,
+  Geschiedenis: `1|Wie woonden er in een kasteel?|ridders|piraten|farao's|astronauten
+1|Welke dieren leefden miljoenen jaren geleden?|dinosaurussen|paarden|honden|koeien
+1|Waarop schreven kinderen vroeger op school?|een lei|een tablet|een laptop|een bord van glas
+1|Wat bouwden de oude Egyptenaren voor hun farao's?|piramides|molens|kerken|vuurtorens
+1|Hoe reisden mensen vroeger, voordat er auto's waren?|met paard en wagen|met de bus|met het vliegtuig|met de metro
+1|Wat droeg een ridder om zich te beschermen?|een harnas|een badpak|een regenjas|een pyjama
+2|In welke provincie staan de meeste hunebedden?|Drenthe|Zeeland|Limburg|Flevoland
+2|Wie schilderde De Nachtwacht?|Rembrandt van Rijn|Vincent van Gogh|Johannes Vermeer|Jan Steen
+2|Wie schreef een dagboek in het Achterhuis?|Anne Frank|Annie M.G. Schmidt|Aletta Jacobs|Wilhelmina
+2|In welk jaar stonden er voor het eerst mensen op de maan?|1969|1949|1989|2009
+2|Welk volk bouwde lange rechte wegen en badhuizen?|de Romeinen|de Vikingen|de Inca's|de Batavieren
+2|Waarin ontsnapte Hugo de Groot uit Slot Loevestein?|een boekenkist|een wasmand|een bierton|een koffer
+2|In welk jaar kwam Columbus aan in Amerika?|1492|1392|1592|1692
+3|In welk jaar eindigde de Tweede Wereldoorlog in Nederland?|1945|1918|1940|1953
+3|In welk jaar was de Watersnoodramp?|1953|1916|1945|1963
+3|In welke stad werd Willem van Oranje vermoord?|Delft|Amsterdam|Utrecht|Breda
+3|Wie was de eerste vrouwelijke arts van Nederland?|Aletta Jacobs|Anne Frank|Kenau Hasselaer|Marie Curie
+3|In welk jaar kregen Nederlandse vrouwen algemeen kiesrecht?|1919|1819|1949|1969
+3|In welk jaar schafte Nederland de slavernij in Suriname en op de Antillen af?|1863|1763|1913|1953
+3|Wat betekent VOC?|Verenigde Oostindische Compagnie|Vrije Oude Compagnie|Verenigde Oranje Club|Vloot Op Compagnie
+3|Wie was Michiel de Ruyter?|een admiraal|een schilder|een dichter|een koning`,
+  Koningshuis: `1|Welke kleur hoort bij het Nederlandse koningshuis?|oranje|paars|groen|roze
+1|Hoe heet het feest op 27 april?|Koningsdag|Prinsjesdag|Bevrijdingsdag|Sinterklaas
+1|Hoe heet het Nederlandse volkslied?|het Wilhelmus|het Koningslied|het Oranjelied|het Vaderland
+1|Wat draagt een koning of koningin in een sprookje op het hoofd?|een kroon|een pet|een helm|een muts
+1|Hoe heet de oudste dochter van Willem-Alexander?|Amalia|Alexia|Ariane|Beatrix
+2|Wie werd koning van Nederland in 2013?|Willem-Alexander|Bernhard|Constantijn|Claus
+2|Uit welk land komt Máxima?|Argentinië|Spanje|Brazilië|Italië
+2|Wie was koningin vóór Willem-Alexander koning werd?|Beatrix|Juliana|Wilhelmina|Emma
+2|Hoeveel dochters hebben Willem-Alexander en Máxima?|drie|twee|vier|vijf
+2|Hoe heette de moeder van Beatrix?|Juliana|Wilhelmina|Emma|Máxima
+2|Op welke dag van de week valt Prinsjesdag?|dinsdag|zondag|vrijdag|maandag
+3|Wie wordt de Vader des Vaderlands genoemd?|Willem van Oranje|Koning Willem I|Johan de Witt|Maurits
+3|Wie was koningin tijdens de Tweede Wereldoorlog?|Wilhelmina|Juliana|Beatrix|Emma
+3|In welk jaar werd Beatrix koningin?|1980|1948|1990|1970
+3|In welk jaar werd Juliana koningin?|1948|1918|1938|1980
+3|In welke maand is Prinsjesdag?|september|april|mei|december
+3|In welke stad staat Paleis Noordeinde?|Den Haag|Amsterdam|Apeldoorn|Utrecht`,
+  Spreekwoorden: `1|Oost west, thuis…|best|lekker|rust|feest
+1|Na regen komt…|zonneschijn|sneeuw|modder|wind
+1|De appel valt niet ver van de…|boom|tafel|fiets|muur
+1|Vele handen maken…|licht werk|veel lawaai|grote soep|vieze borden
+1|Als de kat van huis is, dansen de…|muizen op tafel|honden in de tuin|vogels op het dak|vissen in de kom
+1|De kogel is door de…|kerk|ruit|deur|bocht
+2|Morgenstond heeft goud in de…|mond|hand|zak|kast
+2|Wie het laatst lacht, lacht het…|best|hardst|langst|liefst
+2|Hoge bomen vangen veel…|wind|vogels|zon|regen
+2|Nu komt de aap uit de…|mouw|boom|kooi|kast
+2|Met je neus in de…|boter vallen|modder vallen|soep vallen|wind staan
+2|Een oogje in het…|zeil houden|water houden|donker houden|boek houden
+2|Met de deur in…|huis vallen|slot vallen|handen staan|tweeën breken
+3|Zoals het klokje thuis tikt, tikt het…|nergens|overal|te laat|te snel
+3|Beter één vogel in de hand dan tien in de…|lucht|boom|kooi|tuin
+3|Een gegeven paard mag je niet in de…|bek kijken|stal zetten|wei laten|staart knijpen
+3|Wie een kuil graaft voor een ander,…|valt er zelf in|wordt vies|vindt goud|krijgt dorst
+3|De kat uit de…|boom kijken|zak kopen|mand halen|tuin jagen
+3|Iets onder de knie hebben betekent…|het goed kunnen|pijn hebben|iets verstoppen|moe zijn
+3|Water naar de zee dragen betekent…|iets doen wat geen zin heeft|heel sterk zijn|op vakantie gaan|iemand helpen`
+};
+const WIJS = [['Vader Jacob', '0 2 4 0 0 2 4 0 4 5 7_'], ['Altijd is Kortjakje ziek', '0 0 7 7 9 9 7_ 5 5 4 4 2 2 0_'], ['Jingle Bells', '4 4 4_ 4 4 4_ 4 7 0 2 4_'], ['Stille nacht', '7_ 9 7 4_ 7_ 9 7 4_'], ['Happy birthday', '7 7 9_ 7_ 12_ 11_ 7 7 9_ 7_ 14_ 12_'], ['O denneboom', '7 12 12 12_ 14 16 16 16_'], ['Für Elise', '16 15 16 15 16 11 14 12 9_'], ['Ode aan de vreugde', '4 4 5 7 7 5 4 2 0 0 2 4 4_ 2 2_'], ['Eine kleine Nachtmusik', '12_ 7 12_ 7 12 7 12 16 19_'], ['De Vijfde van Beethoven', '7 7 7 3_ 5 5 5 2_'], ['London Bridge', '7 9 7 5 4 5 7_ 2 4 5_ 4 5 7_'], ['When the Saints', '0 4 5 7_ 0 4 5 7_ 0 4 5 7 4 0 4 2_']];
+const speelWijs = w => { let t = 0; w.split(' ').forEach(n => { const l = n.slice(-1) === '_' ? .6 : .3; note(261.63 * Math.pow(2, parseInt(n, 10) / 12), t, l * 1.15, 'triangle', .26); t += l; }); return t; };
+const STREEK = { Groningen: 'de Martinitoren', Friesland: 'de Elfstedentocht', Drenthe: 'de hunebedden', Overijssel: 'Giethoorn', Flevoland: 'land dat vroeger zee was', Gelderland: 'de Veluwe', Utrecht: 'de Domtoren', 'Noord-Holland': 'de Amsterdamse grachten', 'Zuid-Holland': 'de haven van Rotterdam', Zeeland: 'de Deltawerken', 'Noord-Brabant': 'de Sint-Janskathedraal', Limburg: 'de Vaalserberg' };
+const HOOFD = Object.assign({ Groningen: 'Groningen', Utrecht: 'Utrecht' }, ...STAD[0].map(s => ({ [s[0]]: s[1] })));
+function quiz10(api) {
+  const d = api.lvl, uitl = k => QV[k].split('\n').map(r => r.split('|')), vast = k => { const l = uitl(k).filter(r => +r[0] <= d + 1), L = shuf(l.filter(r => +r[0] === d + 1)).concat(shuf(l.filter(r => +r[0] <= d))).slice(0, 10); vragen(shuf(L).map(r => ({ v: r[1], o: r.slice(2, d ? 6 : 5) }))); }, vragen = L => kies(api, L.length, q => ({ q: `<h2>${esc(L[q].v)}</h2>`, o: L[q].o.map(esc), say: L[q].v.replace('…', '') }));
+  const reken = () => kies(api, 10, () => { const a = 2 + rnd([8, 10, 20][d]), b = 2 + rnd([5, 9, 12][d]), c = 2 + rnd([4, 8, 11][d]), m = rnd([2, 4, 6][d]); const [t, v, f] = [[`${a} + ${b} + ${c}`, a + b + c], [`${a + b} − ${b}`, a], [`${a} + ${b} × ${c}`, a + b * c, (a + b) * c], [`${a * b} : ${b}`, a], [`${a + b * c} − ${b} × ${c}`, a, a * c], [`(${a} + ${b}) × ${c}`, (a + b) * c, a + b * c]][m]; const o = new Set([v]); if (f !== undefined) o.add(f); let g = 0; while (o.size < 4) { const x = v + pick([-10, -5, -3, -2, -1, 1, 2, 3, 5, 10]) + (g++ > 40 ? g : 0); if (x >= 0) o.add(x); } return { q: `<div class="sum lang">${t} = <em>?</em></div>`, o: [...o], say: 'Reken uit. Keer en gedeeld door gaan voor plus en min.' }; });
+  const plaat = () => kies(api, 10, () => { const s = shuf(STICK).slice(0, 4), z = [52, 36, 25][d]; let a, b; a = 18 + rnd(82 - z - 18 + 1); b = 18 + rnd(82 - z - 18 + 1); if (a < 0) a = 24; if (b < 0) b = 24; return { q: `<div class="groot loep"><svg viewBox="${a} ${b} ${z} ${z}">${PIC[s[0]]}</svg></div>`, o: s, say: 'Wat zie je hier van heel dichtbij?' }; });
+  const wijs = () => { api.geluid(); let vorig; kies(api, 8, () => { const s = shuf(WIJS.slice(0, [6, 9, 12][d]).filter(w => w !== vorig)).slice(0, d ? 4 : 3); vorig = s[0]; return { q: `<h2>Welke melodie hoor je?</h2>`, o: s.map(w => w[0]), na: c => { const b = btn('hoor', luister, c.querySelector('.vraag'), () => speelWijs(s[0][1]), 'speel nog een keer'); api.later(() => b.isConnected && speelWijs(s[0][1]), 900); } }; }); };
+  const streek = () => menuK(api, 'In welke provincie woon je?', Object.keys(STREEK).map(p => [p, () => { const A = Object.keys(STREEK), an = (f, g) => shuf(A.filter(x => x !== g)).slice(0, 3).map(f), V = (x, m) => m ? { v: `Wat is de hoofdstad van ${x}?`, o: [HOOFD[x]].concat(an(y => HOOFD[y], x)) } : { v: `Waar is ${x} bekend om?`, o: [STREEK[x]].concat(an(y => STREEK[y], x)) }; const R2 = shuf(A.filter(x => x !== p)).slice(0, 3); vragen([V(p, 1), V(p, 0), { v: `In welke provincie vind je ${STREEK[p]}?`, o: [p].concat(an(y => y, p)) }].concat(...R2.map(x => [V(x, 0), { v: `${HOOFD[x]} is de hoofdstad van…`, o: [x].concat(an(y => y, x)) }]))); }, p]));
+  const eigen = () => { const E2 = S.eigen = S.eigen || [], c = el('div', 'over eigenv', '', api.stage), toon = () => { c.innerHTML = '<h2>Eigen vragen</h2><p>Maak samen vragen over jullie gezin, school of vakantie. Ze blijven op dit apparaat.</p>'; const f = el('div', 'form', '', c), v = ['Vraag', 'Goed antwoord', 'Fout antwoord', 'Nog een fout antwoord'].map(t => { const i = el('input', 'veldt', null, f); i.placeholder = t; i.maxLength = 90; return i; }); btn('big', 'Bewaar vraag', f, () => { const w = v.map(i => i.value.trim()); if (!w[0] || !w[1] || !w[2]) return bad(); E2.push(w.filter(Boolean)); save(); good(); toon(); }); E2.forEach((q, i) => { const r = el('div', 'eigr', `<span>${esc(q[0])}</span>`, c); btn('big b2', 'Weg', r, () => { E2.splice(i, 1); save(); tick(); toon(); }); }); if (E2.length) btn('big b3', `Speel ${Math.min(10, E2.length)} ${E2.length === 1 ? 'vraag' : 'vragen'}`, c, () => { c.remove(); vragen(shuf(E2).slice(0, 10).map(q => ({ v: q[0], o: q.slice(1) }))); }); }; toon(); };
+  menuK(api, 'Kies een quiz', Object.keys(QV).map(k => [k, () => vast(k), k]).concat([['Plaatjes', plaat, 'Plaatjes'], ['Melodie', wijs, 'Melodie'], ['Rekenen', reken, 'Rekenen'], ['Mijn streek', streek, 'streek'], ['Eigen vragen', eigen, 'eigen']]));
+}
+
+// ---------- Dagtraining: vijf oefeningen, het niveau past zich aan ----------
+let DT = null;
+const DTN = { 0: ['Memory', 'Tellen', 'Schaduw', 'Legpuzzel', 'Wie hoor je?', 'Wat is er anders?', 'Wat hoort bij elkaar?', 'Pijlenpad'], 1: ['Sommen', 'Woorden', 'Klokkijken', 'Verschillen', 'Zing na', 'Getallen onthouden', 'Letterregen', 'Kruiswoordjes'], 2: ['Winkeltje', 'Tafelbubbels', 'Woordzoeker', 'Wat is er anders?', 'Letterregen', 'Legpuzzel', 'Wiebelpad'], 3: ['Breuken', 'Hoofdsteden', 'Engels', 'Vuurvliegjes', 'Getallen onthouden', 'Wat hoort bij elkaar?', 'Kruiswoord'], 4: ['Hersenkrakers', 'Getallenreeks', 'Geheimschrift', 'Code kraken', 'Wat is er anders?', 'Getallen onthouden', 'Japanse puzzel'] };
+const alleSpellen = a => GAMES[a].concat(MEER[a]);
+function dtStart() { const a = S.lvl; DT = { a, i: 0, l: shuf(DTN[a]).slice(0, 5).map(n => alleSpellen(a).find(g => g.name === n)), r: [] }; dtOpen(); }
+function dtOpen() { const G = DT.l[DT.i], k = DT.a + ':' + G.name; S.dt = S.dt || {}; DT.k = k; G.color = G.color || '#2d7d9c'; open(G, S.dt[k] === undefined ? 0 : S.dt[k]); }
+function dtKlaar(n) { const m = S.dt[DT.k] || 0; S.dt[DT.k] = n === 3 ? Math.min(2, m + 1) : n < 2 ? Math.max(0, m - 1) : m; DT.r.push([DT.l[DT.i].name, n]); DT.i++; if (DT.i === DT.l.length) { const v = new Date(), dag = v.getFullYear() + '-' + (v.getMonth() + 1) + '-' + v.getDate(); S.dagen = S.dagen || []; if (S.dagen.indexOf(dag) < 0) S.dagen.push(dag); } save(); }
+function dtVolg() { if (DT.i < DT.l.length) return dtOpen(); const r = DT.r; DT = null; open(Object.assign({}, DAG, { go: api => { const c = el('div', 'center', '', api.stage); el('h2', '', 'Dagtraining klaar!', c); el('div', 'dtl', r.map(x => `<div><b>${x[0]}</b><span>${range(3).map(i => `<i class="${i < x[1] ? '' : 'nt'}">${IC.star}</i>`).join('')}</span></div>`).join(''), c); el('p', 'tip', `Je hebt op ${S.dagen.length} ${S.dagen.length === 1 ? 'dag' : 'dagen'} getraind.`, c); btn('big', 'Naar het begin', c, home); tada(); } })); }
+function dagtraining(api) { const c = el('div', 'center', '', api.stage); el('div', 'groot', wSvg(S.me.k, S.me), c); el('h2', '', 'Vijf korte oefeningen achter elkaar', c); el('p', 'tip', 'Gaat het goed? Dan wordt het de volgende keer iets moeilijker.', c); btn('big', 'Start de training', c, () => { tick(); dtStart(); }); }

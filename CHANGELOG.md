@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.0 (2026-12-17)
+
+- Twenty new games on a second page for every age, 72 in total
+- Explanation in every game, behind the *?* button, and a manual for every game
+- Daily training with five exercises that adapt to the child
+- Quizzes, including questions made by the family
+- Photo album. The photos stay on the device
+- Memory shows the cards first, and Verschillen has a hint button
+- Comparison with the functions of the Python program Childsplay
+
 ## 2.2 (2026-12-17)
 
 - Programming games: Pijlenpad, Wiebelpad, Tekenwiebel and Bessenrobot

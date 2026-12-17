@@ -70,13 +70,13 @@ function home() {
   el('div', 'logo', [...'Wiebelwoud'].map(c => `<span>${c}</span>`).join(''), s).setAttribute('aria-label', 'Wiebelwoud');
   btn('me', wSvg(S.me.k, S.me) + '<b>Kleed mij aan</b>', s, () => { tick(); open(KLEED); }, 'Kleed jouw Wiebel aan');
   const lv = el('div', 'lv', '', s); el('p', '', 'Hoe oud ben je?', lv);
-  AGE.forEach((l, i) => { const b = btn(i === S.lvl ? 'on' : '', `<b>${l.n}</b>jaar`, lv, () => { S.lvl = i; save(); tick(); home(); app.querySelector('.grid').classList.add('nieuw'); zeg('Spelletjes voor ' + AGE[i].zeg); }, l.n + ' jaar'); b.setAttribute('aria-pressed', i === S.lvl); });
-  const L = GAMES[S.lvl].concat(STK), g = el('div', 'grid' + (L.length > 9 ? ' meer' : ''), '', h);
+  AGE.forEach((l, i) => { const b = btn(i === S.lvl ? 'on' : '', `<b>${l.n}</b>jaar`, lv, () => { S.lvl = i; S.blad = 0; save(); tick(); home(); app.querySelector('.grid').classList.add('nieuw'); zeg('Spelletjes voor ' + AGE[i].zeg); }, l.n + ' jaar'); b.setAttribute('aria-pressed', i === S.lvl); });
+  DT = null; const B2 = S.blad === 1, L = B2 ? MEER[S.lvl].concat(STK, TERUG) : GAMES[S.lvl].concat(VERDER), g = el('div', 'grid' + (L.length > 9 ? ' meer' : ''), '', h);
   btn('info', 'i', h, () => { tick(); open(OVER); }, 'Over dit spel');
-  L.forEach((G, i) => { const c = G === STK ? ['#24544a'] : KL[i], b = btn('tile' + (c[1] ? ' dark' : ''), `<i>${svg(G.icon, 100, 100)}</i>${G.name}`, g, () => { tick(); open(G); }); b.style.background = c[0]; b.style.animationDelay = i * .04 + 's'; G.color = c[0]; G.dark = c[1]; });
+  L.forEach((G, i) => { const c = G === STK ? ['#24544a'] : G === VERDER || G === TERUG ? ['#fff6e0', 1] : KL[i], b = btn('tile' + (c[1] ? ' dark' : ''), `<i>${svg(G.icon, 100, 100)}</i>${G.name}`, g, () => { tick(); if (G.blad !== undefined) { S.blad = G.blad; save(); home(); app.querySelector('.grid').classList.add('nieuw'); } else open(G); }); b.style.background = c[0]; b.style.animationDelay = i * .04 + 's'; G.color = c[0]; G.dark = c[1]; });
 }
-function open(G) {
-  stop(); const my = tok, age = S.lvl, d = G.vrij ? 0 : S.dif[age]; document.body.style.background = G.color; app.innerHTML = '';
+function open(G, dtd) {
+  stop(); const my = tok, age = S.lvl, d = G.vrij ? 0 : dtd !== undefined ? dtd : S.dif[age]; document.body.style.background = G.color; app.innerHTML = '';
   const bar = el('div', 'bar' + (G.dark ? ' donker' : ''), '', app); bar.style.background = G.color;
   btn('rb', IC.home, bar, home, 'Naar het begin');
   el('h1', '', G.name, bar);
@@ -84,10 +84,12 @@ function open(G) {
   btn('rb', IC.say, bar, () => { if (!S.snd) { S.snd = true; save(); mute(); } zeg(api.say); }, 'Vertel wat ik moet doen');
   const mb = btn('rb', '', bar, () => { S.snd = !S.snd; save(); if (!S.snd) stil(); mute(); }, 'Geluid aan of uit');
   const mute = () => { mb.innerHTML = svg(line('M34 74 V24 L78 16 V64', 8, '#fff') + E(24, 76, 13, 10, '#fff') + E(68, 66, 13, 10, '#fff') + (S.snd ? '' : line('M10 10 L92 92', 10, '#e6483d')), 100, 100); }; mute();
-  if (!G.vrij) { const dr = el('div', 'dif', '', bar); DIF.forEach((t, i) => { const b = btn(i === d ? 'on' : '', t, dr, () => { S.dif[age] = i; save(); tick(); open(G); }); b.setAttribute('aria-pressed', i === d); }); }
+  if (UITLEG[G.name]) btn('rb vr', '?', bar, () => hulp(G), 'Uitleg');
+  if (DT) el('div', 'dif dtb', `<span>Oefening ${DT.i + 1} van ${DT.l.length}</span>`, bar);
+  else if (!G.vrij) { const dr = el('div', 'dif', '', bar); DIF.forEach((t, i) => { const b = btn(i === d ? 'on' : '', t, dr, () => { S.dif[age] = i; save(); tick(); open(G); }); b.setAttribute('aria-pressed', i === d); }); }
   const stage = el('div', 'stage', '', app);
   const api = {
-    say: G.say, d, lvl: G.L ? G.L[d] : d, stage, ok: () => my === tok,
+    say: G.say, d, lvl: G.L ? G.L[d] : d, stage, ok: () => my === tok, geluid: () => { if (!S.snd) { S.snd = true; save(); mute(); } },
     later: (f, ms) => setTimeout(() => { if (my === tok) f(); }, ms),
     win: n => {
       if (my !== tok || stage.querySelector('.win')) return; if (n) tada(); else { note(392, 0, .2); note(330, .18, .3); }
@@ -99,7 +101,8 @@ function open(G) {
       el('div', 'dn', wSvg(S.me.k, Object.assign({}, S.me, n ? { zing: 1 } : {})), w); el('h2', '', txt, w);
       if (n) el('div', 'st', [0, 1, 2].map(i => `<i class="${i < n ? '' : 'nt'}" style="animation-delay:${.2 + i * .2}s">${IC.star}</i>`).join(''), w);
       if (nw) el('div', 'new', `Nieuwe sticker: ${STICK[a]}<i>${pSvg(STICK[a])}</i>`, w);
-      const b = el('div', 'bt', '', w); if (n > 1 && d < 2) btn('big b3', 'Moeilijker!', b, () => { S.dif[age] = d + 1; save(); open(G); }); btn('big', 'Nog een keer', b, () => open(G)); btn('big b2', 'Ander spel', b, home);
+      if (DT) dtKlaar(n);
+      const b = el('div', 'bt', '', w); if (DT) btn('big', DT.i < DT.l.length ? 'Volgende oefening' : 'Bekijk je resultaat', b, dtVolg); else { if (n > 1 && d < 2) btn('big b3', 'Moeilijker!', b, () => { S.dif[age] = d + 1; save(); open(G); }); btn('big', 'Nog een keer', b, () => open(G)); btn('big b2', 'Ander spel', b, home); }
       zeg(txt + (nw ? ' Je hebt een nieuwe sticker!' : ''));
     }
   };
@@ -122,7 +125,7 @@ const pos = (e, c) => { const b = c.getBoundingClientRect(); return [e.clientX -
 
 // ---------- Spellen ----------
 function memory(api) {
-  const n = [3, 6, 10][api.lvl], set = shuf(STICK).slice(0, n), cards = [];
+  const n = [3, 4, 6, 8, 10, 12][api.lvl], set = shuf(STICK).slice(0, n), cards = [];
   let a = null, busy = false, left = n, turns = 0;
   shuf(set.concat(set)).forEach(p => {
     const c = btn('card', `<div class="bk">${IC.leaf}</div><div class="ft">${pSvg(p)}</div>`, api.stage, () => {
@@ -132,7 +135,8 @@ function memory(api) {
       else { busy = true; api.later(() => { b.classList.remove('op'); c.classList.remove('op'); busy = false; }, 1000); }
     }, 'kaartje'); c.p = p; cards.push(c);
   });
-  const size = () => { const W = api.stage.clientWidth, H = api.stage.clientHeight, g = 12, f = fit(W, H, n * 2, 1, g), ox = (W - f.c * (f.s + g) + g) / 2, oy = (H - f.r * (f.s + g) + g) / 2; cards.forEach((c, i) => { c.style.width = c.style.height = f.s + 'px'; c.style.left = ox + (i % f.c) * (f.s + g) + 'px'; c.style.top = oy + Math.floor(i / f.c) * (f.s + g) + 'px'; }); };
+  busy = true; cards.forEach(c => c.classList.add('op')); const so = onder(api), sb = btn('big', 'Start', so, () => { cards.forEach(c => c.classList.remove('op')); so.remove(); busy = false; tick(); });
+  const size = () => { const W = api.stage.clientWidth, H = api.stage.clientHeight - 84, g = 12, f = fit(W, H, n * 2, 1, g), ox = (W - f.c * (f.s + g) + g) / 2, oy = (H - f.r * (f.s + g) + g) / 2; cards.forEach((c, i) => { c.style.width = c.style.height = f.s + 'px'; c.style.left = ox + (i % f.c) * (f.s + g) + 'px'; c.style.top = oy + Math.floor(i / f.c) * (f.s + g) + 'px'; }); };
   size(); return { size };
 }
 
@@ -382,7 +386,7 @@ function kies(api, total, make) {
     if (q === total) return api.win(starsFor(miss, 0, 3)); const m = make(q); c.innerHTML = prog(q, total); el('div', 'vraag', m.q, c);
     const r = el('div', 'ansr ' + (m.cls || 'txt'), '', c); let done = false;
     shuf(m.o.map((h, i) => [h, i])).forEach(p => { const b = btn('ans', p[0], r, () => { if (done || b.classList.contains('no')) return; if (p[1] === 0) { done = true; b.classList.add('yes'); good(); q++; api.later(next, 900); } else { miss++; b.classList.add('no'); bad(); } }); if (p[1] === 0) b.dataset.goed = 1; });
-    if (m.say) { api.say = m.say; if (q) zeg(m.say); }
+    if (m.say) { api.say = m.say; if (q) zeg(m.say); } if (m.na) m.na(c);
   }; next();
 }
 // Speelbord van vierkante vakjes, altijd passend
@@ -428,7 +432,7 @@ function verschil(api) {
   const A = plek.map((p, i) => ({ x: p % 4 * 148 + 8 + rnd(30), y: Math.floor(p / 4) * 130 + 4 + rnd(16), s: .95 + Math.random() * .25, p: pool[i] })), B = A.map(a => Object.assign({}, a)), df = shuf(range(A.length)).slice(0, nd);
   df.forEach((i, k) => { const t = k % 3; if (t === 0) B[i].p = null; else if (t === 1) B[i].p = pool[12 + k % 8]; else { B[i].s = A[i].s * .6; B[i].x += 20; B[i].y += 22; } });
   const bg = pick([['#bfe8ee', '#8bc34a'], ['#ffe3b3', '#e0a35a'], ['#d9d4f2', '#6f9f8c']]), teken = L => svg(R(0, 0, 600, 400, bg[0]) + P('M0 270 Q160 210 330 260 T600 240 V400 H0Z', bg[1]) + L.map(a => a.p ? at(PIC[a.p], a.x, a.y, a.s) : '').join('') + '<g class="rings"></g>', 600, 400);
-  const el2 = [A, B].map(L => el('div', '', teken(L), s)), vond = new Set(); let miss = 0; const upd = () => zet(`Verschillen: ${vond.size}/${nd}`); upd(); s.dataset.df = JSON.stringify(df.map(i => [A[i].x + 50, A[i].y + 50]));
+  const el2 = [A, B].map(L => el('div', '', teken(L), s)), vond = new Set(); let miss = 0; btn('wis hlp', 'Tip', api.stage, () => { const i = df.find(k => !vond.has(k)); if (i === undefined) return; miss += 2; tick(); el2.forEach(q => { const r = q.querySelector('.rings'), o = r.innerHTML; r.innerHTML = o + `<circle class="tipr" cx="${A[i].x + 50}" cy="${A[i].y + 50}" r="74" fill="#ffd24a" opacity=".5"/>`; api.later(() => { const t = r.querySelector('.tipr'); if (t) t.remove(); }, 900); }); }); const upd = () => zet(`Verschillen: ${vond.size}/${nd}`); upd(); s.dataset.df = JSON.stringify(df.map(i => [A[i].x + 50, A[i].y + 50]));
   el2.forEach(p => p.addEventListener('pointerdown', e => {
     const v = p.firstChild, m = v.getScreenCTM().inverse(), x = e.clientX * m.a + m.e, y = e.clientY * m.d + m.f; if (vond.size === nd) return;
     const i = df.find(k => !vond.has(k) && Math.hypot(A[k].x + 50 * A[k].s - x, A[k].y + 50 * A[k].s - y) < 64);
@@ -623,7 +627,7 @@ const mini = (p, x, y, s) => at(PIC[p], x, y, s);
 const vak = (n, f) => { let t = ''; for (let i = 0; i < n * n; i++) { const w = 84 / n; t += R(+(8 + i % n * w + 1.5).toFixed(1), +(8 + Math.floor(i / n) * w + 1.5).toFixed(1), +(w - 3).toFixed(1), +(w - 3).toFixed(1), f(i), 4); } return t; };
 const GAMES = [
   [
-    G_('Memory', memory, 'Zoek twee dezelfde plaatjes.', `<g transform="rotate(-9 30 50)">${R(8, 20, 42, 58, '#fff', 8)}${at(PIC.paddenstoel, 12, 32, .34)}</g><g transform="rotate(8 70 50)">${R(50, 22, 42, 58, '#fff', 8)}${at(PIC.paddenstoel, 54, 34, .34)}</g>`),
+    G_('Memory', memory, 'Kijk goed, tik op start en zoek twee dezelfde plaatjes.', `<g transform="rotate(-9 30 50)">${R(8, 20, 42, 58, '#fff', 8)}${at(PIC.paddenstoel, 12, 32, .34)}</g><g transform="rotate(8 70 50)">${R(50, 22, 42, 58, '#fff', 8)}${at(PIC.paddenstoel, 54, 34, .34)}</g>`, [0, 2, 5]),
     G_('Tellen', tellen, 'Hoeveel zie je er?', mini('appel', 4, 2, .44) + mini('appel', 52, 2, .44) + mini('appel', 4, 50, .44) + tx('3', 74, 92, 50)),
     G_('Schaduw', schaduw, 'Van wie is deze schaduw?', mini('slak', 2, 4, .6) + `<g transform="translate(40 42) scale(.56)" style="filter:brightness(0)" opacity=".75">${PIC.slak}</g>`),
     G_('Bubbels', a => bubbels(a), 'Prik de bubbels!', C(34, 58, 26, '#ffc928') + C(70, 34, 20, '#e6483d') + C(74, 76, 14, '#9a4f9c') + E(25, 47, 6, 4, '#fff', -40) + E(63, 26, 5, 3, '#fff', -40) + E(69, 71, 4, 2.5, '#fff', -40), [0, 0, 1]),
@@ -669,5 +673,6 @@ const GAMES = [
     G_('Priembubbels', a => bubbels(a), 'Prik alleen de priemgetallen!', C(32, 58, 27, '#e6483d') + C(72, 36, 22, '#5da339') + C(72, 80, 15, '#ffc928') + tx('7', 32, 70, 32) + tx('13', 72, 45, 23) + tx('2', 72, 87, 19, K), [4, 4, 4])
   ]
 ];
+const VERDER = { name: 'Meer spellen', blad: 1, icon: C(50, 50, 40, '#e0583a') + line('M42 30 L62 50 L42 70', 10, '#fff') }, TERUG = { name: 'Vorige spellen', blad: 0, icon: C(50, 50, 40, '#e0583a') + line('M58 30 L38 50 L58 70', 10, '#fff') };
 const STK = { name: 'Stickers', go: stickers, say: '', vrij: 1, icon: `<g transform="rotate(-8 50 50)">${R(14, 12, 72, 76, '#fff', 10)}${at(PIC.ster, 18, 16, .32)}${at(PIC.bloem, 50, 16, .32)}${at(PIC.vis, 18, 52, .32)}${at(PIC.vlinder, 50, 52, .32)}</g>` };
 const KLEED = { name: 'Aankleden', go: kleed, say: 'Kleed jouw Wiebel aan!', vrij: 1, color: '#ff9cc0', dark: 1 };

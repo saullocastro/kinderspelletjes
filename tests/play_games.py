@@ -18,12 +18,22 @@ problems = []
 
 
 def play(page, tap, index, level):
-    """Returns None when the game was finished, otherwise what went wrong."""
-    page.evaluate("window.GN='';window.WQ='';home()")
+    """Plays one game. Returns its name and what went wrong, or None."""
+    page.evaluate("window.GN='';window.WQ=''")
+    name, sheet, position, free = page.evaluate("""i=>{const a=GAMES[S.lvl].length,b=i>=a;S.blad=b?1:0;home();
+        const l=b?MEER[S.lvl]:GAMES[S.lvl],k=b?i-a:i;return [l[k].name,S.blad,k,!!l[k].vrij]}""", index)
     page.wait_for_timeout(60)
-    name = page.locator('.tile').nth(index).evaluate('e=>e.lastChild.textContent')
-    tap('.tile', index)
+    tap('.tile', position)
     page.wait_for_timeout(60)
+    if page.locator('.vr').count():              # the explanation opens and closes
+        tap('.vr')
+        if page.locator('.hulp h2').text_content() != name:
+            return name, 'explanation does not open'
+        tap('.hulp .big', 1)
+    else:
+        return name, 'has no explanation'
+    if free:
+        return name, free_play(page, tap, name) if level == 0 else None
     tap('.dif button', level)
     page.wait_for_timeout(60)
     if page.evaluate('[S.lvl,S.dif[S.lvl]]') != [age, level]:
@@ -42,23 +52,53 @@ def play(page, tap, index, level):
         return name, None
     if name == 'Schuifpuzzel' and level == 2:
         return name, None                       # too long to solve here; only opened
+    page.evaluate('([n,d,q])=>{window.H=[];window.ME=0;window.GD=d;window.QK=q;window.GN=n}', [name, level, (age - 2) * 3 + level])
     try:
-        if name == 'Zing na':
-            page.evaluate('H=[]')
-            for _ in range([4, 6, 8][level]):
-                page.wait_for_function("document.querySelector('h2').textContent==='Nu jij!'", timeout=30_000)
-                tune = page.evaluate('H.slice()')
-                page.evaluate('H=[];window.ME=1')
-                for k in tune:
-                    page.evaluate(f"document.querySelectorAll('.choir button')[{k}].click()")
-                    page.wait_for_timeout(60)
-                page.wait_for_timeout(500)
-                page.evaluate('window.ME=0;H=[]')
-        page.evaluate('([n,d])=>{window.GD=d;window.GN=n}', [name, level])
         page.wait_for_selector('.win', timeout=LIMIT)
     except Timeout:
         return name, 'was not finished in time'
     return name, None
+
+
+def free_play(page, tap, name):
+    if name == 'Krasplaat':
+        tap('.keuze .ans')
+        page.wait_for_timeout(100)
+        box = page.locator('.kras').bounding_box()
+        page.mouse.move(box['x'] + 5, box['y'] + 5)
+        page.mouse.down()
+        for k in range(16):
+            y = box['y'] + box['height'] * (k + .5) / 16
+            page.mouse.move(box['x'] + (5 if k % 2 else box['width'] - 5), y, steps=8)
+            page.mouse.move(box['x'] + (5 if k % 2 else box['width'] - 5), y + box['height'] / 16)
+        page.mouse.up()
+        return None if page.evaluate("document.querySelector('.stage').open2()") else 'picture was not uncovered'
+    if name == 'Fotoalbum':
+        before = page.locator('.albk').count()
+        page.fill('.foto .veldt', 'Test')
+        page.set_input_files('.foto input[type=file]', [str(ROOT / 'docs/icon192.png'), str(ROOT / 'docs/icon512.png')])
+        page.wait_for_function('n=>document.querySelectorAll(".albk").length>n', arg=before, timeout=10_000)
+        page.evaluate("home()")
+        tap('.tile', page.evaluate("MEER[S.lvl].findIndex(g=>g.name==='Fotoalbum')"))
+        page.wait_for_function('n=>document.querySelectorAll(".albk").length>n', arg=before, timeout=10_000)   # photos are kept
+        tap('.albk', before)
+        page.wait_for_timeout(100)
+        if page.locator('.fk span').text_content() != '1 / 2':
+            return 'album does not hold both photos'
+        page.get_by_text('Afspelen').click()
+        page.wait_for_function("document.querySelector('.fk span').textContent==='2 / 2'", timeout=10_000)
+        return None
+    if name == 'Dagtraining':
+        page.locator('.stage .big').click()
+        page.evaluate('window.GD=0;window.AUTO=1;window.H=[];window.ME=0')
+        try:
+            page.wait_for_selector('.dtl', timeout=LIMIT * 2)
+        except Timeout:
+            return 'was not finished: ' + page.locator('.bar').text_content()
+        finally:
+            page.evaluate("window.AUTO=0;window.GN=''")
+        return None if page.locator('.dtl div').count() == 5 else 'result is not complete'
+    return None
 
 
 with sync_playwright() as p:
@@ -75,8 +115,8 @@ with sync_playwright() as p:
 
     tap('.lv button', age)
     page.wait_for_timeout(700)
-    for index in range(page.evaluate('GAMES[S.lvl].length')):
-        if ONLY and page.evaluate('i=>GAMES[S.lvl][i].name', index) not in ONLY:
+    for index in range(page.evaluate('GAMES[S.lvl].length+MEER[S.lvl].length')):
+        if ONLY and page.evaluate('i=>GAMES[S.lvl].concat(MEER[S.lvl])[i].name', index) not in ONLY:
             continue
         for level in range(3):
             start = time.time()

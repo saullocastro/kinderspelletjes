@@ -4,7 +4,9 @@
 
 Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for children aged 4 to 12 and up. It has no ads and no tracking, and it needs no internet once it is installed.
 
-- 5 age groups with their own games, 52 in total
+- 5 age groups with their own games, 72 games in total
+- An explanation in every game, behind the *?* button
+- Daily training that adapts to the child, and a quiz with questions made by the family
 - 3 difficulty levels in every game: *Makkelijk*, *Gewoon* and *Moeilijk*
 - Stars and a sticker collection for each age group
 - A character, the *Wiebel*, that each child can dress up
@@ -51,11 +53,16 @@ Download [`release/Wiebelwoud.html`](release/Wiebelwoud.html) and open it in a b
 
 The loudspeaker button repeats the instruction. The music-note button turns all sound on or off.
 
-All games and their difficulty levels are described in [GAMES.md](GAMES.md).
+Every age has a second page with more games: tap *Meer spellen*.
+
+## Manuals
+
+- [All 72 games and their levels](manual/SPELLEN.md), in Dutch
+- [Childsplay compared with Wiebelwoud](manual/CHILDSPLAY.md): what each part of the Python program does, and where its functions are
 
 ## Privacy
 
-The app sends nothing anywhere. Age choice, difficulty, stars and outfit are stored only on the device. Removing the app or clearing the browser data erases them.
+The app sends nothing anywhere. Age choice, difficulty, stars, outfit, photos and the questions your family writes are stored only on the device. The Android app asks for no permissions: you pick each photo yourself. Removing the app or clearing the browser data erases them.
 
 ## Development
 
@@ -65,6 +72,10 @@ The app sends nothing anywhere. Age choice, difficulty, stars and outfit are sto
 | `src/app.js` | Start screen, sound, saving and 40 games |
 | `src/open.js` | Classic games and puzzles that use open software, and the credits screen |
 | `src/blokken.js` | Programming games and their levels |
+| `src/meer.js`, `src/meer2.js`, `src/quiz.js` | The games of the second page |
+| `src/uitleg.js` | The explanation of every game |
+| `src/lijst2.js` | Which game belongs to which age on the second page |
+| `manual/` | Manuals. `SPELLEN.md` is made by `tools/make_manual.mjs` |
 | `src/vendor.js`, `src/vendor-blockly.js` | Open software by others, made by `tools/vendor` |
 | `src/woorden.js` | Dutch words, made by `tools/make_woorden.py` |
 | `src/licenses/` | Licences of the font, engines and word list |
@@ -111,6 +122,7 @@ GitHub Actions runs these checks after every change:
 
 - `docs/` and `release/Wiebelwoud.html` match the source in `src/`
 - every game of every age group is played on every difficulty in Chromium
+- every explanation opens, and the manual matches the explanations
 - the web version still works without a connection
 - the Android app builds, with a throwaway key
 

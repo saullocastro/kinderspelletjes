@@ -55,3 +55,15 @@ for group in BASE:
 for g in out:
     print({b: len(v.split()) for b, v in g.items()})
 print(sorted({w for g in out for v in g.values() for w in v.split() if len(w) == 5})[::9])
+
+# Alle woorden van 3 tot en met 7 letters, voor Letterwoorden. Elk woord begint met het aantal letters dat gelijk is aan het vorige woord.
+alle, vorige, kort = sorted(w for w in words if len(w) <= 7), '', []
+for w in alle:
+    n = 0
+    while n < min(len(w), len(vorige), 9) and w[n] == vorige[n]:
+        n += 1
+    kort.append(str(n) + w[n:])
+    vorige = w
+with open(pathlib.Path(__file__).resolve().parent.parent / 'src/woorden.js', 'a', encoding='utf-8') as f:
+    f.write("const LIJST = '" + ''.join(kort) + "';\n")
+print(len(alle), 'woorden,', len(''.join(kort)) // 1024, 'kB')

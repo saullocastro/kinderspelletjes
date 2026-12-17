@@ -23,10 +23,11 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - name: Check that docs/ and release/ match src/
+      - name: Check that docs/, release/ and manual/ match src/
         run: |
           python build.py
-          git diff --exit-code --stat || { echo "::error::Run 'python3 build.py' and commit the result."; exit 1; }
+          node tools/make_manual.mjs
+          git diff --exit-code --stat || { echo "::error::Run 'python3 build.py' and 'node tools/make_manual.mjs' and commit the result."; exit 1; }
       - name: Install the test browser
         run: |
           pip install playwright==1.63.0
@@ -37,7 +38,7 @@ jobs:
   games:
     name: Play games (${{ matrix.name }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
