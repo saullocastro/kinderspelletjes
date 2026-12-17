@@ -205,7 +205,7 @@ The hardest sliding puzzle is opened but not solved, and the free drawing games 
 
 Every new version on `main` becomes a [release](https://github.com/saullocastro/kinderspelletjes/releases) by itself: raise `versionCode` and `versionName` as described above, and push. [`release.yml`](.github/workflows/release.yml) first runs all checks. Then it makes the tag and a release with the Android app, the HTML file, the web version for iPads and a file with checksums. After that, [`ipad.yml`](.github/workflows/ipad.yml) puts the web version on GitHub Pages.
 
-Pushing a tag by hand also works (`git tag v3.3 && git push origin v3.3`), as long as it matches `versionName`. Older versions that have no release yet get one too.
+Pushing a tag by hand also works (`git tag v3.3 && git push origin v3.3`), as long as it matches `versionName`. An older version without a release gets one at the next run, once it has a tag.
 
 Android accepts an update only if it is signed with the same key as the installed app. There are two ways, and the workflow picks the right one itself:
 
