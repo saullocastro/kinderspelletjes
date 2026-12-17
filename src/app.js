@@ -69,12 +69,12 @@ const eens = f => { let t = 0; return () => { if (Date.now() - t < 700) return; 
 // Bij een tik met twee vingers tegelijk, of met een vinger die een beetje schuift, stuurt de browser geen klik. Dan doen wij het.
 const VING = new Map(); let WACHT = [];
 const knopVan = e => e.target && e.target.closest && e.target.closest('#app button');
-document.addEventListener('pointerdown', e => { const b = e.isTrusted && e.pointerType === 'touch' && knopVan(e); if (!b) return; b.zelf = 0; if (Date.now() >= RUST) VING.set(e.pointerId, { b, x: e.clientX, y: e.clientY }); }, true);
-document.addEventListener('pointercancel', e => VING.delete(e.pointerId), true);
-document.addEventListener('pointerup', e => {
-  const v = VING.get(e.pointerId); VING.delete(e.pointerId); if (!v || Math.hypot(e.clientX - v.x, e.clientY - v.y) > 48 || !v.b.contains(document.elementFromPoint(e.clientX, e.clientY))) return;
+document.addEventListener('touchstart', e => { const b = e.isTrusted && knopVan(e); if (b) { b.zelf = 0; if (Date.now() >= RUST) [...e.changedTouches].forEach(t => VING.set(t.identifier, { b, x: t.clientX, y: t.clientY })); } }, { capture: true, passive: true });
+['touchcancel', 'scroll'].forEach(n => document.addEventListener(n, () => VING.clear(), { capture: true, passive: true }));
+document.addEventListener('touchend', e => [...e.changedTouches].forEach(t => {
+  const v = VING.get(t.identifier); VING.delete(t.identifier); if (!v || Math.hypot(t.clientX - v.x, t.clientY - v.y) > 48 || !v.b.contains(document.elementFromPoint(t.clientX, t.clientY))) return;
   WACHT.push(v); setTimeout(() => { WACHT = WACHT.filter(q => q !== v); if (v.klik || !v.b.isConnected || Date.now() < RUST) return; v.b.zelf = 1; v.b.click(); }, 80);
-}, true);
+}), { capture: true, passive: true });
 document.addEventListener('click', e => { const b = e.isTrusted && knopVan(e); if (!b) return; WACHT.forEach(v => { if (v.b === b) v.klik = 1; }); if (b.zelf) { b.zelf = 0; e.stopPropagation(); e.preventDefault(); } }, true);
 function stop() { tok++; stil(); stilLang(); PAUZE = false; rust(); if (SND0 !== null) { S.snd = SND0; SND0 = null; } if (cur && cur.end) cur.end(); cur = null; }
 const STICK = Object.keys(PIC), PER = 4;
@@ -122,12 +122,12 @@ function open(G, dtd) {
       if (my !== tok || stage.querySelector('.win')) return; rust(800); if (n) tada(); else { note(392, 0, .2); note(330, .18, .3); }
       const a = Math.floor(S.ster[age] / PER); S.ster[age] += n; save(); const z = Math.floor(S.ster[age] / PER);
       bar.querySelector('.cnt span').textContent = S.ster[age];
-      const txt = n ? pick(['Goed gedaan!', 'Knap hoor!', 'Super gespeeld!', 'Wat goed!']) : pick(['Bijna! Probeer het nog eens', 'Jammer! Nog een keer?']), nw = z > a && a < STICK.length;
+      const txt = n ? pick(['Goed gedaan!', 'Knap hoor!', 'Super gespeeld!', 'Wat goed!']) : pick(['Bijna! Probeer het nog eens', 'Jammer! Nog een keer?']), NS = stikkers(age)[a], nw = z > a && !!NS;
       const w = el('div', 'win', '', stage);
       if (n) for (let i = 0; i < 14; i++) { const l = el('div', 'lf', pSvg('blad'), w); l.style.left = rnd(100) + '%'; l.style.animationDelay = (-Math.random() * 3.4) + 's'; }
       el('div', 'dn', wSvg(S.me.k, Object.assign({}, S.me, n ? { zing: 1 } : {})), w); el('h2', '', txt, w);
       if (n) el('div', 'st', [0, 1, 2].map(i => `<i class="${i < n ? '' : 'nt'}" style="animation-delay:${.2 + i * .2}s">${IC.star}</i>`).join(''), w);
-      if (nw) el('div', 'new', `Nieuwe sticker: ${STICK[a]}<i>${pSvg(STICK[a])}</i>`, w);
+      if (nw) el('div', 'new', `Nieuwe sticker: ${NS}<i>${stSvg(NS)}</i>`, w);
       if (DT) dtKlaar(n);
       const b = el('div', 'bt', '', w); if (DT) btn('big', DT.i < DT.l.length ? 'Volgende oefening' : 'Bekijk je resultaat', b, dtVolg); else { if (n > 1 && d < 2) btn('big b3', 'Moeilijker!', b, () => { S.dif[age] = d + 1; save(); open(G); }); btn('big', 'Nog een keer', b, () => open(G)); btn('big b2', 'Ander spel', b, home); }
       zeg(txt + (nw ? ' Je hebt een nieuwe sticker!' : ''));
@@ -425,11 +425,6 @@ function kleur(api, sym) {
     if (!scene) resize();
   };
   menu(); return { size: () => resize && resize() };
-}
-
-function stickers(api) {
-  const n = Math.min(STICK.length, Math.floor(S.ster[S.lvl] / PER)), g = el('div', 'stk', '', api.stage); api.say = n < STICK.length ? `Je hebt ${n} ${n === 1 ? 'sticker' : 'stickers'}. Speel spelletjes om er meer te verdienen!` : 'Je hebt alle stickers!';
-  STICK.forEach((p, i) => { const d = el('div', i < n ? '' : 'lk', pSvg(p), g); d.addEventListener('click', () => i < n ? (tick(), zeg(p)) : bad()); });
 }
 
 // ---------- Hulpjes voor de nieuwe spellen ----------

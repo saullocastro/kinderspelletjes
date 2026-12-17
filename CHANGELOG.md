@@ -3,12 +3,18 @@
 ## 3.1 (2026-12-17)
 
 - Words with *ij* are accepted in Letterwoorden and Woordenbos
-- Children can save their artwork as a vector image (SVG) in Kleuren, Spiegeltekenen and Tekenwiebel
+- 116 stickers instead of 22. Stickers that were already earned stay
+- New: a sticker book, where children make their own pictures with their stickers
+- Children can save their artwork as a vector image (SVG) in Kleuren, Spiegeltekenen, Tekenwiebel and the sticker book
 - Much longer word lists in Draaifles, and a button for another letter
 - Colours always have their own shape, for colour-blind children
 - More spoken help for children who cannot read yet
 - A message when a photo or question cannot be saved
 - The web version always updates, and the Android app is no longer copied to Google backup
+- Double taps no longer answer, play or cost stars by accident, and the win screen cannot be tapped away at once
+- Taps with two fingers, or with a finger that slides a little, now count
+- Bigger boards on low screens: the text and buttons are beside the board
+- Eikelgolf: an acorn no longer gets stuck in the pond after rotating the tablet
 - Many smaller fixes after a second independent test
 
 ## 3.0 (2026-12-17)

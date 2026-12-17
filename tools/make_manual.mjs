@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), lees = f => fs.readFileSync(path.join(root, 'src', f), 'utf8');
 const niets = () => new Proxy(function () { }, { get: (t, k) => k === Symbol.toPrimitive ? () => '' : k === 'length' ? 0 : k === Symbol.iterator ? function* () { } : niets(), apply: () => niets(), construct: () => niets(), set: () => true });
 const ctx = { document: niets(), window: { addEventListener() { } }, localStorage: { getItem: () => null, setItem() { } }, setTimeout() { }, Image: class { }, requestAnimationFrame() { }, OSS: {}, LICENTIES: [] }; ctx.window.window = ctx.window;
-const code = ['art.js', 'woorden.js', 'app.js', 'open.js', 'blokken.js', 'meer.js', 'meer2.js', 'quiz.js', 'uitleg.js', 'lijst2.js'].map(lees).join('\n').replace(/\nhome\(\);\s*$/, '\n') + '\n;UIT = { GAMES, MEER, UITLEG, AGE, DIF, NIV };';
+const code = ['art.js', 'stickers.js', 'woorden.js', 'app.js', 'open.js', 'blokken.js', 'meer.js', 'meer2.js', 'quiz.js', 'uitleg.js', 'lijst2.js'].map(lees).join('\n').replace(/\nhome\(\);\s*$/, '\n') + '\n;UIT = { GAMES, MEER, UITLEG, AGE, DIF, NIV };';
 vm.runInNewContext(code, ctx);
 const klein1 = t => /^Engels/.test(t) ? t : t[0].toLowerCase() + t.slice(1);
 const { GAMES, MEER, UITLEG, AGE, DIF, NIV } = ctx.UIT, waar = {};
@@ -14,5 +14,5 @@ let t = '# Handleiding van alle spellen\n\nDit bestand wordt gemaakt uit `src/ui
 AGE.forEach((a, i) => { t += `- **${a.n} jaar:** ${GAMES[i].concat(MEER[i]).map(g => g.name).join(', ')}\n`; GAMES[i].concat(MEER[i]).forEach(g => (waar[g.name] = waar[g.name] || []).push([a.n, g])); });
 t += '\n## De spellen\n';
 for (const n of Object.keys(waar)) { const u = UITLEG[n]; t += `\n### ${n}\n\n- **Leeftijd:** ${[...new Set(waar[n].map(w => w[0]))].join(', ')} jaar\n- **Je oefent:** ${klein1(u[0])}\n\n${u[1]}\n`; if (u[2].length) { t += `\n| Leeftijd | ${DIF.join(' | ')} |\n|---|---|---|---|\n`; waar[n].forEach(w => { t += `| ${w[0]} | ${NIV(w[1]).join(' | ')} |\n`; }); } }
-for (const n of ['Aankleden', 'Stickers']) t += `\n### ${n}\n\n${UITLEG[n][1]}\n`;
+for (const n of ['Aankleden', 'Stickers', 'Stickerboek']) t += `\n### ${n}\n\n${UITLEG[n][1]}\n`;
 fs.writeFileSync(path.join(root, 'manual/SPELLEN.md'), t); console.log(Object.keys(waar).length, 'spellen beschreven');

@@ -822,4 +822,8 @@ Kies een Wiebel, kleren en een achtergrond. Jouw Wiebel doet daarna mee in de sp
 
 ### Stickers
 
-Elke vier sterren krijg je een nieuwe sticker. Elke leeftijd heeft een eigen verzameling.
+Elke vier sterren krijg je een nieuwe sticker. Er zijn 116 stickers. Elke leeftijd heeft een eigen verzameling, en de nieuwe komen bij elke leeftijd in een andere volgorde. In het stickerboek kun je ermee plakken.
+
+### Stickerboek
+
+Maak een bladzijde en kies een achtergrond. Tik op een sticker of sleep hem naar het blad. Je mag elke sticker die je hebt verdiend zo vaak gebruiken als je wilt. Jouw Wiebel doet ook mee. Met de knoppen maak je een sticker groter of kleiner, draai of spiegel je hem, haal je hem naar voren of haal je hem weg. Met twee vingers kan het ook. Elke bladzijde wordt vanzelf bewaard. Met de pijl naar beneden bewaar je haar als plaatje.

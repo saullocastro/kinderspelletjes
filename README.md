@@ -8,8 +8,9 @@ Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for childre
 - An explanation in every game, behind the *?* button
 - Daily training that adapts to the child, and a quiz with questions made by the family
 - 3 difficulty levels in every game (*Makkelijk*, *Gewoon* and *Moeilijk*), except the free ones such as the photo album
-- Artwork from *Kleuren*, *Spiegeltekenen* and *Tekenwiebel* can be saved as a vector image (SVG)
-- Stars and a sticker collection for each age group
+- Artwork from *Kleuren*, *Spiegeltekenen*, *Tekenwiebel* and the sticker book can be saved as a vector image (SVG)
+- 116 stickers to earn, with a separate collection for each age group
+- A sticker book: choose a background, stick on earned stickers, and make them bigger, turn them or flip them
 - A character, the *Wiebel*, that each child can dress up
 - Spoken instructions in Dutch, if the device has a Dutch voice
 - Works in portrait and landscape
@@ -41,6 +42,11 @@ Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for childre
     <td width="33%" valign="top"><img src="manual/img/winkeltje.png" alt="Winkeltje: pay the right amount, 8-9 years"><br><sub>Winkeltje: pay the right amount, 8-9 years</sub></td>
     <td width="33%" valign="top"><img src="manual/img/schaken.png" alt="Schaken, 10-11 years"><br><sub>Schaken, 10-11 years</sub></td>
     <td width="33%" valign="top"><img src="manual/img/sudoku.png" alt="Sudoku, 12 and up"><br><sub>Sudoku, 12 and up</sub></td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><img src="manual/img/stickers.png" alt="Sticker collection"><br><sub>Sticker collection</sub></td>
+    <td width="33%" valign="top"><img src="manual/img/stickerboek.png" alt="Stickerboek: make your own pictures with stickers"><br><sub>Stickerboek: make your own pictures with stickers</sub></td>
+    <td></td>
   </tr>
 </table>
 
@@ -79,7 +85,7 @@ Download [`release/Wiebelwoud.html`](release/Wiebelwoud.html) and open it in a b
 
 1. Choose an age under *Hoe oud ben je?* on the start screen. The games and colours change with it.
 2. Tap a game. Choose the difficulty at the top of the screen.
-3. Finishing a game earns up to three stars. Every four stars give a new sticker.
+3. Finishing a game earns up to three stars. Every four stars give a new sticker. Tap *Meer spellen* and then *Stickers* to see them and to open the sticker book.
 4. Tap the Wiebel on the start screen to dress it up.
 
 The loudspeaker button repeats the instruction. The music-note button turns all sound on or off.
@@ -88,7 +94,7 @@ Every age has a second page with more games: tap *Meer spellen*.
 
 ### Saving a drawing
 
-In *Kleuren*, *Spiegeltekenen* and *Tekenwiebel*, tap the button with the arrow pointing down. The drawing is saved as an SVG file, so it stays sharp when you enlarge or print it.
+In *Kleuren*, *Spiegeltekenen*, *Tekenwiebel* and the sticker book, tap the button with the arrow pointing down. The drawing is saved as an SVG file, so it stays sharp when you enlarge or print it.
 
 | Device | Where the drawing goes |
 |---|---|
@@ -106,13 +112,14 @@ Most photo apps cannot show SVG files. A browser can open them, and so can drawi
 
 ## Privacy
 
-The app sends nothing anywhere, and the Android app opts out of Google backup. When you move to a new tablet, Android may offer to copy apps and their data. Age choice, difficulty, stars, outfit, photos and the questions your family writes are stored only on the device. The Android app asks for no permissions: you pick each photo yourself. Removing the app or clearing the browser data erases them. Drawings you saved as a file stay where you saved them until you delete them.
+The app sends nothing anywhere, and the Android app opts out of Google backup. When you move to a new tablet, Android may offer to copy apps and their data. Age choice, difficulty, stars, outfit, sticker book, photos and the questions your family writes are stored only on the device. The Android app asks for no permissions: you pick each photo yourself. Removing the app or clearing the browser data erases them. Drawings you saved as a file stay where you saved them until you delete them.
 
 ## Development
 
 | Path | Contents |
 |---|---|
 | `src/art.js` | All drawings, as SVG made in code |
+| `src/stickers.js` | The stickers, the backgrounds and the sticker book |
 | `src/app.js` | Start screen, sound, saving and 40 games |
 | `src/open.js` | Classic games and puzzles that use open software, and the credits screen |
 | `src/blokken.js` | Programming games and their levels |
