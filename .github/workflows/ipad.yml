@@ -23,19 +23,20 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
-      on: ${{ steps.pages.outputs.on }}
+      tag: ${{ steps.pages.outputs.tag }}
     steps:
       - id: pages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh api "repos/$GITHUB_REPOSITORY/pages" > /dev/null 2>&1; then echo "on=true" >> "$GITHUB_OUTPUT"
+          if gh api "repos/$GITHUB_REPOSITORY/pages" > /dev/null 2>&1; then
+            echo "tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" >> "$GITHUB_OUTPUT"
           else echo "::warning::GitHub Pages is off, so the iPad version is not online. Choose GitHub Actions under Settings > Pages > Source, and run this workflow again."; fi
 
   publish:
     name: Publish
     needs: ready
-    if: needs.ready.outputs.on == 'true'
+    if: startsWith(needs.ready.outputs.tag, 'v')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment:
@@ -44,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ needs.ready.outputs.tag }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: docs

@@ -1,11 +1,12 @@
 name: Release
 
-# Push a tag such as v3.3 to make a release:   git tag v3.3 && git push origin v3.3
-# or make the tag on the website: Releases > Draft a new release > choose a tag > Publish release.
-# The tag has to match versionName in android/AndroidManifest.xml. All checks run first.
+# Every new version on main gets a tag and a release by itself, after all checks have passed.
+# To make a new version, raise versionName and versionCode in android/AndroidManifest.xml.
+# Pushing a tag such as v3.3 also works. It has to match versionName.
 # Older versions on main that have no release yet get one as well.
 on:
   push:
+    branches: [main]
     tags: ['v*']
   workflow_dispatch:
 
@@ -16,21 +17,30 @@ concurrency:
   group: release
 
 jobs:
-  tag:
-    name: Check the tag
+  version:
+    name: Is there a new version?
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    outputs:
+      new: ${{ steps.look.outputs.new }}
     steps:
       - uses: actions/checkout@v7
-      - name: Does the tag match the version of the app?
-        if: github.ref_type == 'tag'
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           version=$(sed -n 's/.*versionName="\([^"]*\)".*/\1/p' android/AndroidManifest.xml)
-          [ "$GITHUB_REF_NAME" = "v$version" ] || { echo "::error::The tag is $GITHUB_REF_NAME, but the app is version $version."; exit 1; }
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but the app is version $version."; exit 1
+          fi
+          files=$(gh release view "v$version" --json assets --jq '[.assets[].name | select(endswith(".apk"))] | length' 2> /dev/null || echo 0)
+          if [ "$files" = 0 ]; then echo "Version $version will be released."; echo "new=true" >> "$GITHUB_OUTPUT"
+          else echo "Version $version has been released already."; fi
 
   test:
     name: Checks
-    needs: tag
+    needs: version
+    if: needs.version.outputs.new == 'true' || github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/test.yml
 
   release:
