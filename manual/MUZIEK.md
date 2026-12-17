@@ -1,8 +1,8 @@
 # Muziek in Wiebelwoud
 
-De app speelt 108 klassieke stukken, samen ongeveer 197 minuten. Er zitten geen opnames in: de app speelt de noten zelf, met een pianoklank die op de tablet wordt berekend. Lange stukken stoppen na ongeveer 2 en een halve minuut.
+De app speelt 108 klassieke stukken, samen ongeveer 198 minuten. Er zitten geen opnames in: de app speelt de noten zelf, met een pianoklank die op de tablet wordt berekend. Lange stukken stoppen na ongeveer 2 en een halve minuut.
 
-De componisten zijn lang genoeg geleden overleden om hun muziek vrij te gebruiken. De meeste bladmuziek komt van het [Mutopia Project](https://www.mutopiaproject.org) en is door de makers vrijgegeven met [CC0](https://creativecommons.org/publicdomain/zero/1.0/) (publiek domein). De stukken waar *Fryderyk Chopin Institute* bij staat, komen uit [Chopin First Editions](https://github.com/pl-wnifc/humdrum-chopin-first-editions), copyright 2017-2021 The Fryderyk Chopin Institute (https://nifc.pl), met licentie [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Daar zijn alleen de noten van overgenomen, omgezet naar een kleiner formaat en soms ingekort. De noten van Kortjakje en van Asturias zijn voor deze app geschreven. Dank aan iedereen die de noten heeft ingevoerd.
+De componisten zijn lang genoeg geleden overleden om hun muziek vrij te gebruiken. De meeste bladmuziek komt van het [Mutopia Project](https://www.mutopiaproject.org) en is door de makers vrijgegeven met [CC0](https://creativecommons.org/publicdomain/zero/1.0/) (publiek domein). De stukken waar *Fryderyk Chopin Institute* bij staat, komen uit [Chopin First Editions](https://github.com/pl-wnifc/humdrum-chopin-first-editions), copyright 2017-2021 The Fryderyk Chopin Institute (https://nifc.pl), met licentie [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Daar zijn alleen de noten van overgenomen, omgezet naar een kleiner formaat en soms ingekort. De noten van Kortjakje zijn voor deze app geschreven. Asturias is voor deze app opnieuw gezet naar het plan van Albéniz: het middendeel en het slot zijn in zijn stijl geschreven en geen kopie van een uitgave. Dank aan iedereen die de noten heeft ingevoerd.
 
 | Componist | Stuk | Werk | Duur | Noten ingevoerd door |
 |---|---|---|---|---|
@@ -95,7 +95,7 @@ De componisten zijn lang genoeg geleden overleden om hun muziek vrij te gebruike
 | G. Fauré | Berceuse | Op. 56 | 2:29 | Mike Blackstock |
 | C. Debussy | Arabesque | L66 No.1 | 2:30 | Keith OHara |
 | C. Debussy | Clair de lune | L75 | 2:30 | Keith OHara |
-| I. Albéniz | Asturias | Opus 232 nr. 1, het begin | 1:20 | Wiebelwoud |
+| I. Albéniz | Asturias | Opus 232 nr. 1 | 2:29 | Wiebelwoud |
 | I. Albéniz | Rumores de la Caleta | 71 | 2:11 | David Surtees |
 | F. Tárrega | Lágrima |  | 0:38 | Jeffrey Olson |
 | F. Tárrega | Claro de luna |  | 2:28 | Jeffrey Olson |

@@ -114,7 +114,7 @@ J. Strauss jr.|Donder en bliksem|blitz.ly|200|80|
 G. Fauré|Berceuse|faure_dolly_berceuse.ly|66|0|e
 C. Debussy|Arabesque|debussy_Arabesque_1.ly|96|0|
 C. Debussy|Clair de lune|debussy_Ste_Bergamesq_Clair.ly|72|0|
-I. Albéniz|Asturias|@asturias|126|0|
+I. Albéniz|Asturias|@asturias|132|0|
 I. Albéniz|Rumores de la Caleta|Rumores_de_la-caleta.ly|120|0|
 F. Tárrega|Lágrima|lagrima-duo.ly|76|0|p
 F. Tárrega|Claro de luna|claro-de-luna.ly|110|0|
@@ -137,18 +137,24 @@ E. Satie|Gymnopédie 3|gymnopedie_3.ly|66|0|e
 
 
 def asturias():
-    """The opening of Asturias by Isaac Albéniz (1892), set for this project: the tune goes to and fro with one note."""
+    """Asturias by Isaac Albéniz (1892), set for this project after the plan of the piece: the tune that goes to and fro
+    with one repeated note, a loud part with chords, a slow song in the middle, the tune again, and quiet chords at the end.
+    The middle song and the end are written in his style; they do not copy a printed edition."""
+    names, out, bar = dict(zip('CDEFGAB', (0, 2, 4, 5, 7, 9, 11))), [], F(3, 4)
+    midi = lambda t: names[t[0]] - ('-' in t) + ('#' in t) + 12 * (int(t[-1]) + 1)
+    chord = lambda at, d, l: out.extend((at, d, midi(n)) for n in l.split())
     a, b, c = 'G3 D4 E-4 C4 D4 B-3', 'C4 A3 B-3 C4 A3 B-3', 'C4 A3 B-3 G3 F3 E-3'
     d, e, f, g, h = 'D3 D4 E-4 C4 D4 A3', 'D3 A3 C4 D4 E-4 F4', 'D4 E-4 C4 D4 B-3 A3', 'D3 C4 D4 E-4 F4 D4', 'E-4 C4 D4 B-3 C4 A3'
-    tune, names, out = [a, a, a, b, a, a, a, c, d, d, e, f, d, d, g, h], dict(zip('CDEFGAB', (0, 2, 4, 5, 7, 9, 11))), []
-    midi = lambda t: names[t[0]] - ('-' in t) + 12 * (int(t[-1]) + 1)
-    tonic, dominant = [31, 43, 50, 55, 58, 62, 67], [26, 38, 50, 54, 57, 62, 66]
+    tune = [a, a, a, b, a, a, a, c, d, d, e, f, d, d, g, h]
+    gm, dm = 'G1 G2 D3 G3 B-3 D4', 'D2 D3 A3 D4 F#4 A4'
+    t = F(0)
+    # 1 the tune, first soft, then with the high note too, then with the bass
     for part in range(3):
-        for i, bar in enumerate(tune):
-            for k, n in enumerate(bar.split()):
-                at = F(3, 4) * (part * 16 + i) + F(k, 8)
+        for i, n6 in enumerate(tune):
+            for k, n in enumerate(n6.split()):
+                at = t + F(k, 8)
                 if part == 2 and k == 0:
-                    out += [(at, F(1, 8), p) for p in (tonic if n[0] in 'GCB' else dominant)]
+                    chord(at, F(1, 8), gm if n[0] in 'GCB' else dm)
                     continue
                 out.append((at, F(1, 8), midi(n)))
                 if part == 0:
@@ -157,13 +163,46 @@ def asturias():
                     out += [(at + F(1, 24), F(1, 24), 62), (at + F(1, 12), F(1, 24), 74)]
                     if part == 2:
                         out.append((at, F(1, 8), midi(n) - 12))
-    at = F(3, 4) * 48
-    for i, bar in enumerate([a, a, a, b, a, a]):
-        for k, n in enumerate(bar.split()):
-            out += [(at + F(k, 8), F(1, 8), midi(n)), (at + F(k, 8) + F(1, 16), F(1, 16), 62)]
-        at += F(3, 4)
-    out += [(at, F(3, 4), p) for p in (31, 43, 50, 55, 58, 62)] + [(at + F(3, 4), F(3, 4), p) for p in (31, 43, 50, 55, 59, 62, 67)]
-    return sorted(out), at + F(3, 2), [], set(), [], [F(3, 4) * i for i in range(57)]
+            t += bar
+    # 2 loud chords that answer each other
+    for l in ['G1 G2 D4 G4 B-4 D5', 'G1 G2 D4 G4 B-4 D5', 'C2 C3 E-4 G4 C5 E-5', 'G1 G2 D4 G4 B-4 D5', 'D2 D3 D4 F#4 A4 D5', 'D2 D3 C4 F#4 A4 D5', 'E-2 E-3 E-4 G4 B-4 E-5', 'D2 D3 D4 F#4 A4 D5']:
+        chord(t, F(3, 8), l)
+        out += [(t + F(3, 8) + F(k, 8), F(1, 8), midi(l.split()[2]) + (12 if k % 2 else 0)) for k in range(3)]
+        t += bar
+    # 3 the repeated note dies away
+    for k in range(4):
+        out.append((t, bar, 38))
+        out += [(t + F(i, 8), F(1, 8), 62) for i in range(6 - k)]
+        t += bar
+    # 4 the slow song: the tune low in octaves, soft chords above it
+    song = [('D4:2 E-4:1', 'D F#4 A4 D5'), ('D4 C4 B-3', 'G B-3 D4 G4'), ('A3:3', 'D F#4 A4 D5'), ('A3 B-3 C4', 'C E-4 G4 C5'),
+            ('D4:2 E-4:1', 'D F#4 A4 D5'), ('F4 E-4 D4', 'B- D4 F4 B-4'), ('C4:2 D4:1', 'E- E-4 G4 C5'), ('D4:3', 'D F#4 A4 D5'),
+            ('G4:2 F4:1', 'G B-3 D4 G4'), ('E-4 D4 C4', 'C E-4 G4 C5'), ('D4 E-4 C4', 'E- G4 B-4 E-5'), ('B-3:3', 'G B-3 D4 G4'),
+            ('C4 B-3 A3', 'C E-4 G4 C5'), ('B-3:2 A3:1', 'G G4 B-4 D5'), ('E-4 D4 C4', 'E- G4 C5 E-5'), ('D4:3', 'D F#4 A4 D5')]
+    for up in (0, 12):
+        for mel, harm in song:
+            k = F(0)
+            for n in mel.split():
+                name, _, beats = n.partition(':')
+                dur = F(int(beats or 1), 4)
+                out += [(t + k, dur, midi(name) + up), (t + k, dur, midi(name) + up - 12)]
+                k += dur
+            root, *top = harm.split()
+            out.append((t, bar, midi((root if len(root) > 1 else root + '2') if root[-1].isdigit() else root + '2') - (0 if up else 0)))
+            for beat in (1, 2):
+                out += [(t + F(beat, 4), F(1, 4), midi(q) + (0 if up else 0)) for q in top]
+            t += bar
+    # 5 the tune once more, softly
+    for n6 in [a, a, a, b, a, a, a, c]:
+        for k, n in enumerate(n6.split()):
+            out += [(t + F(k, 8), F(1, 8), midi(n)), (t + F(k, 8) + F(1, 16), F(1, 16), 62)]
+        t += bar
+    # 6 quiet chords, like a hymn, to finish
+    for l, beats in [('G2 D3 G3 B-3 D4', 3), ('E-2 E-3 G3 B-3 E-4', 3), ('C2 C3 G3 C4 E-4', 3), ('D2 D3 A3 D4 F#4', 3), ('G2 D3 G3 B-3 D4', 3),
+                     ('E-2 B-2 G3 B-3 E-4', 2), ('C2 G2 G3 C4 E-4', 1), ('D2 A2 F#3 A3 D4', 3), ('G1 G2 D3 G3 B-3 D4', 6)]:
+        chord(t, F(beats, 4), l)
+        t += F(beats, 4)
+    return sorted(out), t, [], set(), [], [bar * i for i in range(int(t / bar) + 1)]
 
 
 def header(text, name):
@@ -218,8 +257,10 @@ def main(library, chopin):
         elif not own and 'CC0' not in text:
             problems.append(f'{title}: not CC0')
             continue
+        whole = where[0] == '@'
         end = F(keep) if F(keep) else length
-        end = min(end, F(MAX * int(tempo), 240))
+        if not whole:                         # our own settings are played whole
+            end = min(end, F(MAX * int(tempo), 240))
         late = [u for u in uneven if u[0] == 0]
         sizes = {F(int(a), int(b)) for a, b in re.findall(r'\\time\s+(\d+)/(\d+)', text)} or {F(1)}
         crooked, part = [], F(0)           # a bar may be cut in two around a repeat sign
@@ -248,7 +289,7 @@ def main(library, chopin):
         seconds = float(end) * 240 / int(tempo)
         total += seconds
         out.append([who, title, int(tempo), data])
-        table.append((who, title, round(seconds), len(got), re.sub(r'^!+OPS: *', '', (re.search(r'!!!OPS: *\S.*', text) or [''])[0]).strip() if kern else 'Opus 232 nr. 1, het begin' if own else header(text, 'mutopiaopus') or header(text, 'opus'), 'Fryderyk Chopin Institute' if kern else header(text, 'maintainer') or 'Wiebelwoud'))
+        table.append((who, title, round(seconds), len(got), re.sub(r'^!+OPS: *', '', (re.search(r'!!!OPS: *\S.*', text) or [''])[0]).strip() if kern else 'Opus 232 nr. 1' if own else header(text, 'mutopiaopus') or header(text, 'opus'), 'Fryderyk Chopin Institute' if kern else header(text, 'maintainer') or 'Wiebelwoud'))
         pieces.append((title, got, int(tempo)))
     if problems:
         sys.exit('\n'.join(problems))
@@ -257,7 +298,7 @@ def main(library, chopin):
     if '-v' in sys.argv:
         for title, got, _ in sorted(pieces, key=lambda q: -clash(q[1])):
             print(f'{clash(got):5.1f}% {title}')
-    md = ['# Muziek in Wiebelwoud', '', f'De app speelt {len(out)} klassieke stukken, samen ongeveer {round(total / 60)} minuten. Er zitten geen opnames in: de app speelt de noten zelf, met een pianoklank die op de tablet wordt berekend. Lange stukken stoppen na ongeveer {MAX // 60} en een halve minuut.', '', 'De componisten zijn lang genoeg geleden overleden om hun muziek vrij te gebruiken. De meeste bladmuziek komt van het [Mutopia Project](https://www.mutopiaproject.org) en is door de makers vrijgegeven met [CC0](https://creativecommons.org/publicdomain/zero/1.0/) (publiek domein). De stukken waar *Fryderyk Chopin Institute* bij staat, komen uit [Chopin First Editions](https://github.com/pl-wnifc/humdrum-chopin-first-editions), copyright 2017-2021 The Fryderyk Chopin Institute (https://nifc.pl), met licentie [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Daar zijn alleen de noten van overgenomen, omgezet naar een kleiner formaat en soms ingekort. De noten van Kortjakje en van Asturias zijn voor deze app geschreven. Dank aan iedereen die de noten heeft ingevoerd.', '', '| Componist | Stuk | Werk | Duur | Noten ingevoerd door |', '|---|---|---|---|---|']
+    md = ['# Muziek in Wiebelwoud', '', f'De app speelt {len(out)} klassieke stukken, samen ongeveer {round(total / 60)} minuten. Er zitten geen opnames in: de app speelt de noten zelf, met een pianoklank die op de tablet wordt berekend. Lange stukken stoppen na ongeveer {MAX // 60} en een halve minuut.', '', 'De componisten zijn lang genoeg geleden overleden om hun muziek vrij te gebruiken. De meeste bladmuziek komt van het [Mutopia Project](https://www.mutopiaproject.org) en is door de makers vrijgegeven met [CC0](https://creativecommons.org/publicdomain/zero/1.0/) (publiek domein). De stukken waar *Fryderyk Chopin Institute* bij staat, komen uit [Chopin First Editions](https://github.com/pl-wnifc/humdrum-chopin-first-editions), copyright 2017-2021 The Fryderyk Chopin Institute (https://nifc.pl), met licentie [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Daar zijn alleen de noten van overgenomen, omgezet naar een kleiner formaat en soms ingekort. De noten van Kortjakje zijn voor deze app geschreven. Asturias is voor deze app opnieuw gezet naar het plan van Albéniz: het middendeel en het slot zijn in zijn stijl geschreven en geen kopie van een uitgave. Dank aan iedereen die de noten heeft ingevoerd.', '', '| Componist | Stuk | Werk | Duur | Noten ingevoerd door |', '|---|---|---|---|---|']
     md += [f'| {a} | {b} | {o} | {s // 60}:{s % 60:02d} | {m} |' for a, b, s, _, o, m in table]
     (ROOT / 'manual/MUZIEK.md').write_text('\n'.join(md) + '\n', encoding='utf-8')
     print(len(out), 'pieces,', round(total / 60), 'minutes,', sum(t[3] for t in table), 'notes,', (ROOT / 'src/muziek-noten.js').stat().st_size // 1024, 'kB')
