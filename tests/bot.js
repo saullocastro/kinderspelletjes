@@ -35,7 +35,7 @@ window.BOT=()=>{ const q=s=>[...document.querySelectorAll(s)],$=s=>document.quer
  if(['Wiebelpad','Tekenwiebel','Bessenrobot'].includes(n)){ if(st.los)st.los(); else wrong('geen Blockly'); return }
  if(n==='Springstenen'){ if(st.antw){ const m=st.antw.shift(); if(m){m[0].click();m[1].click()} } else { const k=q('.spring .kan'); if(k.length){ k[rnd(k.length)].click(); $('.spring .mag').click(); } else { const b=q('.onder .wis')[2]; if(b.style.display!=='none')b.click(); } } return }
  if(n==='Japanse puzzel'){ const c=q('.jap button'),i=c.findIndex((e,k)=>st.sol[k]&&!e.classList.contains('vol')); if(i>=0)c[i].click(); return }
- if(n==='Kruiswoord'||n==='Plaatjeskruiswoord'){ const l=st.volgende(); if(l)$(`.kb [data-l="${l}"]`).click(); return }
+ if(n==='Kruiswoord'||n==='Kruiswoordjes'){ const l=st.volgende(); if(l)$(`.kb [data-l="${l}"]`).click(); return }
  if(n==='Woordenbos'){ const al=q('.onder2 span').map(x=>x.textContent),w=st.goed.find(x=>!al.includes(x)); if(q('.prog i:not(.on)').length===0)return; [...w].forEach(l=>{const b=q('.lets button:not(.weg)').find(x=>x.dataset.l===l); if(!b)wrong('letter '+l+' ontbreekt voor '+w); else b.click()}); q('.acties .big').pop().click(); return }
  if(n==='Omdraaien'){ const m=q('.omd .mag'); if(m.length)m[rnd(m.length)].click(); return }
 };
