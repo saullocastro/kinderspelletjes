@@ -210,6 +210,8 @@ git tag v3.3
 git push origin v3.3
 ```
 
+Or on the website: *Releases > Draft a new release > Choose a tag*, type the new tag, and press *Publish release*. The files are added after about 20 minutes.
+
 The tag has to match `versionName` in `android/AndroidManifest.xml`. [`release.yml`](.github/workflows/release.yml) first runs all checks. Then it makes the Android app, the HTML file, the web version for iPads and a file with checksums. After that, [`ipad.yml`](.github/workflows/ipad.yml) puts the web version on GitHub Pages. Older versions that have no release yet get one too.
 
 Android accepts an update only if it is signed with the same key as the installed app. There are two ways, and the workflow picks the right one itself:
