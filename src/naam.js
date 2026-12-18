@@ -15,7 +15,7 @@ function wie(api) {
   const kiezen = () => {
     if (key) { window.removeEventListener('keydown', key); key = null; }
     c.innerHTML = ''; el('h2', '', 'Wie speelt er nu?', c); const l = el('div', 'wnamen', '', c);
-    S.namen.forEach(q => { const r = el('div', 'wrij', '', l); btn('big' + (q === S.naam ? ' b3' : ''), q, r, () => { S.naam = q; begroet = q; save(); good(); zeg(`Hoi ${q}!`); rust(); home(); }); btn('wweg', svg(line('M24 24 L76 76 M76 24 L24 76', 13, '#173b42'), 100, 100), r, () => { rust(); tick(); weg(q); }, q + ' weghalen'); });
+    S.namen.forEach(q => { const r = el('div', 'wrij', '', l); btn('big' + (q === S.naam ? ' b3' : ''), q, r, () => { S.naam = q; begroet = q; save(); good(); zeg(`Hoi ${q}!`); rust(); home(); }); btn('wweg', svg(line('M24 24 L76 76 M76 24 L24 76', 13, 'currentColor'), 100, 100), r, () => { rust(); tick(); weg(q); }, q + ' weghalen'); });
     const o = el('div', 'acties', '', c); if (S.namen.length < NVOL) btn('big b2', 'Nieuwe naam', o, () => { rust(); tick(); n = ''; schrijf(); }); if (S.naam) btn('big b2', 'Zonder naam', o, () => { S.naam = ''; save(); tick(); rust(); home(); }); zegt('Wie speelt er nu? Tik op je naam.');
   };
   const weg = q => { if (key) { window.removeEventListener('keydown', key); key = null; } c.innerHTML = ''; el('h2', '', `${q} weghalen?`, c); el('p', 'tip', 'Alleen de naam gaat weg. Sterren en stickers blijven.', c); const o = el('div', 'acties', '', c); btn('big b2', 'Nee', o, () => { rust(); tick(); kiezen(); }); btn('big weg2', 'Ja', o, () => { rust(); tick(); S.namen = S.namen.filter(v => v !== q); if (S.naam === q) S.naam = ''; save(); S.namen.length ? kiezen() : schrijf(); }); };

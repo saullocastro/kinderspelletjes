@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -35,6 +36,13 @@ public class MainActivity extends Activity {
     public class Bridge {
         @JavascriptInterface public void zeg(String t) { if (ready) tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "w"); }
         @JavascriptInterface public void stil() { if (ready) tts.stop(); }
+        // Staat de tablet op donker? De WebView zegt dat niet zelf, omdat de app een licht thema heeft.
+        @JavascriptInterface public boolean nacht() { return systeemNacht(); }
+        // Onthoudt of het scherm donker is, zodat de app de volgende keer meteen met de goede kleur opent
+        @JavascriptInterface public void achter(final boolean donker) {
+            getPreferences(MODE_PRIVATE).edit().putBoolean("donker", donker).apply();
+            runOnUiThread(new Runnable() { @Override public void run() { web.setBackgroundColor(donker ? 0xFF12232A : 0xFFBFE8EE); } });
+        }
         // Tijdens een spel gaat het scherm niet uit, op het beginscherm wel
         @JavascriptInterface public void wakker(final boolean aan) {
             runOnUiThread(new Runnable() {
@@ -140,10 +148,18 @@ public class MainActivity extends Activity {
             }
         });
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        web.setBackgroundColor(0xFFBFE8EE);
+        web.setBackgroundColor(getPreferences(MODE_PRIVATE).getBoolean("donker", systeemNacht()) ? 0xFF12232A : 0xFFBFE8EE);
         web.addJavascriptInterface(new Bridge(), "Android");
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+    }
+    private boolean systeemNacht() {
+        return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+    // De tablet gaat van licht naar donker of terug
+    @Override public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        if (web != null) web.evaluateJavascript("window.nachtVeranderd&&nachtVeranderd()", null);
     }
     @Override public void onWindowFocusChanged(boolean f) {
         super.onWindowFocusChanged(f);

@@ -14,7 +14,7 @@ Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for childre
 - A character, the *Wiebel*, that each child can dress up
 - Spoken instructions in Dutch, if the device has a Dutch voice
 - Works in portrait and landscape
-- A dark screen for the evening, with the moon button on the start screen; it follows the tablet's own setting until you choose
+- A dark screen for the evening, with the moon button on the start screen; until you choose, it follows the dark or light setting of the tablet
 
 ## Gallery
 
@@ -143,7 +143,6 @@ The app sends nothing anywhere, and the Android app opts out of Google backup. W
 | `src/gazelle.js`, `src/gazellen.js` | Gazellesprong and its puzzles, which are made by `tools/make_gazellen.cpp` |
 | `src/uitleg.js` | The explanation of every game |
 | `src/louis.js` | *Louis de ontsnapper*: the airport hall, the queue and little Louis who runs away |
-| `tools/donker.py` | Makes the dark-screen colours from `src/style.css` while `build.py` runs |
 | `src/naam.js` | *Wie ben jij?*: the names of the children and how the games use them |
 | `src/muziek.js`, `src/muziek-noten.js` | The music player and its piano sound, and the notes of all pieces, made by `tools/make_muziek.py` from sheet music read by `tools/lees_lilypond.py` and `tools/lees_kern.py` |
 | `src/lijst2.js` | Which game belongs to which age on the second page |
@@ -152,6 +151,7 @@ The app sends nothing anywhere, and the Android app opts out of Google backup. W
 | `src/woorden.js` | Dutch words, made by `tools/make_woorden.py` |
 | `src/licenses/` | Licences of the font, engines and word list |
 | `src/style.css` | Layout and colours |
+| `tools/donker.py` | Makes the dark-screen colours from `src/style.css` while `build.py` runs |
 | `src/font.woff2` | The font |
 | `android/` | Android wrapper: one screen that shows the games, plus the Dutch voice, choosing photos and saving drawings |
 | `docs/` | Web version for GitHub Pages, with offline support |
@@ -198,7 +198,7 @@ GitHub Actions runs these checks after every change:
 - the web version still works without a connection
 - bugs that were found earlier stay fixed
 - saved drawings are valid SVG files and look the same as on the screen
-- in the dark screen every text on every screen and at the start of every game is easy to read (contrast of at least 3 to 1, `tests/contrast.js`)
+- in the dark screen every text is easy to read on its background, on every screen and all through every game (contrast of at least 3 to 1, `tests/contrast.js`), and the colours that matter for playing stay the same
 - every puzzle of *Gazellesprong* can be solved in exactly the number of moves that is shown, checked with a separate solver
 - every level of *Wiebelavontuur* can be finished with all golden acorns on every difficulty: `tests/avontuur.mjs` replays a solution of each, found by a search that uses the real rules of the game
 - the Android app builds, with a throwaway key
@@ -213,6 +213,7 @@ python3 tests/regressions.py
 python3 tests/puzzles.py
 node tests/avontuur.mjs
 python3 tests/play_games.py 0    # 0 to 4, from 4-5 years up to 12+
+python3 tests/play_games.py --donker 0    # the same in the dark screen, with a check of all text
 ```
 
 The hardest sliding puzzle is opened but not solved, and the free drawing games are only checked for errors. The tests do not replace trying the app on a physical tablet. Sound, the voice and the photo album were tried on one Android tablet with version 3.0. Saving drawings has not been tried on a physical tablet yet.

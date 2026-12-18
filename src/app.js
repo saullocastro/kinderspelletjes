@@ -71,16 +71,30 @@ function geluidKnoppen(par, cls, weer) {
 }
 
 // Donker of licht: zoals de tablet staat ingesteld, tot je zelf kiest
-function donkerNu() { return S.donker === true || (S.donker !== false && !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)); }
-// In het donker worden lucht en heuvels van het beginscherm donkerder, met dezelfde kleurtint
-const meng = (c, d) => { const a = parseInt(c.slice(1), 16), b = [15, 28, 34]; return '#' + [16, 8, 0].map((s, i) => Math.round(((a >> s) & 255) * (1 - d) + b[i] * d).toString(16).padStart(2, '0')).join(''); };
+// De Android-app vertelt zelf of de tablet op donker staat; in de browser zegt prefers-color-scheme het
+function tabletDonker() { try { if (window.Android && Android.nacht) return !!Android.nacht(); } catch (e) { } return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
+function donkerNu() { return S.donker === true || (S.donker !== false && tabletDonker()); }
+// Mengt een kleur met een donkere kleur van dezelfde tint, zodat lucht blauw blijft en zand bruin
+const meng = (c, d) => {
+  const a = parseInt(c.slice(1), 16), v = [16, 8, 0].map(s => ((a >> s) & 255) / 255), hi = Math.max(...v), lo = Math.min(...v), l = (hi + lo) / 2, z = hi - lo;
+  const sat = z ? z / (1 - Math.abs(2 * l - 1)) : 0, h = !z ? 0 : hi === v[0] ? ((v[1] - v[2]) / z + 6) % 6 : hi === v[1] ? (v[2] - v[0]) / z + 2 : (v[0] - v[1]) / z + 4;
+  const s2 = sat * .55, L = .14, C = (1 - Math.abs(2 * L - 1)) * s2, X = C * (1 - Math.abs(h % 2 - 1)), m = L - C / 2, k = [[C, X, 0], [X, C, 0], [0, C, X], [0, X, C], [X, 0, C], [C, 0, X]][Math.floor(h) % 6];
+  return '#' + v.map((q, i) => Math.round((q * (1 - d) + (k[i] + m) * d) * 255).toString(16).padStart(2, '0')).join('');
+};
+const lichtKl = c => { const a = parseInt(c.slice(1), 16); return (Math.max(a >> 16, (a >> 8) & 255, a & 255) + Math.min(a >> 16, (a >> 8) & 255, a & 255)) / 510 > .6; };
 const dk = (c, d) => donkerNu() ? meng(c, d) : c;
-function donkerZet() { const d = donkerNu(); document.documentElement.classList.toggle('ww-donker', d); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = d ? '#12232a' : '#bfe8ee'; }
+function donkerZet() {
+  const d = donkerNu(); document.documentElement.classList.toggle('ww-donker', d); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = d ? '#12232a' : '#bfe8ee';
+  try { localStorage.setItem('wiebelwoud-donker', d ? '1' : '0'); if (window.Android && Android.achter) Android.achter(d); } catch (e) { }
+}
+// Verandert de tablet van licht naar donker, dan volgt het beginscherm meteen; een spel pas bij het volgende scherm,
+// omdat de tekening van een spel bij het begin zijn kleuren kiest
+function nachtVeranderd() { if (S.donker === undefined && app.querySelector('.home')) { donkerZet(); home(); } }
 function donkerKnop(par) {
-  const k = btn('info', '', par, () => { S.donker = !donkerNu(); save(); donkerZet(); tick(); if (app.querySelector('.home')) { home(); const n = app.querySelector('.hkn button:last-child'); if (n && TOETS) n.focus(); } else toon(); }), toon = () => { const d = donkerNu(); k.innerHTML = d ? svg(C(50, 50, 22, '#ffd24a') + line('M50 8 V20 M50 80 V92 M8 50 H20 M80 50 H92 M20 20 L28 28 M72 72 L80 80 M80 20 L72 28 M28 72 L20 80', 8, '#ffd24a'), 100, 100) : svg(P('M64 10 A42 42 0 1 0 90 66 A34 34 0 1 1 64 10Z', '#fff6e0'), 100, 100); k.setAttribute('aria-label', d ? 'Licht scherm' : 'Donker scherm'); k.setAttribute('aria-pressed', d); };
+  const k = btn('info', '', par, () => { S.donker = !donkerNu(); save(); donkerZet(); tick(); if (app.querySelector('.home')) { home(); const n = app.querySelector('.hkn button:last-child'); if (n && TOETS) n.focus(); } else toon(); }), toon = () => { const d = donkerNu(); k.innerHTML = d ? svg(C(50, 50, 22, '#ffd24a') + line('M50 8 V20 M50 80 V92 M8 50 H20 M80 50 H92 M20 20 L28 28 M72 72 L80 80 M80 20 L72 28 M28 72 L20 80', 8, '#ffd24a'), 100, 100) : svg(P('M64 10 A42 42 0 1 0 90 66 A34 34 0 1 1 64 10Z', '#fff6e0'), 100, 100); k.setAttribute('aria-label', 'Donker scherm'); k.setAttribute('aria-pressed', d); };
   toon(); return toon;
 }
-try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { donkerZet(); if (S.donker === undefined && app.querySelector('.home')) home(); }); } catch (e) { }
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', nachtVeranderd); } catch (e) { }
 
 // ---------- Schermen ----------
 let cur = null, tok = 0;
@@ -118,7 +132,7 @@ const DIF = ['Makkelijk', 'Gewoon', 'Moeilijk'];
 let TOETS = false; document.addEventListener('keydown', e => { if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') TOETS = true; }, true); document.addEventListener('pointerdown', () => { TOETS = false; }, true);
 const wakker = aan => { try { if (window.Android && Android.wakker) Android.wakker(aan); } catch (e) { } };
 function home() {
-  stop(); wakker(false); const A = AGE[S.lvl], lucht = dk(A.sky, .8); document.body.style.background = lucht; app.innerHTML = '';
+  stop(); wakker(false); donkerZet(); const A = AGE[S.lvl], lucht = dk(A.sky, .8); document.body.style.background = lucht; app.innerHTML = '';
   const h = el('div', 'home' + (A.nacht ? ' nacht' : ''), '', app); h.style.background = lucht;
   el('div', 'hills', `<svg viewBox="0 0 600 200" preserveAspectRatio="none"><path d="M0 90 Q130 0 290 80 T600 50 V200 H0Z" fill="${dk(A.a, .5)}"/><path d="M0 150 Q200 80 360 140 T600 120 V200 H0Z" fill="${dk(A.b, .5)}"/></svg>`, h);
   if (A.nacht) { const z = el('div', 'sterren', '', h); for (let i = 0; i < 14; i++) { const q = el('i', '', '', z); q.style.left = (i * 37 + 5) % 97 + '%'; q.style.top = (i * 23 + 4) % 60 + '%'; } }
@@ -134,7 +148,7 @@ function home() {
   if (TOETS) { const f = app.querySelector('.lv .on'); if (f) f.focus({ preventScroll: true }); }
 }
 function open(G, dtd) {
-  stop(); wakker(true); const my = tok, age = S.lvl, d = G.vrij ? 0 : dtd !== undefined ? dtd : S.dif[age]; document.body.style.background = G.color; app.innerHTML = '';
+  stop(); wakker(true); donkerZet(); const my = tok, age = S.lvl, d = G.vrij ? 0 : dtd !== undefined ? dtd : S.dif[age]; document.body.style.background = G.color; app.innerHTML = '';
   const bar = el('div', 'bar' + (G.dark ? ' donker' : '') + (G.vrij ? ' vrij' : ''), '', app); bar.style.background = G.color;
   btn('rb', IC.home, bar, home, 'Naar het begin');
   el('h1', G.name.length > 12 ? 'lang' : G.name.length > 8 ? 'mid' : '', G.name, bar);
@@ -175,16 +189,17 @@ document.addEventListener('contextmenu', e => e.preventDefault());
 
 // Grootste vakjes zoeken die passen
 function fit(W, H, n, ratio, gap) { let best = { s: 0 }; for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), w = Math.min((W - gap * (c + 1)) / c, ((H - gap * (r + 1)) / r) * ratio); if (w > best.s + .5 && (n % c === 0 || n < 5)) best = { s: w, c, r }; } return best; }
-function canvas(api) {
+function canvas(api, eigen) {
   const c = el('canvas', '', null, api.stage), x = c.getContext('2d'), o = { c, x, w: 0, h: 0 };
   o.size = () => { const d = Math.min(window.devicePixelRatio || 1, 2); o.w = api.stage.clientWidth; o.h = api.stage.clientHeight; c.width = o.w * d; c.height = o.h * d; c.style.width = o.w + 'px'; c.style.height = o.h + 'px'; x.setTransform(d, 0, 0, d, 0, 0); };
   // Past de tekening aan als het vak intussen een andere maat heeft
   o.pas = () => { if (api.stage.clientWidth !== o.w || api.stage.clientHeight !== o.h) o.size(); };
-  // In het donker wordt een grote achtergrond (lucht, gras, zand) donkerder; wit papier en de figuren blijven zoals ze zijn
-  if (donkerNu()) {
+  // In het donker wordt een grote lichte achtergrond (lucht, gras, zand) donkerder; wit papier en de figuren blijven zoals ze zijn.
+  // Een speelveld waarvan de kleuren nodig zijn om te kunnen spelen (een doolhof) vraagt canvas(api, 1) en blijft zoals het is.
+  if (donkerNu() && !eigen) {
     const vul = x.fillRect.bind(x), lijn = x.createLinearGradient.bind(x), hex = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
-    x.fillRect = (a, b, w, h) => { const v = x.fillStyle; if (hex(v) && v !== '#ffffff' && w * h >= o.w * o.h * .3) { x.fillStyle = meng(v, .55); vul(a, b, w, h); x.fillStyle = v; } else vul(a, b, w, h); };
-    x.createLinearGradient = (a, b, c2, d) => { const g = lijn(a, b, c2, d); if (a === c2 && Math.abs(d - b) >= o.h * .8) { const st = g.addColorStop.bind(g); g.addColorStop = (t, k) => st(t, hex(k) ? meng(k, .55) : k); } return g; };
+    x.fillRect = (a, b, w, h) => { const v = x.fillStyle; if (hex(v) && v !== '#ffffff' && lichtKl(v) && o.w && w * h >= o.w * o.h * .3) { x.fillStyle = meng(v, .72); vul(a, b, w, h); x.fillStyle = v; } else vul(a, b, w, h); };
+    x.createLinearGradient = (a, b, c2, d) => { const g = lijn(a, b, c2, d); if (o.h && a === c2 && Math.abs(d - b) >= o.h * .8) { const st = g.addColorStop.bind(g); g.addColorStop = (t, k) => st(t, hex(k) && lichtKl(k) ? meng(k, .72) : k); } return g; };
   }
   o.size(); return o;
 }
@@ -304,7 +319,7 @@ function woorden(api) {
 }
 
 function doolhof(api, donker) {
-  const cv = canvas(api), x = cv.x; let [n, m] = [[6, 4], [10, 7], [15, 10], [20, 13], [26, 17]][api.lvl]; if (cv.h > cv.w) [n, m] = [m, n];
+  const cv = canvas(api, 1), x = cv.x; let [n, m] = [[6, 4], [10, 7], [15, 10], [20, 13], [26, 17]][api.lvl]; if (cv.h > cv.w) [n, m] = [m, n];
   const N = n * m, open = Array.from({ length: N }, () => [0, 0, 0, 0]), D = [[1, 0], [0, 1], [-1, 0], [0, -1]], seen = new Set([0]), st = [0];
   while (st.length) { const v = st[st.length - 1], vx = v % n, vy = Math.floor(v / n), o = D.map((d, i) => [vx + d[0], vy + d[1], i]).filter(a => a[0] >= 0 && a[1] >= 0 && a[0] < n && a[1] < m && !seen.has(a[1] * n + a[0])); if (!o.length) { st.pop(); continue; } const a = pick(o), u = a[1] * n + a[0]; open[v][a[2]] = 1; open[u][(a[2] + 2) % 4] = 1; seen.add(u); st.push(u); }
   let px = 0, py = 0, dx = 0, dy = 0, s, ox, oy, won = false; const trail = new Set([0]), me = sprite(wSvg(S.me.k, S.me)), hs = sprite(pSvg('huis'));
@@ -544,16 +559,16 @@ const ROWS = { k: [0, 1, 2, 3, 4], hat: ['', 'kroon', 'muts', 'strik', 'punthoed
 function rijen(w, keys, m, cb) {
   w.innerHTML = ''; const nix = svg(line('M28 28 L72 72 M72 28 L28 72', 9, '#c9b78b'), 100, 100), crop = (g, b) => `<svg viewBox="${b}">${g}</svg>`;
   const art = { k: v => wSvg(v, {}), hat: v => crop(HAT[v], '35 -4 130 90'), face: v => crop(FACE[v], '44 74 112 72'), neck: v => crop(NECK[v], '6 132 188 86'), hand: v => crop(HAND[v], { ballon: '135 4 80 140', staf: '145 58 70 98', bloem: '140 58 76 98', ijsje: '136 68 78 94' }[v]), bg: () => '' };
-  keys.forEach(k => { const r = el('div', 'row', '', w); r.style.gridTemplateColumns = `repeat(${ROWS[k].length},1fr)`; ROWS[k].forEach(v => { const b = btn(v === (m[k] || ROWS[k][0]) ? 'on' : '', v === '' ? nix : art[k](v), r, () => { m[k] = v; note(440 + rnd(4) * 110, 0, .1); cb(); }, String(v || 'niets')); b.dataset.r = k + ':' + v; if (k === 'bg') b.style.background = dk(BGS[v], .45); }); });
+  keys.forEach(k => { const r = el('div', 'row', '', w); r.style.gridTemplateColumns = `repeat(${ROWS[k].length},1fr)`; ROWS[k].forEach(v => { const b = btn(v === (m[k] || ROWS[k][0]) ? 'on' : '', v === '' ? nix : art[k](v), r, () => { m[k] = v; note(440 + rnd(4) * 110, 0, .1); cb(); }, String(v || 'niets')); b.dataset.r = k + ':' + v; if (k === 'bg') b.style.background = dk(BGS[v], .3); }); });
 }
 function kleed(api) {
   const s = el('div', 'split', '', api.stage), d = el('div', 'doll', '', s), w = el('div', 'ward', '', s), m = S.me;
-  const draw = () => { save(); d.style.background = dk(BGS[m.bg || 0], .45); d.innerHTML = wSvg(m.k, m); rijen(w, Object.keys(ROWS), m, draw); }; draw();
+  const draw = () => { save(); d.style.background = dk(BGS[m.bg || 0], .3); d.innerHTML = wSvg(m.k, m); rijen(w, Object.keys(ROWS), m, draw); }; draw();
 }
 function namaken(api) {
   const d = api.d, keys = [['k', 'hat', 'neck'], ['k', 'hat', 'neck', 'hand'], ['k', 'hat', 'face', 'neck', 'hand', 'bg']][d], s = el('div', 'split', '', api.stage), d2 = el('div', 'doll paar', '', s), w = el('div', 'ward', '', s); let q = 0, miss = 0, t, m, zien = true, beurt = 0;
   api.say = d ? 'Kijk goed en onthoud de kleren. Maak daarna precies dezelfde Wiebel!' : 'Maak precies dezelfde Wiebel!';
-  const draw = () => { d2.innerHTML = prog(q, 3); const a = el('div', '', zien ? wSvg(t.k, t) : svg(R(20, 20, 160, 200, '#4b4a9c', 30) + tx('?', 100, 155, 110, '#ffe08f'), 200, 240), d2), b = el('div', '', wSvg(m.k, m), d2); a.style.background = zien ? dk(BGS[t.bg || 0], .45) : 'transparent'; b.style.background = dk(BGS[m.bg || 0], .45); w.innerHTML = ''; const r = el('div', 'rijen', '', w); rijen(r, keys, m, draw); btn('big', 'Klaar!', w, check); s.dataset.t = JSON.stringify(t); };
+  const draw = () => { d2.innerHTML = prog(q, 3); const a = el('div', '', zien ? wSvg(t.k, t) : svg(R(20, 20, 160, 200, '#4b4a9c', 30) + tx('?', 100, 155, 110, '#ffe08f'), 200, 240), d2), b = el('div', '', wSvg(m.k, m), d2); a.style.background = zien ? dk(BGS[t.bg || 0], .3) : 'transparent'; b.style.background = dk(BGS[m.bg || 0], .3); w.innerHTML = ''; const r = el('div', 'rijen', '', w); rijen(r, keys, m, draw); btn('big', 'Klaar!', w, check); s.dataset.t = JSON.stringify(t); };
   const toon = ms => { zien = true; draw(); if (d) { const n = ++beurt; api.later(() => { if (n === beurt) { zien = false; draw(); } }, ms); } };
   let t0 = 0; const check = () => { if (Date.now() - t0 < 700 || q === 3) return; t0 = Date.now(); if (keys.every(k => (m[k] || ROWS[k][0]) === (t[k] || ROWS[k][0]))) { good(); if (++q === 3) { zien = true; draw(); return api.later(() => api.win(starsFor(miss, 0, 2)), 700); } nieuw(); } else { miss++; bad(); toon(2500); } };
   const nieuw = () => { t = { k: 0 }; m = { k: 0 }; keys.forEach(k => { t[k] = pick(ROWS[k]); }); if (!t.hat) t.hat = 'kroon'; toon([0, 6000, 6000][d]); }; nieuw();

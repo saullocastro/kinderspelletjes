@@ -53,47 +53,73 @@ def zet(waarde, tekst=True):
 
 # dark text on a bright coloured tile or bar stays dark
 VAST = {'.tile.dark', '.bar.donker'}
+# These keep their own colours: the coloured top bar, the game tiles, the hint pills on the game pictures,
+# the paint toolbar and the dress-up items (dark drawings on them), and the board of Bijenveld (fixed number colours)
+LAAT = re.compile(r'\s*(\.bar|\.donker|\.rb|\.cnt|\.dif|\.tile|\.hint|\.hint2|\.stage\.zij>\.hint|\.paint|\.bijen|\.row)(?![\w-])')
+
+
+def helder(v):
+    """Lightness of the first colour in a value, or None."""
+    c = HEX.search(v) or RGBA.search(v)
+    if not c:
+        return None
+    t = rgb(c.group(0)) if c.group(0).startswith('#') else tuple(int(x) / 255 for x in c.groups()[:3])
+    return colorsys.rgb_to_hls(*t)[1]
+
+
+def ring(v):
+    """A box-shadow that is really a line: inset, or with no offset and no blur."""
+    return 'inset' in v or re.match(r'\s*0(px)?\s+0(px)?\s+0(px)?\s+\d', v) is not None
 
 
 def blok(sel, decl):
-    """The dark copy of one rule, or '' when it sets no colour that changes."""
-    if all(re.match(r'\s*(\.bar|\.donker |\.rb|\.cnt|\.dif|\.tile|\.hint|\.stage\.zij>\.hint)', x) for x in sel.split(',')):
-        return ''      # the coloured top bar and the game tiles keep their colours
+    """The dark copy of one rule: every colour it sets, also the ones that stay the same, so that the copies beat
+    each other in the same order as the light rules. Returns (copy, fallback); the fallback gives the element the
+    text colour it used to inherit, but with the lowest priority, so any other rule for its text still wins."""
+    laat = all(LAAT.match(x) for x in sel.split(','))   # copied with the same colours, to keep the order
     delen = [d for d in decl.split(';') if ':' in d]
     eigen = [(d.split(':', 1)[0].strip().lower(), d.split(':', 1)[1]) for d in delen]
-    if not any(p in KLEUR for p, _ in eigen):
-        return ''
+    if not any(p in KLEUR and (HEX.search(v) or RGBA.search(v) or re.search(r'transparent|\bnone\b', v)) for p, v in eigen):
+        return '', ''
     achter = [v for p, v in eigen if p in ('background', 'background-color')]
     achterOm = any(zet(v, False) != v for v in achter)
-    uit, anders = [], False
+    vast = sel.strip() in VAST
+    uit = []
     for p, v in eigen:
-        if p not in KLEUR:
+        if laat:
+            if p in KLEUR and (HEX.search(v) or RGBA.search(v) or re.search(r'transparent|\bnone\b', v)):
+                uit.append(f'{p}:{v.strip()}')
             continue
+        if p not in KLEUR or not (HEX.search(v) or RGBA.search(v) or re.search(r'transparent|\bnone\b', v)):
+            continue        # 'inherit' and the like are not copied: they would beat the fallbacks below
         if p == 'color':
-            # text only turns light when it was dark, or when its own background turned dark
-            c = HEX.search(v) or RGBA.search(v)
-            licht = c and colorsys.rgb_to_hls(*(rgb(c.group(0)) if c.group(0).startswith('#') else tuple(int(x) / 255 for x in c.groups()[:3])))[1] > .7
-            n = zet(v) if (achterOm or (not achter and not licht and sel.strip() not in VAST)) else v
-            if n == v and not achter and not licht and sel.strip() not in VAST:
-                n = HEX.sub(lambda m: hexs(colorsys.hls_to_rgb(*(lambda h, l, s: (h, max(l, .74), s))(*colorsys.rgb_to_hls(*rgb(m.group(0)))))), v)
+            l = helder(v)
+            if achter:
+                n = zet(v) if achterOm else v          # text on its own background follows that background
+            elif l is not None and l <= .7 and not vast:
+                n = zet(v)                                # dark text on the page turns light
+                if n == v:                                # coloured text is made lighter
+                    n = HEX.sub(lambda m: hexs(colorsys.hls_to_rgb(*(lambda h, l, s: (h, max(l, .74), s))(*colorsys.rgb_to_hls(*rgb(m.group(0)))))), v)
+            else:
+                n = v
+        elif p in ('box-shadow', 'text-shadow'):
+            n = zet(v, p == 'box-shadow' and ring(v))
         else:
-            n = zet(v, not (p.startswith('background') or p in ('box-shadow', 'text-shadow')))
-        anders |= n != v
+            n = zet(v, not p.startswith('background'))
         uit.append(f'{p}:{n.strip()}')
-    # a bright background that stays bright keeps the dark text it had, also where the text colour is inherited
-    if not any(p == 'color' for p, _ in eigen) and achterOm and sel.strip() not in VAST:
-        uit.append('color:' + zet('#173b42'))    # the background turned dark, so the text turns light
-        anders = True
-    elif not any(p == 'color' for p, _ in eigen) and achter and not achterOm:
-        c = HEX.search(achter[-1])
-        if c and colorsys.rgb_to_hls(*rgb(c.group(0)))[1] > .55 and sel.strip() not in VAST:
-            uit.append('color:#173b42')
-            anders = True
-    if not anders:
-        return ''
-    kies = ','.join('html.ww-donker' if s.strip() in (':root', 'html') else 'html.ww-donker ' + re.sub(r'^\s*(html|body)\b', r'\1', s.strip()) for s in sel.split(','))
-    kies = kies.replace('html.ww-donker html', 'html.ww-donker')
-    return kies + '{' + ';'.join(uit) + '}'
+    keuze = [('html.ww-donker' if x.strip() in (':root', 'html') else 'html.ww-donker ' + x.strip()) for x in sel.split(',')]
+    kies = ','.join(keuze)
+    terug = ''
+    if not laat and not any(p == 'color' for p, _ in eigen) and achter and not vast:
+        l = helder(achter[-1])
+        if achterOm:
+            terug = zet('#173b42')        # the background turned dark: the inherited dark text turns light
+        elif l is not None and l > .55:
+            terug = '#173b42'             # the background stays bright: the text stays dark
+    if terug:
+        # specificity (0,2,1): beats a plain one-class rule such as .big, loses to a rule for the text such as .sud button
+        terug = ','.join(('html.ww-donker.ww-donker :where(' + x.strip() + ')') for x in sel.split(',') if x.strip() not in (':root', 'html')) + '{color:' + terug + '}'
+    return kies + '{' + ';'.join(uit) + '}', terug
 
 
 def maak(css):
@@ -117,17 +143,22 @@ def maak(css):
                 if r:
                     res.append(kop + '{' + ''.join(r) + '}')
             elif not kop.startswith('@'):
-                b = blok(kop, binnen)
-                if b:
-                    res.append(b)
+                b, t = blok(kop, binnen)
+                res += [x for x in (b, t) if x]
             i = k
         return res
     uit = lees(css)
-    # Pictures of the games stay as they are, only a little less bright
-    uit.append('html.ww-donker .stage canvas{filter:brightness(.9)}html.ww-donker .stage svg{filter:brightness(.88)}'
-               'html.ww-donker .stage button svg,html.ww-donker .bar svg{filter:none}'
-               'html.ww-donker{color-scheme:dark}'
-               'html.ww-donker .krw .in small,html.ww-donker .krw .sel small{color:#5a6f73}')
+    # Places where the same element gets its background and its text colour from different rules
+    uit.append('html.ww-donker{color-scheme:dark}'
+               'html.ww-donker .krw .in small,html.ww-donker .krw .sel small{color:#5a6f73}'
+               'html.ww-donker .krw .in.v,html.ww-donker .krw .sel.v,html.ww-donker .krw .in .v,html.ww-donker .krw .sel .v{color:#2f6b1c}'
+               'html.ww-donker .sud .gel.vast,html.ww-donker .sud .sel.vast{color:#173b42}'
+               'html.ww-donker .sud .gel:not(.vast),html.ww-donker .sud .sel:not(.vast){color:#c2386b}'
+               'html.ww-donker .sud .zelf{background:#2b4a52}'
+               'html.ww-donker .toets.wkb .wis{color:#173b42}'
+               # the block editor draws its own light areas
+               'html.ww-donker .blocklyMainBackground{fill:#1d3035!important}'
+               'html.ww-donker .blocklyFlyoutBackground{fill:#2b4046!important;fill-opacity:1!important}')
     return '\n/* donker */\n' + '\n'.join(uit) + '\n'
 
 
