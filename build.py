@@ -1,9 +1,12 @@
 """Bouwt docs/ (webversie) en release/Wiebelwoud.html uit src/."""
-import base64, hashlib, json, pathlib, re
+import base64, hashlib, json, pathlib, re, sys
 B = pathlib.Path(__file__).resolve().parent
 r = lambda f: (B / 'src' / f).read_text(encoding='utf-8')
 font = base64.b64encode((B / 'src/font.woff2').read_bytes()).decode()
 css = "@font-face{font-family:Grandstander;font-weight:700;src:url(data:font/woff2;base64,%s) format('woff2')}\n" % font + r('style.css')
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'tools'))
+import donker  # noqa: E402
+css += donker.maak(r('style.css'))  # the dark mode
 LICENSES = [
     ('Wiebelwoud', 'BSD-3-Clause', 'LICENSE'),
     ('Grandstander', 'lettertype, SIL Open Font License', 'src/licenses/grandstander.txt'),

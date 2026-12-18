@@ -128,4 +128,9 @@ with sync_playwright() as p:
     page.evaluate("document.querySelector('.stage').snel=0")
     page.wait_for_timeout(300)
     shot(page, 'louis')
+    # the dark screen
+    page.evaluate("S.donker=true;donkerZet()")
+    home(page, 1)
+    shot(page, 'donker')
+    page.evaluate("S.donker=false;donkerZet()")
 print(len(list(OUT.glob('*.png'))), 'pictures,', sum(f.stat().st_size for f in OUT.glob('*.png')) // 1024, 'kB')

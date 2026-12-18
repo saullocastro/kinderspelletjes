@@ -24,8 +24,8 @@ REACH = """e=>{const r=e.getBoundingClientRect();let n=0;for(let i=0;i<5;i++)for
 with sync_playwright() as p:
     browser = p.chromium.launch()
 
-    def start(w=1280, h=800, saved=None):
-        context = browser.new_context(viewport={'width': w, 'height': h}, has_touch=True)
+    def start(w=1280, h=800, saved=None, scheme='light'):
+        context = browser.new_context(viewport={'width': w, 'height': h}, has_touch=True, color_scheme=scheme)
         page = context.new_page()
         page.errors = []
         page.on('pageerror', lambda e: page.errors.append(str(e)))
@@ -819,6 +819,58 @@ with sync_playwright() as p:
     check('following Louis closely catches him quickly', not page.evaluate(K + ".weg") and page.evaluate(K + ".tijd") - t0 < 10, str(page.evaluate(K + ".tijd") - t0))
     check('no page errors in Louis de ontsnapper (2)', not page.errors, str(page.errors))
     check('no page errors in Louis de ontsnapper', not page.errors, str(page.errors))
+    page.context.close()
+
+    # 3.8: donker scherm
+    CONTRAST = (pathlib.Path(__file__).resolve().parent / 'contrast.js').read_text()
+    page = start(1000, 700)
+    page.wait_for_timeout(500)
+    check('light by default when the tablet is light', page.evaluate("document.documentElement.classList.contains('ww-donker')") is False)
+    knop = page.locator('.hkn button[aria-label="Donker scherm"]')
+    check('the start screen has a button for the dark screen', knop.count() == 1)
+    knop.click()
+    page.wait_for_timeout(200)
+    check('the button turns the dark screen on', page.evaluate("document.documentElement.classList.contains('ww-donker')"))
+    check('the choice is saved on the tablet', page.evaluate("JSON.parse(localStorage.getItem('wiebelwoud1')).donker") is True)
+    check('the button now offers the light screen', page.locator('.hkn button[aria-label="Licht scherm"]').count() == 1)
+    check('the browser bar turns dark too', page.evaluate("document.querySelector('meta[name=theme-color]').content") == '#12232a')
+    lum = "(s=>{const v=s.match(/[\\d.]+/g).map(Number);return (v[0]*.3+v[1]*.59+v[2]*.11)/255})(getComputedStyle(document.querySelector('.home')).backgroundColor)"
+    check('the start screen is dark', page.evaluate(lum) < .3, str(page.evaluate(lum)))
+    page.reload()
+    page.wait_for_timeout(300)
+    check('the dark screen stays on after starting again', page.evaluate("document.documentElement.classList.contains('ww-donker')"))
+    laag = []
+    for a in range(5):
+        for b in (0, 1):
+            page.evaluate(f"()=>{{S.snd=false;S.lvl={a};S.blad={b};home()}}")
+            page.wait_for_timeout(120)
+            laag += [f'home {a}/{b}: ' + x for x in page.evaluate(CONTRAST)]
+    for scr in ('OVER', 'WIE', 'KLEED', 'STK'):
+        page.evaluate(f"open({scr})")
+        page.wait_for_timeout(150)
+        laag += [scr + ': ' + x for x in page.evaluate(CONTRAST)]
+    for a in range(5):
+        for i in range(page.evaluate(f"GAMES[{a}].concat(MEER[{a}]).length")):
+            page.evaluate(f"()=>{{S.lvl={a};open(GAMES[{a}].concat(MEER[{a}])[{i}])}}")
+            page.wait_for_timeout(150)
+            laag += [page.evaluate(f"GAMES[{a}].concat(MEER[{a}])[{i}].name") + ': ' + x for x in page.evaluate(CONTRAST)]
+    check('in the dark every text on every screen and game start is easy to read', not laag, '; '.join(laag[:8]))
+    page.evaluate("()=>{const G=GAMES[0].find(g=>g.name==='Bubbels');open(G)}")
+    page.wait_for_timeout(300)
+    sky = page.evaluate("(()=>{const c=document.querySelector('.stage canvas'),x=c.getContext('2d'),d=x.getImageData(c.width/2,c.height/3,1,1).data;return (d[0]*.3+d[1]*.59+d[2]*.11)/255})()")
+    check('the big sky of a drawn game is darker in the dark', sky < .55, str(sky))
+    page.evaluate("()=>{S.lvl=0;home()}")
+    page.wait_for_timeout(400)
+    page.locator('.hkn button[aria-label="Licht scherm"]').click()
+    page.wait_for_timeout(200)
+    check('the button turns the light screen back on', page.evaluate("document.documentElement.classList.contains('ww-donker')") is False and page.evaluate("JSON.parse(localStorage.getItem('wiebelwoud1')).donker") is False)
+    check('no page errors with the dark screen', not page.errors, str(page.errors))
+    page.context.close()
+    page = start(600, 900, scheme='dark')
+    check('dark by itself when the tablet is set to dark', page.evaluate("document.documentElement.classList.contains('ww-donker')"))
+    page.context.close()
+    page = start(600, 900, saved={'donker': False}, scheme='dark')
+    check('your own choice for light wins over a dark tablet', page.evaluate("document.documentElement.classList.contains('ww-donker')") is False)
     page.context.close()
 
 if bad:
