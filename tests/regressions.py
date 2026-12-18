@@ -578,7 +578,7 @@ with sync_playwright() as p:
             page.evaluate('a=>{S.lvl=a;S.blad=1;home()}', lvl)
             page.wait_for_timeout(100)
             r = page.evaluate("[...document.querySelectorAll('.tile')].map(t=>{const r=t.getBoundingClientRect();return r.top>=-1&&r.bottom<=innerHeight+1&&r.right<=innerWidth+1&&r.height>40})")
-            check(f'all games of age {lvl} fit on the start screen {w}x{h}', len(r) == (14 if lvl else 13) and all(r), str(r))
+            check(f'all games of age {lvl} fit on the start screen {w}x{h}', len(r) == page.evaluate('a=>MEER[a].length+1', lvl) and all(r), str(r))
         go(page, 'Gazellesprong', 4, 2)
         page.locator('.gzk button').last.click()
         page.wait_for_timeout(450)
