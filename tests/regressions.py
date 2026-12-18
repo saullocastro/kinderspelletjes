@@ -835,7 +835,7 @@ with sync_playwright() as p:
     check('the button says it is pressed, with the same name', page.locator('.hkn button[aria-label="Donker scherm"][aria-pressed="true"]').count() == 1)
     check('the browser bar turns dark too', page.evaluate("document.querySelector('meta[name=theme-color]').content") == '#12232a')
     lum = "(s=>{const v=s.match(/[\\d.]+/g).map(Number);return (v[0]*.3+v[1]*.59+v[2]*.11)/255})(getComputedStyle(document.querySelector('.home')).backgroundColor)"
-    check('the start screen is dark', page.evaluate(lum) < .3, str(page.evaluate(lum)))
+    check('the start screen is dark', page.evaluate(lum) < .36, str(page.evaluate(lum)))
     page.reload()
     page.wait_for_timeout(300)
     check('the dark screen stays on after starting again', page.evaluate("document.documentElement.classList.contains('ww-donker')"))
@@ -851,9 +851,10 @@ with sync_playwright() as p:
         laag += [scr + ': ' + x for x in page.evaluate(CONTRAST)]
     for a in range(5):
         for i in range(page.evaluate(f"GAMES[{a}].concat(MEER[{a}]).length")):
-            page.evaluate(f"()=>{{S.lvl={a};open(GAMES[{a}].concat(MEER[{a}])[{i}])}}")
-            page.wait_for_timeout(150)
-            laag += [page.evaluate(f"GAMES[{a}].concat(MEER[{a}])[{i}].name") + ': ' + x for x in page.evaluate(CONTRAST)]
+            for d in range(3):
+                page.evaluate(f"()=>{{S.lvl={a};open(GAMES[{a}].concat(MEER[{a}])[{i}],{d})}}")
+                page.wait_for_timeout(150)
+                laag += [page.evaluate(f"GAMES[{a}].concat(MEER[{a}])[{i}].name") + f' ({d + 1}): ' + x for x in page.evaluate(CONTRAST)]
     check('in the dark every text on every screen and game start is easy to read', not laag, '; '.join(laag[:8]))
     page.evaluate("()=>{const G=GAMES[0].find(g=>g.name==='Bubbels');open(G)}")
     page.wait_for_timeout(300)
@@ -883,6 +884,16 @@ with sync_playwright() as p:
     check('Sommen: the right answer turns green in the dark', groen is not None and (lambda v: v[1] > v[0] + 30 and v[1] > v[2] + 30)([int(x) for x in re.findall(r'\d+', groen)[:3]]), str(groen))
     spel('Schaduw')
     check('Schaduw: the shadow stays black in the dark', 'brightness(0)' in page.evaluate("getComputedStyle(document.querySelector('.zwart svg')).filter"))
+    achter = page.evaluate("(s=>{const v=s.match(/[\\d.]+/g).map(Number);return (v[0]*.3+v[1]*.59+v[2]*.11)/255})(getComputedStyle(document.querySelector('.zwart')).backgroundColor)")
+    check('Schaduw: the black shadow has a light card behind it in the dark', achter > .75, str(achter))
+    spel('Schaken')
+    vak = page.evaluate("(s=>{const v=s.match(/[\\d.]+/g).map(Number);return (v[0]*.3+v[1]*.59+v[2]*.11)/255})(getComputedStyle(document.querySelector('.schaak')).backgroundColor)")
+    check('Schaken: the light squares stay light in the dark', vak > .7, str(vak))
+    page.evaluate("()=>{delete S.donker;home()}")
+    page.wait_for_timeout(300)
+    page.evaluate("()=>{window._oud=document.querySelector('.home');nachtVeranderd()}")
+    check('a change of the tablet that changes nothing does not draw the start screen again', page.evaluate("document.querySelector('.home')===window._oud"))
+    page.evaluate("()=>{S.donker=true;donkerZet()}")
     spel('Dammen')
     p2 = page.evaluate("(()=>{const e=document.querySelector('.p2 i');return e?getComputedStyle(e).backgroundColor:null})()")
     check('Dammen: the other pieces stay green in the dark', p2 is not None and (lambda v: v[1] > v[0] and v[1] > v[2])([int(x) for x in re.findall(r'\d+', p2)[:3]]), str(p2))

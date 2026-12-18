@@ -54,8 +54,9 @@ def zet(waarde, tekst=True):
 # dark text on a bright coloured tile or bar stays dark
 VAST = {'.tile.dark', '.bar.donker'}
 # These keep their own colours: the coloured top bar, the game tiles, the hint pills on the game pictures,
-# the paint toolbar and the dress-up items (dark drawings on them), and the board of Bijenveld (fixed number colours)
-LAAT = re.compile(r'\s*(\.bar|\.donker|\.rb|\.cnt|\.dif|\.tile|\.hint|\.hint2|\.stage\.zij>\.hint|\.paint|\.bijen|\.row)(?![\w-])')
+# the paint toolbar and the dress-up items (dark drawings on them), the board of Bijenveld (fixed number colours),
+# and the chess and draughts boards (the pattern of light and dark squares must stay)
+LAAT = re.compile(r'\s*(\.bar|\.donker|\.rb|\.cnt|\.dif|\.tile|\.hint|\.hint2|\.stage\.zij>\.hint|\.paint|\.bijen|\.row|\.schaak|\.dam)(?![\w-])')
 
 
 def helder(v):
@@ -156,6 +157,8 @@ def maak(css):
                'html.ww-donker .sud .gel:not(.vast),html.ww-donker .sud .sel:not(.vast){color:#c2386b}'
                'html.ww-donker .sud .zelf{background:#2b4a52}'
                'html.ww-donker .toets.wkb .wis{color:#173b42}'
+               # a black shadow needs a light card behind it to be seen
+               'html.ww-donker .zwart{background:#efe6cf;border-radius:18px}'
                # the block editor draws its own light areas
                'html.ww-donker .blocklyMainBackground{fill:#1d3035!important}'
                'html.ww-donker .blocklyFlyoutBackground{fill:#2b4046!important;fill-opacity:1!important}')

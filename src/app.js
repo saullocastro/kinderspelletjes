@@ -74,22 +74,27 @@ function geluidKnoppen(par, cls, weer) {
 // De Android-app vertelt zelf of de tablet op donker staat; in de browser zegt prefers-color-scheme het
 function tabletDonker() { try { if (window.Android && Android.nacht) return !!Android.nacht(); } catch (e) { } return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
 function donkerNu() { return S.donker === true || (S.donker !== false && tabletDonker()); }
+// Wat er nu op het scherm staat. Tekeningen gebruiken dit, zodat een spel niet half licht en half donker wordt
+// als de tablet tijdens het spel van stand verandert.
+const donkerAan = () => document.documentElement.classList.contains('ww-donker');
 // Mengt een kleur met een donkere kleur van dezelfde tint, zodat lucht blauw blijft en zand bruin
 const meng = (c, d) => {
   const a = parseInt(c.slice(1), 16), v = [16, 8, 0].map(s => ((a >> s) & 255) / 255), hi = Math.max(...v), lo = Math.min(...v), l = (hi + lo) / 2, z = hi - lo;
   const sat = z ? z / (1 - Math.abs(2 * l - 1)) : 0, h = !z ? 0 : hi === v[0] ? ((v[1] - v[2]) / z + 6) % 6 : hi === v[1] ? (v[2] - v[0]) / z + 2 : (v[0] - v[1]) / z + 4;
-  const s2 = sat * .55, L = .14, C = (1 - Math.abs(2 * L - 1)) * s2, X = C * (1 - Math.abs(h % 2 - 1)), m = L - C / 2, k = [[C, X, 0], [X, C, 0], [0, C, X], [0, X, C], [X, 0, C], [C, 0, X]][Math.floor(h) % 6];
-  return '#' + v.map((q, i) => Math.round((q * (1 - d) + (k[i] + m) * d) * 255).toString(16).padStart(2, '0')).join('');
+  const L = .12 + l * .18 + (1 - d) * .1, S2 = Math.min(sat, .5), C = (1 - Math.abs(2 * L - 1)) * S2, X = C * (1 - Math.abs(h % 2 - 1)), m = L - C / 2, k = [[C, X, 0], [X, C, 0], [0, C, X], [0, X, C], [X, 0, C], [C, 0, X]][Math.floor(h) % 6];
+  return '#' + k.map(q => Math.round((q + m) * 255).toString(16).padStart(2, '0')).join('');
 };
 const lichtKl = c => { const a = parseInt(c.slice(1), 16); return (Math.max(a >> 16, (a >> 8) & 255, a & 255) + Math.min(a >> 16, (a >> 8) & 255, a & 255)) / 510 > .6; };
-const dk = (c, d) => donkerNu() ? meng(c, d) : c;
+const dk = (c, d) => donkerAan() ? meng(c, d) : c;
 function donkerZet() {
   const d = donkerNu(); document.documentElement.classList.toggle('ww-donker', d); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = d ? '#12232a' : '#bfe8ee';
-  try { localStorage.setItem('wiebelwoud-donker', d ? '1' : '0'); if (window.Android && Android.achter) Android.achter(d); } catch (e) { }
+  // Voor de volgende start: 1 donker, 0 licht, of 'tablet' als je nog niet gekozen hebt
+  const keuze = S.donker === true ? 1 : S.donker === false ? 0 : -1;
+  try { localStorage.setItem('wiebelwoud-donker', keuze < 0 ? 'tablet' : String(keuze)); if (window.Android && Android.achter) Android.achter(keuze, d); } catch (e) { }
 }
 // Verandert de tablet van licht naar donker, dan volgt het beginscherm meteen; een spel pas bij het volgende scherm,
 // omdat de tekening van een spel bij het begin zijn kleuren kiest
-function nachtVeranderd() { if (S.donker === undefined && app.querySelector('.home')) { donkerZet(); home(); } }
+function nachtVeranderd() { if (S.donker === undefined && donkerNu() !== donkerAan() && app.querySelector('.home')) home(); }
 function donkerKnop(par) {
   const k = btn('info', '', par, () => { S.donker = !donkerNu(); save(); donkerZet(); tick(); if (app.querySelector('.home')) { home(); const n = app.querySelector('.hkn button:last-child'); if (n && TOETS) n.focus(); } else toon(); }), toon = () => { const d = donkerNu(); k.innerHTML = d ? svg(C(50, 50, 22, '#ffd24a') + line('M50 8 V20 M50 80 V92 M8 50 H20 M80 50 H92 M20 20 L28 28 M72 72 L80 80 M80 20 L72 28 M28 72 L20 80', 8, '#ffd24a'), 100, 100) : svg(P('M64 10 A42 42 0 1 0 90 66 A34 34 0 1 1 64 10Z', '#fff6e0'), 100, 100); k.setAttribute('aria-label', 'Donker scherm'); k.setAttribute('aria-pressed', d); };
   toon(); return toon;
@@ -144,7 +149,7 @@ function home() {
   AGE.forEach((l, i) => { const b = btn(i === S.lvl ? 'on' : '', `<b>${l.n}</b>jaar`, lv, () => { S.lvl = i; S.blad = 0; save(); tick(); home(); app.querySelector('.grid').classList.add('nieuw'); zeg('Spelletjes voor ' + AGE[i].zeg); }, l.n + ' jaar'); b.setAttribute('aria-pressed', i === S.lvl); });
   DT = null; const B2 = S.blad === 1, L = B2 ? MEER[S.lvl].concat(STK, TERUG) : GAMES[S.lvl].concat(VERDER), g = el('div', 'grid' + (L.length > 12 ? ' meer veel' : L.length > 9 ? ' meer' : ''), '', h);
   const kn = el('div', 'hkn', '', h); h.insertBefore(kn, h.firstChild); btn('info', 'i', kn, () => { tick(); open(OVER); }, 'Over dit spel'); geluidKnoppen(kn, 'info', () => zeg(groet())); donkerKnop(kn);
-  L.forEach((G, i) => { const c = G === STK ? ['#24544a'] : G === VERDER || G === TERUG ? (donkerNu() ? ['#2c4247'] : ['#fff6e0', 1]) : KL[i], b = btn('tile' + (c[1] ? ' dark' : ''), `<i aria-hidden="true">${svg(G.icon, 100, 100)}</i>${G.name.replace('Geluidenmemory', 'Geluiden&shy;memory')}`, g, () => { tick(); if (G.blad !== undefined) { S.blad = G.blad; save(); home(); app.querySelector('.grid').classList.add('nieuw'); } else open(G); }); b.style.background = c[0]; b.style.animationDelay = i * .04 + 's'; G.color = c[0]; G.dark = c[1]; });
+  L.forEach((G, i) => { const c = G === STK ? ['#24544a'] : G === VERDER || G === TERUG ? (donkerAan() ? ['#2c4247'] : ['#fff6e0', 1]) : KL[i], b = btn('tile' + (c[1] ? ' dark' : ''), `<i aria-hidden="true">${svg(G.icon, 100, 100)}</i>${G.name.replace('Geluidenmemory', 'Geluiden&shy;memory')}`, g, () => { tick(); if (G.blad !== undefined) { S.blad = G.blad; save(); home(); app.querySelector('.grid').classList.add('nieuw'); } else open(G); }); b.style.background = c[0]; b.style.animationDelay = i * .04 + 's'; G.color = c[0]; G.dark = c[1]; });
   if (TOETS) { const f = app.querySelector('.lv .on'); if (f) f.focus({ preventScroll: true }); }
 }
 function open(G, dtd) {
@@ -196,7 +201,7 @@ function canvas(api, eigen) {
   o.pas = () => { if (api.stage.clientWidth !== o.w || api.stage.clientHeight !== o.h) o.size(); };
   // In het donker wordt een grote lichte achtergrond (lucht, gras, zand) donkerder; wit papier en de figuren blijven zoals ze zijn.
   // Een speelveld waarvan de kleuren nodig zijn om te kunnen spelen (een doolhof) vraagt canvas(api, 1) en blijft zoals het is.
-  if (donkerNu() && !eigen) {
+  if (donkerAan() && !eigen) {
     const vul = x.fillRect.bind(x), lijn = x.createLinearGradient.bind(x), hex = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
     x.fillRect = (a, b, w, h) => { const v = x.fillStyle; if (hex(v) && v !== '#ffffff' && lichtKl(v) && o.w && w * h >= o.w * o.h * .3) { x.fillStyle = meng(v, .72); vul(a, b, w, h); x.fillStyle = v; } else vul(a, b, w, h); };
     x.createLinearGradient = (a, b, c2, d) => { const g = lijn(a, b, c2, d); if (o.h && a === c2 && Math.abs(d - b) >= o.h * .8) { const st = g.addColorStop.bind(g); g.addColorStop = (t, k) => st(t, hex(k) && lichtKl(k) ? meng(k, .72) : k); } return g; };

@@ -198,7 +198,7 @@ GitHub Actions runs these checks after every change:
 - the web version still works without a connection
 - bugs that were found earlier stay fixed
 - saved drawings are valid SVG files and look the same as on the screen
-- in the dark screen every text is easy to read on its background, on every screen and all through every game (contrast of at least 3 to 1, `tests/contrast.js`), and the colours that matter for playing stay the same
+- in the dark screen every text is easy to read on its background (contrast of at least 3 to 1, `tests/contrast.js`): on every screen, at the start of every game on every difficulty, and while every game is played on the easiest difficulty. Other checks make sure the colours that matter for playing stay the same, such as right answers, shadows, maze floors and board squares
 - every puzzle of *Gazellesprong* can be solved in exactly the number of moves that is shown, checked with a separate solver
 - every level of *Wiebelavontuur* can be finished with all golden acorns on every difficulty: `tests/avontuur.mjs` replays a solution of each, found by a search that uses the real rules of the game
 - the Android app builds, with a throwaway key

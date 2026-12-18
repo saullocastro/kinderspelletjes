@@ -23,8 +23,9 @@ LICENSES = [
 licenses = 'const LICENTIES = ' + json.dumps([[n, k, (B / f).read_text(encoding='utf-8')] for n, k, f in LICENSES], ensure_ascii=False).replace('</', '<\\/') + ';\n'
 SCRIPT = r('art.js') + r('stickers.js') + r('vendor.js') + licenses + r('woorden.js') + r('app.js') + r('muziek-noten.js') + r('muziek.js') + r('naam.js') + r('louis.js') + r('open.js') + r('blokken.js') + r('meer.js') + r('meer2.js') + r('quiz.js') + r('gazellen.js') + r('gazelle.js') + r('avontuur-regels.js') + r('avonturen.js') + r('avontuur.js') + r('uitleg.js') + r('lijst2.js')
 # Zet het donkere scherm al voordat er iets getekend wordt, zodat het niet eerst licht flitst
-VROEG = ("<script>try{var d=localStorage.getItem('wiebelwoud-donker');if(d==='1'||(d===null&&matchMedia('(prefers-color-scheme: dark)').matches))"
-         "document.documentElement.className='ww-donker'}catch(e){}</script>")
+# Een eigen keuze wint; anders zegt de Android-app of de browser hoe de tablet staat.
+VROEG = ("<script>try{var d=localStorage.getItem('wiebelwoud-donker');if(d==='1'||(d!=='0'&&(window.Android&&Android.nacht?Android.nacht():"
+         "matchMedia('(prefers-color-scheme: dark)').matches)))document.documentElement.className='ww-donker'}catch(e){}</script>")
 def page(head='', tail=''):
     return ('<!DOCTYPE html>\n<html lang="nl"><head><meta charset="utf-8"><title>Wiebelwoud</title>'
             '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">'
