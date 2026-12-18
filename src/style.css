@@ -324,6 +324,8 @@ h2{font-size:5vmin;font-size:clamp(26px,5vmin,46px);margin-bottom:2.5vh;text-ali
 .lets button{min-width:46px;min-height:54px}
 @media (max-width:480px){.rb{width:46px;height:46px;margin-left:4px}.lv button b{font-size:13px}.lv{grid-gap:3px}.bar h1{font-size:17px}}
 @media (max-width:520px){.keuze .kz{grid-template-columns:1fr 1fr;grid-gap:8px}.keuze .ans{min-height:60px;font-size:18px}}
-.lv .on{background:#f79a80}
-@media (max-width:480px){.bar h1.mid{font-size:14px}.ward .big{min-height:46px}.row{min-height:42px}}
+.lv .on{background:#f79a80;box-shadow:0 0 0 3px #173b42}
+@media (max-width:480px){.bar h1.mid{font-size:14px}.ward .big{min-height:46px}}@media (max-height:480px){.bar h1.mid{font-size:15px}}@media (max-width:380px){.bar h1{font-size:14px}}
 @media (orientation:portrait){.side{padding-left:62px}}@media (orientation:portrait) and (max-width:480px){.side{padding-left:54px}}
+.rvier .regen{bottom:212px}.rvier>.rkb{height:212px}.rvier .rkb .toets button{height:46px}
+@media (max-height:620px){.rvier .regen{bottom:180px}.rvier>.rkb{height:180px}.rvier .rkb .toets button{height:40px}}

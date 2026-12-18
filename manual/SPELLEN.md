@@ -2,7 +2,7 @@
 
 Dit bestand wordt gemaakt uit `src/uitleg.js` met `node tools/make_manual.mjs`. Dezelfde uitleg staat in het spel achter de knop **?**.
 
-Bijna elk spel heeft drie niveaus: makkelijk, gewoon en moeilijk. Alleen Fotoalbum, Krasplaat en Dagtraining hebben er geen. Een spel dat bij meer leeftijden voorkomt, wordt moeilijker naarmate de leeftijd stijgt.
+Bijna elk spel heeft drie niveaus: makkelijk, gewoon en moeilijk. Een paar hebben er geen: Aankleden, Stickers, Stickerboek, Fotoalbum, Krasplaat en Dagtraining. Een spel dat bij meer leeftijden voorkomt, wordt moeilijker naarmate de leeftijd stijgt.
 
 ## Overzicht per leeftijd
 
@@ -415,7 +415,7 @@ Onthoud waar de getallen staan en tik op Begin. Tik ze daarna aan van klein naar
 - **Leeftijd:** 6-7, 10-11 jaar
 - **Je oefent:** reageren en samen spelen
 
-Sleep je schijf en sla de bes weg. Tegen de muur: raak de bes 20 keer, en je mag hem drie keer missen. Tegen de Wiebel of met z’n tweeën: wie het eerst 11 punten heeft, wint. Met z’n tweeën speelt ieder aan een eigen kant van de tablet.
+Sleep je schijf en sla de bes weg. Tegen de muur: raak de bes 20 keer, en je mag hem twee keer missen. Tegen de Wiebel of met z’n tweeën: wie het eerst 11 punten heeft, wint. Met z’n tweeën speelt ieder aan een eigen kant van de tablet.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -661,7 +661,7 @@ Open alle vakjes zonder bij. Een getal vertelt hoeveel bijen eromheen zitten. Ze
 - **Leeftijd:** 10-11 jaar
 - **Je oefent:** reageren
 
-Tik op een baan om erheen te rijden. Pak bessen en rijd om de plassen heen. Het gaat steeds sneller.
+Tik op een baan om erheen te rijden. Pak bessen en rijd om de plassen heen.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|

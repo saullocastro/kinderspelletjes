@@ -27,7 +27,7 @@ const uitgang = () => BUS || ac.destination;
 function stilLang() { if (LANG) { try { LANG.disconnect(); } catch (e) { } LANG = null; } }
 // Speelt een langer geluid dat ophoudt als je weggaat of iets anders laat horen
 function lang(f) { stilLang(); if (!S.snd) return; try { note(1, 0, .01, 'sine', .0001); LANG = ac.createGain(); LANG.connect(ac.destination); BUS = LANG; f(); } catch (e) { } BUS = null; }
-function geluidAan() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') { const p = ac.resume(); if (p && p.catch) p.catch(() => { }); } } catch (e) { } }
+function geluidAan() { if (document.hidden) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') { const p = ac.resume(); if (p && p.catch) p.catch(() => { }); } } catch (e) { } }
 function note(f, t, d, type, v) { if (S.snd) toon(f, t, d, type, v); }
 function toon(f, t, d, type, v) {
   try {
