@@ -1871,7 +1871,7 @@ function open(G, dtd) {
   el('h1', G.name.length > 12 ? 'lang' : G.name.length > 8 ? 'mid' : '', G.name, bar);
   el('div', 'cnt', `<i>${IC.star}</i><span>${S.ster[age]}</span>`, bar);
   btn('rb herh', IC.praat, bar, () => { api.geluid(); zeg(api.say); }, 'Vertel wat ik moet doen');
-  const mute = geluidKnoppen(bar, 'rb', () => zeg(api.say));
+  const mute = geluidKnoppen(bar, 'rb', () => zeg(api.kort || api.say)); // geluid weer aan: kort zeggen wat de bedoeling is
   if (UITLEG[G.name]) btn('rb vr', '?', bar, () => hulp(G, () => api.geluid()), 'Uitleg');
   if (DT) el('div', 'dif dtb', `<span>Oefening ${DT.i + 1} van ${DT.l.length}</span>`, bar);
   else if (!G.vrij) { const dr = el('div', 'dif', '', bar); DIF.forEach((t, i) => { const b = btn(i === d ? 'on' : '', t, dr, () => { S.dif[age] = i; save(); tick(); if (cur && cur.graad) cur.graad(); open(G); }); b.setAttribute('aria-pressed', i === d); }); }
@@ -2856,6 +2856,7 @@ function louis(api) {
     if (tekstT > 0) { const fs = Math.max(14, Math.min(22, u * .45)); x.font = `bold ${fs}px Grandstander, sans-serif`; const w = Math.min(cv.w - 16, x.measureText(tekst).width + 28); x.fillStyle = 'rgba(23,59,66,.86)'; x.beginPath(); x.roundRect ? x.roundRect(cv.w / 2 - w / 2, cv.h - fs * 2.6, w, fs * 2, fs) : x.rect(cv.w / 2 - w / 2, cv.h - fs * 2.6, w, fs * 2); x.fill(); x.fillStyle = '#fff6e0'; x.textAlign = 'center'; x.fillText(tekst, cv.w / 2, cv.h - fs * 1.32, cv.w - 30); }
   };
   maat(); toon();
+  api.kort = 'Vang Louis en breng hem terug naar de rij.';
   api.say = 'Jullie staan in de rij om de koffer af te geven, maar Louis rent steeds weg! Tik op Louis om erheen te lopen en hem te vangen.' + (kort ? '' : ' Ben je te lang weg, dan gaat er iemand voor jullie.');
   st.kijk = () => { const a = S_(lou.x, lou.y - .3), b = S_(ik.x, ik.y); return { weg: lou.s !== 'mee' && lou.s !== 'gedragen', l: a, ik: b, s: lou.s, plek: plekNu(), kwijt, tijd, klaar }; };
   st.snel = 1;
@@ -3474,7 +3475,7 @@ function gazelle(api) {
     window.addEventListener('pointermove', beweeg); window.addEventListener('pointerup', laat); window.addEventListener('pointercancel', laat); los = () => { window.removeEventListener('pointermove', beweeg); window.removeEventListener('pointerup', laat); window.removeEventListener('pointercancel', laat); };
     btn('wis', 'Stap terug', o, () => { if (klaar || !oud.length) return; const q = oud.pop(); [g, l] = q; tel -= q[2]; kies = null; tick(); teken(); }); btn('wis', 'Opnieuw', o, () => { if (klaar) return; oud = []; tel = 0; hulp = 0; g = b.g.slice(); l = b.l.slice(); kies = null; tick(); teken(); });
     btn('wis', 'Tip', o, eens(() => { if (klaar) return; const p = gzOplossing(b, g, l); if (!p || !p.length) return; hulp++; tick(); kies = { t: p[0].t, i: p[0].i }; teken(); cel[p[0].vak].classList.add('wenk'); })); const naarG = () => { if (klaar) return; tick(); gzStart = null; open(G2); }; btn('wis', 'Alle puzzels', o, naarG); terug = () => { naarG(); return true; };
-    api.say = `Help ${g.length === 1 ? 'de gazelle' : 'alle gazellen'} naar het water. Een gazelle kan niet lopen, maar springt over leeuwen, bomen en andere gazellen heen.${l.length ? ' Leeuwen kun je schuiven: elk vakje telt als een zet.' : ''}`; zeg(api.say);
+    api.kort = `Help ${g.length === 1 ? 'de gazelle' : 'alle gazellen'} naar het water.`; api.say = `Help ${g.length === 1 ? 'de gazelle' : 'alle gazellen'} naar het water. Een gazelle kan niet lopen, maar springt over leeuwen, bomen en andere gazellen heen.${l.length ? ' Leeuwen kun je schuiven: elk vakje telt als een zet.' : ''}`; zeg(api.say);
     api.stage.volg = () => { if (klaar) return null; const p = gzOplossing(b, g, l), z = p[0]; return [cel[z.t === 'g' ? g[z.i] : l[z.i]], cel[z.vak]]; }; api.stage.kijk = () => ({ g, l, zetten: tel, min, klaar }); teken();
   };
   const st = gzStart; gzStart = null; if (st && st[0] === n && L[st[1]]) speel(st[1]); else galerij();

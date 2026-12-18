@@ -6,6 +6,7 @@
 - After finishing a puzzle there is an *Opnieuw* button, to try the same puzzle again in fewer moves
 - The tip shows one square at a time for a lion
 - The termite mounds are now acacia trees, the flat-topped trees of the savanna
+- Turning the sound back on in a game says only a short instruction (in Gazellesprong: "Help alle gazellen naar het water"). The whole explanation still comes at the start and with the speech-bubble button
 
 ## 3.6 (2026-12-18)
 

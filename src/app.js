@@ -126,7 +126,7 @@ function open(G, dtd) {
   el('h1', G.name.length > 12 ? 'lang' : G.name.length > 8 ? 'mid' : '', G.name, bar);
   el('div', 'cnt', `<i>${IC.star}</i><span>${S.ster[age]}</span>`, bar);
   btn('rb herh', IC.praat, bar, () => { api.geluid(); zeg(api.say); }, 'Vertel wat ik moet doen');
-  const mute = geluidKnoppen(bar, 'rb', () => zeg(api.say));
+  const mute = geluidKnoppen(bar, 'rb', () => zeg(api.kort || api.say)); // geluid weer aan: kort zeggen wat de bedoeling is
   if (UITLEG[G.name]) btn('rb vr', '?', bar, () => hulp(G, () => api.geluid()), 'Uitleg');
   if (DT) el('div', 'dif dtb', `<span>Oefening ${DT.i + 1} van ${DT.l.length}</span>`, bar);
   else if (!G.vrij) { const dr = el('div', 'dif', '', bar); DIF.forEach((t, i) => { const b = btn(i === d ? 'on' : '', t, dr, () => { S.dif[age] = i; save(); tick(); if (cur && cur.graad) cur.graad(); open(G); }); b.setAttribute('aria-pressed', i === d); }); }

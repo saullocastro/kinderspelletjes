@@ -136,6 +136,7 @@ function louis(api) {
     if (tekstT > 0) { const fs = Math.max(14, Math.min(22, u * .45)); x.font = `bold ${fs}px Grandstander, sans-serif`; const w = Math.min(cv.w - 16, x.measureText(tekst).width + 28); x.fillStyle = 'rgba(23,59,66,.86)'; x.beginPath(); x.roundRect ? x.roundRect(cv.w / 2 - w / 2, cv.h - fs * 2.6, w, fs * 2, fs) : x.rect(cv.w / 2 - w / 2, cv.h - fs * 2.6, w, fs * 2); x.fill(); x.fillStyle = '#fff6e0'; x.textAlign = 'center'; x.fillText(tekst, cv.w / 2, cv.h - fs * 1.32, cv.w - 30); }
   };
   maat(); toon();
+  api.kort = 'Vang Louis en breng hem terug naar de rij.';
   api.say = 'Jullie staan in de rij om de koffer af te geven, maar Louis rent steeds weg! Tik op Louis om erheen te lopen en hem te vangen.' + (kort ? '' : ' Ben je te lang weg, dan gaat er iemand voor jullie.');
   st.kijk = () => { const a = S_(lou.x, lou.y - .3), b = S_(ik.x, ik.y); return { weg: lou.s !== 'mee' && lou.s !== 'gedragen', l: a, ik: b, s: lou.s, plek: plekNu(), kwijt, tijd, klaar }; };
   st.snel = 1;
