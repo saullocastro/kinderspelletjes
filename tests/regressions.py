@@ -24,8 +24,8 @@ REACH = """e=>{const r=e.getBoundingClientRect();let n=0;for(let i=0;i<5;i++)for
 with sync_playwright() as p:
     browser = p.chromium.launch()
 
-    def start(w=1280, h=800, saved=None):
-        context = browser.new_context(viewport={'width': w, 'height': h}, has_touch=True)
+    def start(w=1280, h=800, saved=None, scheme='light'):
+        context = browser.new_context(viewport={'width': w, 'height': h}, has_touch=True, color_scheme=scheme)
         page = context.new_page()
         page.errors = []
         page.on('pageerror', lambda e: page.errors.append(str(e)))
@@ -819,6 +819,94 @@ with sync_playwright() as p:
     check('following Louis closely catches him quickly', not page.evaluate(K + ".weg") and page.evaluate(K + ".tijd") - t0 < 10, str(page.evaluate(K + ".tijd") - t0))
     check('no page errors in Louis de ontsnapper (2)', not page.errors, str(page.errors))
     check('no page errors in Louis de ontsnapper', not page.errors, str(page.errors))
+    page.context.close()
+
+    # 3.8: donker scherm
+    CONTRAST = (pathlib.Path(__file__).resolve().parent / 'contrast.js').read_text()
+    page = start(1000, 700)
+    page.wait_for_timeout(500)
+    check('light by default when the tablet is light', page.evaluate("document.documentElement.classList.contains('ww-donker')") is False)
+    knop = page.locator('.hkn button[aria-label="Donker scherm"]')
+    check('the start screen has a button for the dark screen', knop.count() == 1)
+    knop.click()
+    page.wait_for_timeout(200)
+    check('the button turns the dark screen on', page.evaluate("document.documentElement.classList.contains('ww-donker')"))
+    check('the choice is saved on the tablet', page.evaluate("JSON.parse(localStorage.getItem('wiebelwoud1')).donker") is True)
+    check('the button says it is pressed, with the same name', page.locator('.hkn button[aria-label="Donker scherm"][aria-pressed="true"]').count() == 1)
+    check('the browser bar turns dark too', page.evaluate("document.querySelector('meta[name=theme-color]').content") == '#12232a')
+    lum = "(s=>{const v=s.match(/[\\d.]+/g).map(Number);return (v[0]*.3+v[1]*.59+v[2]*.11)/255})(getComputedStyle(document.querySelector('.home')).backgroundColor)"
+    check('the start screen is dark', page.evaluate(lum) < .36, str(page.evaluate(lum)))
+    page.reload()
+    page.wait_for_timeout(300)
+    check('the dark screen stays on after starting again', page.evaluate("document.documentElement.classList.contains('ww-donker')"))
+    laag = []
+    for a in range(5):
+        for b in (0, 1):
+            page.evaluate(f"()=>{{S.snd=false;S.lvl={a};S.blad={b};home()}}")
+            page.wait_for_timeout(120)
+            laag += [f'home {a}/{b}: ' + x for x in page.evaluate(CONTRAST)]
+    for scr in ('OVER', 'WIE', 'KLEED', 'STK'):
+        page.evaluate(f"open({scr})")
+        page.wait_for_timeout(150)
+        laag += [scr + ': ' + x for x in page.evaluate(CONTRAST)]
+    for a in range(5):
+        for i in range(page.evaluate(f"GAMES[{a}].concat(MEER[{a}]).length")):
+            for d in range(3):
+                page.evaluate(f"()=>{{S.lvl={a};open(GAMES[{a}].concat(MEER[{a}])[{i}],{d})}}")
+                page.wait_for_timeout(150)
+                laag += [page.evaluate(f"GAMES[{a}].concat(MEER[{a}])[{i}].name") + f' ({d + 1}): ' + x for x in page.evaluate(CONTRAST)]
+    check('in the dark every text on every screen and game start is easy to read', not laag, '; '.join(laag[:8]))
+    page.evaluate("()=>{const G=GAMES[0].find(g=>g.name==='Bubbels');open(G)}")
+    page.wait_for_timeout(300)
+    sky = page.evaluate("(()=>{const c=document.querySelector('.stage canvas'),x=c.getContext('2d'),d=x.getImageData(c.width/2,c.height/3,1,1).data;return (d[0]*.3+d[1]*.59+d[2]*.11)/255})()")
+    check('the big sky of a drawn game is darker in the dark', sky < .55, str(sky))
+    page.evaluate("()=>{S.lvl=0;home()}")
+    page.wait_for_timeout(400)
+    page.locator('.hkn button[aria-label="Donker scherm"]').click()
+    page.wait_for_timeout(200)
+    check('the button turns the light screen back on', page.locator('.hkn button[aria-label="Donker scherm"][aria-pressed="false"]').count() == 1 and page.evaluate("document.documentElement.classList.contains('ww-donker')") is False and page.evaluate("JSON.parse(localStorage.getItem('wiebelwoud1')).donker") is False)
+    # things that only show while playing keep their colours in the dark (found by a test agent in 3.8)
+    page.evaluate("()=>{S.donker=true;donkerZet()}")
+    kl = "s=>{const e=document.querySelector(s);return e?getComputedStyle(e).backgroundColor:null}"
+    def spel(naam):
+        page.evaluate("n=>{const g=[].concat(...GAMES,...MEER).find(x=>x.name===n);S.lvl=GAMES.findIndex((l,i)=>l.concat(MEER[i]).includes(g));S.dif[S.lvl]=0;open(g)}", naam)
+        page.wait_for_timeout(400)
+    spel('Japanse puzzel')
+    page.locator('.jap button').nth(page.evaluate("document.querySelector('.stage').sol.indexOf(1)")).click()
+    check('Japanse puzzel: a filled cell is pink in the dark', page.evaluate(kl, '.jap .vol') in ('rgb(194, 56, 107)',), str(page.evaluate(kl, '.jap .vol')))
+    spel('Sommen')
+    for b in page.locator('.ans').all():
+        b.click()
+        page.wait_for_timeout(60)
+        if page.locator('.ans.yes').count():
+            break
+    groen = page.evaluate(kl, '.ans.yes')
+    check('Sommen: the right answer turns green in the dark', groen is not None and (lambda v: v[1] > v[0] + 30 and v[1] > v[2] + 30)([int(x) for x in re.findall(r'\d+', groen)[:3]]), str(groen))
+    spel('Schaduw')
+    check('Schaduw: the shadow stays black in the dark', 'brightness(0)' in page.evaluate("getComputedStyle(document.querySelector('.zwart svg')).filter"))
+    achter = page.evaluate("(s=>{const v=s.match(/[\\d.]+/g).map(Number);return (v[0]*.3+v[1]*.59+v[2]*.11)/255})(getComputedStyle(document.querySelector('.zwart')).backgroundColor)")
+    check('Schaduw: the black shadow has a light card behind it in the dark', achter > .75, str(achter))
+    spel('Schaken')
+    vak = page.evaluate("(s=>{const v=s.match(/[\\d.]+/g).map(Number);return (v[0]*.3+v[1]*.59+v[2]*.11)/255})(getComputedStyle(document.querySelector('.schaak')).backgroundColor)")
+    check('Schaken: the light squares stay light in the dark', vak > .7, str(vak))
+    page.evaluate("()=>{delete S.donker;home()}")
+    page.wait_for_timeout(300)
+    page.evaluate("()=>{window._oud=document.querySelector('.home');nachtVeranderd()}")
+    check('a change of the tablet that changes nothing does not draw the start screen again', page.evaluate("document.querySelector('.home')===window._oud"))
+    page.evaluate("()=>{S.donker=true;donkerZet()}")
+    spel('Dammen')
+    p2 = page.evaluate("(()=>{const e=document.querySelector('.p2 i');return e?getComputedStyle(e).backgroundColor:null})()")
+    check('Dammen: the other pieces stay green in the dark', p2 is not None and (lambda v: v[1] > v[0] and v[1] > v[2])([int(x) for x in re.findall(r'\d+', p2)[:3]]), str(p2))
+    spel('Doolhof')
+    vloer = page.evaluate("(()=>{const c=document.querySelector('.stage canvas'),x=c.getContext('2d'),w=c.width,h=c.height;let best=0;for(let i=1;i<40;i++){const d=x.getImageData(w*i/40,h/2,1,1).data;best=Math.max(best,(d[0]*.3+d[1]*.59+d[2]*.11)/255)}return best})()")
+    check('Doolhof: the floor of the maze stays light, so the walls can be seen', vloer > .7, str(vloer))
+    check('no page errors with the dark screen', not page.errors, str(page.errors))
+    page.context.close()
+    page = start(600, 900, scheme='dark')
+    check('dark by itself when the tablet is set to dark', page.evaluate("document.documentElement.classList.contains('ww-donker')"))
+    page.context.close()
+    page = start(600, 900, saved={'donker': False}, scheme='dark')
+    check('your own choice for light wins over a dark tablet', page.evaluate("document.documentElement.classList.contains('ww-donker')") is False)
     page.context.close()
 
 if bad:

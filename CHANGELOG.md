@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.8 (2026-12-18)
+
+- Dark screen: a moon button on the start screen turns the screens and games dark; pressed again, it turns them light. The choice is saved on the tablet. Until you choose, the app follows the dark or light setting of the tablet, also in the Android app
+- In the dark, the backgrounds, cards, keyboards and panels turn dark and the text light. The bright game tiles, buttons and game pieces keep their colours, and so do the colours that matter for playing: the green of a right answer, the shadows in Schaduw (on a light card), the floor of the mazes, the squares of the chess and draughts boards, and the pieces in Dammen. White paper for colouring stays white, and the big skies and fields of the drawn games turn darker but keep their colour
+- No light flash when the app starts in the dark
+- A new test plays every game in the dark and checks twice a second that every text is easy to read; more tests check the colours that matter for playing
+
 ## 3.7 (2026-12-18)
 
 - Gazellesprong: after finishing a puzzle there is an *Opnieuw* button, to try the same puzzle again in fewer moves

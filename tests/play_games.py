@@ -1,6 +1,9 @@
 """Taps through every game of one age group, on every difficulty, and plays it to the end.
 
 Usage: python3 tests/play_games.py AGE [GAME ...]     (AGE is 0 to 4; 0 = 4-5 years, 4 = 12+)
+       python3 tests/play_games.py --donker AGE [GAME ...]
+With --donker the games are played on the easiest level with the dark screen on, and twice a second every text on the
+screen is checked: it must be easy to read on its background (tests/contrast.js).
 """
 import json
 import pathlib
@@ -15,8 +18,10 @@ TRIES, LIMIT = 2, 150_000                       # chance plays a part in some ga
 REST = 350                                      # taps straight after a change of screen are ignored
 # The script plays these at random, so it may lose. Everything else has to be won.
 MAY_LOSE = ('Dammen', 'Mancala', 'Vier bessen', 'Omdraaien', 'Boter-kaas-en-eieren', 'Bessenveld', 'Kastanjeboom', 'Springstenen', 'Letterregen')
-age = int(sys.argv[1])
-ONLY = sys.argv[2:]                             # optional: names of the games to play
+DONKER = '--donker' in sys.argv
+ARGS = [a for a in sys.argv[1:] if a != '--donker']
+age = int(ARGS[0])
+ONLY = ARGS[1:]                             # optional: names of the games to play
 size = {'width': 800, 'height': 1180} if age % 2 else {'width': 1180, 'height': 800}
 problems = []
 
@@ -117,7 +122,12 @@ with sync_playwright() as p:
     page = p.chromium.launch().new_context(viewport=size, has_touch=True).new_page()
     page.on('pageerror', lambda e: problems.append(f'script error: {e}'))
     page.on('request', lambda r: r.url.startswith('http') and problems.append(f'internet request: {r.url}'))
+    if DONKER:
+        page.add_init_script("localStorage.setItem('wiebelwoud1', JSON.stringify({donker: true}))")
     page.goto((ROOT / 'release/Wiebelwoud.html').as_uri())
+    if DONKER:
+        page.evaluate("""c=>{const f=eval(c);window.LAAG=new Set();setInterval(()=>{const g=document.querySelector('.bar h1,.bar b');
+            f().forEach(x=>LAAG.add((g?g.textContent:'')+': '+x.replace(/ [0-9.]+$/,'')))},500)}""", (ROOT / 'tests/contrast.js').read_text())
     page.evaluate("window.GN=''")
     page.evaluate('a=>{window.AVFILM=a}', json.loads((ROOT / 'tests/avontuur.json').read_text()))
     page.add_script_tag(path=str(ROOT / 'tests/bot.js'))
@@ -132,7 +142,7 @@ with sync_playwright() as p:
     for index in range(page.evaluate('GAMES[S.lvl].length+MEER[S.lvl].length')):
         if ONLY and page.evaluate('i=>GAMES[S.lvl].concat(MEER[S.lvl])[i].name', index) not in ONLY:
             continue
-        for level in range(3):
+        for level in (range(1) if DONKER else range(3)):
             start = time.time()
             for _ in range(TRIES):
                 name, wrong = play(page, tap, index, level)
@@ -142,6 +152,8 @@ with sync_playwright() as p:
             if wrong:
                 problems.append(f'{name}, level {level + 1}: {wrong}')
     problems += page.evaluate('window.FOUT||[]')
+    if DONKER:
+        problems += ['hard to read in the dark: ' + x for x in sorted(page.evaluate('[...LAAG]'))]
 
 if problems:
     sys.exit('\n'.join(['', 'Problems:'] + problems))

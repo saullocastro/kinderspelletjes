@@ -68,6 +68,8 @@ jobs:
           playwright install --with-deps chromium
       - name: Play every game on every difficulty
         run: python tests/play_games.py ${{ matrix.age }}
+      - name: Play every game in the dark screen and check that all text is easy to read
+        run: python tests/play_games.py --donker ${{ matrix.age }}
 
   android:
     name: Build Android app
