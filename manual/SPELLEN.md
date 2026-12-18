@@ -2,7 +2,7 @@
 
 Dit bestand wordt gemaakt uit `src/uitleg.js` met `node tools/make_manual.mjs`. Dezelfde uitleg staat in het spel achter de knop **?**.
 
-Elk spel heeft drie niveaus: makkelijk, gewoon en moeilijk. Een spel dat bij meer leeftijden voorkomt, wordt moeilijker naarmate de leeftijd stijgt.
+Bijna elk spel heeft drie niveaus: makkelijk, gewoon en moeilijk. Een paar hebben er geen: Aankleden, Stickers, Stickerboek, Fotoalbum, Krasplaat en Dagtraining. Een spel dat bij meer leeftijden voorkomt, wordt moeilijker naarmate de leeftijd stijgt.
 
 ## Overzicht per leeftijd
 
@@ -415,7 +415,7 @@ Onthoud waar de getallen staan en tik op Begin. Tik ze daarna aan van klein naar
 - **Leeftijd:** 6-7, 10-11 jaar
 - **Je oefent:** reageren en samen spelen
 
-Sleep je schijf en sla de bes weg. Tegen de muur: raak de bes 20 keer met drie ballen. Tegen de Wiebel of met z’n tweeën: wie het eerst 11 punten heeft, wint. Met z’n tweeën speelt ieder aan een eigen kant van de tablet.
+Sleep je schijf en sla de bes weg. Tegen de muur: raak de bes 20 keer, en je mag hem twee keer missen. Tegen de Wiebel of met z’n tweeën: wie het eerst 11 punten heeft, wint. Met z’n tweeën speelt ieder aan een eigen kant van de tablet.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -599,7 +599,7 @@ Kies de goede hoofdstad.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 10-11 | Nederlandse provincies | Europa | De wereld, ook andersom |
+| 10-11 | Tien Nederlandse provincies (niet Groningen en Utrecht: die heten hetzelfde als hun hoofdstad) | Europa | De wereld, ook andersom |
 
 ### Raad het woord
 
@@ -661,7 +661,7 @@ Open alle vakjes zonder bij. Een getal vertelt hoeveel bijen eromheen zitten. Ze
 - **Leeftijd:** 10-11 jaar
 - **Je oefent:** reageren
 
-Net als de Notenrace, maar sneller en met meer plassen.
+Tik op een baan om erheen te rijden. Pak bessen en rijd om de plassen heen.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -672,7 +672,7 @@ Net als de Notenrace, maar sneller en met meer plassen.
 - **Leeftijd:** 10-11 jaar
 - **Je oefent:** vooruitdenken
 
-Jij bent wit. Tik op een stuk: de stippen laten zien waar het heen mag. Zet de koning van de Wiebel schaakmat. Met Zet terug probeer je iets anders.
+Jij bent wit. Tik op een stuk: de stippen laten zien waar het heen mag. Zet de koning van de Wiebel schaakmat. Een pion die de overkant haalt, wordt een dame. Met Zet terug probeer je iets anders.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -740,7 +740,7 @@ Elk cijfer komt één keer voor in elke rij, elke kolom en elk blok. Tik op een 
 - **Leeftijd:** 12+ jaar
 - **Je oefent:** logisch denken
 
-Kies plaatjes en tik op Check. Groen: goed plaatje op de goede plek. Geel: goed plaatje op een andere plek.
+Kies plaatjes en tik op Kijk na. Groen: goed plaatje op de goede plek. Geel: goed plaatje op een andere plek.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|

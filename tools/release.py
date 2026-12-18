@@ -80,8 +80,10 @@ def make(version, commit, out):
             env['KEYPASS'] = 'only-to-compare'
             run('keytool', '-genkeypair', '-keystore', str(key), '-storepass', env['KEYPASS'], '-alias', 'x', '-keyalg', 'RSA', '-keysize', '2048', '-validity', '2', '-dname', 'CN=Compare')
         env['KEYSTORE'] = str(key)
-        run('bash', './build_apk.sh', cwd=tree, env=env)                  # also runs build.py
-        key.unlink()
+        try:
+            run('bash', './build_apk.sh', cwd=tree, env=env)              # also runs build.py
+        finally:
+            key.unlink(missing_ok=True)                                  # never leave the signing key behind
         if run('git', 'status', '--porcelain', '--', 'docs', 'release/Wiebelwoud.html', cwd=tree).strip():
             sys.exit(f'{version}: docs/ or release/Wiebelwoud.html was not built from src/.')
         if not own:

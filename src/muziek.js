@@ -76,4 +76,5 @@ function muziekPlan(m, nu, tot) {
 function tijdVan(m, t) { const r = Math.max(0, m.eind - 96), x = t - m.t; return (x + (t > r ? Math.pow(t - r, 2) / 96 * .3 : 0) - (m.t > r ? Math.pow(m.t - r, 2) / 96 * .3 : 0)) * m.tel; }
 function muziekAan() { if (!S.muz) return; geluidAan(); if (!MZtik) MZtik = setInterval(muziekTik, 120); }
 ['pointerup', 'touchend', 'click', 'keydown'].forEach(t => document.addEventListener(t, muziekAan, { capture: true, passive: true }));
-document.addEventListener('visibilitychange', () => { muziekTik(); if (document.hidden) { stil(); stilLang(); } });
+// Op de achtergrond rust alles, zodat de batterij niet leegloopt
+document.addEventListener('visibilitychange', () => { muziekTik(); if (document.hidden) { stil(); stilLang(); clearInterval(MZtik); MZtik = 0; try { if (ac && ac.state === 'running') ac.suspend(); } catch (e) { } } else { try { if (ac && ac.state === 'suspended') ac.resume(); } catch (e) { } if (S.muz) muziekAan(); } });

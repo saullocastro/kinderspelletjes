@@ -13,7 +13,7 @@ const QV = {
 2|Wat is het grootste dier op aarde?|de blauwe vinvis|de olifant|de giraf|de witte haai
 2|Bij hoeveel graden kookt water?|100|50|80|200
 2|Hoeveel spelers van één team staan er bij voetbal op het veld?|elf|negen|tien|twaalf
-2|Welk gas hebben wij nodig om te ademen?|zuurstof|helium|koolstof|waterstof
+2|Welk gas hebben wij nodig om te ademen?|zuurstof|helium|stikstof|waterstof
 2|Hoe heet de ster waar de aarde omheen draait?|de zon|de maan|de poolster|Venus
 2|Welk dier kan zijn hoofd heel ver draaien?|de uil|de koe|de kip|de eend
 3|Hoeveel botten heeft een volwassen mens ongeveer?|206|106|306|506
@@ -23,7 +23,7 @@ const QV = {
 3|Hoeveel tanden en kiezen heeft een volwassene met alle verstandskiezen?|32|28|24|36
 3|Welk orgaan pompt het bloed rond?|het hart|de lever|de longen|de maag
 3|Wat is de grootste planeet van ons zonnestelsel?|Jupiter|Saturnus|Neptunus|Uranus
-3|In welk werelddeel ligt Egypte?|Afrika|Azië|Europa|Australië`,
+3|In welk werelddeel ligt Egypte?|Afrika|Zuid-Amerika|Europa|Australië`,
   Geschiedenis: `1|Wie woonden er in een kasteel?|ridders|piraten|farao's|astronauten
 1|Welke dieren hebben heel lang geleden echt geleefd?|dinosaurussen|draken|eenhoorns|zeemeerminnen
 1|Waarop schreven kinderen vroeger op school?|een lei|een tablet|een laptop|een bord van glas

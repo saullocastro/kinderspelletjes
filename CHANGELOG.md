@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.5 (2026-12-18)
+
+Fixes from a round of three independent test agents that checked every game and every screen:
+
+- The Android app rests in the background: the music clock and timers stop, and the screen only stays on during a game
+- A warning when the storage of the device is full, so stars, names and clothes are not lost without notice
+- Bigger keys and buttons on phones and for young children: the keyboards, the top bar, the Woorden letters and the Namaken buttons
+- Letterregen for 4-5 years uses a few big keys (with the letters of the child's name) and clearer spoken instructions
+- Clearer Dutch texts in Schaduw, Wat is er anders?, Engels, Springstenen, Code kraken, Nachtrace, Bessenveld, Dammen and Schaken
+- Two quiz answers corrected, and 's-Hertogenbosch written in full
+- Wat hoort bij elkaar? fits long words on the cards and says the word when a young child taps it
+- Better contrast of two tile colours and the chosen age, and better keyboard focus
+- Damaged saved data is cleaned more strictly
+
 ## 3.4 (2026-12-18)
 
 - *Wie ben jij?*: children type their own name, and the games use it when they write and speak. Up to six names can be kept, only on the device
@@ -29,7 +43,7 @@
 - Colours always have their own shape, for colour-blind children
 - More spoken help for children who cannot read yet
 - A message when a photo or question cannot be saved
-- The web version always updates, and the Android app is no longer copied to Google backup
+- The web version picks up a new version by itself (at the next start after an update), and the Android app is no longer copied to Google backup
 - Double taps no longer answer, play or cost stars by accident, and the win screen cannot be tapped away at once
 - Taps with two fingers, or with a finger that slides a little, now count
 - Bigger boards on low screens: the text and buttons are beside the board
