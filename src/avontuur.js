@@ -47,7 +47,7 @@ const AVMUZ = [{ b: 392, t: [0, 2, 4, 5, 7, 9, 11], s: .21, m: '0 2 4 2 5 4 2 n 
 const avOpen = i => i % 4 === 0 || !!S.av[i - 1] || !!S.av[i], avEikels = i => S.av[i] ? [0, 1, 2].filter(k => S.av[i] - 1 >> k & 1).length : 0;
 let avVolgend = null;
 function avontuur(api) {
-  if (!S.av || typeof S.av !== 'object' || Array.isArray(S.av)) S.av = {}; Object.keys(S.av).forEach(k => { if (!AVONTUREN[k] || !Number.isInteger(S.av[k]) || S.av[k] < 1 || S.av[k] > 8) delete S.av[k]; });
+  if (!S.av || typeof S.av !== 'object' || Array.isArray(S.av)) S.av = {}; Object.keys(S.av).forEach(k => { if (!/^\d+$/.test(k) || !AVONTUREN[k] || !Number.isInteger(S.av[k]) || S.av[k] < 1 || S.av[k] > 8) delete S.av[k]; });
   let grootte = null, weg = null, terug = null; const G2 = api.G;
   const kaart = () => {
     const s = el('div', 'stkp avkaart', '', api.stage), n = AVONTUREN.filter((_, i) => S.av[i]).length, klaar = n === AVONTUREN.length; api.say = klaar ? 'Alle lampionnen hangen weer in de feestboom! Hoera!' : n ? `Je hebt ${n} ${n === 1 ? 'lampion' : 'lampionnen'}. Kies een level.` : 'De wind heeft alle lampionnen van het feest weggeblazen. Help jij ze zoeken? Tik op de eerste lampion.';

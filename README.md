@@ -179,7 +179,7 @@ KEYSTORE=path/to/key.jks KEYPASS=your-password ./build_apk.sh
 1. Edit the files in `src/`.
 2. Raise `versionCode` and `versionName` in `android/AndroidManifest.xml`.
 3. Run `build.py`, `node tools/make_manual.mjs` and `build_apk.sh`. If the look changed, also run `tools/make_gallery.py`.
-4. Add the change to [CHANGELOG.md](CHANGELOG.md).
+4. Add the change to [CHANGELOG.md](CHANGELOG.md), and set `version` and `date-released` in [CITATION.cff](CITATION.cff).
 
 ## Testing
 

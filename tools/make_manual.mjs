@@ -10,7 +10,7 @@ const code = ['art.js', 'stickers.js', 'woorden.js', 'app.js', 'open.js', 'blokk
 vm.runInNewContext(code, ctx);
 const klein1 = t => /^Engels/.test(t) ? t : t[0].toLowerCase() + t.slice(1);
 const { GAMES, MEER, UITLEG, AGE, DIF, NIV } = ctx.UIT, waar = {};
-let t = '# Handleiding van alle spellen\n\nDit bestand wordt gemaakt uit `src/uitleg.js` met `node tools/make_manual.mjs`. Dezelfde uitleg staat in het spel achter de knop **?**.\n\nElk spel heeft drie niveaus: makkelijk, gewoon en moeilijk. Een spel dat bij meer leeftijden voorkomt, wordt moeilijker naarmate de leeftijd stijgt.\n\n## Overzicht per leeftijd\n\n';
+let t = '# Handleiding van alle spellen\n\nDit bestand wordt gemaakt uit `src/uitleg.js` met `node tools/make_manual.mjs`. Dezelfde uitleg staat in het spel achter de knop **?**.\n\nBijna elk spel heeft drie niveaus: makkelijk, gewoon en moeilijk. Alleen Fotoalbum, Krasplaat en Dagtraining hebben er geen. Een spel dat bij meer leeftijden voorkomt, wordt moeilijker naarmate de leeftijd stijgt.\n\n## Overzicht per leeftijd\n\n';
 AGE.forEach((a, i) => { t += `- **${a.n} jaar:** ${GAMES[i].concat(MEER[i]).map(g => g.name).join(', ')}\n`; GAMES[i].concat(MEER[i]).forEach(g => (waar[g.name] = waar[g.name] || []).push([a.n, g])); });
 t += '\n## De spellen\n';
 for (const n of Object.keys(waar)) { const u = UITLEG[n]; t += `\n### ${n}\n\n- **Leeftijd:** ${[...new Set(waar[n].map(w => w[0]))].join(', ')} jaar\n- **Je oefent:** ${klein1(u[0])}\n\n${u[1]}\n`; if (u[2].length) { t += `\n| Leeftijd | ${DIF.join(' | ')} |\n|---|---|---|---|\n`; waar[n].forEach(w => { t += `| ${w[0]} | ${NIV(w[1]).join(' | ')} |\n`; }); } }

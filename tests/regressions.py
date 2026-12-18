@@ -713,6 +713,25 @@ with sync_playwright() as p:
     check('no page errors in 3.4 screens', not page.errors, str(page.errors))
     page.context.close()
 
+    # 3.5: findings of the third test round
+    page = start(390, 760)
+    page.evaluate("()=>{S.lvl=0;S.dif[0]=1;open(MEER[0].find(g=>g.name==='Letterregen'))}")
+    page.wait_for_timeout(400)
+    r = page.evaluate("[...document.querySelectorAll('.rkb button')].map(b=>{const q=b.getBoundingClientRect();return [q.width,q.height]})")
+    check('Letterregen for 4-5: few big keys', 0 < len(r) <= 12 and min(min(q) for q in r) >= 44, str(r[:3]))
+    page.evaluate("open(OVER)")
+    page.wait_for_timeout(300)
+    check('no speech button on a screen with nothing to say', not page.locator('.bar .herh').is_visible())
+    page.evaluate("()=>{S.lvl=2;open(GAMES[2].concat(MEER[2]).find(g=>g.name==='Tafels')||GAMES[2][0])}")
+    page.wait_for_timeout(300)
+    r = page.evaluate("[...document.querySelectorAll('.bar button')].filter(b=>b.offsetParent).map(b=>b.getBoundingClientRect().height)")
+    check('top bar buttons are big enough on a phone', min(r) >= 44, str(r))
+    page.evaluate("()=>{Storage.prototype.setItem=()=>{throw new Error('vol')};S.lvl=0;save()}")
+    page.wait_for_timeout(700)
+    check('a full storage is told once', page.locator('.melding.vol').count() == 1)
+    check('no page errors in the 3.5 checks', not page.errors, str(page.errors))
+    page.context.close()
+
 if bad:
     sys.exit(f'\n{len(bad)} problems: ' + '; '.join(bad))
 print('All earlier bugs are still fixed.')

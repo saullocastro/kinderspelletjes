@@ -1,16 +1,17 @@
 // ---------- Basis ----------
 const KEY = 'wiebelwoud1';
 let S = { lvl: 0, stars: 0, snd: true, me: { k: 0, hat: 'bloemen', bg: 0 } };
-try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
+try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); if (o && typeof o === 'object' && !Array.isArray(o)) S = Object.assign(S, o); } catch (e) { }
 // Opgeslagen gegevens kunnen oud of beschadigd zijn: alles wat niet klopt, krijgt een veilige waarde.
 (() => {
   const heel = (v, min, max, d) => Number.isInteger(v) && v >= min && v <= max ? v : d, vijf = (l, max) => [0, 1, 2, 3, 4].map(i => heel(Array.isArray(l) ? l[i] : 0, 0, max, 0)), obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-  if (!S || typeof S !== 'object') S = {}; S.lvl = heel(S.lvl, 0, 4, 0); S.blad = S.blad === 1 ? 1 : 0; S.snd = S.snd !== false; S.muz = S.muz === undefined ? S.snd : S.muz !== false; if (!Array.isArray(S.ster)) { const n = heel(S.stars, 0, 1e6, 0); S.ster = [0, 0, 0, 0, 0]; S.ster[S.lvl] = n; } S.ster = vijf(S.ster, 1e6); S.dif = vijf(S.dif, 2);
+  if (!S || typeof S !== 'object') S = {}; S.lvl = heel(S.lvl, 0, 4, 0); S.blad = S.blad === 1 ? 1 : 0; S.snd = S.snd !== false; S.muz = S.muz === undefined ? S.snd : S.muz !== false; if (!Array.isArray(S.ster)) { const n = heel(S.stars, 0, 1e6, 0); S.ster = [0, 0, 0, 0, 0]; S.ster[S.lvl] = n; } S.ster = vijf(Array.isArray(S.ster) ? S.ster.map(v => typeof v === 'number' && v > 1e6 ? 1e6 : v) : S.ster, 1e6); S.dif = vijf(S.dif, 2);
   const m = obj(S.me), me = { k: heel(m.k, 0, 4, 0), bg: heel(m.bg, 0, 4, 0) }; [['hat', HAT], ['face', FACE], ['neck', NECK], ['hand', HAND]].forEach(r => { me[r[0]] = typeof m[r[0]] === 'string' && Object.prototype.hasOwnProperty.call(r[1], m[r[0]]) ? m[r[0]] : ''; }); S.me = me;
   const dt = obj(S.dt); S.dt = {}; Object.keys(dt).forEach(k => { S.dt[k] = heel(dt[k], 0, 2, 0); }); S.dagen = (Array.isArray(S.dagen) ? S.dagen : []).filter(t => typeof t === 'string'); S.eigen = (Array.isArray(S.eigen) ? S.eigen : []).filter(q => Array.isArray(q) && q.length > 2 && q.every(t => typeof t === 'string'));
 })();
 let SND0 = null; // geluid dat een luisterspel tijdelijk aanzet
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SND0 === null ? S : Object.assign({}, S, { snd: SND0 }))); return true; } catch (e) { return false; } };
+let VOLT = 0; // wanneer we voor het laatst zeiden dat de opslag vol is
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SND0 === null ? S : Object.assign({}, S, { snd: SND0 }))); return true; } catch (e) { if (Date.now() - VOLT > 60000) { VOLT = Date.now(); setTimeout(() => { const m = el('div', 'melding vol', 'Let op: de opslag van dit apparaat is vol of staat uit. Sterren, namen en kleren worden nu niet bewaard.', document.body); m.setAttribute('role', 'status'); setTimeout(() => m.remove(), 6000); }, 400); } return false; } };
 const app = document.getElementById('app');
 const rnd = n => Math.floor(Math.random() * n);
 const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -99,8 +100,11 @@ const AGE = [
   { n: '12+', zeg: 'twaalf jaar en ouder', sky: '#39437f', a: '#3f7d6c', b: '#24544a', nacht: 1 }
 ];
 const DIF = ['Makkelijk', 'Gewoon', 'Moeilijk'];
+// Wie met toetsen speelt, houdt de focus op een zinvolle plek
+let TOETS = false; document.addEventListener('keydown', e => { if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') TOETS = true; }, true); document.addEventListener('pointerdown', () => { TOETS = false; }, true);
+const wakker = aan => { try { if (window.Android && Android.wakker) Android.wakker(aan); } catch (e) { } };
 function home() {
-  stop(); const A = AGE[S.lvl]; document.body.style.background = A.sky; app.innerHTML = '';
+  stop(); wakker(false); const A = AGE[S.lvl]; document.body.style.background = A.sky; app.innerHTML = '';
   const h = el('div', 'home' + (A.nacht ? ' nacht' : ''), '', app); h.style.background = A.sky;
   el('div', 'hills', `<svg viewBox="0 0 600 200" preserveAspectRatio="none"><path d="M0 90 Q130 0 290 80 T600 50 V200 H0Z" fill="${A.a}"/><path d="M0 150 Q200 80 360 140 T600 120 V200 H0Z" fill="${A.b}"/></svg>`, h);
   if (A.nacht) { const z = el('div', 'sterren', '', h); for (let i = 0; i < 14; i++) { const q = el('i', '', '', z); q.style.left = (i * 37 + 5) % 97 + '%'; q.style.top = (i * 23 + 4) % 60 + '%'; } }
@@ -111,14 +115,15 @@ function home() {
   const lv = el('div', 'lv', '', s); el('p', '', 'Hoe oud ben je?', lv);
   AGE.forEach((l, i) => { const b = btn(i === S.lvl ? 'on' : '', `<b>${l.n}</b>jaar`, lv, () => { S.lvl = i; S.blad = 0; save(); tick(); home(); app.querySelector('.grid').classList.add('nieuw'); zeg('Spelletjes voor ' + AGE[i].zeg); }, l.n + ' jaar'); b.setAttribute('aria-pressed', i === S.lvl); });
   DT = null; const B2 = S.blad === 1, L = B2 ? MEER[S.lvl].concat(STK, TERUG) : GAMES[S.lvl].concat(VERDER), g = el('div', 'grid' + (L.length > 12 ? ' meer veel' : L.length > 9 ? ' meer' : ''), '', h);
-  const kn = el('div', 'hkn', '', h); btn('info', 'i', kn, () => { tick(); open(OVER); }, 'Over dit spel'); geluidKnoppen(kn, 'info', () => zeg(groet()));
-  L.forEach((G, i) => { const c = G === STK ? ['#24544a'] : G === VERDER || G === TERUG ? ['#fff6e0', 1] : KL[i], b = btn('tile' + (c[1] ? ' dark' : ''), `<i>${svg(G.icon, 100, 100)}</i>${G.name.replace('Geluidenmemory', 'Geluiden&shy;memory')}`, g, () => { tick(); if (G.blad !== undefined) { S.blad = G.blad; save(); home(); app.querySelector('.grid').classList.add('nieuw'); } else open(G); }); b.style.background = c[0]; b.style.animationDelay = i * .04 + 's'; G.color = c[0]; G.dark = c[1]; });
+  const kn = el('div', 'hkn', '', h); h.insertBefore(kn, h.firstChild); btn('info', 'i', kn, () => { tick(); open(OVER); }, 'Over dit spel'); geluidKnoppen(kn, 'info', () => zeg(groet()));
+  L.forEach((G, i) => { const c = G === STK ? ['#24544a'] : G === VERDER || G === TERUG ? ['#fff6e0', 1] : KL[i], b = btn('tile' + (c[1] ? ' dark' : ''), `<i aria-hidden="true">${svg(G.icon, 100, 100)}</i>${G.name.replace('Geluidenmemory', 'Geluiden&shy;memory')}`, g, () => { tick(); if (G.blad !== undefined) { S.blad = G.blad; save(); home(); app.querySelector('.grid').classList.add('nieuw'); } else open(G); }); b.style.background = c[0]; b.style.animationDelay = i * .04 + 's'; G.color = c[0]; G.dark = c[1]; });
+  if (TOETS) { const f = app.querySelector('.lv .on'); if (f) f.focus({ preventScroll: true }); }
 }
 function open(G, dtd) {
-  stop(); const my = tok, age = S.lvl, d = G.vrij ? 0 : dtd !== undefined ? dtd : S.dif[age]; document.body.style.background = G.color; app.innerHTML = '';
+  stop(); wakker(true); const my = tok, age = S.lvl, d = G.vrij ? 0 : dtd !== undefined ? dtd : S.dif[age]; document.body.style.background = G.color; app.innerHTML = '';
   const bar = el('div', 'bar' + (G.dark ? ' donker' : '') + (G.vrij ? ' vrij' : ''), '', app); bar.style.background = G.color;
   btn('rb', IC.home, bar, home, 'Naar het begin');
-  el('h1', G.name.length > 12 ? 'lang' : '', G.name, bar);
+  el('h1', G.name.length > 12 ? 'lang' : G.name.length > 8 ? 'mid' : '', G.name, bar);
   el('div', 'cnt', `<i>${IC.star}</i><span>${S.ster[age]}</span>`, bar);
   btn('rb herh', IC.praat, bar, () => { api.geluid(); zeg(api.say); }, 'Vertel wat ik moet doen');
   const mute = geluidKnoppen(bar, 'rb', () => zeg(api.say));
@@ -146,6 +151,8 @@ function open(G, dtd) {
     }
   };
   cur = G.go(api) || {};
+  if (G.vrij && !api.say) bar.querySelector('.herh').style.display = 'none';
+  if (TOETS) { const f = bar.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
   zeg(G === WIE ? api.say : metNaam(api.say));
 }
 window.terug = () => { if (cur && cur.terug && cur.terug()) return true; if (cur) { home(); return true; } return false; };
@@ -192,7 +199,7 @@ function quiz(api, total, make) {
     const opts = new Set([m.a]); let guard = 0;
     while (opts.size < 4) { const v = guard++ < 40 ? m.a + pick(m.off || [-3, -2, -1, 1, 2, 3]) : m.a + opts.size + guard - 40; if (v >= 0) opts.add(v); }
     shuf([...opts]).forEach(v => { const b = btn('ans', v, r, () => { if (done || b.classList.contains('no')) return; if (v === m.a) { done = true; b.classList.add('yes'); sm.innerHTML = m.html(v); good(); q++; api.later(next, 900); } else { miss++; b.classList.add('no'); bad(); } }); });
-    if (m.say) { api.say = m.say; if (q) zeg(m.say); else { api.say = 'Reken maar mee! ' + m.say; } }
+    if (m.say) { api.say = m.say; if (q) zeg(m.say); else { api.say = (/Reken/.test(api.G.say || '') ? api.G.say + ' ' : '') + m.say; } }
   };
   next();
 }
@@ -468,7 +475,7 @@ const ALLW = () => [].concat(WORDS[0], WORDS[1], WORDS[2]);
 
 // ---------- 4-5 jaar ----------
 function schaduw(api) {
-  const n = [3, 4, 6][api.d]; kies(api, 6, () => { const s = shuf(STICK).slice(0, n), om = api.d > 0 && rnd(2); return { cls: 'plaat' + (n === 4 ? ' vier' : ''), q: `<div class="groot${om ? '' : ' zwart'}">${pSvg(s[0])}</div>`, o: s.map(p => `<div class="${om ? 'zwart' : ''}">${pSvg(p)}</div>`), say: om ? 'Welke schaduw hoort bij dit plaatje?' : 'Van wie is deze schaduw?' }; });
+  const n = [3, 4, 6][api.d]; kies(api, 6, () => { const s = shuf(STICK).slice(0, n), om = api.d > 0 && rnd(2); return { cls: 'plaat' + (n === 4 ? ' vier' : ''), q: `<div class="groot${om ? '' : ' zwart'}">${pSvg(s[0])}</div>`, o: s.map(p => `<div class="${om ? 'zwart' : ''}">${pSvg(p)}</div>`), say: om ? 'Welke schaduw hoort bij dit plaatje?' : 'Welk plaatje hoort bij deze schaduw?' }; });
 }
 function tellen(api) {
   const top = [5, 10, 20][api.d]; let last = 0;
@@ -604,7 +611,7 @@ function breuken(api) {
     const b = pick([2, 3, 4, 5]), k = pick([2, 3]), a = 1 + rnd(b - 1), e = 1 + rnd(b * k - 1), s = klein([a * k + e, b * k]); return { q: `<div class="sum">${br(a, b)} + ${br(e, b * k)} = <em>?</em></div>`, o: H(fout(s, 4, () => klein([Math.max(1, s[0] + rnd(7) - 3), pick([s[1], b * k, b + b * k])]))), cls: 'br4', say: 'Tel de breuken op.' };
   });
 }
-const STAD = [[['Friesland', 'Leeuwarden'], ['Drenthe', 'Assen'], ['Overijssel', 'Zwolle'], ['Flevoland', 'Lelystad'], ['Gelderland', 'Arnhem'], ['Noord-Holland', 'Haarlem'], ['Zuid-Holland', 'Den Haag'], ['Zeeland', 'Middelburg'], ['Noord-Brabant', 'Den Bosch'], ['Limburg', 'Maastricht']],
+const STAD = [[['Friesland', 'Leeuwarden'], ['Drenthe', 'Assen'], ['Overijssel', 'Zwolle'], ['Flevoland', 'Lelystad'], ['Gelderland', 'Arnhem'], ['Noord-Holland', 'Haarlem'], ['Zuid-Holland', 'Den Haag'], ['Zeeland', 'Middelburg'], ['Noord-Brabant', "'s-Hertogenbosch"], ['Limburg', 'Maastricht']],
   [['Frankrijk', 'Parijs'], ['Duitsland', 'Berlijn'], ['België', 'Brussel'], ['Spanje', 'Madrid'], ['Italië', 'Rome'], ['Portugal', 'Lissabon'], ['Oostenrijk', 'Wenen'], ['Polen', 'Warschau'], ['Denemarken', 'Kopenhagen'], ['Zweden', 'Stockholm'], ['Noorwegen', 'Oslo'], ['Finland', 'Helsinki'], ['Griekenland', 'Athene'], ['Ierland', 'Dublin'], ['Hongarije', 'Boedapest'], ['Tsjechië', 'Praag'], ['Kroatië', 'Zagreb'], ['IJsland', 'Reykjavik']],
   [['Canada', 'Ottawa'], ['Australië', 'Canberra'], ['Japan', 'Tokio'], ['Brazilië', 'Brasilia'], ['Egypte', 'Caïro'], ['Turkije', 'Ankara'], ['Marokko', 'Rabat'], ['Argentinië', 'Buenos Aires'], ['China', 'Peking'], ['India', 'New Delhi'], ['Zuid-Korea', 'Seoul'], ['Thailand', 'Bangkok'], ['Kenia', 'Nairobi'], ['Peru', 'Lima'], ['Nieuw-Zeeland', 'Wellington'], ['de Verenigde Staten', 'Washington'], ['Cuba', 'Havana']]];
 function paren(api, lijst, vraag) { const L = shuf(lijst); kies(api, 8, q => { const p = L[q], om = vraag.om && rnd(2) ? 1 : 0; return { q: vraag.h(p, om), o: [p[1 - om]].concat(shuf(lijst.filter(x => x !== p)).slice(0, 3).map(x => x[1 - om])), say: vraag.s(p, om) }; }); }
@@ -612,7 +619,7 @@ const steden = api => paren(api, STAD[api.d], { om: api.d === 2, h: (p, om) => `
 const ENG = { vis: 'fish', zon: 'sun', bal: 'ball', ijs: 'ice cream', sok: 'sock', pet: 'cap', maan: 'moon', ster: 'star', boom: 'tree', huis: 'house', boot: 'boat', slak: 'snail', blad: 'leaf', peer: 'pear', appel: 'apple', bloem: 'flower', vlinder: 'butterfly', paddenstoel: 'mushroom', ballon: 'balloon', regenboog: 'rainbow', wortel: 'carrot' };
 const ENG2 = [[['keuken', 'kitchen'], ['spiegel', 'mirror'], ['brug', 'bridge'], ['toekomst', 'future'], ['buurman', 'neighbour'], ['gevaarlijk', 'dangerous'], ['vergeten', 'to forget'], ['lenen van iemand', 'to borrow'], ['duur', 'expensive'], ['stil', 'quiet'], ['morgen', 'tomorrow'], ['gisteren', 'yesterday'], ['zwaar', 'heavy'], ['kussen', 'pillow'], ['trap', 'stairs'], ['lepel', 'spoon']],
   [['eventually', 'uiteindelijk'], ['actually', 'eigenlijk'], ['brave', 'dapper'], ['to remember', 'onthouden'], ['neighbourhood', 'buurt'], ['environment', 'milieu'], ['knowledge', 'kennis'], ['to achieve', 'bereiken'], ['although', 'hoewel'], ['reliable', 'betrouwbaar'], ['disappointed', 'teleurgesteld'], ['advantage', 'voordeel'], ['suddenly', 'plotseling'], ['opinion', 'mening'], ['purpose', 'doel'], ['to avoid', 'vermijden']]];
-const engels = api => api.d === 0 ? paren(api, Object.keys(ENG).map(k => [k, ENG[k]]), { h: p => `<div class="groot">${pSvg(p[0])}</div>`, s: () => 'Hoe heet dit in het Engels?' }) : paren(api, ENG2[api.d - 1], { h: p => `<h2>${api.d === 1 ? 'Wat is in het Engels' : 'Wat betekent'} <em>${p[0]}</em>?</h2>`, s: p => api.d === 1 ? `Wat is ${p[0]} in het Engels?` : 'Wat betekent dit Engelse woord?' });
+const engels = api => api.d === 0 ? paren(api, Object.keys(ENG).map(k => [k, ENG[k]]), { h: p => `<div class="groot">${pSvg(p[0])}</div>`, s: () => 'Hoe heet dit in het Engels?' }) : paren(api, ENG2[api.d - 1], { h: p => api.d === 1 ? `<h2>Wat is <em>${p[0]}</em> in het Engels?</h2>` : `<h2>Wat betekent <em>${p[0]}</em>?</h2>`, s: p => api.d === 1 ? `Wat is ${p[0]} in het Engels?` : 'Wat betekent dit Engelse woord?' });
 const ABC = [...'abcdefghijklmnopqrstuvwxyz'];
 function toetsen(par, fn) { const t = el('div', 'toets', '', par); ABC.forEach(l => { const b = btn('', l, t, () => fn(l, b)); b.dataset.l = l; }); return t; }
 function raad(api) {
@@ -662,7 +669,7 @@ function code(api) {
   const d = api.d, len = [3, 4, 5][d], K2 = ['appel', 'ster', 'vis', 'bloem', 'ballon', 'blad', 'slak'].slice(0, [5, 6, 7][d]), max = [8, 9, 10][d], geheim = range(len).map(() => rnd(K2.length)), c = el('div', 'center code', '', api.stage), lijst = el('div', 'gok', '', c), kn = el('div', 'munten', '', c), rij2 = el('div', 'acties', '', c); let nu = [], n = 0, klaar = false; api.stage.geheim = geheim; api.say = `Kraak de geheime code van ${len} plaatjes. Groen: goed plaatje op de goede plek. Geel: goed plaatje, maar op de verkeerde plek.`;
   const rs = range(max).map(i => el('div', '', `<b>${i + 1}</b>` + range(len).map(() => '<i></i>').join('') + '<span></span>', lijst)), draw = () => { rs.forEach((r, i) => { r.classList.toggle('nu', i === n); r.classList.toggle('oud', i < n); }); const r = rs[n]; if (r) range(len).forEach(i => { r.children[i + 1].innerHTML = nu[i] === undefined ? '' : pSvg(K2[nu[i]]); }); }; draw(); el('p', '', '<u style="background:#6cab3f"></u> goede plek &nbsp; <u style="background:#f2b134"></u> andere plek', rij2);
   K2.forEach((p, i) => btn('', pSvg(p), kn, () => { if (!klaar && nu.length < len) { nu.push(i); tick(); draw(); } }, p)); btn('big b2', 'Wis', rij2, () => { nu.pop(); tick(); draw(); });
-  btn('big', 'Check', rij2, () => { if (klaar || nu.length < len) return bad(); const a = nu.filter((v, i) => v === geheim[i]).length, s = K2.reduce((t, _, k) => t + Math.min(nu.filter(v => v === k).length, geheim.filter(v => v === k).length), 0) - a; rs[n].lastChild.innerHTML = '<u style="background:#6cab3f"></u>'.repeat(a) + '<u style="background:#f2b134"></u>'.repeat(s); n++; nu = []; if (a === len) { klaar = true; good(); return api.later(() => api.win(starsFor(n, 5, 7)), 900); } if (n === max) { klaar = true; bad(); kn.innerHTML = geheim.map(v => `<button>${pSvg(K2[v])}</button>`).join(''); return api.later(() => api.win(0), 2600); } note(440, 0, .1); draw(); });
+  btn('big', 'Kijk na', rij2, () => { if (klaar || nu.length < len) return bad(); const a = nu.filter((v, i) => v === geheim[i]).length, s = K2.reduce((t, _, k) => t + Math.min(nu.filter(v => v === k).length, geheim.filter(v => v === k).length), 0) - a; rs[n].lastChild.innerHTML = '<u style="background:#6cab3f"></u>'.repeat(a) + '<u style="background:#f2b134"></u>'.repeat(s); n++; nu = []; if (a === len) { klaar = true; good(); return api.later(() => api.win(starsFor(n, 5, 7)), 900); } if (n === max) { klaar = true; bad(); kn.innerHTML = geheim.map(v => `<button>${pSvg(K2[v])}</button>`).join(''); return api.later(() => api.win(0), 2600); } note(440, 0, .1); draw(); });
 }
 function omdraai(api) {
   const d = api.d, n = d ? 8 : 6, b = bord(api, n, n, { top: 60, max: 90, cls: 'omd' }), zet = pil(api, ''), g = Array(n * n).fill(0), h = n / 2; g[(h - 1) * n + h - 1] = g[h * n + h] = 2; g[(h - 1) * n + h] = g[h * n + h - 1] = 1; let klaar = false, beurt = 1; const DR = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
@@ -688,7 +695,7 @@ function reeks(api) {
 }
 
 // ---------- Elke leeftijd zijn eigen spellen ----------
-const KL = [['#c2386b'], ['#2d7d9c'], ['#f2b134', 1], ['#4b4a9c'], ['#3f7d2c'], ['#e0583a'], ['#8bc34a', 1], ['#9a4f9c'], ['#ff9cc0', 1], ['#8a5a35'], ['#4a9fbe'], ['#24807a']];
+const KL = [['#c2386b'], ['#2d7d9c'], ['#f2b134', 1], ['#4b4a9c'], ['#3f7d2c'], ['#c4472b'], ['#8bc34a', 1], ['#9a4f9c'], ['#ff9cc0', 1], ['#8a5a35'], ['#7dcbe3', 1], ['#24807a']];
 const G_ = (name, go, say, icon, L) => ({ name, go, say, icon, L });
 const mini = (p, x, y, s) => at(PIC[p], x, y, s);
 const vak = (n, f) => { let t = ''; for (let i = 0; i < n * n; i++) { const w = 84 / n; t += R(+(8 + i % n * w + 1.5).toFixed(1), +(8 + Math.floor(i / n) * w + 1.5).toFixed(1), +(w - 3).toFixed(1), +(w - 3).toFixed(1), f(i), 4); } return t; };
@@ -696,7 +703,7 @@ const GAMES = [
   [
     G_('Memory', memory, 'Kijk goed, tik op start en zoek twee dezelfde plaatjes.', `<g transform="rotate(-9 30 50)">${R(8, 20, 42, 58, '#fff', 8)}${at(PIC.paddenstoel, 12, 32, .34)}</g><g transform="rotate(8 70 50)">${R(50, 22, 42, 58, '#fff', 8)}${at(PIC.paddenstoel, 54, 34, .34)}</g>`, [0, 2, 5]),
     G_('Tellen', tellen, 'Hoeveel zie je er?', mini('appel', 4, 2, .44) + mini('appel', 52, 2, .44) + mini('appel', 4, 50, .44) + tx('3', 74, 92, 50)),
-    G_('Schaduw', schaduw, 'Van wie is deze schaduw?', mini('slak', 2, 4, .6) + `<g transform="translate(40 42) scale(.56)" style="filter:brightness(0)" opacity=".75">${PIC.slak}</g>`),
+    G_('Schaduw', schaduw, 'Welk plaatje hoort bij deze schaduw?', mini('slak', 2, 4, .6) + `<g transform="translate(40 42) scale(.56)" style="filter:brightness(0)" opacity=".75">${PIC.slak}</g>`),
     G_('Bubbels', a => bubbels(a), 'Prik de bubbels!', C(34, 58, 26, '#ffc928') + C(70, 34, 20, '#e6483d') + C(74, 76, 14, '#9a4f9c') + E(25, 47, 6, 4, '#fff', -40) + E(63, 26, 5, 3, '#fff', -40) + E(69, 71, 4, 2.5, '#fff', -40), [0, 0, 1]),
     G_('Puzzel', puzzel, 'Tik op twee stukjes om ze te ruilen.', R(10, 12, 38, 38, '#bfe8ee', 5) + R(52, 12, 38, 38, '#ffd24a', 5) + R(10, 54, 38, 38, '#f0704f', 5) + `<g transform="rotate(14 74 76)">${R(54, 56, 38, 38, '#fff', 5)}</g>` + C(29, 31, 10, '#fff') + P('M10 88 L29 62 L48 88Z', '#fff1d0') + P(starPath(71, 32, 13, 6), '#fff')),
     G_('Opruimen', opruimen, 'Sleep alles in de goede mand.', C(50, 22, 17, '#ffd24a') + P('M10 46 H90 L80 92 H20Z', '#a0632f') + line('M16 60 H84 M19 76 H81', 5, '#c98a4b') + R(6, 40, 88, 12, '#c98a4b', 6)),

@@ -35,6 +35,15 @@ public class MainActivity extends Activity {
     public class Bridge {
         @JavascriptInterface public void zeg(String t) { if (ready) tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "w"); }
         @JavascriptInterface public void stil() { if (ready) tts.stop(); }
+        // Tijdens een spel gaat het scherm niet uit, op het beginscherm wel
+        @JavascriptInterface public void wakker(final boolean aan) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    if (aan) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                }
+            });
+        }
 
         // Bewaart een tekening. Vanaf Android 10 direct in Downloads/Wiebelwoud, zonder toestemming.
         // Op oudere tablets kies je zelf een plek.
@@ -106,7 +115,6 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         tts = new TextToSpeech(getApplicationContext(), new TextToSpeech.OnInitListener() {
             @Override public void onInit(int s) {
                 if (s != TextToSpeech.SUCCESS) return;
@@ -162,7 +170,7 @@ public class MainActivity extends Activity {
             @Override public void onReceiveValue(String v) { if (!"true".equals(v)) moveTaskToBack(true); }
         });
     }
-    @Override protected void onPause() { super.onPause(); if (ready) tts.stop(); web.onPause(); }
-    @Override protected void onResume() { super.onResume(); web.onResume(); }
+    @Override protected void onPause() { super.onPause(); if (ready) tts.stop(); web.onPause(); web.pauseTimers(); }
+    @Override protected void onResume() { super.onResume(); web.resumeTimers(); web.onResume(); }
     @Override protected void onDestroy() { if (tts != null) tts.shutdown(); web.destroy(); super.onDestroy(); }
 }

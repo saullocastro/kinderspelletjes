@@ -314,3 +314,16 @@ h2{font-size:5vmin;font-size:clamp(26px,5vmin,46px);margin-bottom:2.5vh;text-ali
 @media (max-height:480px){.wvak{font-size:28px;min-height:46px;padding:9px 18px 4px}.wvak i{height:26px}.toets.wkb button{font-size:19px;height:34px;min-height:34px}.wie h2{margin:2px 0;font-size:20px}}
 @media (orientation:landscape) and (min-height:481px){.hkn{flex-direction:row}.hkn .info{margin:0 8px 0 0}.logo{margin-left:0!important;margin-top:50px}}
 .wvak{white-space:nowrap}.wvak.lang{font-size:30px}@media (max-width:480px){.wvak.lang{font-size:20px;padding-left:10px;padding-right:10px}}
+.melding.vol{position:fixed;top:auto;bottom:18px}
+/* 3.5: grotere toetsen */
+.kb .toets button{height:48px}.rkb .toets button{height:48px}.stage>.rkb{height:170px}.regen{bottom:170px}
+.rkb.groot .toets{max-width:760px}.rkb.groot .toets button{width:14.5%;height:62px;font-size:34px;margin:4px 1%}
+@media (orientation:landscape) and (max-height:620px){.regen{bottom:160px}.stage>.rkb{height:160px}.rkb .toets button{height:46px}.rkb.groot .toets button{height:56px}}
+.toets button{min-height:46px}.center .toets button{min-height:46px}
+@media (max-height:480px){.center .toets button{height:44px;min-height:44px}}
+.lets button{min-width:46px;min-height:54px}
+@media (max-width:480px){.rb{width:46px;height:46px;margin-left:4px}.lv button b{font-size:13px}.lv{grid-gap:3px}.bar h1{font-size:17px}}
+@media (max-width:520px){.keuze .kz{grid-template-columns:1fr 1fr;grid-gap:8px}.keuze .ans{min-height:60px;font-size:18px}}
+.lv .on{background:#f79a80}
+@media (max-width:480px){.bar h1.mid{font-size:14px}.ward .big{min-height:46px}.row{min-height:42px}}
+@media (orientation:portrait){.side{padding-left:62px}}@media (orientation:portrait) and (max-width:480px){.side{padding-left:54px}}
