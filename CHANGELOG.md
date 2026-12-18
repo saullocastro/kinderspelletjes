@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.7 (2026-12-18)
+
+- Gazellesprong counts a lion as one move for every square it slides, as in the original puzzle game. The least number of moves of all 216 puzzles was counted again (and checked by a second solver); the puzzles stay the same, but some moved to another place in the gallery. Stars that were already earned move along with their puzzle
+- After finishing a puzzle there is an *Opnieuw* button, to try the same puzzle again in fewer moves
+- The tip shows one square at a time for a lion
+- The termite mounds are now acacia trees, the flat-topped trees of the savanna
+
 ## 3.6 (2026-12-18)
 
 - New game for 4-9 years: *Louis de ontsnapper*. At the airport you wait in the queue to drop off the suitcase, but little Louis keeps running away: to the ice creams, the pigeons, the big window or the baggage belt. Tap Louis to walk over and catch him. Stay away too long and someone goes ahead of you. Louis crawls under the ribbons; you step over them slowly. On the harder levels he runs off when you come close, until he gets tired

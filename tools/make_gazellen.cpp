@@ -6,6 +6,11 @@
 // Every move can be reversed, so all positions that can be reached from a board form one group.
 // We walk through the whole group, measure the distance of every position to the nearest solution,
 // and take starting positions from it. The distance is therefore proven to be the minimum number of moves.
+//
+// A lion moves one square per move, as in the original game: sliding three squares counts as three moves.
+// To count the moves of the puzzles that are already in the app again (since 3.7):
+//   g++ -O3 -march=native -std=c++17 -o /tmp/mg tools/make_gazellen.cpp
+//   python3 tools/tel_gazellen.py /tmp/mg
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -21,6 +26,7 @@
 using namespace std;
 typedef uint64_t u64;
 static mt19937_64 rng(20261217);
+static bool STAP = true;                     // false: a slide of any length is one move (before 3.7)
 static int rnd(int n) { return int(rng() % n); }
 
 struct Board {
@@ -47,6 +53,7 @@ template <class F> static void moves(const Board &b, const State &s, bool lions,
         u64 c = 1ULL << cell(b, i, q > 0 ? p + 1 : p);
         if ((o | b.water) & c) break;
         State t = s; t.p[i] = p; f(t);
+        if (STAP) break;                     // one square per move
     }
 }
 struct Puzzle { string bord; int min, g, l, m, w, n; size_t size; };
@@ -81,8 +88,21 @@ static int without(const Board &b, const State &s, int lim) {
 }
 int main(int argc, char **argv) {
     if (argc < 2) return 1;
+    if (string(argv[1]) == "tel") {          // reads 'n board' lines, prints the least number of moves of each
+        if (argc > 2) STAP = string(argv[2]) != "slide";
+        int n; char buf[64];
+        while (scanf("%d %63s", &n, buf) == 2) {
+            string t(buf); Board b; b.n = n; b.g = 0; b.l = 0; b.water = b.mound = 0; State s{}; map<char, int> first;
+            for (int i = 0; i < n * n; i++) { char c = t[i]; if (c == 'o') b.water |= 1ULL << i; else if (c == 'm') b.mound |= 1ULL << i; else if (c == 'g') s.z[b.g++] = i; else if (c >= 'A' && c <= 'D') { if (!first.count(c)) first[c] = i; else { int a = first[c], k = c - 'A'; b.dir[k] = i - a == 1 ? 0 : 1; b.lane[k] = b.dir[k] ? a % n : a / n; s.p[k] = b.dir[k] ? a / n : a % n; b.l = max(b.l, k + 1); } } }
+            sort(s.z.begin(), s.z.begin() + b.g);
+            unordered_map<u64, int> d; vector<State> q{s}; d[key(b, s)] = 0; int best = -1;
+            for (size_t h = 0; h < q.size(); h++) { State c = q[h]; int e = d[key(b, c)]; if (solved(b, c)) { best = e; break; } moves(b, c, true, [&](const State &u) { if (d.emplace(key(b, u), e + 1).second) q.push_back(u); }); }
+            printf("%d\n", best);
+        }
+        return 0;
+    }
     if (string(argv[1]) == "begin") {
-    printf("// Puzzels van Gazellesprong, gemaakt door tools/make_gazellen.cpp: [bord, kleinste aantal zetten].\n// g gazelle, A-D leeuw, m termietenheuvel, o drinkplaats. Van makkelijk naar moeilijk.\nconst GAZELLEN = {\n");
+    printf("// Puzzels van Gazellesprong, gemaakt door tools/make_gazellen.cpp: [bord, kleinste aantal zetten].\n// g gazelle, A-D leeuw, m boom (acacia), o drinkplaats. Van makkelijk naar moeilijk.\nconst GAZELLEN = {\n");
         return 0;
     }
     const int only = atoi(argv[1]); rng.seed(20261217 + only);

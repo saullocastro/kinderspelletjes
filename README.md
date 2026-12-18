@@ -138,7 +138,7 @@ The app sends nothing anywhere, and the Android app opts out of Google backup. W
 | `src/blokken.js` | Programming games and their levels |
 | `src/meer.js`, `src/meer2.js`, `src/quiz.js` | The games of the second page |
 | `src/avontuur-regels.js`, `src/avonturen.js`, `src/avontuur.js` | Wiebelavontuur: the rules, the 20 levels, and the drawing and controls |
-| `src/gazelle.js`, `src/gazellen.js` | Gazellesprong and its puzzles, which are made by `tools/make_gazellen.cpp` |
+| `src/gazelle.js`, `src/gazellen.js` | Gazellesprong and its puzzles, which are made by `tools/make_gazellen.cpp` (a lion counts one move per square; `tools/tel_gazellen.py` counted the existing puzzles again for 3.7) |
 | `src/uitleg.js` | The explanation of every game |
 | `src/louis.js` | *Louis de ontsnapper*: the airport hall, the queue and little Louis who runs away |
 | `src/naam.js` | *Wie ben jij?*: the names of the children and how the games use them |

@@ -36,14 +36,11 @@ def solve(rows):
             for i, ((ax, ay), (bx, by)) in enumerate(ls):
                 dx, dy = bx - ax, by - ay
                 for sign in (1, -1):
-                    k = 1
-                    while True:
-                        q = tuple((x + sign * k * dx, y + sign * k * dy) for x, y in ((ax, ay), (bx, by)))
-                        head = q[1] if sign > 0 else q[0]
-                        if head not in at or head in full or head in water:
-                            break
+                    # a lion moves one square per move
+                    q = tuple((x + sign * dx, y + sign * dy) for x, y in ((ax, ay), (bx, by)))
+                    head = q[1] if sign > 0 else q[0]
+                    if head in at and head not in full and head not in water:
                         new.append((g, ls[:i] + (q,) + ls[i + 1:]))
-                        k += 1
         layer = [s for s in dict.fromkeys(new) if s not in seen]
         seen.update(layer)
         moves += 1
