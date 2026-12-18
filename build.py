@@ -14,10 +14,11 @@ LICENSES = [
     ('monkey-nonogram', 'controle van de Japanse puzzel, MIT', 'src/licenses/monkey-nonogram.txt'),
     ('cwg', 'maakt de kruiswoordpuzzels, MIT', 'src/licenses/cwg.txt'),
     ('Blockly', 'blokken van Wiebelpad, Tekenwiebel en Bessenrobot, Apache License 2.0', 'src/licenses/blockly.txt'),
+    ('Muziek', 'bladmuziek, CC0 1.0 en CC BY 4.0', 'src/licenses/muziek.txt'),
     ('OpenTaal', 'woorden van Woordenbos en Letterwoorden, BSD-3-Clause of CC BY 3.0', 'src/licenses/opentaal.txt'),
 ]
 licenses = 'const LICENTIES = ' + json.dumps([[n, k, (B / f).read_text(encoding='utf-8')] for n, k, f in LICENSES], ensure_ascii=False).replace('</', '<\\/') + ';\n'
-SCRIPT = r('art.js') + r('stickers.js') + r('vendor.js') + licenses + r('woorden.js') + r('app.js') + r('open.js') + r('blokken.js') + r('meer.js') + r('meer2.js') + r('quiz.js') + r('gazellen.js') + r('gazelle.js') + r('avontuur-regels.js') + r('avonturen.js') + r('avontuur.js') + r('uitleg.js') + r('lijst2.js')
+SCRIPT = r('art.js') + r('stickers.js') + r('vendor.js') + licenses + r('woorden.js') + r('app.js') + r('muziek-noten.js') + r('muziek.js') + r('naam.js') + r('open.js') + r('blokken.js') + r('meer.js') + r('meer2.js') + r('quiz.js') + r('gazellen.js') + r('gazelle.js') + r('avontuur-regels.js') + r('avonturen.js') + r('avontuur.js') + r('uitleg.js') + r('lijst2.js')
 def page(head='', tail=''):
     return ('<!DOCTYPE html>\n<html lang="nl"><head><meta charset="utf-8"><title>Wiebelwoud</title>'
             '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">'

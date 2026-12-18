@@ -1,0 +1,18 @@
+Muziek in Wiebelwoud
+
+De app speelt de noten zelf. Er zitten geen opnames in. De componisten zijn lang genoeg geleden overleden om hun muziek vrij te gebruiken. De hele lijst staat in manual/MUZIEK.md.
+
+1. Mutopia Project (https://www.mutopiaproject.org)
+De makers van deze bladmuziek hebben haar vrijgegeven met CC0 1.0 Universal (publiek domein):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+2. Chopin First Editions
+First Editions of Fryderyk Chopin's Music
+Copyright 2017-2021 The Fryderyk Chopin Institute (https://nifc.pl)
+Website: https://chopinscores.org
+Digital scores: https://github.com/pl-wnifc/humdrum-chopin-first-editions
+License: https://creativecommons.org/licenses/by/4.0
+Aangepast: alleen de noten zijn overgenomen, omgezet naar een kleiner formaat, en lange stukken zijn ingekort.
+
+3. Altijd is Kortjakje ziek, en het begin van Asturias
+Deze noten zijn voor Wiebelwoud geschreven, naar een oud wijsje en naar het stuk van Isaac Albeniz uit 1892.

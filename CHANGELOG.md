@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.4 (2026-12-18)
+
+- *Wie ben jij?*: children type their own name, and the games use it when they write and speak. Up to six names can be kept, only on the device
+- The loudspeaker now turns game sounds and speech on or off, and a new speech-bubble button repeats the instruction
+- The music note turns music on or off: 108 classical pieces, more than three hours, in a random order, played by the app itself with a computed piano sound, in less than 0.3 MB. With Chopin's Polonaise in G minor, Bach's Polonaise in G minor, Asturias by Albéniz and many more
+- Games where listening matters pause the music. The credits screen shows what is playing and can skip to the next piece
+- Small fixes in Wiebelavontuur
+- Lis Isler Castro joins as an author (requirements and testing)
+
 ## 3.3 (2026-12-17)
 
 - New game for every age: Wiebelavontuur, a run-and-jump adventure with 20 levels in five worlds
