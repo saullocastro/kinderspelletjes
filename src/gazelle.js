@@ -24,21 +24,17 @@ function gzZetten(b, g, l) {
   return r;
 }
 const gzKlaar = (b, g) => g.every(a => b.water.has(a));
-// Hoeveel zetten een zet telt: een leeuw telt één zet per vakje dat hij schuift, zoals in het echte spel
-const gzKost = (b, l, z) => z.t === 'l' ? Math.abs(z.naar - l[z.i]) / Math.abs(b.as[z.i]) : 1;
-// Zoekt de kortste oplossing: alle standen een voor een, steeds een zet verder (een leeuw steeds één vakje)
+// Zoekt de kortste oplossing: alle standen een voor een, steeds een zet verder
 function gzOplossing(b, g, l) {
   const sl = (g, l) => g.slice().sort((p, q) => p - q).join() + '|' + l.join(), gezien = new Set([sl(g, l)]); let laag = [{ g, l, v: null, z: null }];
   if (gzKlaar(b, g)) return [];
-  while (laag.length) { const nu = []; for (const p of laag) for (const z of gzZetten(b, p.g, p.l)) { if (gzKost(b, p.l, z) !== 1) continue; const g2 = p.g.slice(), l2 = p.l.slice(); (z.t === 'g' ? g2 : l2)[z.i] = z.naar; const k = sl(g2, l2); if (gezien.has(k)) continue; gezien.add(k); const q = { g: g2, l: l2, v: p, z }; if (gzKlaar(b, g2)) { const r = []; for (let a = q; a.z; a = a.v) r.unshift(a.z); return r; } nu.push(q); } laag = nu; }
+  while (laag.length) { const nu = []; for (const p of laag) for (const z of gzZetten(b, p.g, p.l)) { const g2 = p.g.slice(), l2 = p.l.slice(); (z.t === 'g' ? g2 : l2)[z.i] = z.naar; const k = sl(g2, l2); if (gezien.has(k)) continue; gezien.add(k); const q = { g: g2, l: l2, v: p, z }; if (gzKlaar(b, g2)) { const r = []; for (let a = q; a.z; a = a.v) r.unshift(a.z); return r; } nu.push(q); } laag = nu; }
   return null;
 }
 const gzBord = t => { const b = gzLees(t), n = b.n; let s = R(0, 0, n * 100, n * 100, '#f3dca4'); range(n * n).forEach(i => { if ((i % n + Math.floor(i / n)) % 2) s += R(i % n * 100, Math.floor(i / n) * 100, 100, 100, '#e9c987'); }); const op = (k, i) => gzUse(k, i % n, Math.floor(i / n)); b.water.forEach(i => { s += op('o', i); }); b.vast.forEach(i => { s += op('m', i); }); b.l.forEach((a, i) => { s += op(b.as[i] === 1 ? 'h' : 'v', a); }); b.g.forEach(a => { s += op('g', a); }); return `<svg viewBox="0 0 ${n * 100} ${n * 100}">${s}</svg>`; };
 let gzStart = null;
 function gazelle(api) {
-  const n = 5 + api.d, L = GAZELLEN[n], G2 = api.G; if (!S.gaz || typeof S.gaz !== 'object' || Array.isArray(S.gaz)) S.gaz = {};
-  // Sinds 3.7 staan de puzzels in een andere volgorde: de sterren gaan mee naar de nieuwe plek
-  if (S.gazV !== 37) { const oud = S.gaz, nw = {}; Object.keys(oud).forEach(k => { const m = /^([567])-(\d+)$/.exec(k), j = m && GAZELLEN_OUD[m[1]] && GAZELLEN_OUD[m[1]][+m[2]]; if (j !== undefined && j !== null) nw[m[1] + '-' + j] = oud[k]; }); S.gaz = nw; S.gazV = 37; save(); } const ster = i => { const v = S.gaz[n + '-' + i]; return v === 1 || v === 2 || v === 3 ? v : 0; }; let B2 = null, los = null, terug = null;
+  const n = 5 + api.d, L = GAZELLEN[n], G2 = api.G; if (!S.gaz || typeof S.gaz !== 'object' || Array.isArray(S.gaz)) S.gaz = {}; const ster = i => { const v = S.gaz[n + '-' + i]; return v === 1 || v === 2 || v === 3 ? v : 0; }; let B2 = null, los = null, terug = null;
   const galerij = () => {
     const s = el('div', 'stkp gzg', gzDefs(), api.stage), op = L.filter((_, i) => ster(i)).length; api.say = 'Kies een puzzel. Help alle gazellen naar het water!';
     el('h2', '', `Borden van ${n} bij ${n}`, s); el('p', '', `${op} van ${L.length} opgelost. Onder elk bord staat het kleinste aantal zetten.`, s); const g = el('div', 'gzk', '', s);
@@ -56,7 +52,7 @@ function gazelle(api) {
       const m = mag(); cel.forEach((e, c) => { e.classList.toggle('mag', m.some(z => z.vak === c)); e.classList.remove('wenk'); }); kop(`Puzzel&nbsp;${i + 1} &nbsp; Zetten:&nbsp;${tel} &nbsp; Minimaal:&nbsp;${min}`);
     };
     const doe = z => {
-      const kost = gzKost(b, l, z); tel += kost; oud.push([g.slice(), l.slice(), kost]); if (z.t === 'g') { g[z.i] = z.naar; const e = gs[z.i]; e.classList.remove('hup'); void e.offsetWidth; e.classList.add('hup'); veeg(320, 620, 0, .14, 'triangle', .25); } else { l[z.i] = z.naar; note(300, 0, .09); }
+      tel++; oud.push([g.slice(), l.slice(), 1]); if (z.t === 'g') { g[z.i] = z.naar; const e = gs[z.i]; e.classList.remove('hup'); void e.offsetWidth; e.classList.add('hup'); veeg(320, 620, 0, .14, 'triangle', .25); } else { l[z.i] = z.naar; note(300, 0, .09); }
       kies = { t: z.t, i: z.i }; teken();
       if (gzKlaar(b, g)) { klaar = true; kies = null; teken(); api.later(good, 260); const k = tel, w = k <= min && !hulp ? 3 : k <= Math.ceil(min * 1.5) + 1 ? 2 : 1, sl = n + '-' + i; S.gaz[sl] = Math.max(w, ster(i)); save(); gzStart = null; G2.na = { t: i + 1 < L.length ? 'Volgende puzzel' : '', f: () => { gzStart = [n, i + 1]; open(G2); } }; G2.weer = { t: 'Opnieuw', f: () => { gzStart = [n, i]; open(G2); } }; api.later(() => { if (k > min) api.slot = `Jij deed ${k} zetten. Het kan in ${min}.`; else if (hulp) api.slot = 'Zonder tip krijg je drie sterren.'; api.win(w); }, 1000); }
     };
@@ -71,7 +67,7 @@ function gazelle(api) {
     window.addEventListener('pointermove', beweeg); window.addEventListener('pointerup', laat); window.addEventListener('pointercancel', laat); los = () => { window.removeEventListener('pointermove', beweeg); window.removeEventListener('pointerup', laat); window.removeEventListener('pointercancel', laat); };
     btn('wis', 'Stap terug', o, () => { if (klaar || !oud.length) return; const q = oud.pop(); [g, l] = q; tel -= q[2]; kies = null; tick(); teken(); }); btn('wis', 'Opnieuw', o, () => { if (klaar) return; oud = []; tel = 0; hulp = 0; g = b.g.slice(); l = b.l.slice(); kies = null; tick(); teken(); });
     btn('wis', 'Tip', o, eens(() => { if (klaar) return; const p = gzOplossing(b, g, l); if (!p || !p.length) return; hulp++; tick(); kies = { t: p[0].t, i: p[0].i }; teken(); cel[p[0].vak].classList.add('wenk'); })); const naarG = () => { if (klaar) return; tick(); gzStart = null; open(G2); }; btn('wis', 'Alle puzzels', o, naarG); terug = () => { naarG(); return true; };
-    api.kort = `Help ${g.length === 1 ? 'de gazelle' : 'alle gazellen'} naar het water.`; api.say = `Help ${g.length === 1 ? 'de gazelle' : 'alle gazellen'} naar het water. Een gazelle kan niet lopen, maar springt over leeuwen, bomen en andere gazellen heen.${l.length ? ' Leeuwen kun je schuiven: elk vakje telt als een zet.' : ''}`; zeg(api.say);
+    api.kort = `Help ${g.length === 1 ? 'de gazelle' : 'alle gazellen'} naar het water.`; api.say = `Help ${g.length === 1 ? 'de gazelle' : 'alle gazellen'} naar het water. Een gazelle kan niet lopen, maar springt over leeuwen, bomen en andere gazellen heen.${l.length ? ' Leeuwen kun je schuiven.' : ''}`; zeg(api.say);
     api.stage.volg = () => { if (klaar) return null; const p = gzOplossing(b, g, l), z = p[0]; return [cel[z.t === 'g' ? g[z.i] : l[z.i]], cel[z.vak]]; }; api.stage.kijk = () => ({ g, l, zetten: tel, min, klaar }); teken();
   };
   const st = gzStart; gzStart = null; if (st && st[0] === n && L[st[1]]) speel(st[1]); else galerij();

@@ -2,11 +2,10 @@
 
 ## 3.7 (2026-12-18)
 
-- Gazellesprong counts a lion as one move for every square it slides, as in the original puzzle game. The least number of moves of all 216 puzzles was counted again (and checked by a second solver); the puzzles stay the same, but some moved to another place in the gallery. Stars that were already earned move along with their puzzle
-- After finishing a puzzle there is an *Opnieuw* button, to try the same puzzle again in fewer moves
-- The tip shows one square at a time for a lion
-- The termite mounds are now acacia trees, the flat-topped trees of the savanna
+- Gazellesprong: after finishing a puzzle there is an *Opnieuw* button, to try the same puzzle again in fewer moves
+- Gazellesprong: the termite mounds are now acacia trees, the flat-topped trees of the savanna
 - Turning the sound back on in a game says only a short instruction (in Gazellesprong: "Help alle gazellen naar het water"). The whole explanation still comes at the start and with the speech-bubble button
+- The rule stays as it was: a lion slide is one move, however far the lion slides, as in the original puzzle game
 
 ## 3.6 (2026-12-18)
 
