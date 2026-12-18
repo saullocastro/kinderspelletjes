@@ -137,9 +137,9 @@ Jullie staan op het vliegveld in de rij om de koffer af te geven. Kleine Louis r
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 4-5 | 3 wachtenden, Louis loopt langzaam en ontsnapt 2 keer | 5 wachtenden, Louis ontsnapt 3 keer | 7 wachtenden; Louis rent weg als je dichtbij komt, tot hij moe is | 9 wachtenden, Louis is sneller en ontsnapt 5 keer | 11 wachtenden, Louis ontsnapt 6 keer, ook bij de balie |
-| 6-7 | 3 wachtenden, Louis loopt langzaam en ontsnapt 2 keer | 5 wachtenden, Louis ontsnapt 3 keer | 7 wachtenden; Louis rent weg als je dichtbij komt, tot hij moe is | 9 wachtenden, Louis is sneller en ontsnapt 5 keer | 11 wachtenden, Louis ontsnapt 6 keer, ook bij de balie |
-| 8-9 | 3 wachtenden, Louis loopt langzaam en ontsnapt 2 keer | 5 wachtenden, Louis ontsnapt 3 keer | 7 wachtenden; Louis rent weg als je dichtbij komt, tot hij moe is | 9 wachtenden, Louis is sneller en ontsnapt 5 keer | 11 wachtenden, Louis ontsnapt 6 keer, ook bij de balie |
+| 4-5 | 3 wachtenden, Louis loopt langzaam en ontsnapt 2 keer | 5 wachtenden, Louis ontsnapt 3 keer | 7 wachtenden; Louis rent weg als je dichtbij komt, tot hij moe is |
+| 6-7 | 5 wachtenden, Louis ontsnapt 3 keer | 7 wachtenden; Louis rent weg als je dichtbij komt, tot hij moe is | 9 wachtenden, Louis is sneller en ontsnapt 5 keer |
+| 8-9 | 7 wachtenden; Louis rent weg als je dichtbij komt, tot hij moe is | 9 wachtenden, Louis is sneller en ontsnapt 5 keer | 11 wachtenden, Louis ontsnapt 6 keer, ook bij de balie |
 
 ### Legpuzzel
 

@@ -80,7 +80,7 @@ const UITLEG = {
   Stickers: ['Verzamelen', 'Elke vier sterren krijg je een nieuwe sticker. Er zijn 116 stickers. Elke leeftijd heeft een eigen verzameling, en de nieuwe komen bij elke leeftijd in een andere volgorde. In het stickerboek kun je ermee plakken.', []],
   Stickerboek: ['Creatief zijn', 'Maak een bladzijde en kies een achtergrond. Tik op een sticker of sleep hem naar het blad. Je mag elke sticker die je hebt verdiend zo vaak gebruiken als je wilt. Jouw Wiebel doet ook mee. Met de knoppen maak je een sticker groter of kleiner, draai of spiegel je hem, haal je hem naar voren of haal je hem weg. Met twee vingers kan het ook. Elke bladzijde wordt vanzelf bewaard. Met de pijl naar beneden bewaar je haar als plaatje.', []]
 };
-const NIV = G => { const n = UITLEG[G.name][2]; return n.length === 6 ? (G.L || [0, 1, 2]).map(i => n[i]) : n; };
+const NIV = G => { const n = UITLEG[G.name][2]; return n.length > 3 ? (G.L || [0, 1, 2]).map(i => n[i]) : n; };
 const klein1 = t => /^Engels/.test(t) ? t : t[0].toLowerCase() + t.slice(1);
 function hulp(G, geluid) {
   const st = app.querySelector('.stage'), oud = st.querySelector('.hulp'); rust(); if (oud) { oud.remove(); PAUZE = false; return; } if (st.querySelector('.win')) return; PAUZE = true; stilLang(); const u = UITLEG[G.name], h = el('div', 'hulp', '', st), k = el('div', 'hulpk', `<h2>${G.name}</h2><p class="lr">Je oefent: ${klein1(u[0])}</p><p>${u[1]}</p>` + (u[2].length ? '<ul>' + NIV(G).map((t, i) => `<li><b>${DIF[i]}</b> ${t}</li>`).join('') + '</ul>' : ''), h), a = el('div', 'acties', '', k); btn('big b2', 'Lees voor', a, () => { geluid(); zeg(u[1]); }); btn('big', 'Sluiten', a, () => { stil(); tick(); rust(); h.remove(); PAUZE = false; });

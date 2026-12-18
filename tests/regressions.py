@@ -774,6 +774,11 @@ with sync_playwright() as p:
             page.mouse.click(box['x'] + k['l'][0], box['y'] + k['l'][1])
         page.wait_for_timeout(60)
     check('the suitcase gets dropped off and the game is won', page.locator('.win .st i:not(.nt)').count() > 0)
+    page.evaluate("()=>{S.lvl=1;S.dif[1]=1;open(MEER[1].find(g=>g.name==='Louis de ontsnapper'))}")
+    page.wait_for_timeout(200)
+    page.evaluate("document.querySelector('.stage').snel=10")
+    page.wait_for_selector('.win', timeout=60000)
+    check('doing nothing does not win: Louis is only caught when you go after him', page.locator('.win .st i:not(.nt)').count() == 0)
     check('no page errors in Louis de ontsnapper', not page.errors, str(page.errors))
     page.context.close()
 

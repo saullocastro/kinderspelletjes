@@ -19,7 +19,7 @@ const LDOEL = [{ n: 'de ijsjes', x: 2, y: 2, d: [1.5, 1] }, { n: 'de speelhoek',
 function louis(api) {
   const L = api.lvl, cv = canvas(api), x = cv.x, st = api.stage, kort = api.age === 0;
   const vL = [1.5, 1.9, 2.3, 2.7, 3], vP = 3.3, Ts = [3.4, 3.1, 2.9, 2.7, 2.5][L], A = [3, 5, 7, 9, 11][L], E = [2, 3, 4, 5, 6][L], geduld = [4, 3, 3, 2, 2][L], vlucht = [0, 0, 1.2, 1.8, 2.4][L];
-  const limiet = L ? Math.round(A * Ts + E * 20 + 40) : 0;
+  const limiet = L ? Math.round(A * Ts + E * 12 + 24) : 0;
   const me = sprite(wSvg(S.me.k, S.me)), lo = sprite(wSvg(2, { hat: 'muts' })), soorten = [0, 1, 2, 3, 4].filter(k => k !== S.me.k), mens = soorten.map(k => sprite(wSvg(k, {})));
   const hint = el('div', 'hint lhint', '<span></span>', st).firstChild;
   const vrij = (c, wie) => { if (!c) return false; const t = LKAART[c[1]] && LKAART[c[1]][c[0]]; return t === '.' || t === 't'; };
@@ -41,15 +41,16 @@ function louis(api) {
   const ik = { x: 0, y: 0, pad: [], draagt: false, inRij: true, pi: PI(A) }, lou = { x: 0, y: 0, s: 'mee', pad: [], t: 0, doel: null };
   const zetOp = (o, c) => { o.x = c[0]; o.y = c[1]; };
   zetOp(ik, plekVan(A)); lou.x = ik.x - .45; lou.y = ik.y + .2; let oudeHint = '';
-  let tijd = 0, balieT = 0, wacht = 0, kwijt = 0, ontsnapt = 0, rustT = 3, klaar = false, slotT = 0, tekst = '', tekstT = 0, bord = 0;
-  const ontsnapPlek = []; for (let k = 0; k < E; k++) ontsnapPlek.push(Math.max(L > 3 && k === E - 1 ? 0 : 1, Math.round(A - (k + .6) * A / E)));
+  let tijd = 0, balieT = 0, wacht = 0, kwijt = 0, ontsnapt = 0, rustT = Math.max(2, A * Ts / (E + 1)), klaar = false, slotT = 0, tekst = '', tekstT = 0, bord = 0;
+  // de volgende keer wegrennen: verdeeld over de tijd die jullie nog in de rij staan
+  const nuRust = () => Math.max(1.5, Math.min(6, (plekNu() * Ts + balieT * 0) / (E - ontsnapt + .5)));
   const plekNu = () => rij.indexOf('ik');
   const zegT = (t, z) => { tekst = t; tekstT = 3.2; if (z !== false) zeg(t); };
-  const toon = () => { const p = plekNu(), h = (p === 0 ? 'Jullie zijn aan de beurt' : `Wachtenden voor jullie: ${p}`) + (limiet ? ` · Nog ${Math.max(0, Math.ceil(limiet - tijd))} s` : ''); if (h !== oudeHint) { oudeHint = h; hint.textContent = h; } };
+  const toon = () => { const p = plekNu(), h = klaar ? 'Goede reis!' : (p === 0 ? 'Jullie zijn aan de beurt' : cv.w < 520 ? `Voor jullie: ${p}` : `Wachtenden voor jullie: ${p}`) + (limiet ? ` · Nog ${Math.max(0, Math.ceil(limiet - tijd))}\u00a0s` : ''); if (h !== oudeHint) { oudeHint = h; hint.textContent = h; } };
   const cel = o => [Math.round(o.x), Math.round(o.y)];
   // scherm: liggend gewoon, staand gedraaid
   let u = 1, ox = 0, oy = 0, rot = false;
-  const maat = () => { cv.pas(); rot = cv.h > cv.w * 1.1; const gw = rot ? LH : LW, gh = rot ? LW : LH; const boven = 46, onder = cv.h > 420 ? 46 : 30; u = Math.min(cv.w / gw, (cv.h - boven - onder) / gh); ox = (cv.w - gw * u) / 2; oy = boven + (cv.h - boven - onder - gh * u) / 2; };
+  const maat = () => { cv.pas(); rot = cv.h > cv.w * 1.1; const gw = rot ? LH : LW, gh = rot ? LW : LH; const boven = cv.h > 420 ? 58 : 40, onder = cv.h > 420 ? 46 : 30; u = Math.min(cv.w / gw, (cv.h - boven - onder) / gh); ox = (cv.w - gw * u) / 2; oy = boven + (cv.h - boven - onder - gh * u) / 2; };
   const S_ = (gx, gy) => rot ? [ox + (gy + .5) * u, oy + (gx + .5) * u] : [ox + (gx + .5) * u, oy + (gy + .5) * u];
   const G_ = (sx, sy) => rot ? [(sy - oy) / u - .5, (sx - ox) / u - .5] : [(sx - ox) / u - .5, (sy - oy) / u - .5];
   const loopNaar = c => { if (!vrij(c)) return; ik.pad = weg(cel(ik), c, false); ik.inRij = false; };
@@ -61,10 +62,10 @@ function louis(api) {
   const key = e => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d || ik.draagt || lou.s === 'mee' || klaar) return; const [dx, dy] = rot ? [d[1], d[0]] : d, c = cel(ik); loopNaar([c[0] + dx, c[1] + dy]); e.preventDefault(); };
   window.addEventListener('keydown', key);
   // stap voor stap over een pad lopen
-  const stap = (o, v, dt, louisLoopt) => { if (!o.pad.length) return true; const [tx, ty] = o.pad[0], t = LKAART[ty][tx], s = v * (t === 't' && !louisLoopt ? .35 : 1) * dt, dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy); if (d <= s) { o.x = tx; o.y = ty; o.pad.shift(); } else { o.x += dx / d * s; o.y += dy / d * s; } o.kant = dx < -.01 ? -1 : dx > .01 ? 1 : o.kant; return !o.pad.length; };
+  const stap = (o, v, dt, louisLoopt) => { if (!o.pad.length) return true; const [tx, ty] = o.pad[0], t = LKAART[ty][tx], s = v * (t === 't' && !louisLoopt ? .35 : 1) * dt, dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy); if (d <= s) { o.x = tx; o.y = ty; o.pad.shift(); } else { o.x += dx / d * s; o.y += dy / d * s; } o.kant = dx < -.01 ? -1 : dx > .01 ? 1 : o.kant; o.kantY = dy < -.01 ? -1 : dy > .01 ? 1 : o.kantY; return !o.pad.length; };
   const ontsnap = () => {
-    ontsnapt++; rustT = 4; const opties = LDOEL.filter(q => !lou.doel || q !== lou.doel), q = pick(opties); lou.doel = q; lou.s = 'ren'; lou.los = false; lou.pad = weg(cel(lou), [q.x, q.y], true);
-    zegT(pick(['Oh nee! Louis rent weg', 'Hé! Waar ga je heen, Louis?', 'Daar gaat Louis weer!']) + ` Hij gaat naar ${q.n}.`); note(660, 0, .1); note(880, .1, .12);
+    ontsnapt++; if (plekNu() === 0) ontsnapt = E; rustT = 4; const opties = LDOEL.filter(q => !lou.doel || q !== lou.doel), q = pick(opties); lou.doel = q; lou.s = 'ren'; lou.los = false; lou.pad = weg(cel(lou), [q.x, q.y], true);
+    zegT(pick(['Oh nee! Louis rent weg!', 'Hé! Waar ga je heen, Louis?', 'Daar gaat Louis weer!']) + ` Hij gaat naar ${q.n}.`); note(660, 0, .1); note(880, .1, .12);
   };
   const vang = () => { lou.s = 'gedragen'; ik.draagt = true; note(523, 0, .1); note(784, .1, .16); zegT(pick(['Hebbes!', 'Gevangen!', 'Daar ben je!']) + ' Terug naar de rij.'); ik.pad = weg(cel(ik), plekVan(plekNu()), false); };
   const doe = dt => {
@@ -77,22 +78,23 @@ function louis(api) {
     }
     rij.forEach((q, i) => { if (q === 'ik') return; const d = PI(i); q.pi = Math.min(d, q.pi + dt * 2.6); [q.x, q.y] = opPad(q.pi); });
     // in de rij schuif je zelf mee
-    if (ik.inRij && !ik.draagt) { const d = PI(plekNu()); ik.pi = ik.pi < d ? Math.min(d, ik.pi + dt * 2.6) : d; const [px, py] = opPad(ik.pi); ik.kant = px < ik.x - .01 ? -1 : px > ik.x + .01 ? 1 : ik.kant; ik.x = px; ik.y = py; ik.pad = []; }
+    if (ik.inRij && !ik.draagt) { const d = PI(plekNu()); ik.pi = ik.pi < d ? Math.min(d, ik.pi + dt * 2.6) : Math.max(d, ik.pi - dt * 2.6); const [px, py] = opPad(ik.pi); ik.kant = px < ik.x - .01 ? -1 : px > ik.x + .01 ? 1 : ik.kant; ik.kantY = py < ik.y - .01 ? -1 : py > ik.y + .01 ? 1 : ik.kantY; ik.x = px; ik.y = py; ik.pad = []; }
     if (ik.draagt) { const d = plekVan(plekNu()); if (!ik.pad.length || ik.pad[ik.pad.length - 1] + '' !== d + '') ik.pad = weg(cel(ik), d, false); }
     const aan = stap(ik, vP, dt, false);
-    if (ik.draagt) { lou.x = ik.x + .3; lou.y = ik.y - .2; if (aan) { ik.draagt = false; ik.inRij = true; ik.pi = PI(plekNu()); lou.s = 'mee'; rustT = 3 + Math.random() * 3; zegT(pick(['Blijf maar bij mij, Louis.', 'Zo, daar staan we weer.', 'Hand vast, Louis!']), false); } }
+    if (ik.draagt) { lou.x = ik.x + .3; lou.y = ik.y - .2; if (aan) { ik.draagt = false; ik.inRij = true; ik.pi = PI(plekNu()); lou.s = 'mee'; rustT = nuRust(); zegT(pick(['Blijf maar bij mij, Louis.', 'Zo, daar staan we weer.', 'Hand vast, Louis!']), false); } }
     // Louis
     const afst = Math.hypot(ik.x - lou.x, ik.y - lou.y);
     if (lou.s === 'mee') { lou.x += (ik.x - .45 - lou.x) * Math.min(1, dt * 6); lou.y += (ik.y + .2 - lou.y) * Math.min(1, dt * 6); rustT -= dt;
-      if (ik.inRij && rustT <= 0 && ontsnapt < E && plekNu() <= ontsnapPlek[ontsnapt] && !(plekNu() === 0 && balieT > Ts - .8)) ontsnap(); }
+      const balie = L > 3 && ontsnapt < E && plekNu() === 0 && !ik.pad.length; // op het moeilijkste niveau nog één keer bij de balie
+      if (ik.inRij && !klaar && ontsnapt < E && (rustT <= 0 && plekNu() > 0 || balie)) ontsnap(); }
     else if (lou.s === 'ren') { if (stap(lou, vL[L], dt, true)) { lou.s = 'kijk'; lou.t = [9, 6, 5, 4, 3.5][L] + Math.random() * 2; } }
     else if (lou.s === 'kijk') { lou.t -= dt; if (vlucht && afst < 2.4) { lou.s = 'vlucht'; lou.t = vlucht; lou.pad = []; } else if (lou.t <= 0) { const q = pick(LDOEL.filter(z => z !== lou.doel)); lou.doel = q; lou.s = 'ren'; lou.pad = weg(cel(lou), [q.x, q.y], true); } }
     else if (lou.s === 'vlucht') { lou.t -= dt; if (!lou.pad.length) { const c = cel(lou); let b = null, bs = -9; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const n = [c[0] + dx, c[1] + dy]; if (!vrij(n)) return; const s = Math.hypot(n[0] - ik.x, n[1] - ik.y) + (LKAART[n[1]][n[0]] === 't' ? .6 : 0) + Math.random() * .3; if (s > bs) { bs = s; b = n; } }); if (b) lou.pad = [b]; } stap(lou, vL[L] * 1.05, dt, true); if (lou.t <= 0 && !lou.pad.length) { lou.s = 'moe'; lou.t = 2.6; zegT('Louis is moe en gaat even zitten.', false); } }
     else if (lou.s === 'moe') { lou.t -= dt; if (lou.t <= 0) { lou.s = 'kijk'; lou.t = 3; } }
     if (afst > 1.6) lou.los = true; // pas vangen als hij echt weg is
-    if (lou.s !== 'mee' && lou.s !== 'gedragen' && lou.los && afst < .75) vang();
+    if (lou.s !== 'mee' && lou.s !== 'gedragen' && lou.los && !ik.inRij && afst < .75) vang(); // alleen als jij hem achterna bent gegaan
     // klaar?
-    if (rij[0] === 'ik' && ik.inRij && lou.s === 'mee' && !ik.pad.length && !klaar) { klaar = true; slotT = 0; zegT('Jullie zijn aan de beurt! De koffer gaat op de band. Goede reis!'); }
+    if (rij[0] === 'ik' && ik.inRij && lou.s === 'mee' && !ik.pad.length && !klaar && !(L > 3 && ontsnapt < E)) { klaar = true; slotT = 0; zegT('Jullie zijn aan de beurt! De koffer gaat op de band. Goede reis!'); }
     if (klaar) { slotT += dt; if (slotT > 3) { api.slot = kwijt ? (kwijt === 1 ? 'Er ging 1 reiziger voor jullie.' : `Er gingen ${kwijt} reizigers voor jullie.`) : 'Niemand ging voor jullie!'; api.win(kwijt <= Math.ceil(E / 2) ? 3 : kwijt <= E * 1.5 ? 2 : 1); return false; } }
     if (limiet && tijd > limiet && !klaar) { api.slot = 'Het inchecken is dicht. Vang Louis sneller, dan halen jullie het wel!'; api.win(0); return false; }
     toon();
@@ -106,13 +108,13 @@ function louis(api) {
     x.fillStyle = '#3d5a66'; x.fillRect(0, 0, cv.w, cv.h);
     for (let y = 0; y < LH; y++) for (let gx = 0; gx < LW; gx++) { const c = LKAART[y][gx], [a, b] = S_(gx, y); if (c === '#' && (gx === 0 || y === 0 || gx === LW - 1 || y === LH - 1)) continue; x.fillStyle = (gx + y) % 2 ? '#e9e4d8' : '#f1ede3'; x.fillRect(a - u / 2, b - u / 2, u + .6, u + .6); }
     // het grote raam met vliegtuigen
-    { const [a, b] = S_(4, 0), [c, d] = S_(13, 0), X0 = Math.min(a, c) - u / 2, Y0 = Math.min(b, d) - u / 2, w = Math.abs(c - a) + u, h = Math.abs(d - b) + u; const g = x.createLinearGradient(X0, Y0, X0, Y0 + h); g.addColorStop(0, '#8fd3f4'); g.addColorStop(1, '#d9f2ff'); x.fillStyle = g; x.fillRect(X0 + 3, Y0 + 3, w - 6, h - 6);
-      const vx = X0 + ((t * 18) % (w + 80)) - 40, vy = Y0 + h * .5; x.fillStyle = '#fff'; x.beginPath(); x.ellipse(vx, vy, u * .6, u * .14, 0, 0, 7); x.fill(); x.fillStyle = '#6cab3f'; x.beginPath(); x.moveTo(vx - u * .1, vy); x.lineTo(vx - u * .35, vy - u * .35); x.lineTo(vx + u * .05, vy); x.fill(); x.beginPath(); x.moveTo(vx - u * .5, vy); x.lineTo(vx - u * .62, vy - u * .25); x.lineTo(vx - u * .42, vy); x.fill(); }
+    { const [a, b] = S_(4, 0), [c, d] = S_(13, 0), X0 = Math.min(a, c) - u / 2, Y0 = Math.min(b, d) - u / 2, w = Math.abs(c - a) + u, h = Math.abs(d - b) + u; const g = x.createLinearGradient(X0, Y0, X0, Y0 + h); g.addColorStop(0, '#8fd3f4'); g.addColorStop(1, '#d9f2ff'); x.fillStyle = g; x.fillRect(X0 + 3, Y0 + 3, w - 6, h - 6); x.save(); x.beginPath(); x.rect(X0 + 3, Y0 + 3, w - 6, h - 6); x.clip();
+      const lang = Math.max(w, h), op = ((t * 18) % (lang + 80)) - 40; x.translate(w >= h ? X0 + op : X0 + w * .5, w >= h ? Y0 + h * .5 : Y0 + op); if (h > w) x.rotate(Math.PI / 2); const vx = 0, vy = 0; x.fillStyle = '#fff'; x.beginPath(); x.ellipse(vx, vy, u * .6, u * .14, 0, 0, 7); x.fill(); x.fillStyle = '#f0704f'; x.beginPath(); x.moveTo(vx - u * .1, vy); x.lineTo(vx - u * .35, vy - u * .35); x.lineTo(vx + u * .05, vy); x.fill(); x.beginPath(); x.moveTo(vx - u * .5, vy); x.lineTo(vx - u * .62, vy - u * .25); x.lineTo(vx - u * .42, vy); x.fill(); x.restore(); }
     // linten met paaltjes
     for (let y = 0; y < LH; y++) for (let gx = 0; gx < LW; gx++) if (LKAART[y][gx] === 't') { const [a, b] = S_(gx, y); x.strokeStyle = '#c94a2e'; x.lineWidth = Math.max(2, u * .1); [[1, 0], [0, 1]].forEach(([dx, dy]) => { const n = LKAART[y + dy] && LKAART[y + dy][gx + dx]; if (n === 't') { const [c, d] = S_(gx + dx, y + dy); x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); } }); }
     for (let y = 0; y < LH; y++) for (let gx = 0; gx < LW; gx++) if (LKAART[y][gx] === 't' && (gx + y) % 2 === 0) { rond(gx, y, .13, '#4b4f57'); rond(gx, y, .07, '#c7ccd4'); }
     // balies met bagageband
-    { const [a, b] = S_(17, 1), [c, d] = S_(17, 10); x.fillStyle = '#7d858f'; x.fillRect(Math.min(a, c) - u / 2, Math.min(b, d) - u / 2, Math.abs(c - a) + u, Math.abs(d - b) + u); x.fillStyle = '#5c636c'; const o = (t * 1.2) % 1; for (let i = 0; i < 11; i++) { const [p, q] = S_(17, 1 + i + o - .5); x.fillRect(p - u * .45, q - u * .03, u * .9, u * .06); } }
+    { const [a, b] = S_(17, 1), [c, d] = S_(17, 10); x.fillStyle = '#7d858f'; x.fillRect(Math.min(a, c) - u / 2, Math.min(b, d) - u / 2, Math.abs(c - a) + u, Math.abs(d - b) + u); x.fillStyle = '#5c636c'; const o = (t * 1.2) % 1; for (let i = 0; i < 10; i++) { const [p, q] = S_(17, .5 + i + o); if (rot) x.fillRect(p - u * .03, q - u * .45, u * .06, u * .9); else x.fillRect(p - u * .45, q - u * .03, u * .9, u * .06); } }
     [2, 5, 8].forEach((y, i) => { vak(16, y, 1, 1, '#b98d5e', u * .15); const [a, b] = S_(16, y); x.fillStyle = '#fff6e0'; x.font = `bold ${Math.round(u * .26)}px Grandstander, sans-serif`; x.textAlign = 'center'; x.fillText(i ? 'Dicht' : 'Bagage', a, b - u * .05); if (!i) { x.fillStyle = '#6cab3f'; x.beginPath(); x.ellipse(a, b + u * .22, u * .2, u * .09, 0, 0, 7); x.fill(); } });
     // dingen in de hal
     { const [a, b] = S_(1.5, 1); x.fillStyle = '#fff'; x.fillRect(a - u * .8, b - u * .3, u * 1.6, u * .7); for (let i = 0; i < 4; i++) { x.fillStyle = i % 2 ? '#ff8fb3' : '#fff6e0'; x.fillRect(a - u * .85 + i * u * .425, b - u * .55, u * .43, u * .3); } x.fillStyle = '#e8b06a'; x.beginPath(); x.moveTo(a - u * .12, b + u * .05); x.lineTo(a + u * .12, b + u * .05); x.lineTo(a, b + u * .4); x.fill(); rond(1.5, .95, .15, '#ff8fb3'); }
@@ -125,8 +127,8 @@ function louis(api) {
     // mensen, van achter naar voor
     const lijst = [];
     rij.forEach(q => { if (q === 'ik' || q.x === undefined) return; lijst.push([q.y, () => { koffer(q.x + .3, q.y + .15, q.kl); plaatje(mens[q.k], q.x, q.y, 1.05); }]); });
-    lijst.push([ik.y + .01, () => { if (ik.inRij && !ik.draagt) koffer(ik.x + .35, ik.y + .15, 0); plaatje(me, ik.x, ik.y, 1.3, ik.kant < 0); }]);
-    lijst.push([lou.s === 'gedragen' ? ik.y + .02 : lou.y, () => { const sp = lou.s === 'ren' || lou.s === 'vlucht' ? Math.abs(Math.sin(t * 14)) * .12 : 0; plaatje(lo, lou.x, lou.y - sp, lou.s === 'moe' ? .62 : .72, lou.kant < 0); if (lou.s === 'moe') { const [a, b] = S_(lou.x + .3, lou.y - .7); x.fillStyle = '#fff'; x.font = `bold ${Math.round(u * .3)}px Grandstander, sans-serif`; x.fillText('z', a, b - Math.sin(t * 3) * 4); } }]);
+    lijst.push([ik.y + .01, () => { if (ik.inRij && !ik.draagt) koffer(ik.x + .35, ik.y + .15, 0); plaatje(me, ik.x, ik.y, 1.3, (rot ? ik.kantY : ik.kant) < 0); }]);
+    lijst.push([lou.s === 'gedragen' ? ik.y + .02 : lou.y, () => { const sp = lou.s === 'ren' || lou.s === 'vlucht' ? Math.abs(Math.sin(t * 14)) * .12 : 0; plaatje(lo, lou.x, lou.y - sp, lou.s === 'moe' ? .62 : .72, (rot ? lou.kantY : lou.kant) < 0); if (lou.s === 'moe') { const [a, b] = S_(lou.x + .3, lou.y - .7); x.fillStyle = '#fff'; x.font = `bold ${Math.round(u * .3)}px Grandstander, sans-serif`; x.fillText('z', a, b - Math.sin(t * 3) * 4); } }]);
     lijst.sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
     // pijl boven Louis als hij weg is
     if (lou.s !== 'mee' && lou.s !== 'gedragen') { const [a, b] = S_(lou.x, lou.y - 1.05 - Math.abs(Math.sin(t * 5)) * .15); x.fillStyle = '#f2b134'; x.beginPath(); x.moveTo(a - u * .2, b - u * .2); x.lineTo(a + u * .2, b - u * .2); x.lineTo(a, b + u * .08); x.fill(); }
@@ -141,4 +143,4 @@ function louis(api) {
   loop(api, (dt, t) => { maat(); const n = st.snel === 0 ? 0 : Math.max(1, Math.round(st.snel || 1)); let r; for (let i = 0; i < n; i++) { r = doe(dt); if (r === false) break; } teken(t); return r; });
   return { size: maat, end: () => window.removeEventListener('keydown', key) };
 }
-const LOUIS = L => ({ name: 'Louis de ontsnapper', go: louis, say: 'Vang Louis!', L, icon: R(4, 4, 92, 92, '#e9e4d8', 14) + line('M10 70 H90', 5, '#c94a2e') + C(10, 70, 5, '#4b4f57') + C(50, 70, 5, '#4b4f57') + C(90, 70, 5, '#4b4f57') + at(wiebel(2, { hat: 'muts' }), 46, 22, .2) + R(14, 40, 16, 20, '#4a9fbe', 4) + P('M66 22 L92 14 L86 26 Z', '#6cab3f') + E(76, 22, 14, 4, '#fff') });
+const LOUIS = L => ({ name: 'Louis de ontsnapper', go: louis, say: 'Vang Louis!', L, icon: R(4, 4, 92, 92, '#e9e4d8', 14) + line('M10 70 H90', 5, '#c94a2e') + C(10, 70, 5, '#4b4f57') + C(50, 70, 5, '#4b4f57') + C(90, 70, 5, '#4b4f57') + at(wiebel(2, { hat: 'muts' }), 46, 22, .2) + R(14, 40, 16, 20, '#4a9fbe', 4) + P('M66 22 L92 14 L86 26 Z', '#f0704f') + E(76, 22, 14, 4, '#fff') });
