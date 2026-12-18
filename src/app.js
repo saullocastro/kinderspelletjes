@@ -126,7 +126,7 @@ function open(G, dtd) {
   el('h1', G.name.length > 12 ? 'lang' : G.name.length > 8 ? 'mid' : '', G.name, bar);
   el('div', 'cnt', `<i>${IC.star}</i><span>${S.ster[age]}</span>`, bar);
   btn('rb herh', IC.praat, bar, () => { api.geluid(); zeg(api.say); }, 'Vertel wat ik moet doen');
-  const mute = geluidKnoppen(bar, 'rb', () => zeg(api.say));
+  const mute = geluidKnoppen(bar, 'rb', () => zeg(api.kort || api.say)); // geluid weer aan: kort zeggen wat de bedoeling is
   if (UITLEG[G.name]) btn('rb vr', '?', bar, () => hulp(G, () => api.geluid()), 'Uitleg');
   if (DT) el('div', 'dif dtb', `<span>Oefening ${DT.i + 1} van ${DT.l.length}</span>`, bar);
   else if (!G.vrij) { const dr = el('div', 'dif', '', bar); DIF.forEach((t, i) => { const b = btn(i === d ? 'on' : '', t, dr, () => { S.dif[age] = i; save(); tick(); if (cur && cur.graad) cur.graad(); open(G); }); b.setAttribute('aria-pressed', i === d); }); }
@@ -146,7 +146,7 @@ function open(G, dtd) {
       if (n) el('div', 'st', [0, 1, 2].map(i => `<i class="${i < n ? '' : 'nt'}" style="animation-delay:${.2 + i * .2}s">${IC.star}</i>`).join(''), w);
       if (nw) el('div', 'new', `Nieuwe sticker${S.naam ? ' voor ' + S.naam : ''}: ${NS}<i>${stSvg(NS)}</i>`, w);
       if (DT) dtKlaar(n);
-      const b = el('div', 'bt', '', w); if (DT) btn('big', DT.i < DT.l.length ? 'Volgende oefening' : 'Bekijk je resultaat', b, dtVolg); else { if (G.lijst) { if (G.na && G.na.t) btn('big b3', G.na.t, b, G.na.f); } else if (n > 1 && d < 2) btn('big b3', 'Moeilijker!', b, () => { S.dif[age] = d + 1; save(); open(G); }); btn('big', G.lijst || 'Nog een keer', b, () => open(G)); btn('big b2', 'Ander spel', b, home); }
+      const b = el('div', 'bt', '', w); if (DT) btn('big', DT.i < DT.l.length ? 'Volgende oefening' : 'Bekijk je resultaat', b, dtVolg); else { if (G.lijst) { if (G.na && G.na.t) btn('big b3', G.na.t, b, G.na.f); if (G.weer && G.weer.t) btn('big', G.weer.t, b, G.weer.f); } else if (n > 1 && d < 2) btn('big b3', 'Moeilijker!', b, () => { S.dif[age] = d + 1; save(); open(G); }); btn('big', G.lijst || 'Nog een keer', b, () => open(G)); btn('big b2', 'Ander spel', b, home); }
       zeg(txt + (nw ? ' Je hebt een nieuwe sticker!' : ''));
     }
   };

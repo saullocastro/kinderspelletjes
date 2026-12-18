@@ -82,7 +82,7 @@ static int without(const Board &b, const State &s, int lim) {
 int main(int argc, char **argv) {
     if (argc < 2) return 1;
     if (string(argv[1]) == "begin") {
-    printf("// Puzzels van Gazellesprong, gemaakt door tools/make_gazellen.cpp: [bord, kleinste aantal zetten].\n// g gazelle, A-D leeuw, m termietenheuvel, o drinkplaats. Van makkelijk naar moeilijk.\nconst GAZELLEN = {\n");
+    printf("// Puzzels van Gazellesprong, gemaakt door tools/make_gazellen.cpp: [bord, kleinste aantal zetten].\n// g gazelle, A-D leeuw, m boom (acacia), o drinkplaats. Van makkelijk naar moeilijk.\nconst GAZELLEN = {\n");
         return 0;
     }
     const int only = atoi(argv[1]); rng.seed(20261217 + only);

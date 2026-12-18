@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.7 (2026-12-18)
+
+- Gazellesprong: after finishing a puzzle there is an *Opnieuw* button, to try the same puzzle again in fewer moves
+- Gazellesprong: the termite mounds are now acacia trees, the flat-topped trees of the savanna
+- Turning the sound back on in a game says only a short instruction (in Gazellesprong: "Help alle gazellen naar het water"). The whole explanation still comes at the start and with the speech-bubble button
+- The rule stays as it was: a lion slide is one move, however far the lion slides, as in the original puzzle game
+
 ## 3.6 (2026-12-18)
 
 - New game for 4-9 years: *Louis de ontsnapper*. At the airport you wait in the queue to drop off the suitcase, but little Louis keeps running away: to the ice creams, the pigeons, the big window or the baggage belt. Tap Louis to walk over and catch him. Stay away too long and someone goes ahead of you. Louis crawls under the ribbons; you step over them slowly. On the harder levels he runs off when you come close, until he gets tired
