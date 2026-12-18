@@ -6,9 +6,9 @@ Bijna elk spel heeft drie niveaus: makkelijk, gewoon en moeilijk. Een paar hebbe
 
 ## Overzicht per leeftijd
 
-- **4-5 jaar:** Memory, Tellen, Schaduw, Bubbels, Puzzel, Opruimen, Kiekeboe, Kleuren, Pijlenpad, Wiebelavontuur, Legpuzzel, Wie hoor je?, Vissenvijver, Krasplaat, Geluidenmemory, Wat hoort bij elkaar?, Wat is er anders?, Letterregen, Fotoalbum, Dagtraining
-- **6-7 jaar:** Sommen, Woorden, Klokkijken, Doolhof, Verschillen, Notenrace, Zing na, Namaken, Mancala, Kruiswoordjes, Gazellesprong, Wiebelavontuur, Letterregen, Letterdoolhof, Boter-kaas-en-eieren, Eikelgolf, Getallen onthouden, Bessenveld, Wie hoor je?, Kaartjes, Fotoalbum, Dagtraining
-- **8-9 jaar:** Tafels, Winkeltje, Schuifpuzzel, Hongerige rups, Woordzoeker, Tafelbubbels, Wiebelsprong, Spiegeltekenen, Dammen, Springstenen, Wiebelpad, Gazellesprong, Wiebelavontuur, Kastanjeboom, Letterregen, Quiz, Legpuzzel, Letterdoolhof, Eikelgolf, Wat is er anders?, Vissenvijver, Fotoalbum, Dagtraining
+- **4-5 jaar:** Memory, Tellen, Schaduw, Bubbels, Puzzel, Opruimen, Kiekeboe, Kleuren, Pijlenpad, Wiebelavontuur, Louis de ontsnapper, Legpuzzel, Wie hoor je?, Vissenvijver, Krasplaat, Geluidenmemory, Wat hoort bij elkaar?, Wat is er anders?, Letterregen, Fotoalbum, Dagtraining
+- **6-7 jaar:** Sommen, Woorden, Klokkijken, Doolhof, Verschillen, Notenrace, Zing na, Namaken, Mancala, Kruiswoordjes, Gazellesprong, Wiebelavontuur, Louis de ontsnapper, Letterregen, Letterdoolhof, Boter-kaas-en-eieren, Eikelgolf, Getallen onthouden, Bessenveld, Wie hoor je?, Kaartjes, Fotoalbum, Dagtraining
+- **8-9 jaar:** Tafels, Winkeltje, Schuifpuzzel, Hongerige rups, Woordzoeker, Tafelbubbels, Wiebelsprong, Spiegeltekenen, Dammen, Springstenen, Wiebelpad, Gazellesprong, Wiebelavontuur, Louis de ontsnapper, Kastanjeboom, Letterregen, Quiz, Legpuzzel, Letterdoolhof, Eikelgolf, Wat is er anders?, Vissenvijver, Fotoalbum, Dagtraining
 - **10-11 jaar:** Breuken, Hoofdsteden, Raad het woord, Vier bessen, Vuurvliegjes, Engels, Bijenveld, Nachtrace, Schaken, Kruiswoord, Tekenwiebel, Gazellesprong, Wiebelavontuur, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Bessenveld, Geluidenmemory, Wat hoort bij elkaar?, Letterregen, Fotoalbum, Dagtraining
 - **12+ jaar:** Sudoku, Code kraken, Omdraaien, Geheimschrift, Getallenreeks, Hersenkrakers, Donker doolhof, Priembubbels, Woordenbos, Japanse puzzel, Bessenrobot, Gazellesprong, Wiebelavontuur, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Wat is er anders?, Kastanjeboom, Eikelgolf, Letterdoolhof, Fotoalbum, Dagtraining
 
@@ -127,6 +127,19 @@ De wind heeft de lampionnen van het feest weggeblazen. Zoek ze in vijf werelden.
 | 8-9 | 5 harten en je mag het altijd opnieuw proberen. Wie valt, begint dichtbij | 4 harten en 5 pogingen per level | 3 harten en 3 pogingen. De dieren zijn sneller en op een groot dier spring je vier keer |
 | 10-11 | 5 harten en je mag het altijd opnieuw proberen. Wie valt, begint dichtbij | 4 harten en 5 pogingen per level | 3 harten en 3 pogingen. De dieren zijn sneller en op een groot dier spring je vier keer |
 | 12+ | 5 harten en je mag het altijd opnieuw proberen. Wie valt, begint dichtbij | 4 harten en 5 pogingen per level | 3 harten en 3 pogingen. De dieren zijn sneller en op een groot dier spring je vier keer |
+
+### Louis de ontsnapper
+
+- **Leeftijd:** 4-5, 6-7, 8-9 jaar
+- **Je oefent:** reageren en plannen
+
+Jullie staan op het vliegveld in de rij om de koffer af te geven. Kleine Louis rent steeds weg: naar de ijsjes, de duiven of de bagageband. Tik op Louis om erheen te lopen en hem te vangen; daarna loop je vanzelf terug naar jullie plek. Ben je te lang weg, dan gaat er iemand voor jullie. Louis kruipt onder de linten door, jij stapt er langzaam overheen.
+
+| Leeftijd | Makkelijk | Gewoon | Moeilijk |
+|---|---|---|---|
+| 4-5 | 3 wachtenden, Louis loopt langzaam en ontsnapt 2 keer | 5 wachtenden, Louis ontsnapt 3 keer | 7 wachtenden; Louis rent weg als je dichtbij komt, tot hij moe is | 9 wachtenden, Louis is sneller en ontsnapt 5 keer | 11 wachtenden, Louis ontsnapt 6 keer, ook bij de balie |
+| 6-7 | 3 wachtenden, Louis loopt langzaam en ontsnapt 2 keer | 5 wachtenden, Louis ontsnapt 3 keer | 7 wachtenden; Louis rent weg als je dichtbij komt, tot hij moe is | 9 wachtenden, Louis is sneller en ontsnapt 5 keer | 11 wachtenden, Louis ontsnapt 6 keer, ook bij de balie |
+| 8-9 | 3 wachtenden, Louis loopt langzaam en ontsnapt 2 keer | 5 wachtenden, Louis ontsnapt 3 keer | 7 wachtenden; Louis rent weg als je dichtbij komt, tot hij moe is | 9 wachtenden, Louis is sneller en ontsnapt 5 keer | 11 wachtenden, Louis ontsnapt 6 keer, ook bij de balie |
 
 ### Legpuzzel
 

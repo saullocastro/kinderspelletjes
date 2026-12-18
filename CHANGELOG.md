@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.6 (2026-12-18)
+
+- New game for 4-9 years: *Louis de ontsnapper*. At the airport you wait in the queue to drop off the suitcase, but little Louis keeps running away: to the ice creams, the pigeons, the big window or the baggage belt. Tap Louis to walk over and catch him. Stay away too long and someone goes ahead of you. Louis crawls under the ribbons; you step over them slowly. On the harder levels he runs off when you come close, until he gets tired
+- Two more tile colours, for pages with more games
+
 ## 3.5 (2026-12-18)
 
 Fixes from a round of three independent test agents that checked every game and every screen:

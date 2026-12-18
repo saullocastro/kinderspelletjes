@@ -740,6 +740,43 @@ with sync_playwright() as p:
     check('no page errors in the 3.5 checks', not page.errors, str(page.errors))
     page.context.close()
 
+    # 3.6: Louis de ontsnapper
+    page = start(390, 760)
+    page.evaluate("()=>{S.lvl=2;S.dif[2]=2;open(MEER[2].find(g=>g.name==='Louis de ontsnapper'))}")
+    page.wait_for_timeout(300)
+    K = "document.querySelector('.stage').kijk()"
+    page.evaluate("document.querySelector('.stage').snel=4")
+    page.wait_for_function(K + ".weg", timeout=30000, polling=50)
+    check('Louis runs away from the queue', page.evaluate(K + ".s") == 'ren')
+    page.wait_for_timeout(300)
+    check('Louis is not caught while he runs past you', page.evaluate(K + ".weg"))
+    page.wait_for_function("(k=>k.kwijt>0)(" + K + ")", timeout=60000, polling=100)
+    check('someone goes ahead when you stay away too long', page.evaluate(K + ".kwijt") > 0)
+    for i in range(400):
+        k = page.evaluate(K)
+        if not k['weg']:
+            break
+        box = page.locator('canvas').bounding_box()
+        page.mouse.click(box['x'] + k['l'][0], box['y'] + k['l'][1])
+        page.wait_for_timeout(80)
+    page.wait_for_function("!" + K + ".weg", timeout=30000, polling=50)
+    check('tapping Louis catches him', page.evaluate(K + ".s") in ('gedragen', 'mee'))
+    page.evaluate("document.querySelector('.stage').snel=1")
+    page.mouse.click(200, 400)
+    check('tapping while Louis stands with you does not leave the queue', page.evaluate(K + ".s") in ('gedragen', 'mee'))
+    page.evaluate("document.querySelector('.stage').snel=4")
+    for i in range(1500):
+        if page.locator('.win').count():
+            break
+        k = page.evaluate(K)
+        if k['weg']:
+            box = page.locator('canvas').bounding_box()
+            page.mouse.click(box['x'] + k['l'][0], box['y'] + k['l'][1])
+        page.wait_for_timeout(60)
+    check('the suitcase gets dropped off and the game is won', page.locator('.win .st i:not(.nt)').count() > 0)
+    check('no page errors in Louis de ontsnapper', not page.errors, str(page.errors))
+    page.context.close()
+
 if bad:
     sys.exit(f'\n{len(bad)} problems: ' + '; '.join(bad))
 print('All earlier bugs are still fixed.')

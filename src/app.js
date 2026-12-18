@@ -695,7 +695,7 @@ function reeks(api) {
 }
 
 // ---------- Elke leeftijd zijn eigen spellen ----------
-const KL = [['#c2386b'], ['#2d7d9c'], ['#f2b134', 1], ['#4b4a9c'], ['#3f7d2c'], ['#c4472b'], ['#8bc34a', 1], ['#9a4f9c'], ['#ff9cc0', 1], ['#8a5a35'], ['#7dcbe3', 1], ['#24807a']];
+const KL = [['#c2386b'], ['#2d7d9c'], ['#f2b134', 1], ['#4b4a9c'], ['#3f7d2c'], ['#c4472b'], ['#8bc34a', 1], ['#9a4f9c'], ['#ff9cc0', 1], ['#8a5a35'], ['#7dcbe3', 1], ['#24807a'], ['#8a4a7a'], ['#a24f3c']];
 const G_ = (name, go, say, icon, L) => ({ name, go, say, icon, L });
 const mini = (p, x, y, s) => at(PIC[p], x, y, s);
 const vak = (n, f) => { let t = ''; for (let i = 0; i < n * n; i++) { const w = 84 / n; t += R(+(8 + i % n * w + 1.5).toFixed(1), +(8 + Math.floor(i / n) * w + 1.5).toFixed(1), +(w - 3).toFixed(1), +(w - 3).toFixed(1), f(i), 4); } return t; };

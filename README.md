@@ -4,7 +4,7 @@
 
 Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for children aged 4 to 12 and up. It has no ads and no tracking, and it needs no internet once it is installed.
 
-- 5 age groups with their own games, 74 games in total
+- 5 age groups with their own games, 75 games in total
 - An explanation in every game, behind the *?* button
 - Daily training that adapts to the child, and a quiz with questions made by the family
 - 3 difficulty levels in every game (*Makkelijk*, *Gewoon* and *Moeilijk*), except the free ones such as the photo album
@@ -52,6 +52,9 @@ Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for childre
     <td width="33%" valign="top"><img src="manual/img/gazellesprong.png" alt="Gazellesprong: bring the gazelles to the water"><br><sub>Gazellesprong: bring the gazelles to the water</sub></td>
     <td width="33%" valign="top"><img src="manual/img/avontuur-kaart.png" alt="Wiebelavontuur: the map with the party tree, all ages"><br><sub>Wiebelavontuur: the map with the party tree, all ages</sub></td>
     <td width="33%" valign="top"><img src="manual/img/wiebelavontuur.png" alt="Wiebelavontuur: run and jump to find the lanterns"><br><sub>Wiebelavontuur: run and jump to find the lanterns</sub></td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><img src="manual/img/louis.png" alt="Louis de ontsnapper: catch little Louis in the airport queue, 4-9 years"><br><sub>Louis de ontsnapper: catch little Louis in the airport queue, 4-9 years</sub></td>
   </tr>
 </table>
 
@@ -116,7 +119,7 @@ Most photo apps cannot show SVG files. A browser can open them, and so can drawi
 
 ## Manuals
 
-- [All 74 games and their levels](manual/SPELLEN.md), in Dutch
+- [All 75 games and their levels](manual/SPELLEN.md), in Dutch
 - [All music and where the notes come from](manual/MUZIEK.md), in Dutch
 - [Childsplay compared with Wiebelwoud](manual/CHILDSPLAY.md): what each part of the Python program does, and where its functions are
 
@@ -137,6 +140,7 @@ The app sends nothing anywhere, and the Android app opts out of Google backup. W
 | `src/avontuur-regels.js`, `src/avonturen.js`, `src/avontuur.js` | Wiebelavontuur: the rules, the 20 levels, and the drawing and controls |
 | `src/gazelle.js`, `src/gazellen.js` | Gazellesprong and its puzzles, which are made by `tools/make_gazellen.cpp` |
 | `src/uitleg.js` | The explanation of every game |
+| `src/louis.js` | *Louis de ontsnapper*: the airport hall, the queue and little Louis who runs away |
 | `src/naam.js` | *Wie ben jij?*: the names of the children and how the games use them |
 | `src/muziek.js`, `src/muziek-noten.js` | The music player and its piano sound, and the notes of all pieces, made by `tools/make_muziek.py` from sheet music read by `tools/lees_lilypond.py` and `tools/lees_kern.py` |
 | `src/lijst2.js` | Which game belongs to which age on the second page |
