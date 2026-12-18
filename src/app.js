@@ -41,7 +41,7 @@ const bad = () => note(190, 0, .22, 'sine', .25);
 const tick = () => note(520, 0, .07, 'sine', .14);
 const tada = () => [523, 659, 784, 1047].forEach((f, i) => note(f, i * .12, .3));
 function zeg(t) {
-  if (!S.snd || !t) return; MZzacht = Date.now() + 700 + t.length * 80;
+  if (!S.snd || !t) return; t = persoonlijk(t); MZzacht = Date.now() + 700 + t.length * 80;
   try {
     if (window.Android && Android.zeg) return Android.zeg(t);
     if (window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'nl-NL'; u.rate = .95; speechSynthesis.speak(u); }

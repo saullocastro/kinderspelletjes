@@ -312,3 +312,5 @@ h2{font-size:5vmin;font-size:clamp(26px,5vmin,46px);margin-bottom:2.5vh;text-ali
 .toets.wkb{max-width:820px}.toets.wkb button{background:#fff;color:#173b42;font-size:26px;box-shadow:0 0 0 2px #ecd9a5}.toets.wkb .breed{width:auto;padding:0 18px;font-size:19px}.toets.wkb .wis{background:#f0704f}.wie .acties .big:disabled{opacity:.4}
 .nuspeelt{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff6e0;color:#173b42;border-radius:22px;padding:10px 12px 10px 20px;margin-bottom:14px;font-size:19px}.nuspeelt .big{margin:4px}
 @media (max-height:480px){.wvak{font-size:28px;min-height:46px;padding:9px 18px 4px}.wvak i{height:26px}.toets.wkb button{font-size:19px;height:34px;min-height:34px}.wie h2{margin:2px 0;font-size:20px}}
+@media (orientation:landscape) and (min-height:481px){.hkn{flex-direction:row}.hkn .info{margin:0 8px 0 0}.logo{margin-left:0!important;margin-top:50px}}
+.wvak{white-space:nowrap}.wvak.lang{font-size:30px}@media (max-width:480px){.wvak.lang{font-size:20px;padding-left:10px;padding-right:10px}}

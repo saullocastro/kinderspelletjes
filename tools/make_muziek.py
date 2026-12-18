@@ -282,6 +282,8 @@ def main(library, chopin):
             if at < end - F(1, 64):
                 k = (round(at * TICK), p)
                 got[k] = max(got.get(k, 0), max(1, round(min(d, end - at) * TICK)))
+        first = min(at for at, _ in got)          # no silence before the first note
+        got = {(at - first, p): d for (at, p), d in got.items()}
         data, now = '', 0
         for (at, p), d in sorted(got.items()):
             data += number(at - now) + SAFE[max(0, min(86, p - 21))] + number(min(d, 2 * TICK))

@@ -225,7 +225,7 @@ Android accepts an update only if it is signed with the same key as the installe
 - The project is released under the [3-clause BSD licence](LICENSE).
 - The font, the libraries in `src/vendor*.js` and the Dutch word list were made by others and keep their own open licences. See [THIRD_PARTY.md](THIRD_PARTY.md). The app shows the same licences behind the *i* button.
 - The characters, drawings, texts and sounds were made for this project.
-- The music is by composers whose work is in the public domain. Most notes come from the Mutopia Project (CC0). The Chopin pieces come from Chopin First Editions, copyright 2017-2021 The Fryderyk Chopin Institute (https://nifc.pl), licence CC BY 4.0. See [MUZIEK.md](manual/MUZIEK.md).
+- The music is by composers whose work is in the public domain. Most notes come from the Mutopia Project (CC0). Most Chopin pieces come from Chopin First Editions, copyright 2017-2021 The Fryderyk Chopin Institute (https://nifc.pl), licence CC BY 4.0. See [MUZIEK.md](manual/MUZIEK.md).
 - *Wiebelavontuur* is a run-and-jump game, a kind of game that many makers have made. Its characters, objects, levels, drawings and tunes were made for this project. It is not connected to any other game or its maker.
 - *Gazellesprong* belongs to the family of jumping and sliding puzzles. Its name, drawings, boards and all 216 puzzles were made for this project. It is not connected to any published board game or its maker.
 - The repository name is the Dutch word for "children's games". This project is not connected to the website kinderspelletjes.nl and contains none of its material.
