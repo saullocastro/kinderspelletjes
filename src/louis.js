@@ -43,14 +43,14 @@ function louis(api) {
   zetOp(ik, plekVan(A)); lou.x = ik.x - .45; lou.y = ik.y + .2; let oudeHint = '';
   let tijd = 0, balieT = 0, wacht = 0, kwijt = 0, ontsnapt = 0, rustT = Math.max(2, A * Ts / (E + 1)), klaar = false, slotT = 0, tekst = '', tekstT = 0, bord = 0;
   // de volgende keer wegrennen: verdeeld over de tijd die jullie nog in de rij staan
-  const nuRust = () => Math.max(1.5, Math.min(6, (plekNu() * Ts + balieT * 0) / (E - ontsnapt + .5)));
+  const nuRust = () => Math.max(Ts, Math.min(6, (plekNu() * Ts + balieT * 0) / (E - ontsnapt + .5)));
   const plekNu = () => rij.indexOf('ik');
   const zegT = (t, z) => { tekst = t; tekstT = 3.2; if (z !== false) zeg(t); };
   const toon = () => { const p = plekNu(), h = klaar ? 'Goede reis!' : (p === 0 ? 'Jullie zijn aan de beurt' : cv.w < 520 ? `Voor jullie: ${p}` : `Wachtenden voor jullie: ${p}`) + (limiet ? ` · Nog ${Math.max(0, Math.ceil(limiet - tijd))}\u00a0s` : ''); if (h !== oudeHint) { oudeHint = h; hint.textContent = h; } };
   const cel = o => [Math.round(o.x), Math.round(o.y)];
   // scherm: liggend gewoon, staand gedraaid
   let u = 1, ox = 0, oy = 0, rot = false;
-  const maat = () => { cv.pas(); rot = cv.h > cv.w * 1.1; const gw = rot ? LH : LW, gh = rot ? LW : LH; const boven = cv.h > 420 ? 58 : 40, onder = cv.h > 420 ? 46 : 30; u = Math.min(cv.w / gw, (cv.h - boven - onder) / gh); ox = (cv.w - gw * u) / 2; oy = boven + (cv.h - boven - onder - gh * u) / 2; };
+  const maat = () => { cv.pas(); rot = cv.h > cv.w * 1.1; const gw = rot ? LH : LW, gh = rot ? LW : LH; const boven = cv.h > 420 ? 58 : 48, onder = cv.h > 420 ? 46 : 30; u = Math.min(cv.w / gw, (cv.h - boven - onder) / gh); ox = (cv.w - gw * u) / 2; oy = boven + (cv.h - boven - onder - gh * u) / 2; };
   const S_ = (gx, gy) => rot ? [ox + (gy + .5) * u, oy + (gx + .5) * u] : [ox + (gx + .5) * u, oy + (gy + .5) * u];
   const G_ = (sx, sy) => rot ? [(sy - oy) / u - .5, (sx - ox) / u - .5] : [(sx - ox) / u - .5, (sy - oy) / u - .5];
   const loopNaar = c => { if (!vrij(c)) return; ik.pad = weg(cel(ik), c, false); ik.inRij = false; };
@@ -64,7 +64,7 @@ function louis(api) {
   // stap voor stap over een pad lopen
   const stap = (o, v, dt, louisLoopt) => { if (!o.pad.length) return true; const [tx, ty] = o.pad[0], t = LKAART[ty][tx], s = v * (t === 't' && !louisLoopt ? .35 : 1) * dt, dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy); if (d <= s) { o.x = tx; o.y = ty; o.pad.shift(); } else { o.x += dx / d * s; o.y += dy / d * s; } o.kant = dx < -.01 ? -1 : dx > .01 ? 1 : o.kant; o.kantY = dy < -.01 ? -1 : dy > .01 ? 1 : o.kantY; return !o.pad.length; };
   const ontsnap = () => {
-    ontsnapt++; if (plekNu() === 0) ontsnapt = E; rustT = 4; const opties = LDOEL.filter(q => !lou.doel || q !== lou.doel), q = pick(opties); lou.doel = q; lou.s = 'ren'; lou.los = false; lou.pad = weg(cel(lou), [q.x, q.y], true);
+    ontsnapt++; if (plekNu() === 0) ontsnapt = E; rustT = 4; const opties = LDOEL.filter(q => !lou.doel || q !== lou.doel), q = pick(opties); lou.doel = q; lou.s = 'ren'; lou.pad = weg(cel(lou), [q.x, q.y], true);
     zegT(pick(['Oh nee! Louis rent weg!', 'Hé! Waar ga je heen, Louis?', 'Daar gaat Louis weer!']) + ` Hij gaat naar ${q.n}.`); note(660, 0, .1); note(880, .1, .12);
   };
   const vang = () => { lou.s = 'gedragen'; ik.draagt = true; note(523, 0, .1); note(784, .1, .16); zegT(pick(['Hebbes!', 'Gevangen!', 'Daar ben je!']) + ' Terug naar de rij.'); ik.pad = weg(cel(ik), plekVan(plekNu()), false); };
@@ -81,21 +81,20 @@ function louis(api) {
     if (ik.inRij && !ik.draagt) { const d = PI(plekNu()); ik.pi = ik.pi < d ? Math.min(d, ik.pi + dt * 2.6) : Math.max(d, ik.pi - dt * 2.6); const [px, py] = opPad(ik.pi); ik.kant = px < ik.x - .01 ? -1 : px > ik.x + .01 ? 1 : ik.kant; ik.kantY = py < ik.y - .01 ? -1 : py > ik.y + .01 ? 1 : ik.kantY; ik.x = px; ik.y = py; ik.pad = []; }
     if (ik.draagt) { const d = plekVan(plekNu()); if (!ik.pad.length || ik.pad[ik.pad.length - 1] + '' !== d + '') ik.pad = weg(cel(ik), d, false); }
     const aan = stap(ik, vP, dt, false);
-    if (ik.draagt) { lou.x = ik.x + .3; lou.y = ik.y - .2; if (aan) { ik.draagt = false; ik.inRij = true; ik.pi = PI(plekNu()); lou.s = 'mee'; rustT = nuRust(); zegT(pick(['Blijf maar bij mij, Louis.', 'Zo, daar staan we weer.', 'Hand vast, Louis!']), false); } }
+    if (ik.draagt) { lou.x = ik.x + .3; lou.y = ik.y - .2; if (aan) { ik.draagt = false; ik.inRij = true; ik.pi = PI(plekNu()); lou.s = 'mee'; rustT = nuRust(); wacht = 0; zegT(pick(['Blijf maar bij mij, Louis.', 'Zo, daar staan we weer.', 'Hand vast, Louis!']), false); } }
     // Louis
     const afst = Math.hypot(ik.x - lou.x, ik.y - lou.y);
     if (lou.s === 'mee') { lou.x += (ik.x - .45 - lou.x) * Math.min(1, dt * 6); lou.y += (ik.y + .2 - lou.y) * Math.min(1, dt * 6); rustT -= dt;
-      const balie = L > 3 && ontsnapt < E && plekNu() === 0 && !ik.pad.length; // op het moeilijkste niveau nog één keer bij de balie
+      const balie = ontsnapt < E && plekNu() === 0 && !ik.pad.length; // op het moeilijkste niveau nog één keer bij de balie
       if (ik.inRij && !klaar && ontsnapt < E && (rustT <= 0 && plekNu() > 0 || balie)) ontsnap(); }
     else if (lou.s === 'ren') { if (stap(lou, vL[L], dt, true)) { lou.s = 'kijk'; lou.t = [9, 6, 5, 4, 3.5][L] + Math.random() * 2; } }
     else if (lou.s === 'kijk') { lou.t -= dt; if (vlucht && afst < 2.4) { lou.s = 'vlucht'; lou.t = vlucht; lou.pad = []; } else if (lou.t <= 0) { const q = pick(LDOEL.filter(z => z !== lou.doel)); lou.doel = q; lou.s = 'ren'; lou.pad = weg(cel(lou), [q.x, q.y], true); } }
     else if (lou.s === 'vlucht') { lou.t -= dt; if (!lou.pad.length) { const c = cel(lou); let b = null, bs = -9; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const n = [c[0] + dx, c[1] + dy]; if (!vrij(n)) return; const s = Math.hypot(n[0] - ik.x, n[1] - ik.y) + (LKAART[n[1]][n[0]] === 't' ? .6 : 0) + Math.random() * .3; if (s > bs) { bs = s; b = n; } }); if (b) lou.pad = [b]; } stap(lou, vL[L] * 1.05, dt, true); if (lou.t <= 0 && !lou.pad.length) { lou.s = 'moe'; lou.t = 2.6; zegT('Louis is moe en gaat even zitten.', false); } }
     else if (lou.s === 'moe') { lou.t -= dt; if (lou.t <= 0) { lou.s = 'kijk'; lou.t = 3; } }
-    if (afst > 1.6) lou.los = true; // pas vangen als hij echt weg is
-    if (lou.s !== 'mee' && lou.s !== 'gedragen' && lou.los && !ik.inRij && afst < .75) vang(); // alleen als jij hem achterna bent gegaan
+    if (lou.s !== 'mee' && lou.s !== 'gedragen' && !ik.inRij && afst < .75) vang(); // alleen als jij hem achterna bent gegaan
     // klaar?
-    if (rij[0] === 'ik' && ik.inRij && lou.s === 'mee' && !ik.pad.length && !klaar && !(L > 3 && ontsnapt < E)) { klaar = true; slotT = 0; zegT('Jullie zijn aan de beurt! De koffer gaat op de band. Goede reis!'); }
-    if (klaar) { slotT += dt; if (slotT > 3) { api.slot = kwijt ? (kwijt === 1 ? 'Er ging 1 reiziger voor jullie.' : `Er gingen ${kwijt} reizigers voor jullie.`) : 'Niemand ging voor jullie!'; api.win(kwijt <= Math.ceil(E / 2) ? 3 : kwijt <= E * 1.5 ? 2 : 1); return false; } }
+    if (rij[0] === 'ik' && ik.inRij && lou.s === 'mee' && !ik.pad.length && !klaar && ontsnapt >= E) { klaar = true; slotT = 0; zegT('Jullie zijn aan de beurt! De koffer gaat op de band. Goede reis!'); }
+    if (klaar) { slotT += dt; if (slotT > 3) { api.slot = kwijt ? (kwijt === 1 ? 'Er ging 1 reiziger voor jullie.' : `Er gingen ${kwijt} reizigers voor jullie.`) : 'Niemand ging voor jullie!'; api.win(kwijt <= ontsnapt ? 3 : kwijt <= ontsnapt * 2.2 ? 2 : 1); return false; } }
     if (limiet && tijd > limiet && !klaar) { api.slot = 'Het inchecken is dicht. Vang Louis sneller, dan halen jullie het wel!'; api.win(0); return false; }
     toon();
   };
