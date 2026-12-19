@@ -211,7 +211,7 @@ h2{font-size:5vmin;font-size:clamp(26px,5vmin,46px);margin-bottom:2.5vh;text-ali
 .manc .kan{box-shadow:0 0 0 4px #ffe08f}.manc .nu{background:#8a5a35}.manc .pot{background:#3d2519}.k13{grid-column:1;grid-row:1/3}.k6{grid-column:8;grid-row:1/3}.k0{grid-row:2;grid-column:2}.k7{grid-row:1;grid-column:7}.k1{grid-row:2;grid-column:3}.k8{grid-row:1;grid-column:6}.k2{grid-row:2;grid-column:4}.k9{grid-row:1;grid-column:5}.k3{grid-row:2;grid-column:5}.k10{grid-row:1;grid-column:4}.k4{grid-row:2;grid-column:6}.k11{grid-row:1;grid-column:3}.k5{grid-row:2;grid-column:7}.k12{grid-row:1;grid-column:2}
 @media (orientation:portrait){.manc{max-height:none;max-width:560px;grid-template-columns:1fr 1fr;grid-template-rows:.9fr repeat(6,1fr) .9fr}.k13{grid-column:1/3;grid-row:1}.k6{grid-column:1/3;grid-row:8}.k0{grid-column:2;grid-row:2}.k7{grid-column:1;grid-row:7}.k1{grid-column:2;grid-row:3}.k8{grid-column:1;grid-row:6}.k2{grid-column:2;grid-row:4}.k9{grid-column:1;grid-row:5}.k3{grid-column:2;grid-row:5}.k10{grid-column:1;grid-row:4}.k4{grid-column:2;grid-row:6}.k11{grid-column:1;grid-row:3}.k5{grid-column:2;grid-row:7}.k12{grid-column:1;grid-row:2}}
 .bosw .lets{margin-top:1vh;min-height:0}.bosw .woord{min-height:17vmin}.tip{font-size:18px;min-height:28px;margin:1vh 0}.onder2{display:flex;flex-wrap:wrap;justify-content:center}.onder2 span{background:#6cab3f;color:#fff;border-radius:14px;padding:7px 13px 3px;margin:3px;font-size:18px}
-.over{position:absolute;top:0;left:0;right:0;bottom:0;overflow:auto;padding:20px;font-size:18px;line-height:1.35;-webkit-overflow-scrolling:touch}.over p{max-width:720px;margin-bottom:12px}.over h2{text-align:left}.over details{background:#fff;border-radius:14px;margin-bottom:8px;padding:12px 16px 8px;max-width:760px}.over summary{cursor:pointer}.over small{color:#5a6f73}.over pre{white-space:pre-wrap;word-break:break-word;font:13px/1.45 monospace;margin-top:10px}
+.over{position:absolute;top:0;left:0;right:0;bottom:0;overflow:auto;padding:20px;font-size:18px;line-height:1.35;-webkit-overflow-scrolling:touch}.over p{max-width:720px;margin-bottom:12px}.over h2{text-align:left}.over p{overflow-wrap:anywhere}.over details{background:#fff;border-radius:14px;margin-bottom:8px;padding:12px 16px 8px;max-width:760px}.over summary{cursor:pointer}.over small{color:#5a6f73}.over pre{white-space:pre-wrap;word-break:break-word;font:13px/1.45 monospace;margin-top:10px}
 
 .spring{background:#a0632f;border-radius:26%;}.spring button{display:flex;align-items:center;justify-content:center}.spring i{display:block;width:72%;height:72%;border-radius:50%;background:#5b3a29}.spring .kan i{box-shadow:0 0 0 4px #ffe08f}.spring .sel i{box-shadow:0 0 0 6px #fff}.spring .mag i{background:#ffe08f}
 .onder .wis{margin:0 5px;padding:8px 20px 6px}
@@ -340,7 +340,7 @@ h2{font-size:5vmin;font-size:clamp(26px,5vmin,46px);margin-bottom:2.5vh;text-ali
 @media (orientation:portrait){.grid.vol{grid-template-columns:repeat(4,1fr)}.grid.vol .tile{font-size:clamp(10px,2.7vw,21px)}}
 .vang.kol{flex-direction:column;align-items:center;padding:4px 0}.vang.kol svg{margin-right:0;margin-bottom:calc(var(--p,24px) - var(--z,24px))}.vang.kol svg:last-child{margin-bottom:0}
 .vang.twee{flex-wrap:wrap;gap:4px 0;align-content:flex-start}.vang.twee.omlaag{flex-wrap:wrap-reverse}
-.vang.kol.twee{flex-wrap:wrap-reverse;gap:0 4px;align-content:flex-start}
+.vang.kol.twee{display:grid;grid-auto-flow:column;grid-template-columns:var(--z,24px) var(--z,24px);gap:0 4px;align-content:start;align-items:start}.vang.kol.twee svg{margin:0}
 
 /* donker */
 html.ww-donker body{color:#dfeaec;background:#2e4348}
@@ -2587,9 +2587,9 @@ function bord(api, c, r, o) {
   b.size = () => { const n = o.naast && o.naast(), W = api.stage.clientWidth * (n ? .56 : 1), H = api.stage.clientHeight, z = !n && terzij(api), t = n || z ? 0 : o.top || 0, u = n || z ? 0 : o.bot || 0, s0 = Math.floor(Math.min((W - 20 - (z ? 320 : 0)) / c, (H - t - u - 20) / r, o.max || 120)); const zs = Math.max(24, Math.min(40, s0 * .45)); b.naast = !!o.rand && (z || (W - s0 * c) / 2 - 24 >= zs + 10 * 14);
     // Een bord met rand (Schaken) kiest de plek voor de geslagen stukken die het grootste bord geeft: ernaast in rijen (b.naast),
     // in een smalle kolom links (b.kolom), of erboven en eronder. Bij gelijke maat gaat erboven en eronder voor.
-    const sB = Math.floor(Math.min((W - 20 - (z ? 320 : 0)) / c, (H - t - u - 20 - 2 * (o.rand || 0)) / r, o.max || 120)), sK = Math.floor(Math.min((W - 20 - 32) / c, (H - t - u - 24) / r, o.max || 120));
-    b.kolom = !!o.rand && !b.naast && !n && !z && sK >= sB * 1.05;   // alleen als het bord dan echt groter wordt
-    const s = b.naast || n || !o.rand ? s0 : b.kolom ? sK : sB; kant(api, W, s * c); b.s = s; e.style.width = s * c + 'px'; e.style.height = s * r + 'px'; e.style.left = (W - s * c) / 2 + (b.kolom ? 16 : 0) + 'px'; e.style.top = t + (H - t - u - s * r) / 2 + 'px'; e.style.gridTemplateColumns = `repeat(${c},${s}px)`; e.style.gridTemplateRows = `repeat(${r},${s}px)`; e.style.fontSize = s * .55 + 'px'; };
+    const sB = Math.floor(Math.min((W - 20 - (z ? 320 : 0)) / c, (H - t - u - 20 - 2 * (o.rand || 0)) / r, o.max || 120)), sK = Math.floor(Math.min((W - 20 - 44) / c, (H - t - u - 24) / r, o.max || 120));
+    b.kolom = !!o.rand && !b.naast && !n && !z && sK >= sB * 1.05 && sB < 60;   // alleen als het bord dan echt groter wordt, en niet op een tablet
+    const s = b.naast || n || !o.rand ? s0 : b.kolom ? sK : sB; kant(api, W, s * c); b.s = s; e.style.width = s * c + 'px'; e.style.height = s * r + 'px'; e.style.left = (W - s * c) / 2 + (b.kolom ? 22 : 0) + 'px'; e.style.top = t + (H - t - u - s * r) / 2 + 'px'; e.style.gridTemplateColumns = `repeat(${c},${s}px)`; e.style.gridTemplateRows = `repeat(${r},${s}px)`; e.style.fontSize = s * .55 + 'px'; };
   b.size(); return b;
 }
 const pil = (api, t) => { const h = el('div', 'hint', `<span>${persoonlijk(t)}</span>`, api.stage).firstChild; return v => { h.innerHTML = persoonlijk(v); }; };
@@ -3271,8 +3271,9 @@ function schaken(api) {
     if (kol) {
       // Een smalle kolom links: niet groter dan een vakje. Schuiven de stukken te ver over elkaar, dan twee kolommen naast elkaar.
       const hoog = h / 2 - 4 - 8, stapK = (m, q) => q > 1 ? Math.min(m, Math.max(3, (hoog - m) / (q - 1))) : m;
-      z = Math.max(14, Math.min(30, x - 20, b.s * .9)); p = stapK(z, n);
-      if (n > 1 && p < z * .45) { const z2 = Math.max(14, Math.min(z, (x - 24) / 2)), q = Math.ceil(n / 2), p2 = stapK(z2, q); if (p2 / z2 > p / z) { z = z2; p = p2; L = 2; } }
+      z = Math.max(14, Math.min(30, x - 18, b.s * .9)); p = stapK(z, n);
+      // twee kolommen: ook zo klein dat elk stuk voor minstens de helft te zien blijft
+      if (n > 1 && p < z * .45) { const q = Math.ceil(n / 2), z2 = Math.max(14, Math.min(z, (x - 22) / 2, hoog / (1 + .55 * (q - 1)))), p2 = stapK(z2, q); if (p2 / z2 > p / z) { z = z2; p = p2; L = 2; } }
     }
     else {
       // Breedte die er is voor één rij (min de rand van 4 px aan elke kant); de stukken schuiven over elkaar, zodat de rij er altijd in past
@@ -3282,9 +3283,11 @@ function schaken(api) {
       // Naast het bord: worden de stukken klein of schuiven ze ver over elkaar, dan liever twee rijen, als die niet tegen de tekst in het midden komen
       if (zij && n > 1 && (z < 22 || p < z * .65)) { const q = Math.ceil(n / 2), z2 = maat(q), p2 = stap(z2, q); if ((z2 > z || p2 > p) && 2 * z2 + 4 <= (h - hh) / 2 - 6) { z = z2; p = p2; L = 2; } }
     }
-    vang.forEach((e, k) => { const m = e.childNodes.length, per = Math.ceil(m / L), br = m ? (kol ? L * z + (L - 1) * 4 : z + p * (per - 1) + 8 + (L > 1 ? 1 : 0)) : 0, hoog = m ? (kol ? z + p * (per - 1) + 8 + (L > 1 ? 1 : 0) : L * z + (L - 1) * 4) : 0;
+    vang.forEach((e, k) => { const m = e.childNodes.length, per = Math.ceil(m / L), br = m ? (kol ? (L > 1 && m > 1 ? 2 * z + 4 : z) : z + p * (per - 1) + 8 + (L > 1 ? 1 : 0)) : 0, hoog = m ? (kol ? z + p * (per - 1) + 8 : L * z + (L - 1) * 4) : 0;
       e.classList.toggle('zij', zij); e.classList.toggle('kol', kol); e.classList.toggle('twee', L > 1); e.classList.toggle('omlaag', L > 1 && k === 1);
       e.style.setProperty('--z', z + 'px'); e.style.setProperty('--p', p + 'px'); e.style.width = br + 'px'; e.style.height = hoog + 'px';
+      // twee kolommen als raster: precies de helft (naar boven afgerond) in de eerste kolom
+      e.style.gridTemplateRows = kol && L > 1 && per > 1 ? `repeat(${per - 1}, ${p}px) ${z}px` : '';
       if (kol) { e.style.left = (x - 10 - br) + 'px'; e.style.top = (k ? y + h - hoog : y) + 'px'; }
       else if (zij) { e.style.left = (x - 12 - br) + 'px'; e.style.top = (k ? y + h - hoog : y) + 'px'; }
       else { e.style.left = (x + (w - br) / 2) + 'px'; e.style.top = (k ? y + h + 6 : y - 30) + 'px'; } }); };
@@ -3398,7 +3401,7 @@ function kruis(api, pl) {
 function over(api) {
   const c = el('div', 'over', '', api.stage), esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const mz = el('div', 'nuspeelt', '', c), toon = () => { const q = muziekNu(); mz.firstChild.textContent = !S.muz ? 'De muziek staat uit.' : q ? `Nu hoor je: ${q[1]} (${q[0]})` : 'Zo begint er een muziekstuk.'; }; el('span', '', '', mz); btn('big', 'Volgend stuk', mz, () => { tick(); if (!S.muz) { S.muz = true; save(); api.knop(); } muziekVolgend(1); muziekAan(); api.later(toon, 900); }); const kijk = () => { toon(); api.later(kijk, 1500); }; kijk();
-  el('div', '', `<h2>Wiebelwoud</h2><p>Gemaakt door <b>Claude</b> (Anthropic) en <b>Lis Isler Castro</b> (eisen en testen), met een bijdrage van <b>Saullo G. P. Castro</b>: conceptualisering, eisen, en de keuze van spellen en muziek.</p><p>De app speelt ${MUZIEK.length} klassieke stukken. De noten komen van het Mutopia Project en van The Fryderyk Chopin Institute (Chopin First Editions, CC BY 4.0).</p><p>Dit spel is open software. Het gebruikt ook open software en een lettertype van anderen. Hieronder staan alle licenties.</p>` + LICENTIES.map(l => `<details><summary>${esc(l[0])} <small>${esc(l[1])}</small></summary><pre>${esc(l[2])}</pre></details>`).join(''), c);
+  el('div', '', `<h2>Wiebelwoud</h2><p>Gemaakt door <b>Claude</b> (Anthropic) en <b>Lis Isler Castro</b> (eisen en testen), met een bijdrage van <b>Saullo G. P. Castro</b>: conceptualisering, eisen, en de keuze van spellen en muziek.</p><p>De app speelt ${MUZIEK.length} klassieke stukken. De noten komen van het Mutopia Project en van The Fryderyk Chopin Institute (Chopin First Editions, CC BY 4.0).</p><h3>Op een andere tablet of telefoon</h3><p><b>Android:</b> zet het bestand dat eindigt op <i>-Android.apk</i> erop, uit de nieuwste versie op github.com/saullocastro/kinderspelletjes/releases.</p><p><b>iPhone en iPad:</b> open saullocastro.github.io/kinderspelletjes in Safari, tik op Deel (op nieuwere toestellen eerst op •••) en kies Zet op beginscherm. Open het één keer met internet, daarna werkt het ook zonder.</p><p><b>Computer:</b> open het bestand dat eindigt op <i>.html</i> in een browser.</p><p>Namen, sterren en tekeningen blijven alleen op dit toestel.</p><p>Dit spel is open software. Het gebruikt ook open software en een lettertype van anderen. Hieronder staan alle licenties.</p>` + LICENTIES.map(l => `<details><summary>${esc(l[0])} <small>${esc(l[1])}</small></summary><pre>${esc(l[2])}</pre></details>`).join(''), c);
 }
 const OVER = { name: 'Over dit spel', go: over, say: '', vrij: 1, color: '#24544a' };
 

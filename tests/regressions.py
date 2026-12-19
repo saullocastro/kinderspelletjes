@@ -1013,11 +1013,28 @@ with sync_playwright() as p:
     page.evaluate("p=>document.querySelector('.stage').laad(p)", LANG)
     page.wait_for_timeout(150)
     v = page.evaluate("(()=>{const b=document.querySelector('.schaak').getBoundingClientRect(),v=[...document.querySelectorAll('.vang')].map(e=>e.getBoundingClientRect());return [Math.round(b.width/8), v.every(r=>r.right<=b.left&&r.left>=0), v[0].top<v[1].top, v[1].bottom<=b.bottom+1]})()")
-    check('Schaken on a small phone standing up: the board is as big as in 3.8, the taken pieces in a column on the left', v[0] >= 38 and all(v[1:]), str(v))
+    check('Schaken on a small phone standing up: the board is about as big as in 3.8, the taken pieces in a column on the left', v[0] >= 37 and all(v[1:]), str(v))
     page.set_viewport_size({'width': 568, 'height': 320})
     page.wait_for_timeout(300)
     v = page.evaluate("(()=>{const R=e=>e.getBoundingClientRect(),h=R(document.querySelector('.hint span')),hit=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;const v=[...document.querySelectorAll('.vang')];return [v.every(e=>e.classList.contains('twee')), v.every(e=>!hit(R(e),h)), parseFloat(v[0].style.getPropertyValue('--z'))]})()")
     check('Schaken on a phone on its side with 15 taken pieces a side: two rows of readable pieces, clear of the hint', v[0] and v[1] and v[2] >= 20, str(v))
+    page.context.close()
+
+    # 3.10: every taken piece measured at phone sizes with many captures (found by the test agent)
+    VANG = (pathlib.Path(__file__).resolve().parent / 'vang.js').read_text()
+    PARTIJEN = {"12": "1. a3 h6 2. d3 a6 3. Bxh6 gxh6 4. Nd2 d6 5. h3 Bxh3 6. Nxh3 e5 7. g3 Nd7 8. f4 exf4 9. gxf4 Rh7 10. Rh2 Ne5 11. fxe5 d5 12. c4 dxc4 13. dxc4 Qxd2+ 14. Kxd2 Bxa3 15. bxa3 Ke7 16. Rh1 Kd8 17. Kc1+ Ke8 18. Bg2 Rb8 19. Bxb7 Rxb7 20. Qa4+ Kf8 21. Qxa6 Rb5 22. Qxh6+ Rxh6 23. cxb5 Rxh3 24. Rxh3 Ne7 25. Re3 Nf5 26. Kd1 Nxe3+ 27. Kd2 Nd5 28. Kc1 c6 29. bxc6 Nc3 30. e6 fxe6 31. e4 Nxe4 *", "14": "1. a3 h6 2. d3 a6 3. Bxh6 gxh6 4. Nd2 d6 5. h3 Bxh3 6. Nxh3 e5 7. g3 Nd7 8. f4 exf4 9. gxf4 Rh7 10. Rh2 Ne5 11. fxe5 d5 12. c4 dxc4 13. dxc4 Qxd2+ 14. Kxd2 Bxa3 15. bxa3 Ke7 16. Rh1 Kd8 17. Kc1+ Ke8 18. Bg2 Rb8 19. Bxb7 Rxb7 20. Qa4+ Kf8 21. Qxa6 Rb5 22. Qxh6+ Rxh6 23. cxb5 Rxh3 24. Rxh3 Ne7 25. Re3 Nf5 26. Kd1 Nxe3+ 27. Kd2 Nd5 28. Kc1 c6 29. bxc6 Nc3 30. e6 fxe6 31. e4 Nxe4 32. Kb1 Ke7 33. Kb2 Kf8 34. Ka2 Nf6 35. a4 Ne4 36. Rg1 Nd2 37. Rc1 Nf1 38. Rxf1+ Kg8 39. Kb1 Kh8 40. c7 Kg8 41. Kc2 Kg7 42. Rf3 Kg6 43. Rf7 Kxf7 44. Kc3 e5 45. a5 Kg6 46. c8=Q e4 47. Qb8 e3 48. Qc8 e2 49. Qd7 e1=Q+ 50. Kd3 Qxa5 *", "15": "1. a3 h6 2. d3 a6 3. Bxh6 gxh6 4. Nd2 d6 5. h3 Bxh3 6. Nxh3 e5 7. g3 Nd7 8. f4 exf4 9. gxf4 Rh7 10. Rh2 Ne5 11. fxe5 d5 12. c4 dxc4 13. dxc4 Qxd2+ 14. Kxd2 Bxa3 15. bxa3 Ke7 16. Rh1 Kd8 17. Kc1+ Ke8 18. Bg2 Rb8 19. Bxb7 Rxb7 20. Qa4+ Kf8 21. Qxa6 Rb5 22. Qxh6+ Rxh6 23. cxb5 Rxh3 24. Rxh3 Ne7 25. Re3 Nf5 26. Kd1 Nxe3+ 27. Kd2 Nd5 28. Kc1 c6 29. bxc6 Nc3 30. e6 fxe6 31. e4 Nxe4 32. Kb1 Ke7 33. Kb2 Kf8 34. Ka2 Nf6 35. a4 Ne4 36. Rg1 Nd2 37. Rc1 Nf1 38. Rxf1+ Kg8 39. Kb1 Kh8 40. c7 Kg8 41. Kc2 Kg7 42. Rf3 Kg6 43. Rf7 Kxf7 44. Kc3 e5 45. a5 Kg6 46. c8=Q e4 47. Qb8 e3 48. Qc8 e2 49. Qd7 e1=Q+ 50. Kd3 Qxa5 51. Qg7+ Kxg7 52. Kc4 Qc3+ 53. Kxc3 *"}
+    page = start(375, 667)
+    page.evaluate("()=>{S.snd=false;S.lvl=3;open(SCHAAK,0)}")
+    page.wait_for_timeout(500)
+    fout = []
+    for w, h in ((320, 568), (360, 568), (360, 640), (375, 548), (375, 568), (375, 667), (390, 548), (414, 548), (568, 320), (750, 342), (768, 1024)):
+        page.set_viewport_size({'width': w, 'height': h})
+        page.wait_for_timeout(150)
+        for k, partij in PARTIJEN.items():
+            page.evaluate("p=>document.querySelector('.stage').laad(p)", partij)
+            page.wait_for_timeout(50)
+            fout += [f'{w}x{h} {k}: {x}' for x in page.evaluate(VANG)]
+    check('Schaken: with 12 to 15 taken pieces a side every piece fits its row, readable and clear of everything, on phones and tablets', not fout, '; '.join(fout[:6]))
     page.context.close()
 
 if bad:

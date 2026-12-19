@@ -15,8 +15,14 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SHOTS = ROOT / 'tests/iphone-shots'
-# a game in which each side took 15 pieces, the most there can be
-LANG = '1. a3 h6 2. d3 a6 3. Bxh6 gxh6 4. Nd2 d6 5. h3 Bxh3 6. Nxh3 e5 7. g3 Nd7 8. f4 exf4 9. gxf4 Rh7 10. Rh2 Ne5 11. fxe5 d5 12. c4 dxc4 13. dxc4 Qxd2+ 14. Kxd2 Bxa3 15. bxa3 Ke7 16. Rh1 Kd8 17. Kc1+ Ke8 18. Bg2 Rb8 19. Bxb7 Rxb7 20. Qa4+ Kf8 21. Qxa6 Rb5 22. Qxh6+ Rxh6 23. cxb5 Rxh3 24. Rxh3 Ne7 25. Re3 Nf5 26. Kd1 Nxe3+ 27. Kd2 Nd5 28. Kc1 c6 29. bxc6 Nc3 30. e6 fxe6 31. e4 Nxe4 32. Kb1 Ke7 33. Kb2 Kf8 34. Ka2 Nf6 35. a4 Ne4 36. Rg1 Nd2 37. Rc1 Nf1 38. Rxf1+ Kg8 39. Kb1 Kh8 40. c7 Kg8 41. Kc2 Kg7 42. Rf3 Kg6 43. Rf7 Kxf7 44. Kc3 e5 45. a5 Kg6 46. c8=Q e4 47. Qb8 e3 48. Qc8 e2 49. Qd7 e1=Q+ 50. Kd3 Qxa5 51. Qg7+ Kxg7 52. Kc4 Qc3+ 53. Kxc3 *'
+# games in which each side took about 7, 12, 13 and 15 pieces (15 is the most there can be)
+PARTIJEN = {
+"s": "1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 Bf5 6. Bc4 e6 7. Bd2 c6 8. Nd5 Qd8 9. Nxf6+ gxf6 10. Bxe6 fxe6",
+"12": "1. a3 h6 2. d3 a6 3. Bxh6 gxh6 4. Nd2 d6 5. h3 Bxh3 6. Nxh3 e5 7. g3 Nd7 8. f4 exf4 9. gxf4 Rh7 10. Rh2 Ne5 11. fxe5 d5 12. c4 dxc4 13. dxc4 Qxd2+ 14. Kxd2 Bxa3 15. bxa3 Ke7 16. Rh1 Kd8 17. Kc1+ Ke8 18. Bg2 Rb8 19. Bxb7 Rxb7 20. Qa4+ Kf8 21. Qxa6 Rb5 22. Qxh6+ Rxh6 23. cxb5 Rxh3 24. Rxh3 Ne7 25. Re3 Nf5 26. Kd1 Nxe3+ 27. Kd2 Nd5 28. Kc1 c6 29. bxc6 Nc3 30. e6 fxe6 31. e4 Nxe4 *",
+"13": "1. a3 h6 2. d3 a6 3. Bxh6 gxh6 4. Nd2 d6 5. h3 Bxh3 6. Nxh3 e5 7. g3 Nd7 8. f4 exf4 9. gxf4 Rh7 10. Rh2 Ne5 11. fxe5 d5 12. c4 dxc4 13. dxc4 Qxd2+ 14. Kxd2 Bxa3 15. bxa3 Ke7 16. Rh1 Kd8 17. Kc1+ Ke8 18. Bg2 Rb8 19. Bxb7 Rxb7 20. Qa4+ Kf8 21. Qxa6 Rb5 22. Qxh6+ Rxh6 23. cxb5 Rxh3 24. Rxh3 Ne7 25. Re3 Nf5 26. Kd1 Nxe3+ 27. Kd2 Nd5 28. Kc1 c6 29. bxc6 Nc3 30. e6 fxe6 31. e4 Nxe4 32. Kb1 Ke7 33. Kb2 Kf8 34. Ka2 Nf6 35. a4 Ne4 36. Rg1 Nd2 37. Rc1 Nf1 38. Rxf1+ Kg8 39. Kb1 Kh8 40. c7 Kg8 41. Kc2 Kg7 42. Rf3 Kg6 43. Rf7 Kxf7 *",
+"15": "1. a3 h6 2. d3 a6 3. Bxh6 gxh6 4. Nd2 d6 5. h3 Bxh3 6. Nxh3 e5 7. g3 Nd7 8. f4 exf4 9. gxf4 Rh7 10. Rh2 Ne5 11. fxe5 d5 12. c4 dxc4 13. dxc4 Qxd2+ 14. Kxd2 Bxa3 15. bxa3 Ke7 16. Rh1 Kd8 17. Kc1+ Ke8 18. Bg2 Rb8 19. Bxb7 Rxb7 20. Qa4+ Kf8 21. Qxa6 Rb5 22. Qxh6+ Rxh6 23. cxb5 Rxh3 24. Rxh3 Ne7 25. Re3 Nf5 26. Kd1 Nxe3+ 27. Kd2 Nd5 28. Kc1 c6 29. bxc6 Nc3 30. e6 fxe6 31. e4 Nxe4 32. Kb1 Ke7 33. Kb2 Kf8 34. Ka2 Nf6 35. a4 Ne4 36. Rg1 Nd2 37. Rc1 Nf1 38. Rxf1+ Kg8 39. Kb1 Kh8 40. c7 Kg8 41. Kc2 Kg7 42. Rf3 Kg6 43. Rf7 Kxf7 44. Kc3 e5 45. a5 Kg6 46. c8=Q e4 47. Qb8 e3 48. Qc8 e2 49. Qd7 e1=Q+ 50. Kd3 Qxa5 51. Qg7+ Kxg7 52. Kc4 Qc3+ 53. Kxc3 *"
+}
+MEET = (ROOT / 'tests/vang.js').read_text()
 # iPhones from small to big; each one standing up and on its side
 WANT = ['iPhone SE', 'iPhone 12 Mini', 'iPhone 13', 'iPhone 15 Pro Max']
 
@@ -72,19 +78,11 @@ with sync_playwright() as p:
                         page.screenshot(path=str(SHOTS / f'{tag}-start-{a}-{blad}.png'))
             page.evaluate("()=>{S.lvl=3;open(SCHAAK,0)}")
             page.wait_for_timeout(500)
-            page.evaluate("p=>document.querySelector('.stage').laad(p)", LANG)
-            page.wait_for_timeout(200)
-            v = page.evaluate("""(()=>{const R=e=>e.getBoundingClientRect(),bd=R(document.querySelector('.schaak')),hit=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1,
-                inn=q=>q.left>=0&&q.right<=innerWidth&&q.top>=0&&q.bottom<=innerHeight;
-                const other=[...document.querySelectorAll('.hint span,.onder button,.bar')].map(R), rows=[...document.querySelectorAll('.vang')];
-                const st=rows.map(e=>[...e.querySelectorAll('svg')].map(R)), all=[].concat(...st);
-                const out={board:inn(bd)&&other.every(o=>!hit(bd,o)), count:st.map(x=>x.length).join('+'),
-                  pieces:all.every(q=>inn(q)&&!hit(q,bd)&&other.every(o=>!hit(q,o))),
-                  apart:st[0].every(a=>st[1].every(b=>!hit(a,b))),
-                  readable:rows.every(e=>{const z=parseFloat(e.style.getPropertyValue('--z')),p=parseFloat(e.style.getPropertyValue('--p'));return z>=14&&p>=z*.4})};
-                return out})()""")
-            check(f'{d}: chess with 15 taken pieces a side: board, pieces, hint and buttons fit and do not overlap{" (dark)" if dark else ""}', v['board'] and v['pieces'] and v['apart'] and v['count'] == '15+15', str(v))
-            check(f'{d}: the taken pieces stay recognisable (not squeezed together){" (dark)" if dark else ""}', v['readable'], str(v))
+            for k, partij in PARTIJEN.items():
+                page.evaluate("p=>document.querySelector('.stage').laad(p)", partij)
+                page.wait_for_timeout(80)
+                r = page.evaluate(MEET)
+                check(f'{d}: chess, game {k}: board and every taken piece fit, readable and clear of everything{" (dark)" if dark else ""}', not r, str(r))
             page.screenshot(path=str(SHOTS / f'{tag}-schaken{"-donker" if dark else ""}.png'))
         # every game opens without an error
         names = page.evaluate("[0,1,2,3,4].map(a=>GAMES[a].concat(MEER[a]).filter(g=>!g.blad&&g!==STK).map(g=>g.name))")
@@ -93,6 +91,18 @@ with sync_playwright() as p:
                 page.evaluate("([a,n])=>{S.lvl=a;open(GAMES[a].concat(MEER[a]).find(g=>g.name===n),0)}", [a, n])
                 page.wait_for_timeout(120)
         check(f'{d}: all {sum(map(len, names))} games open without an error', not errors, '; '.join(errors[:3]))
+        # turning the phone during a game gives the same layout as starting at that size
+        if d == devices[0]:
+            page.evaluate("()=>{S.lvl=3;open(SCHAAK,0)}")
+            page.wait_for_timeout(500)
+            page.evaluate("p=>document.querySelector('.stage').laad(p)", PARTIJEN['15'])
+            plek = "[...document.querySelectorAll('.schaak,.vang')].map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)].join()}).join(' ')"
+            voor = page.evaluate(plek)
+            page.set_viewport_size({'width': h, 'height': w})
+            page.wait_for_timeout(300)
+            page.set_viewport_size({'width': w, 'height': h})
+            page.wait_for_timeout(300)
+            check(f'{d}: turning the phone during chess and back gives the same layout', page.evaluate(plek) == voor)
         context.close()
     # Added to the home screen, the app must start without internet. The website is switched off after the first visit,
     # which is what being offline means for the app (the offline mode of the test browser does not work with WebKit).
@@ -103,7 +113,7 @@ with sync_playwright() as p:
     context = browser.new_context(**spec)
     page = context.new_page()
     page.goto(URL)
-    klaar = page.evaluate("Promise.race([navigator.serviceWorker.ready.then(()=>1), new Promise(r=>setTimeout(()=>r(0),10000))])")
+    klaar = page.evaluate("'serviceWorker' in navigator ? Promise.race([navigator.serviceWorker.ready.then(()=>1), new Promise(r=>setTimeout(()=>r(0),10000))]) : 0")
     check(f'{d}: the app gets ready to work offline', klaar == 1)
     page.reload()
     page.wait_for_timeout(1000)
