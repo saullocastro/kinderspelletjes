@@ -147,12 +147,13 @@ function home() {
   btn('me', wSvg(S.me.k, S.me), s, () => { tick(); open(KLEED); }, 'Kleed jouw Wiebel aan');
   const lv = el('div', 'lv', '', s); el('p', '', 'Hoe oud ben je?', lv);
   AGE.forEach((l, i) => { const b = btn(i === S.lvl ? 'on' : '', `<b>${l.n}</b>jaar`, lv, () => { S.lvl = i; S.blad = 0; save(); tick(); home(); app.querySelector('.grid').classList.add('nieuw'); zeg('Spelletjes voor ' + AGE[i].zeg); }, l.n + ' jaar'); b.setAttribute('aria-pressed', i === S.lvl); });
-  DT = null; const B2 = S.blad === 1, L = B2 ? MEER[S.lvl].concat(STK, TERUG) : GAMES[S.lvl].concat(VERDER), g = el('div', 'grid' + (L.length > 12 ? ' meer veel' : L.length > 9 ? ' meer' : ''), '', h);
+  DT = null; const B2 = S.blad === 1, L = B2 ? MEER[S.lvl].concat(STK, TERUG) : GAMES[S.lvl].concat(VERDER), g = el('div', 'grid' + (L.length > 15 ? ' meer veel vol' : L.length > 12 ? ' meer veel' : L.length > 9 ? ' meer' : ''), '', h);
   const kn = el('div', 'hkn', '', h); h.insertBefore(kn, h.firstChild); btn('info', 'i', kn, () => { tick(); open(OVER); }, 'Over dit spel'); geluidKnoppen(kn, 'info', () => zeg(groet())); donkerKnop(kn);
   L.forEach((G, i) => { const c = G === STK ? ['#24544a'] : G === VERDER || G === TERUG ? (donkerAan() ? ['#2c4247'] : ['#fff6e0', 1]) : KL[i], b = btn('tile' + (c[1] ? ' dark' : ''), `<i aria-hidden="true">${svg(G.icon, 100, 100)}</i>${G.name.replace('Geluidenmemory', 'Geluiden&shy;memory')}`, g, () => { tick(); if (G.blad !== undefined) { S.blad = G.blad; save(); home(); app.querySelector('.grid').classList.add('nieuw'); } else open(G); }); b.style.background = c[0]; b.style.animationDelay = i * .04 + 's'; G.color = c[0]; G.dark = c[1]; });
   if (TOETS) { const f = app.querySelector('.lv .on'); if (f) f.focus({ preventScroll: true }); }
 }
 // Hoe moeilijk een spel begint. Meestal één keuze per leeftijd; een spel met dif0 (zoals Schaken) onthoudt zijn eigen keuze
+function zetMoeite(G, age, v) { if (G.dif0) S.gd[G.name + '|' + age] = v; else S.dif[age] = v; }
 function moeite(G, age) { const k = G.name + '|' + age; return G.dif0 ? (S.gd[k] !== undefined ? S.gd[k] : G.dif0[age] !== undefined ? G.dif0[age] : S.dif[age]) : S.dif[age]; }
 function open(G, dtd) {
   stop(); wakker(true); donkerZet(); const my = tok, age = S.lvl, d = G.vrij ? 0 : dtd !== undefined ? dtd : moeite(G, age); document.body.style.background = G.color; app.innerHTML = '';
@@ -164,7 +165,7 @@ function open(G, dtd) {
   const mute = geluidKnoppen(bar, 'rb', () => zeg(api.kort || api.say)); // geluid weer aan: kort zeggen wat de bedoeling is
   if (UITLEG[G.name]) btn('rb vr', '?', bar, () => hulp(G, () => api.geluid()), 'Uitleg');
   if (DT) el('div', 'dif dtb', `<span>Oefening ${DT.i + 1} van ${DT.l.length}</span>`, bar);
-  else if (!G.vrij) { const dr = el('div', 'dif', '', bar); DIF.forEach((t, i) => { const b = btn(i === d ? 'on' : '', t, dr, () => { if (G.dif0) S.gd[G.name + '|' + age] = i; else S.dif[age] = i; save(); tick(); if (cur && cur.graad) cur.graad(); open(G); }); b.setAttribute('aria-pressed', i === d); }); }
+  else if (!G.vrij) { const dr = el('div', 'dif', '', bar); DIF.forEach((t, i) => { const b = btn(i === d ? 'on' : '', t, dr, () => { zetMoeite(G, age, i); save(); tick(); if (cur && cur.graad) cur.graad(); open(G); }); b.setAttribute('aria-pressed', i === d); }); }
   const stage = el('div', 'stage', '', app);
   const api = {
     G, say: G.say, d, age, lvl: G.L ? G.L[d] : d, stage, ok: () => my === tok, geluid: () => { if (!S.snd) { SND0 = false; S.snd = true; mute(); } },
@@ -181,7 +182,7 @@ function open(G, dtd) {
       if (n) el('div', 'st', [0, 1, 2].map(i => `<i class="${i < n ? '' : 'nt'}" style="animation-delay:${.2 + i * .2}s">${IC.star}</i>`).join(''), w);
       if (nw) el('div', 'new', `Nieuwe sticker${S.naam ? ' voor ' + S.naam : ''}: ${NS}<i>${stSvg(NS)}</i>`, w);
       if (DT) dtKlaar(n);
-      const b = el('div', 'bt', '', w); if (DT) btn('big', DT.i < DT.l.length ? 'Volgende oefening' : 'Bekijk je resultaat', b, dtVolg); else { if (G.lijst) { if (G.na && G.na.t) btn('big b3', G.na.t, b, G.na.f); if (G.weer && G.weer.t) btn('big', G.weer.t, b, G.weer.f); } else if (n > 1 && d < 2) btn('big b3', 'Moeilijker!', b, () => { S.dif[age] = d + 1; save(); open(G); }); btn('big', G.lijst || 'Nog een keer', b, () => open(G)); btn('big b2', 'Ander spel', b, home); }
+      const b = el('div', 'bt', '', w); if (DT) btn('big', DT.i < DT.l.length ? 'Volgende oefening' : 'Bekijk je resultaat', b, dtVolg); else { if (G.lijst) { if (G.na && G.na.t) btn('big b3', G.na.t, b, G.na.f); if (G.weer && G.weer.t) btn('big', G.weer.t, b, G.weer.f); } else if (n > 1 && d < 2) btn('big b3', 'Moeilijker!', b, () => { zetMoeite(G, age, d + 1); save(); open(G); }); btn('big', G.lijst || 'Nog een keer', b, () => open(G)); btn('big b2', 'Ander spel', b, home); }
       zeg(txt + (nw ? ' Je hebt een nieuwe sticker!' : ''));
     }
   };
@@ -508,7 +509,7 @@ function kies(api, total, make) {
 const terzij = api => { const z = api.stage.clientWidth > api.stage.clientHeight * 1.45 && api.stage.clientHeight < 580; api.stage.classList.toggle('zij', z); return z; }, kant = (api, W, b) => api.stage.style.setProperty('--zij', Math.floor((W - b) / 2 - 22) + 'px');
 function bord(api, c, r, o) {
   o = o || {}; const e = el('div', 'bord ' + (o.cls || ''), '', api.stage), b = { e, s: 0, c, r };
-  b.size = () => { const n = o.naast && o.naast(), W = api.stage.clientWidth * (n ? .56 : 1), H = api.stage.clientHeight, z = !n && terzij(api), t = n || z ? 0 : o.top || 0, u = n || z ? 0 : o.bot || 0, s = Math.floor(Math.min((W - 20 - (z ? 320 : 0)) / c, (H - t - u - 20 - 2 * (o.rand || 0)) / r, o.max || 120)); kant(api, W, s * c); b.s = s; e.style.width = s * c + 'px'; e.style.height = s * r + 'px'; e.style.left = (W - s * c) / 2 + 'px'; e.style.top = t + (H - t - u - s * r) / 2 + 'px'; e.style.gridTemplateColumns = `repeat(${c},${s}px)`; e.style.gridTemplateRows = `repeat(${r},${s}px)`; e.style.fontSize = s * .55 + 'px'; };
+  b.size = () => { const n = o.naast && o.naast(), W = api.stage.clientWidth * (n ? .56 : 1), H = api.stage.clientHeight, z = !n && terzij(api), t = n || z ? 0 : o.top || 0, u = n || z ? 0 : o.bot || 0, s = Math.floor(Math.min((W - 20 - (z ? 320 : 0)) / c, (H - t - u - 20 - (z || n ? 0 : 2 * (o.rand || 0))) / r, o.max || 120)); kant(api, W, s * c); b.s = s; e.style.width = s * c + 'px'; e.style.height = s * r + 'px'; e.style.left = (W - s * c) / 2 + 'px'; e.style.top = t + (H - t - u - s * r) / 2 + 'px'; e.style.gridTemplateColumns = `repeat(${c},${s}px)`; e.style.gridTemplateRows = `repeat(${r},${s}px)`; e.style.fontSize = s * .55 + 'px'; };
   b.size(); return b;
 }
 const pil = (api, t) => { const h = el('div', 'hint', `<span>${persoonlijk(t)}</span>`, api.stage).firstChild; return v => { h.innerHTML = persoonlijk(v); }; };

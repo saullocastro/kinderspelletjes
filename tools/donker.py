@@ -160,6 +160,7 @@ def maak(css):
                # a black shadow needs a light card behind it to be seen
                'html.ww-donker .zwart{background:#efe6cf;border-radius:18px}'
                'html.ww-donker .ans.yes .zwart{background:#bfe3a2}'
+               'html.ww-donker .vang:not(:empty){background:rgba(239,230,207,.9);border-radius:12px;padding:0 4px}'
                # a thin light edge keeps the game tiles apart from a dark sky
                'html.ww-donker .home .tile{outline:2px solid rgba(255,246,224,.28);outline-offset:-2px}'
                # the block editor draws its own light areas

@@ -3,7 +3,7 @@ message: "If you use this software, please cite it as below."
 title: "Wiebelwoud"
 type: software
 version: "3.9"
-date-released: 2026-12-18
+date-released: 2026-12-19
 license: BSD-3-Clause
 authors:
   - name: "Claude (Anthropic)"

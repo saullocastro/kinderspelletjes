@@ -572,7 +572,7 @@ Sleep blokken onder het roze startblok en tik op Start. De Wiebel doet precies w
 - **Leeftijd:** 8-9, 10-11, 12+ jaar
 - **Je oefent:** vooruitdenken
 
-Jij bent wit. Tik op een stuk: de stippen laten zien waar het heen mag. Zet de koning van de Wiebel schaakmat. Een pion die de overkant haalt, wordt een dame. Zet je een pion twee stappen vooruit, zodat hij naast een pion van de Wiebel komt? Dan mag de Wiebel hem meteen schuin slaan, alsof hij maar één stap zette. Dat heet en passant, en jij mag het ook. Geslagen stukken staan naast het bord: wat jij pakte onder, wat de Wiebel pakte boven. Met Zet terug probeer je iets anders.
+Jij bent wit. Tik op een stuk: de stippen laten zien waar het heen mag. Zet de koning van de Wiebel schaakmat. Een pion die de overkant haalt, wordt een dame. Zet je een pion twee stappen vooruit, zodat hij naast een pion van de Wiebel komt? Dan mag de Wiebel hem meteen schuin slaan, alsof hij maar één stap zette. Dat heet en passant, en jij mag het ook. Geslagen stukken staan bij het bord: wat jij pakte onderaan, wat de Wiebel pakte bovenaan. Met Zet terug probeer je iets anders.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|

@@ -14,36 +14,40 @@ const stuk = (t, wit) => {
 };
 const WAARDE = { p: 100, n: 310, b: 320, r: 500, q: 900, k: 0 };
 function schaken(api) {
-  const d = api.d, ch = new OSS.Chess(), b = bord(api, 8, 8, { top: 58, bot: 74, max: 92, cls: 'schaak', rand: 36 }), o = onder(api), zet = pil(api, ''), vak = i => 'abcdefgh'[i % 8] + (8 - Math.floor(i / 8));
+  const d = api.d, ch = new OSS.Chess(), b = bord(api, 8, 8, { top: 58, bot: 74, max: 92, cls: 'schaak', rand: 26 }), o = onder(api), zet = pil(api, ''), vak = i => 'abcdefgh'[i % 8] + (8 - Math.floor(i / 8));
   // Geslagen stukken: wat de Wiebel van jou pakte boven het bord, wat jij van de Wiebel pakte eronder
   const vang = [el('div', 'vang', '', api.stage), el('div', 'vang', '', api.stage)];
-  const leg = () => { const r = [[], []]; ch.history({ verbose: true }).forEach(m => { if (m.captured) r[m.color === 'b' ? 0 : 1].push(m.captured); }); vang.forEach((e, k) => { const l = r[k].sort((p, q) => WAARDE[q] - WAARDE[p] || (p < q ? -1 : 1)); e.innerHTML = l.map(t => stuk(t, k === 0)).join(''); e.setAttribute('aria-label', k ? 'Jij pakte ' + l.length + ' stukken' : 'De Wiebel pakte ' + l.length + ' stukken'); }); plaats(); };
-  const plaats = () => { const x = b.e.offsetLeft, y = b.e.offsetTop, w = b.e.offsetWidth, h = b.e.offsetHeight, n = Math.max(1, vang[0].childNodes.length, vang[1].childNodes.length), p = Math.min(30, Math.max(14, (w + 10) / n)); vang.forEach((e, k) => { e.style.left = x + 'px'; e.style.width = w + 'px'; e.style.top = (k ? y + h + 8 : y - 38) + 'px'; e.style.setProperty('--p', p + 'px'); }); };
+  const leg = () => { const r = [[], []]; ch.history({ verbose: true }).forEach(m => { if (m.captured) r[m.color === 'b' ? 0 : 1].push(m.captured); }); vang.forEach((e, k) => { const l = r[k].sort((p, q) => WAARDE[q] - WAARDE[p] || (p < q ? -1 : 1)); e.innerHTML = l.map(t => stuk(t, k === 0)).join(''); const n = l.length + (l.length === 1 ? ' stuk' : ' stukken'); e.setAttribute('role', 'img'); e.setAttribute('aria-label', k ? 'Jij pakte ' + n : 'De Wiebel pakte ' + n); }); plaats(); };
+  // Staan de knoppen naast het bord (een liggende telefoon), dan komen de stukken links naast het bord: bovenaan wat de Wiebel pakte,
+  // onderaan wat jij pakte. Anders erboven en eronder.
+  const plaats = () => { const x = b.e.offsetLeft, y = b.e.offsetTop, w = b.e.offsetWidth, h = b.e.offsetHeight, zij = api.stage.classList.contains('zij'), n = Math.max(1, vang[0].childNodes.length, vang[1].childNodes.length);
+    vang.forEach((e, k) => { e.classList.toggle('zij', zij); if (zij) { const bw = Math.max(60, x - 24); e.style.left = '12px'; e.style.width = bw + 'px'; e.style.setProperty('--p', '24px'); e.style.top = (k ? y + h - e.offsetHeight : y) + 'px'; } else { e.style.left = x + 'px'; e.style.width = w + 'px'; e.style.top = (k ? y + h + 6 : y - 30) + 'px'; e.style.setProperty('--p', Math.min(24, Math.max(12, (w + 6) / n)) + 'px'); } }); };
   const sz = b.size; b.size = () => { sz(); plaats(); };
-  let kies = -1, doel = [], klaar = false, denkt = false, laatst = [];
+  let kies = -1, doel = [], klaar = false, denkt = false, laatst = [], weg = '';
   const cel = range(64).map(i => btn((i + Math.floor(i / 8)) % 2 ? 'don' : '', '', b.e, () => tik(i), vak(i)));
-  const draw = () => { leg(); const B = [].concat(...ch.board()); cel.forEach((e, i) => { const s = B[i], k = s ? s.type + s.color : ''; if (e.k !== k) { e.k = k; e.innerHTML = s ? stuk(s.type, s.color === 'w') : ''; } e.classList.toggle('sel', i === kies); e.classList.toggle('mag', doel.indexOf(vak(i)) >= 0); e.classList.toggle('net', laatst.indexOf(vak(i)) >= 0); e.classList.toggle('schaakt', !!s && s.type === 'k' && s.color === ch.turn() && ch.isCheck()); }); };
+  const draw = () => { leg(); const B = [].concat(...ch.board()); cel.forEach((e, i) => { const s = B[i], k = s ? s.type + s.color : ''; if (e.k !== k) { e.k = k; e.innerHTML = s ? stuk(s.type, s.color === 'w') : ''; } e.classList.toggle('sel', i === kies); e.classList.toggle('mag', doel.indexOf(vak(i)) >= 0); e.classList.toggle('net', laatst.indexOf(vak(i)) >= 0); e.classList.toggle('weg', vak(i) === weg); e.classList.toggle('schaakt', !!s && s.type === 'k' && s.color === ch.turn() && ch.isCheck()); }); };
   const eind = () => { if (!ch.isGameOver()) return false; klaar = true; const mat = ch.isCheckmate(), ik = ch.turn() === 'b'; zet(mat ? 'Schaakmat!' : 'Gelijkspel'); api.later(() => api.win(mat ? (ik ? 3 : 0) : 2), 1500); return true; };
   const beurt = () => zet(ch.isCheck() ? 'Schaak! Bescherm je koning' : 'Jij bent aan de beurt, met wit');
   const tik = i => {
-    if (klaar || denkt) return; const v = vak(i); if (kies >= 0 && doel.indexOf(v) >= 0) { const m = ch.move({ from: vak(kies), to: v, promotion: 'q' }); laatst = [m.from, m.to]; if (m.flags.indexOf('e') >= 0) laatst.push(m.to[0] + m.from[1]); kies = -1; doel = []; note(m.captured ? 620 : 480, 0, .1); draw(); if (eind()) return; denkt = true; zet('De Wiebel denkt na…'); api.later(denk, 450); return; }
+    if (klaar || denkt) return; const v = vak(i); if (kies >= 0 && doel.indexOf(v) >= 0) { const m = ch.move({ from: vak(kies), to: v, promotion: 'q' }); laatst = [m.from, m.to]; weg = m.flags.indexOf('e') >= 0 ? m.to[0] + m.from[1] : ''; kies = -1; doel = []; note(m.captured ? 620 : 480, 0, .1); draw(); if (eind()) return; denkt = true; zet('De Wiebel denkt na…'); api.later(denk, 450); return; }
     const s = ch.get(v); if (s && s.color === 'w') { kies = i; doel = ch.moves({ square: v, verbose: true }).map(m => m.to); if (!doel.length) bad(); else tick(); } else { kies = -1; doel = []; } draw();
   };
   const schat = () => { let t = 0; ch.board().forEach((r, y) => r.forEach((s, x) => { if (!s) return; const m = 3.5 - Math.max(Math.abs(x - 3.5), Math.abs(y - 3.5)), q = WAARDE[s.type] + (s.type === 'p' ? (s.color === 'w' ? 6 - y : y - 1) * 6 + m * 5 : s.type === 'k' ? -m * 8 : m * 9); t += s.color === 'b' ? q : -q; })); return t; };
   const denk = () => {
     let stopt = 0; const orde = l => l.sort((p, q) => (q.captured ? WAARDE[q.captured] + 20 - WAARDE[q.piece] / 50 : 0) - (p.captured ? WAARDE[p.captured] + 20 - WAARDE[p.piece] / 50 : 0));
     const zoek = (n, al, be) => { if (Date.now() > stopt) throw 0; const l = orde(ch.moves({ verbose: true })); const ik = ch.turn() === 'b'; if (!l.length) return ch.isCheck() ? (ik ? -1e6 - n : 1e6 + n) : 0; if (n <= 0) { const s = schat(); if (n < -1) return s; const sl = l.filter(m => m.captured); let t = s; for (const m of sl) { if (ik ? t >= be : t <= al) break; ch.move(m); let v; try { v = zoek(n - 1, al, be); } finally { ch.undo(); } t = ik ? Math.max(t, v) : Math.min(t, v); if (ik) al = Math.max(al, t); else be = Math.min(be, t); } return t; } let t = ik ? -1e9 : 1e9; for (const m of l) { ch.move(m); let v; try { v = zoek(n - 1, al, be); } finally { ch.undo(); } if (ik) { t = Math.max(t, v); al = Math.max(al, t); } else { t = Math.min(t, v); be = Math.min(be, t); } if (al >= be) break; } return t; };
-    const z = orde(shuf(ch.moves({ verbose: true }))); let best = z[0]; stopt = Date.now() + [300, 700, 1600][d];
+    // een pion van de Wiebel wordt altijd een dame
+    const z = orde(shuf(ch.moves({ verbose: true }).filter(m => !m.promotion || m.promotion === 'q'))); let best = z[0]; stopt = Date.now() + [300, 700, 1600][d];
     const zetten = () => {
-    ch.move(best); laatst = [best.from, best.to]; note(best.captured ? 300 : 390, 0, .1); denkt = false;
+    ch.move(best); laatst = [best.from, best.to]; weg = ''; note(best.captured ? 300 : 390, 0, .1); denkt = false;
     // En passant: de pion slaat schuin naar een leeg vakje en jouw pion ernaast verdwijnt. Dat laten we zien en zeggen.
-    const ep = best.flags.indexOf('e') >= 0; if (ep) laatst.push(best.to[0] + best.from[1]);
-    draw(); if (eind()) return; if (ep) { const t = 'En passant! De Wiebel sloeg je pion, die net twee stappen zette'; zet(t); zeg(persoonlijk(t)); api.later(() => { if (!klaar && !denkt) beurt(); }, 3500); } else beurt(); };
+    const ep = best.flags.indexOf('e') >= 0; weg = ep ? best.to[0] + best.from[1] : '';
+    draw(); if (eind()) return; if (ep) { const t = 'En passant! De Wiebel sloeg je pion' + (ch.isCheck() ? '. Schaak!' : ''); zet(t); zeg(persoonlijk(t)); api.later(() => { if (!klaar && !denkt) beurt(); }, 3500); } else beurt(); };
     if (d === 0 && rnd(5) < 2) { best = pick(z); return zetten(); }
     // Steeds één zet bekijken en dan het scherm weer laten bijwerken
     let n = 0, k = 0, t = -1e9, m0 = best, l = z; const stapje = () => { if (!api.ok()) return; if (PAUZE) { stopt += 120; return setTimeout(stapje, 120); } const tot = Date.now() + 25; try { do { const m = l[k++]; ch.move(m); let v; try { v = zoek(n, t, 1e9); } finally { ch.undo(); } if (v > t) { t = v; m0 = m; } if (k === l.length) { best = m0; if (++n >= [1, 2, 4][d]) return zetten(); k = 0; t = -1e9; l = [best].concat(z.filter(q => q !== best)); } } while (Date.now() < tot); } catch (e) { if (e !== 0) throw e; return zetten(); } setTimeout(stapje, 0); }; stapje();
   };
-  btn('wis', 'Zet terug', o, () => { if (klaar || denkt || ch.history().length < 2) return; ch.undo(); ch.undo(); kies = -1; doel = []; laatst = []; tick(); draw(); beurt(); });
+  btn('wis', 'Zet terug', o, () => { if (klaar || denkt || ch.history().length < 2) return; ch.undo(); ch.undo(); kies = -1; doel = []; laatst = []; weg = ''; tick(); draw(); beurt(); });
   plaats();
   // voor de tests: laad een stand (FEN) of een hele partij (PGN)
   api.stage.laad = f => { if (/^1\./.test(f)) ch.loadPgn(f); else ch.load(f); draw(); }; api.stage.ch = ch; draw(); beurt(); api.say = 'Schaakmat wint! Tik op een stuk en dan op een vakje met een stip.'; return b;
