@@ -83,19 +83,30 @@ with sync_playwright() as p:
                 page.evaluate("([a,n])=>{S.lvl=a;open(GAMES[a].concat(MEER[a]).find(g=>g.name===n),0)}", [a, n])
                 page.wait_for_timeout(120)
         check(f'{d}: all {sum(map(len, names))} games open without an error', not errors, '; '.join(errors[:3]))
-        # added to the home screen, the app must start without internet
-        if d == devices[0]:
-            page.evaluate("navigator.serviceWorker.ready.then(()=>1)")
-            page.reload()
-            page.wait_for_timeout(800)
-            context.set_offline(True)
-            page.reload()
-            page.wait_for_timeout(800)
-            check(f'{d}: the app starts without internet after the first visit', page.evaluate("!!document.querySelector('.grid .tile')"))
-            context.set_offline(False)
         context.close()
+    # Added to the home screen, the app must start without internet. The website is switched off after the first visit,
+    # which is what being offline means for the app (the offline mode of the test browser does not work with WebKit).
+    d = devices[0]
+    spec = dict(p.devices[d])
+    if '--chromium' in sys.argv:
+        spec.pop('default_browser_type', None)
+    context = browser.new_context(**spec)
+    page = context.new_page()
+    page.goto(URL)
+    page.evaluate("navigator.serviceWorker.ready.then(()=>1)")
+    page.reload()
+    page.wait_for_timeout(1000)
+    server.shutdown()
+    server.server_close()
+    try:
+        page.reload()
+        page.wait_for_timeout(1000)
+        ok = page.evaluate("!!document.querySelector('.grid .tile')")
+    except Exception as e:
+        ok, info = False, str(e)[:200]
+    check(f'{d}: the app starts without internet after the first visit', ok, locals().get('info', ''))
+    context.close()
     browser.close()
-server.shutdown()
 
 print()
 print(f'{len(problems)} problems' + (': ' + '; '.join(problems[:10]) if problems else '. Everything works on the iPhones.'))
