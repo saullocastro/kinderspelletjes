@@ -8,9 +8,9 @@ Bijna elk spel heeft drie niveaus: makkelijk, gewoon en moeilijk. Een paar hebbe
 
 - **4-5 jaar:** Memory, Tellen, Schaduw, Bubbels, Puzzel, Opruimen, Kiekeboe, Kleuren, Pijlenpad, Wiebelavontuur, Louis de ontsnapper, Legpuzzel, Wie hoor je?, Vissenvijver, Krasplaat, Geluidenmemory, Wat hoort bij elkaar?, Wat is er anders?, Letterregen, Fotoalbum, Dagtraining
 - **6-7 jaar:** Sommen, Woorden, Klokkijken, Doolhof, Verschillen, Notenrace, Zing na, Namaken, Mancala, Kruiswoordjes, Gazellesprong, Wiebelavontuur, Louis de ontsnapper, Letterregen, Letterdoolhof, Boter-kaas-en-eieren, Eikelgolf, Getallen onthouden, Bessenveld, Wie hoor je?, Kaartjes, Fotoalbum, Dagtraining
-- **8-9 jaar:** Tafels, Winkeltje, Schuifpuzzel, Hongerige rups, Woordzoeker, Tafelbubbels, Wiebelsprong, Spiegeltekenen, Dammen, Springstenen, Wiebelpad, Gazellesprong, Wiebelavontuur, Louis de ontsnapper, Kastanjeboom, Letterregen, Quiz, Legpuzzel, Letterdoolhof, Eikelgolf, Wat is er anders?, Vissenvijver, Fotoalbum, Dagtraining
+- **8-9 jaar:** Tafels, Winkeltje, Schuifpuzzel, Hongerige rups, Woordzoeker, Tafelbubbels, Wiebelsprong, Spiegeltekenen, Dammen, Springstenen, Wiebelpad, Gazellesprong, Wiebelavontuur, Louis de ontsnapper, Schaken, Kastanjeboom, Letterregen, Quiz, Legpuzzel, Letterdoolhof, Eikelgolf, Wat is er anders?, Vissenvijver, Fotoalbum, Dagtraining
 - **10-11 jaar:** Breuken, Hoofdsteden, Raad het woord, Vier bessen, Vuurvliegjes, Engels, Bijenveld, Nachtrace, Schaken, Kruiswoord, Tekenwiebel, Gazellesprong, Wiebelavontuur, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Bessenveld, Geluidenmemory, Wat hoort bij elkaar?, Letterregen, Fotoalbum, Dagtraining
-- **12+ jaar:** Sudoku, Code kraken, Omdraaien, Geheimschrift, Getallenreeks, Hersenkrakers, Donker doolhof, Priembubbels, Woordenbos, Japanse puzzel, Bessenrobot, Gazellesprong, Wiebelavontuur, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Wat is er anders?, Kastanjeboom, Eikelgolf, Letterdoolhof, Fotoalbum, Dagtraining
+- **12+ jaar:** Sudoku, Code kraken, Omdraaien, Geheimschrift, Getallenreeks, Hersenkrakers, Donker doolhof, Priembubbels, Woordenbos, Japanse puzzel, Bessenrobot, Gazellesprong, Wiebelavontuur, Schaken, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Wat is er anders?, Kastanjeboom, Eikelgolf, Letterdoolhof, Fotoalbum, Dagtraining
 
 ## De spellen
 
@@ -567,6 +567,19 @@ Sleep blokken onder het roze startblok en tik op Start. De Wiebel doet precies w
 |---|---|---|---|
 | 8-9 | Stappen en bochten | Herhalen | Herhalen tot je thuis bent, en kiezen met als |
 
+### Schaken
+
+- **Leeftijd:** 8-9, 10-11, 12+ jaar
+- **Je oefent:** vooruitdenken
+
+Jij bent wit. Tik op een stuk: de stippen laten zien waar het heen mag. Zet de koning van de Wiebel schaakmat. Een pion die de overkant haalt, wordt een dame. Zet je een pion twee stappen vooruit, zodat hij naast een pion van de Wiebel komt? Dan mag de Wiebel hem meteen schuin slaan, alsof hij maar één stap zette. Dat heet en passant, en jij mag het ook. Geslagen stukken staan bij het bord: wat jij pakte onderaan, wat de Wiebel pakte bovenaan. Met Zet terug probeer je iets anders.
+
+| Leeftijd | Makkelijk | Gewoon | Moeilijk |
+|---|---|---|---|
+| 8-9 | De Wiebel gokt vaak | De Wiebel denkt even na | De Wiebel denkt langer na |
+| 10-11 | De Wiebel gokt vaak | De Wiebel denkt even na | De Wiebel denkt langer na |
+| 12+ | De Wiebel gokt vaak | De Wiebel denkt even na | De Wiebel denkt langer na |
+
 ### Kastanjeboom
 
 - **Leeftijd:** 8-9, 12+ jaar
@@ -679,17 +692,6 @@ Tik op een baan om erheen te rijden. Pak bessen en rijd om de plassen heen.
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
 | 10-11 | Snel | Sneller | Heel snel |
-
-### Schaken
-
-- **Leeftijd:** 10-11 jaar
-- **Je oefent:** vooruitdenken
-
-Jij bent wit. Tik op een stuk: de stippen laten zien waar het heen mag. Zet de koning van de Wiebel schaakmat. Een pion die de overkant haalt, wordt een dame. Met Zet terug probeer je iets anders.
-
-| Leeftijd | Makkelijk | Gewoon | Moeilijk |
-|---|---|---|---|
-| 10-11 | De Wiebel gokt vaak | De Wiebel denkt even na | De Wiebel denkt langer na |
 
 ### Kruiswoord
 
