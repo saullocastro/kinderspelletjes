@@ -35,7 +35,7 @@ with sync_playwright() as p:
         return page
 
     def go(page, name, age, level=2, wait=350):
-        page.evaluate('([n,a,d])=>{S.lvl=a;S.dif[a]=d;open(GAMES[a].concat(MEER[a]).find(g=>g.name===n))}', [name, age, level])
+        page.evaluate('([n,a,d])=>{S.lvl=a;S.dif[a]=d;const g=GAMES[a].concat(MEER[a]).find(g=>g.name===n);if(g.dif0)S.gd[n+"|"+a]=d;open(g)}', [name, age, level])
         page.wait_for_timeout(wait)
 
     for saved in ({'me': None}, {'me': {}}, {'me': {'hat': 'kroon'}}, {'me': {'k': 9, 'hat': 'constructor'}}, {'lvl': 1.5}, {'lvl': 'x'}, {'dif': [9] * 5}, {'dif': [None] * 5}, {'ster': [1, 2], 'lvl': 4}, {'dt': {'0:Tellen': 99}, 'eigen': 5, 'dagen': 3}, {'lvl': 3, 'stars': 21}):
@@ -835,7 +835,7 @@ with sync_playwright() as p:
     check('the button says it is pressed, with the same name', page.locator('.hkn button[aria-label="Donker scherm"][aria-pressed="true"]').count() == 1)
     check('the browser bar turns dark too', page.evaluate("document.querySelector('meta[name=theme-color]').content") == '#12232a')
     lum = "(s=>{const v=s.match(/[\\d.]+/g).map(Number);return (v[0]*.3+v[1]*.59+v[2]*.11)/255})(getComputedStyle(document.querySelector('.home')).backgroundColor)"
-    check('the start screen is dark', page.evaluate(lum) < .36, str(page.evaluate(lum)))
+    check('the start screen is dark', page.evaluate(lum) < .3, str(page.evaluate(lum)))
     page.reload()
     page.wait_for_timeout(300)
     check('the dark screen stays on after starting again', page.evaluate("document.documentElement.classList.contains('ww-donker')"))
@@ -907,6 +907,56 @@ with sync_playwright() as p:
     page.context.close()
     page = start(600, 900, saved={'donker': False}, scheme='dark')
     check('your own choice for light wins over a dark tablet', page.evaluate("document.documentElement.classList.contains('ww-donker')") is False)
+    page.context.close()
+
+    # 3.9: start screen without the label, chess for more ages, captured pieces, en passant explained
+    page = start(390, 760)
+    page.wait_for_timeout(400)
+    check('the start screen has no "Kleed mij aan" label any more', page.locator('.me b').count() == 0 and 'Kleed mij aan' not in page.inner_text('body'))
+    check('tapping the Wiebel still opens the dressing room', page.locator('.me[aria-label="Kleed jouw Wiebel aan"]').count() == 1)
+    for a in range(5):
+        for bl in (0, 1):
+            page.evaluate(f"()=>{{S.lvl={a};S.blad={bl};home()}}")
+            page.wait_for_timeout(120)
+            r = page.evaluate("(()=>{const g=document.querySelector('.grid').getBoundingClientRect(),m=document.querySelector('.side').getBoundingClientRect(),t=[...document.querySelectorAll('.grid .tile')].map(e=>e.getBoundingClientRect().bottom);return [g.top-m.bottom, Math.max(...t), innerHeight]})()")
+            check(f'phone {a}/{bl}: the games follow right under the top part and fit on the screen', r[0] < 30 and r[1] <= r[2] + 1, str(r))
+    page.wait_for_timeout(500)
+    page.locator('.me').click()
+    page.wait_for_timeout(300)
+    check('the dressing room opens from the Wiebel', page.evaluate("!!document.querySelector('.stage') && document.querySelector('.bar h1').textContent.includes('Aankleden')"))
+    page.context.close()
+
+    page = start(1000, 700)
+    check('Schaken is there for 8-9, 10-11 and 12+', page.evaluate("[MEER[2],GAMES[3],MEER[4]].every(l=>l.includes(SCHAAK)) && ![0,1].some(a=>GAMES[a].concat(MEER[a]).includes(SCHAAK))"))
+    for a, want in ((2, 'Makkelijk'), (3, 'Makkelijk'), (4, 'Gewoon')):
+        page.evaluate(f"()=>{{S.snd=false;S.lvl={a};S.dif[{a}]=2;open(SCHAAK)}}")
+        page.wait_for_timeout(200)
+        check(f'Schaken starts on {want} for age group {a}', page.locator('.dif button.on').inner_text() == want)
+    page.wait_for_timeout(500)
+    page.locator('.dif button', has_text='Moeilijk').click()
+    page.wait_for_timeout(200)
+    check('a chosen difficulty for Schaken is kept for Schaken only', page.evaluate("S.gd['Schaken|4']===2 && S.dif[4]===2") and page.locator('.dif button.on').inner_text() == 'Moeilijk')
+    page.evaluate("()=>{S.dif[4]=0;home();open(SCHAAK)}")
+    page.wait_for_timeout(200)
+    check('Schaken remembers its own difficulty', page.locator('.dif button.on').inner_text() == 'Moeilijk')
+    page.evaluate("()=>{S.lvl=3;open(SCHAAK,0)}")
+    page.wait_for_timeout(500)
+    page.evaluate("document.querySelector('.stage').laad('1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 Bf5 6. Bc4 e6 7. Bd2 c6 8. Nd5 Qd8 9. Nxf6+ gxf6 10. Bxe6 fxe6 11. O-O Bxc2 12. Qxc2 Qxd4 13. Nxd4 Bc5')")
+    page.wait_for_timeout(100)
+    v = page.evaluate("(()=>{const [a,b]=[...document.querySelectorAll('.vang')],r=document.querySelector('.schaak').getBoundingClientRect();return [a.querySelectorAll('svg').length,b.querySelectorAll('svg').length,a.getBoundingClientRect().bottom<=r.top,b.getBoundingClientRect().top>=r.bottom,b.getAttribute('aria-label')]})()")
+    check('Schaken: the pieces the Wiebel took are above the board and yours below it', v[:4] == [5, 5, True, True] and v[4] == 'Jij pakte 5 stukken', str(v))
+    page.evaluate("document.querySelector('.stage').laad('rnbqkbnr/ppp1pppp/8/8/3p4/8/PPPPPPPP/RNBQKBNR w KQkq - 0 3')")
+    page.evaluate("()=>{window._r=Math.random;Math.random=()=>0.01}")
+    page.locator('.schaak [aria-label="e2"]').click()
+    page.locator('.schaak [aria-label="e4"]').click()
+    page.wait_for_timeout(2500)
+    page.evaluate("()=>{Math.random=window._r}")
+    ep = page.evaluate("[document.querySelector('.stage').ch.history().slice(-1)[0], document.querySelector('.hint').textContent, [...document.querySelectorAll('.schaak .net')].map(b=>b.getAttribute('aria-label')).sort().join(), document.querySelector('.schaak [aria-label=e4]').innerHTML]")
+    check('Schaken: when the Wiebel takes en passant, it says so and marks where your pawn was', ep[0] == 'dxe3' and 'En passant' in ep[1] and ep[2] == 'd4,e3,e4' and ep[3] == '', str(ep))
+    page.locator('.onder button', has_text='Zet terug').click()
+    page.wait_for_timeout(100)
+    check('Schaken: Zet terug after en passant brings both pawns back', page.evaluate("document.querySelector('.stage').ch.fen().split(' ')[0]") == 'rnbqkbnr/ppp1pppp/8/8/3p4/8/PPPPPPPP/RNBQKBNR')
+    check('no page errors in the 3.9 checks', not page.errors, str(page.errors))
     page.context.close()
 
 if bad:

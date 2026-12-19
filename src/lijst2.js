@@ -15,4 +15,5 @@ const MEER = [
   [gaz(), avont(), quz([1, 2, 3]), lwrd([0, 1, 2]), N_('Draaifles', draaifles, ''), onth([2, 3, 4]), N_('Bessenveld', bessenveld, 'Sleep je schijf en sla de bes terug.', [2, 3, 4]), gel([3, 4, 5]), hbij([3, 4, 5]), lreg([3, 4, 5]), FOTO, DAG],
   [gaz(), avont(), quz([2, 3, 4]), lwrd([2, 3, 5]), N_('Draaifles', draaifles, '', [1, 2, 3]), onth([3, 4, 5]), wand([3, 4, 5]), kastj([2, 4, 5]), eik([3, 4, 5]), ldool([3, 4, 5]), FOTO, DAG]
 ];
+MEER[2].splice(3, 0, SCHAAK); MEER[4].splice(2, 0, SCHAAK);
 home();

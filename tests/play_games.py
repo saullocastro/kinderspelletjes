@@ -47,7 +47,8 @@ def play(page, tap, index, level):
         return name, free_play(page, tap, name) if level == 0 else None
     tap('.dif button', level)
     page.wait_for_timeout(REST)
-    if page.evaluate('[S.lvl,S.dif[S.lvl]]') != [age, level]:
+    # a game with its own difficulty memory (Schaken) keeps it apart from the age group's choice
+    if page.evaluate('n=>[S.lvl,moeite(GAMES[S.lvl].concat(MEER[S.lvl]).find(g=>g.name===n),S.lvl)]', name) != [age, level]:
         return name, 'age or difficulty button did not work'
     if name == 'Kleuren':
         tap('.pages button')

@@ -91,6 +91,9 @@ with sync_playwright() as p:
         if page.locator('.keuze .ans').count():
             page.locator('.keuze .ans').first.click()
             page.wait_for_timeout(2500)
+        if file == 'schaken':   # a game under way, with taken pieces next to the board
+            page.evaluate("document.querySelector('.stage').laad('1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 Bf5 6. Bc4 e6 7. Bd2 c6 8. Nd5 Qd8 9. Nxf6+ gxf6 10. Bxe6 fxe6 11. O-O Bxc2 12. Qxc2 Qxd4 13. Nxd4 Bc5')")
+            page.wait_for_timeout(200)
         shot(page, file)
     page.evaluate("S.lvl=0;S.ster=[140,62,38,30,52];open(STK)")
     page.wait_for_timeout(500)

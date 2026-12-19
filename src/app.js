@@ -5,7 +5,7 @@ try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); if (o && typeof o
 // Opgeslagen gegevens kunnen oud of beschadigd zijn: alles wat niet klopt, krijgt een veilige waarde.
 (() => {
   const heel = (v, min, max, d) => Number.isInteger(v) && v >= min && v <= max ? v : d, vijf = (l, max) => [0, 1, 2, 3, 4].map(i => heel(Array.isArray(l) ? l[i] : 0, 0, max, 0)), obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-  if (!S || typeof S !== 'object') S = {}; S.lvl = heel(S.lvl, 0, 4, 0); S.blad = S.blad === 1 ? 1 : 0; S.snd = S.snd !== false; S.muz = S.muz === undefined ? S.snd : S.muz !== false; if (!Array.isArray(S.ster)) { const n = heel(S.stars, 0, 1e6, 0); S.ster = [0, 0, 0, 0, 0]; S.ster[S.lvl] = n; } S.ster = vijf(Array.isArray(S.ster) ? S.ster.map(v => typeof v === 'number' && v > 1e6 ? 1e6 : v) : S.ster, 1e6); S.dif = vijf(S.dif, 2);
+  if (!S || typeof S !== 'object') S = {}; S.lvl = heel(S.lvl, 0, 4, 0); S.blad = S.blad === 1 ? 1 : 0; S.snd = S.snd !== false; S.muz = S.muz === undefined ? S.snd : S.muz !== false; if (!Array.isArray(S.ster)) { const n = heel(S.stars, 0, 1e6, 0); S.ster = [0, 0, 0, 0, 0]; S.ster[S.lvl] = n; } S.ster = vijf(Array.isArray(S.ster) ? S.ster.map(v => typeof v === 'number' && v > 1e6 ? 1e6 : v) : S.ster, 1e6); S.dif = vijf(S.dif, 2); if (!S.gd || typeof S.gd !== 'object' || Array.isArray(S.gd)) S.gd = {}; for (const k in S.gd) if (![0, 1, 2].includes(S.gd[k])) delete S.gd[k];
   if (S.donker !== true && S.donker !== false) delete S.donker;
   const m = obj(S.me), me = { k: heel(m.k, 0, 4, 0), bg: heel(m.bg, 0, 4, 0) }; [['hat', HAT], ['face', FACE], ['neck', NECK], ['hand', HAND]].forEach(r => { me[r[0]] = typeof m[r[0]] === 'string' && Object.prototype.hasOwnProperty.call(r[1], m[r[0]]) ? m[r[0]] : ''; }); S.me = me;
   const dt = obj(S.dt); S.dt = {}; Object.keys(dt).forEach(k => { S.dt[k] = heel(dt[k], 0, 2, 0); }); S.dagen = (Array.isArray(S.dagen) ? S.dagen : []).filter(t => typeof t === 'string'); S.eigen = (Array.isArray(S.eigen) ? S.eigen : []).filter(q => Array.isArray(q) && q.length > 2 && q.every(t => typeof t === 'string'));
@@ -81,10 +81,10 @@ const donkerAan = () => document.documentElement.classList.contains('ww-donker')
 const meng = (c, d) => {
   const a = parseInt(c.slice(1), 16), v = [16, 8, 0].map(s => ((a >> s) & 255) / 255), hi = Math.max(...v), lo = Math.min(...v), l = (hi + lo) / 2, z = hi - lo;
   const sat = z ? z / (1 - Math.abs(2 * l - 1)) : 0, h = !z ? 0 : hi === v[0] ? ((v[1] - v[2]) / z + 6) % 6 : hi === v[1] ? (v[2] - v[0]) / z + 2 : (v[0] - v[1]) / z + 4;
-  const L = .12 + l * .18 + (1 - d) * .1, S2 = Math.min(sat, .5), C = (1 - Math.abs(2 * L - 1)) * S2, X = C * (1 - Math.abs(h % 2 - 1)), m = L - C / 2, k = [[C, X, 0], [X, C, 0], [0, C, X], [0, X, C], [X, 0, C], [C, 0, X]][Math.floor(h) % 6];
+  const L = .07 + l * .15 + (1 - d) * .14, S2 = Math.min(sat, .55), C = (1 - Math.abs(2 * L - 1)) * S2, X = C * (1 - Math.abs(h % 2 - 1)), m = L - C / 2, k = [[C, X, 0], [X, C, 0], [0, C, X], [0, X, C], [X, 0, C], [C, 0, X]][Math.floor(h) % 6];
   return '#' + k.map(q => Math.round((q + m) * 255).toString(16).padStart(2, '0')).join('');
 };
-const lichtKl = c => { const a = parseInt(c.slice(1), 16); return (Math.max(a >> 16, (a >> 8) & 255, a & 255) + Math.min(a >> 16, (a >> 8) & 255, a & 255)) / 510 > .6; };
+const lichtKl = (c, g) => { const a = parseInt(c.slice(1), 16); return (Math.max(a >> 16, (a >> 8) & 255, a & 255) + Math.min(a >> 16, (a >> 8) & 255, a & 255)) / 510 > (g || .6); };
 const dk = (c, d) => donkerAan() ? meng(c, d) : c;
 function donkerZet() {
   const d = donkerNu(); document.documentElement.classList.toggle('ww-donker', d); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = d ? '#12232a' : '#bfe8ee';
@@ -144,7 +144,7 @@ function home() {
   const s = el('div', 'side', '', h);
   el('div', 'logo', [...'Wiebelwoud'].map(c => `<span>${c}</span>`).join(''), s).setAttribute('aria-label', 'Wiebelwoud');
   btn('hoi', S.naam ? groet() : 'Wie ben jij?', s, () => { tick(); open(WIE); }, S.naam ? `${S.naam}. Andere naam kiezen` : 'Vul je naam in');
-  btn('me', wSvg(S.me.k, S.me) + '<b>Kleed mij aan</b>', s, () => { tick(); open(KLEED); }, 'Kleed jouw Wiebel aan');
+  btn('me', wSvg(S.me.k, S.me), s, () => { tick(); open(KLEED); }, 'Kleed jouw Wiebel aan');
   const lv = el('div', 'lv', '', s); el('p', '', 'Hoe oud ben je?', lv);
   AGE.forEach((l, i) => { const b = btn(i === S.lvl ? 'on' : '', `<b>${l.n}</b>jaar`, lv, () => { S.lvl = i; S.blad = 0; save(); tick(); home(); app.querySelector('.grid').classList.add('nieuw'); zeg('Spelletjes voor ' + AGE[i].zeg); }, l.n + ' jaar'); b.setAttribute('aria-pressed', i === S.lvl); });
   DT = null; const B2 = S.blad === 1, L = B2 ? MEER[S.lvl].concat(STK, TERUG) : GAMES[S.lvl].concat(VERDER), g = el('div', 'grid' + (L.length > 12 ? ' meer veel' : L.length > 9 ? ' meer' : ''), '', h);
@@ -152,8 +152,10 @@ function home() {
   L.forEach((G, i) => { const c = G === STK ? ['#24544a'] : G === VERDER || G === TERUG ? (donkerAan() ? ['#2c4247'] : ['#fff6e0', 1]) : KL[i], b = btn('tile' + (c[1] ? ' dark' : ''), `<i aria-hidden="true">${svg(G.icon, 100, 100)}</i>${G.name.replace('Geluidenmemory', 'Geluiden&shy;memory')}`, g, () => { tick(); if (G.blad !== undefined) { S.blad = G.blad; save(); home(); app.querySelector('.grid').classList.add('nieuw'); } else open(G); }); b.style.background = c[0]; b.style.animationDelay = i * .04 + 's'; G.color = c[0]; G.dark = c[1]; });
   if (TOETS) { const f = app.querySelector('.lv .on'); if (f) f.focus({ preventScroll: true }); }
 }
+// Hoe moeilijk een spel begint. Meestal één keuze per leeftijd; een spel met dif0 (zoals Schaken) onthoudt zijn eigen keuze
+function moeite(G, age) { const k = G.name + '|' + age; return G.dif0 ? (S.gd[k] !== undefined ? S.gd[k] : G.dif0[age] !== undefined ? G.dif0[age] : S.dif[age]) : S.dif[age]; }
 function open(G, dtd) {
-  stop(); wakker(true); donkerZet(); const my = tok, age = S.lvl, d = G.vrij ? 0 : dtd !== undefined ? dtd : S.dif[age]; document.body.style.background = G.color; app.innerHTML = '';
+  stop(); wakker(true); donkerZet(); const my = tok, age = S.lvl, d = G.vrij ? 0 : dtd !== undefined ? dtd : moeite(G, age); document.body.style.background = G.color; app.innerHTML = '';
   const bar = el('div', 'bar' + (G.dark ? ' donker' : '') + (G.vrij ? ' vrij' : ''), '', app); bar.style.background = G.color;
   btn('rb', IC.home, bar, home, 'Naar het begin');
   el('h1', G.name.length > 12 ? 'lang' : G.name.length > 8 ? 'mid' : '', G.name, bar);
@@ -162,7 +164,7 @@ function open(G, dtd) {
   const mute = geluidKnoppen(bar, 'rb', () => zeg(api.kort || api.say)); // geluid weer aan: kort zeggen wat de bedoeling is
   if (UITLEG[G.name]) btn('rb vr', '?', bar, () => hulp(G, () => api.geluid()), 'Uitleg');
   if (DT) el('div', 'dif dtb', `<span>Oefening ${DT.i + 1} van ${DT.l.length}</span>`, bar);
-  else if (!G.vrij) { const dr = el('div', 'dif', '', bar); DIF.forEach((t, i) => { const b = btn(i === d ? 'on' : '', t, dr, () => { S.dif[age] = i; save(); tick(); if (cur && cur.graad) cur.graad(); open(G); }); b.setAttribute('aria-pressed', i === d); }); }
+  else if (!G.vrij) { const dr = el('div', 'dif', '', bar); DIF.forEach((t, i) => { const b = btn(i === d ? 'on' : '', t, dr, () => { if (G.dif0) S.gd[G.name + '|' + age] = i; else S.dif[age] = i; save(); tick(); if (cur && cur.graad) cur.graad(); open(G); }); b.setAttribute('aria-pressed', i === d); }); }
   const stage = el('div', 'stage', '', app);
   const api = {
     G, say: G.say, d, age, lvl: G.L ? G.L[d] : d, stage, ok: () => my === tok, geluid: () => { if (!S.snd) { SND0 = false; S.snd = true; mute(); } },
@@ -203,7 +205,7 @@ function canvas(api, eigen) {
   // Een speelveld waarvan de kleuren nodig zijn om te kunnen spelen (een doolhof) vraagt canvas(api, 1) en blijft zoals het is.
   if (donkerAan() && !eigen) {
     const vul = x.fillRect.bind(x), lijn = x.createLinearGradient.bind(x), hex = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
-    x.fillRect = (a, b, w, h) => { const v = x.fillStyle; if (hex(v) && v !== '#ffffff' && lichtKl(v) && o.w && w * h >= o.w * o.h * .3) { x.fillStyle = meng(v, .72); vul(a, b, w, h); x.fillStyle = v; } else vul(a, b, w, h); };
+    x.fillRect = (a, b, w, h) => { const v = x.fillStyle; if (hex(v) && v !== '#ffffff' && lichtKl(v, .5) && o.w && w * h >= o.w * o.h * .3) { x.fillStyle = meng(v, .72); vul(a, b, w, h); x.fillStyle = v; } else vul(a, b, w, h); };
     x.createLinearGradient = (a, b, c2, d) => { const g = lijn(a, b, c2, d); if (o.h && a === c2 && Math.abs(d - b) >= o.h * .8) { const st = g.addColorStop.bind(g); g.addColorStop = (t, k) => st(t, hex(k) && lichtKl(k) ? meng(k, .72) : k); } return g; };
   }
   o.size(); return o;
@@ -506,7 +508,7 @@ function kies(api, total, make) {
 const terzij = api => { const z = api.stage.clientWidth > api.stage.clientHeight * 1.45 && api.stage.clientHeight < 580; api.stage.classList.toggle('zij', z); return z; }, kant = (api, W, b) => api.stage.style.setProperty('--zij', Math.floor((W - b) / 2 - 22) + 'px');
 function bord(api, c, r, o) {
   o = o || {}; const e = el('div', 'bord ' + (o.cls || ''), '', api.stage), b = { e, s: 0, c, r };
-  b.size = () => { const n = o.naast && o.naast(), W = api.stage.clientWidth * (n ? .56 : 1), H = api.stage.clientHeight, z = !n && terzij(api), t = n || z ? 0 : o.top || 0, u = n || z ? 0 : o.bot || 0, s = Math.floor(Math.min((W - 20 - (z ? 320 : 0)) / c, (H - t - u - 20) / r, o.max || 120)); kant(api, W, s * c); b.s = s; e.style.width = s * c + 'px'; e.style.height = s * r + 'px'; e.style.left = (W - s * c) / 2 + 'px'; e.style.top = t + (H - t - u - s * r) / 2 + 'px'; e.style.gridTemplateColumns = `repeat(${c},${s}px)`; e.style.gridTemplateRows = `repeat(${r},${s}px)`; e.style.fontSize = s * .55 + 'px'; };
+  b.size = () => { const n = o.naast && o.naast(), W = api.stage.clientWidth * (n ? .56 : 1), H = api.stage.clientHeight, z = !n && terzij(api), t = n || z ? 0 : o.top || 0, u = n || z ? 0 : o.bot || 0, s = Math.floor(Math.min((W - 20 - (z ? 320 : 0)) / c, (H - t - u - 20 - 2 * (o.rand || 0)) / r, o.max || 120)); kant(api, W, s * c); b.s = s; e.style.width = s * c + 'px'; e.style.height = s * r + 'px'; e.style.left = (W - s * c) / 2 + 'px'; e.style.top = t + (H - t - u - s * r) / 2 + 'px'; e.style.gridTemplateColumns = `repeat(${c},${s}px)`; e.style.gridTemplateRows = `repeat(${r},${s}px)`; e.style.fontSize = s * .55 + 'px'; };
   b.size(); return b;
 }
 const pil = (api, t) => { const h = el('div', 'hint', `<span>${persoonlijk(t)}</span>`, api.stage).firstChild; return v => { h.innerHTML = persoonlijk(v); }; };
@@ -599,7 +601,7 @@ function rups(api) {
   const au = () => { miss++; bad(); if (miss >= [9, 7, 5][d]) { klaar = true; return api.later(() => api.win(0), 500); } const l = Math.max(3, Math.ceil(lijf.length / 2)); midden(); while (lijf.length < l && lijf[lijf.length - 1][0] > 0) lijf.push([lijf[lijf.length - 1][0] - 1, lijf[0][1]]); leg(); t = -.8; };
   loop(api, dt => {
     if (!klaar) { t += dt; if (t > 1 / snel) { t = 0; if (q.length) dir = q.shift(); let a = lijf[0][0] + dir[0], b = lijf[0][1] + dir[1]; const buiten = a < 0 || b < 0 || a >= c || b >= r; a = (a + c) % c; b = (b + r) % r; if ((buiten && d === 2) || lijf.slice(0, -1).some(p => p[0] === a && p[1] === b)) au(); else { lijf.unshift([a, b]); if (a === eten[0] && b === eten[1]) { n++; note(600 + n % 6 * 60, 0, .1); upd(); if (n === goal) { klaar = true; api.later(() => api.win(starsFor(miss, 0, 2)), 600); } else leg(); } else lijf.pop(); } } }
-    x.fillStyle = '#4c8a2e'; x.fillRect(0, 0, cv.w, cv.h); for (let i = 0; i < c; i++) for (let j = 0; j < r; j++) { x.fillStyle = (i + j) % 2 ? '#d8ecac' : '#e6f4c4'; x.fillRect(ox + i * s, oy + j * s, s + .5, s + .5); } if (im.complete) x.drawImage(im, ox + eten[0] * s, oy + eten[1] * s, s, s);
+    x.fillStyle = '#4c8a2e'; x.fillRect(0, 0, cv.w, cv.h); const vD = dk('#d8ecac', .72), vL = dk('#e6f4c4', .72); for (let i = 0; i < c; i++) for (let j = 0; j < r; j++) { x.fillStyle = (i + j) % 2 ? vD : vL; x.fillRect(ox + i * s, oy + j * s, s + .5, s + .5); } if (im.complete) x.drawImage(im, ox + eten[0] * s, oy + eten[1] * s, s, s);
     for (let i = lijf.length - 1; i >= 0; i--) { const p = lijf[i], X = ox + (p[0] + .5) * s, Y = oy + (p[1] + .5) * s; x.fillStyle = i === 0 ? '#e0583a' : i % 2 ? '#f2b134' : '#f7a13d'; x.beginPath(); x.arc(X, Y, s * (i ? .44 : .52), 0, 7); x.fill(); if (!i) [-1, 1].forEach(k => { const ex = X + dir[0] * s * .16 + (dir[1] ? k * s * .2 : 0), ey = Y + dir[1] * s * .16 + (dir[0] ? k * s * .2 : 0); x.fillStyle = '#fff'; x.beginPath(); x.arc(ex, ey, s * .15, 0, 7); x.fill(); x.fillStyle = K; x.beginPath(); x.arc(ex + dir[0] * 2, ey + dir[1] * 2, s * .08, 0, 7); x.fill(); }); }
   }); return { size: maat, end: () => window.removeEventListener('keydown', key) };
 }

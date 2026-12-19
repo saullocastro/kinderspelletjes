@@ -41,7 +41,7 @@ Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for childre
   </tr>
   <tr>
     <td width="33%" valign="top"><img src="manual/img/winkeltje.png" alt="Winkeltje: pay the right amount, 8-9 years"><br><sub>Winkeltje: pay the right amount, 8-9 years</sub></td>
-    <td width="33%" valign="top"><img src="manual/img/schaken.png" alt="Schaken, 10-11 years"><br><sub>Schaken, 10-11 years</sub></td>
+    <td width="33%" valign="top"><img src="manual/img/schaken.png" alt="Schaken, 8-9, 10-11 and 12+ years, with the taken pieces next to the board"><br><sub>Schaken, 8-9, 10-11 and 12+ years, with the taken pieces next to the board</sub></td>
     <td width="33%" valign="top"><img src="manual/img/sudoku.png" alt="Sudoku, 12 and up"><br><sub>Sudoku, 12 and up</sub></td>
   </tr>
   <tr>

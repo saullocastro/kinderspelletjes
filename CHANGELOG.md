@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.9 (2026-12-19)
+
+- Start screen: the "Kleed mij aan" label is gone. Tap the Wiebel to dress it up, as before. On phones in portrait the games now follow right under the top part, without an empty gap
+- Schaken is now also in 8-9 jaar and 12+ jaar (on the second page), besides 10-11 jaar. It starts on Makkelijk for 8-9 and 10-11, and on Gewoon for 12+. Schaken remembers its own difficulty for each age group
+- Schaken shows the taken pieces: the pieces you took from the Wiebel under the board, the pieces the Wiebel took from you above it
+- Schaken explains en passant. When the Wiebel takes your pawn just after it moved two squares, the screen says so and marks the square where your pawn was. The help text explains the rule too. The rules were checked again against an independent chess library: no differences in 47,488 positions, 68 of them with en passant
+- Dark screen: the skies of the start screen and the games are darker, the field of Eikelgolf and Hongerige rups turns dark too, the game tiles have a thin light edge, a right answer in Schaduw shows a green card, and the door flash in Wiebelavontuur is softer while a hit on a boss still flashes light
+
 ## 3.8 (2026-12-18)
 
 - Dark screen: a moon button on the start screen turns the screens and games dark; pressed again, it turns them light. The choice is saved on the tablet. Until you choose, the app follows the dark or light setting of the tablet, also in the Android app
