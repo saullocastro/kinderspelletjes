@@ -516,7 +516,7 @@ function bord(api, c, r, o) {
     // Een bord met rand (Schaken) kiest de plek voor de geslagen stukken die het grootste bord geeft: ernaast in rijen (b.naast),
     // in een smalle kolom links (b.kolom), of erboven en eronder. Bij gelijke maat gaat erboven en eronder voor.
     const sB = Math.floor(Math.min((W - 20 - (z ? 320 : 0)) / c, (H - t - u - 20 - 2 * (o.rand || 0)) / r, o.max || 120)), sK = Math.floor(Math.min((W - 20 - 44) / c, (H - t - u - 24) / r, o.max || 120));
-    b.kolom = !!o.rand && !b.naast && !n && !z && sK >= sB * 1.05 && sB < 60;   // alleen als het bord dan echt groter wordt, en niet op een tablet
+    b.kolom = !!o.rand && !b.naast && !n && !z && sK >= sB * 1.05 && sK < 60;   // alleen als het bord dan echt groter wordt, en niet op een tablet
     const s = b.naast || n || !o.rand ? s0 : b.kolom ? sK : sB; kant(api, W, s * c); b.s = s; e.style.width = s * c + 'px'; e.style.height = s * r + 'px'; e.style.left = (W - s * c) / 2 + (b.kolom ? 22 : 0) + 'px'; e.style.top = t + (H - t - u - s * r) / 2 + 'px'; e.style.gridTemplateColumns = `repeat(${c},${s}px)`; e.style.gridTemplateRows = `repeat(${r},${s}px)`; e.style.fontSize = s * .55 + 'px'; };
   b.size(); return b;
 }

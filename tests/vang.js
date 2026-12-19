@@ -19,5 +19,9 @@
     });
   });
   if (st[0].some(a => st[1].some(b => hit(a, b)))) bad.push('sidestouch');
+  // as many pieces drawn as the game really took: the Wiebel's catch first, then yours
+  const ch = document.querySelector('.stage').ch, want = [0, 0];
+  if (ch) ch.history({ verbose: true }).forEach(m => { if (m.captured) want[m.color === 'b' ? 0 : 1]++; });
+  if (!ch || st[0].length !== want[0] || st[1].length !== want[1]) bad.push('count ' + st.map(x => x.length).join('+') + ' instead of ' + want.join('+'));
   return [...new Set(bad)];
 }

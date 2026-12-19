@@ -75,7 +75,7 @@ See also [AUTHORS.md](AUTHORS.md) and [CITATION.cff](CITATION.cff).
 | Device | How | Updates |
 |---|---|---|
 | Android tablet or phone | Install the `-Android.apk` file from the [latest release](https://github.com/saullocastro/kinderspelletjes/releases/latest) | Install the new APK over the old one; names, stars and drawings stay |
-| iPhone or iPad | Open <https://saullocastro.github.io/kinderspelletjes/> in Safari and add it to the home screen | By itself: the new version appears the second time you open the app with internet |
+| iPhone or iPad | Open <https://saullocastro.github.io/kinderspelletjes/> in Safari and add it to the home screen | By itself: opening the app with internet fetches a new version, and the next start shows it |
 | Computer | Open the `.html` file from the [latest release](https://github.com/saullocastro/kinderspelletjes/releases/latest) in a browser | Download the new file |
 
 Everything works offline once installed. Names, stars and drawings are kept on the device only.
@@ -97,7 +97,7 @@ An iPhone or iPad cannot install an APK, and Apple only allows apps from the App
 3. Choose *Add to Home Screen* and tap *Add*. Wiebelwoud now has its own icon and opens full screen, without the Safari bars.
 4. Open it once while online. After that it works offline, also in flight mode.
 
-Updates come by themselves: when a new version is released, the app fetches it the next time it is opened with internet, and shows it the time after that. To remove the app, press its icon and choose *Remove App*. Its names, stars and drawings are then removed as well.
+Updates come by themselves: when a new version is released, the app fetches it the next time it is opened with internet, and shows it the time after that. Opening means starting it fresh: if it was still open in the background, close it first (swipe it away). To remove the app, press and hold its icon and remove it; its names, stars and drawings are then gone, because a home-screen app keeps them for itself.
 
 For the owner of the repository: GitHub Pages must be set to *GitHub Actions* under *Settings > Pages > Source* (done). The workflow [`ipad.yml`](.github/workflows/ipad.yml) puts every new release on the website.
 
