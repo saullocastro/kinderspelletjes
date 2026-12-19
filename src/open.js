@@ -18,10 +18,10 @@ function schaken(api) {
   // Geslagen stukken: wat de Wiebel van jou pakte boven het bord, wat jij van de Wiebel pakte eronder
   const vang = [el('div', 'vang', '', api.stage), el('div', 'vang', '', api.stage)];
   const leg = () => { const r = [[], []]; ch.history({ verbose: true }).forEach(m => { if (m.captured) r[m.color === 'b' ? 0 : 1].push(m.captured); }); vang.forEach((e, k) => { const l = r[k].sort((p, q) => WAARDE[q] - WAARDE[p] || (p < q ? -1 : 1)); e.innerHTML = l.map(t => stuk(t, k === 0)).join(''); const n = l.length + (l.length === 1 ? ' stuk' : ' stukken'); e.setAttribute('role', 'img'); e.setAttribute('aria-label', k ? 'Jij pakte ' + n : 'De Wiebel pakte ' + n); }); plaats(); };
-  // Staan de knoppen naast het bord (een liggende telefoon), dan komen de stukken links naast het bord: bovenaan wat de Wiebel pakte,
-  // onderaan wat jij pakte. Anders erboven en eronder.
-  const plaats = () => { const x = b.e.offsetLeft, y = b.e.offsetTop, w = b.e.offsetWidth, h = b.e.offsetHeight, zij = api.stage.classList.contains('zij'), n = Math.max(1, vang[0].childNodes.length, vang[1].childNodes.length);
-    vang.forEach((e, k) => { e.classList.toggle('zij', zij); if (zij) { const bw = Math.max(60, x - 24); e.style.left = '12px'; e.style.width = bw + 'px'; e.style.setProperty('--p', '24px'); e.style.top = (k ? y + h - e.offsetHeight : y) + 'px'; } else { e.style.left = x + 'px'; e.style.width = w + 'px'; e.style.top = (k ? y + h + 6 : y - 30) + 'px'; e.style.setProperty('--p', Math.min(24, Math.max(12, (w + 6) / n)) + 'px'); } }); };
+  // Is er links van het bord genoeg ruimte (een liggende telefoon of tablet), dan staan de stukken daar: bovenaan wat de Wiebel
+  // pakte, onderaan wat jij pakte, in één rij die zo nodig over elkaar schuift. Anders erboven en eronder.
+  const plaats = () => { const x = b.e.offsetLeft, y = b.e.offsetTop, w = b.e.offsetWidth, h = b.e.offsetHeight, zij = b.naast, n = Math.max(1, vang[0].childNodes.length, vang[1].childNodes.length), z = zij ? Math.round(Math.max(24, Math.min(40, b.s * .45))) : 24;
+    vang.forEach((e, k) => { e.classList.toggle('zij', zij); e.style.setProperty('--z', z + 'px'); if (zij) { const bw = Math.max(z, x - 24); e.style.left = (x - 12 - bw) + 'px'; e.style.width = bw + 'px'; e.style.top = (k ? y + h - z : y) + 'px'; e.style.setProperty('--p', Math.min(z, Math.max(10, (bw - z) / Math.max(1, n - 1))) + 'px'); } else { e.style.left = x + 'px'; e.style.width = w + 'px'; e.style.top = (k ? y + h + 6 : y - 30) + 'px'; e.style.setProperty('--p', Math.min(24, Math.max(12, (w + 6) / n)) + 'px'); } }); };
   const sz = b.size; b.size = () => { sz(); plaats(); };
   let kies = -1, doel = [], klaar = false, denkt = false, laatst = [], weg = '';
   const cel = range(64).map(i => btn((i + Math.floor(i / 8)) % 2 ? 'don' : '', '', b.e, () => tik(i), vak(i)));

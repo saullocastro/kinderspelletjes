@@ -331,12 +331,13 @@ h2{font-size:5vmin;font-size:clamp(26px,5vmin,46px);margin-bottom:2.5vh;text-ali
 @media (orientation:portrait){.side{padding-left:62px}}@media (orientation:portrait) and (max-width:480px){.side{padding-left:54px}}
 .rvier .regen{bottom:212px}.rvier>.rkb{height:212px}.rvier .rkb .toets button{height:46px}
 @media (max-height:620px){.rvier .regen{bottom:180px}.rvier>.rkb{height:180px}.rvier .rkb .toets button{height:40px}}
-.vang{position:absolute;height:24px;display:flex;justify-content:center;pointer-events:none}.vang svg{width:24px;height:24px;flex:none;margin-right:calc(var(--p,24px) - 24px)}.vang svg:last-child{margin-right:0}
-.vang.zij{height:auto;flex-wrap:wrap;justify-content:flex-end}.vang svg{width:24px;height:24px}
+.vang{position:absolute;height:var(--z,24px);display:flex;justify-content:center;pointer-events:none}.vang svg{width:var(--z,24px);height:var(--z,24px);flex:none;margin-right:calc(var(--p,24px) - var(--z,24px))}.vang svg:last-child{margin-right:0}
+.vang.zij{justify-content:flex-end}
 .schaak .weg{box-shadow:inset 0 0 0 4px rgba(230,72,61,.9)}
-/* 16 tiles: on a low screen on its side 6 in a row, standing up 4 in a row */
-@media (orientation:landscape) and (max-height:480px){.grid.vol{grid-template-columns:repeat(6,1fr)}}
-@media (orientation:portrait){.grid.vol{grid-template-columns:repeat(4,1fr)}}
+/* 16 tiles: on its side 6 in a row, standing up 4 in a row with a slightly smaller name */
+@media (orientation:landscape){.grid.vol{grid-template-columns:repeat(6,1fr)}}
+@media (orientation:landscape) and (max-height:420px){.grid.vol .tile{font-size:9.5px;padding:3px 1px 4px}}
+@media (orientation:portrait){.grid.vol{grid-template-columns:repeat(4,1fr)}.grid.vol .tile{font-size:clamp(10px,2.7vw,21px)}}
 
 /* donker */
 html.ww-donker body{color:#dfeaec;background:#2e4348}
@@ -2217,10 +2218,13 @@ function home() {
   AGE.forEach((l, i) => { const b = btn(i === S.lvl ? 'on' : '', `<b>${l.n}</b>jaar`, lv, () => { S.lvl = i; S.blad = 0; save(); tick(); home(); app.querySelector('.grid').classList.add('nieuw'); zeg('Spelletjes voor ' + AGE[i].zeg); }, l.n + ' jaar'); b.setAttribute('aria-pressed', i === S.lvl); });
   DT = null; const B2 = S.blad === 1, L = B2 ? MEER[S.lvl].concat(STK, TERUG) : GAMES[S.lvl].concat(VERDER), g = el('div', 'grid' + (L.length > 15 ? ' meer veel vol' : L.length > 12 ? ' meer veel' : L.length > 9 ? ' meer' : ''), '', h);
   const kn = el('div', 'hkn', '', h); h.insertBefore(kn, h.firstChild); btn('info', 'i', kn, () => { tick(); open(OVER); }, 'Over dit spel'); geluidKnoppen(kn, 'info', () => zeg(groet())); donkerKnop(kn);
-  L.forEach((G, i) => { const c = G === STK ? ['#24544a'] : G === VERDER || G === TERUG ? (donkerAan() ? ['#2c4247'] : ['#fff6e0', 1]) : KL[i], b = btn('tile' + (c[1] ? ' dark' : ''), `<i aria-hidden="true">${svg(G.icon, 100, 100)}</i>${G.name.replace('Geluidenmemory', 'Geluiden&shy;memory')}`, g, () => { tick(); if (G.blad !== undefined) { S.blad = G.blad; save(); home(); app.querySelector('.grid').classList.add('nieuw'); } else open(G); }); b.style.background = c[0]; b.style.animationDelay = i * .04 + 's'; G.color = c[0]; G.dark = c[1]; });
+  L.forEach((G, i) => { const c = G === STK ? ['#24544a'] : G === VERDER || G === TERUG ? (donkerAan() ? ['#2c4247'] : ['#fff6e0', 1]) : KL[i], b = btn('tile' + (c[1] ? ' dark' : ''), `<i aria-hidden="true">${svg(G.icon, 100, 100)}</i>${afbreek(G.name)}`, g, () => { tick(); if (G.blad !== undefined) { S.blad = G.blad; save(); home(); app.querySelector('.grid').classList.add('nieuw'); } else open(G); }); b.style.background = c[0]; b.style.animationDelay = i * .04 + 's'; G.color = c[0]; G.dark = c[1]; });
   if (TOETS) { const f = app.querySelector('.lv .on'); if (f) f.focus({ preventScroll: true }); }
 }
 // Hoe moeilijk een spel begint. Meestal één keuze per leeftijd; een spel met dif0 (zoals Schaken) onthoudt zijn eigen keuze
+// Lange namen mogen op een smalle tegel afbreken, op een plek die klopt
+const AFB = ['Geluiden|memory', 'Wiebel|avontuur', 'Gazelle|sprong', 'Kastanje|boom', 'Letter|doolhof', 'Vissen|vijver', 'Letter|regen', 'Leg|puzzel', 'Eikel|golf', 'Spiegel|tekenen', 'Tafel|bubbels', 'Priem|bubbels', 'Letter|woorden', 'Getallen|reeks', 'Hersen|krakers', 'Geheim|schrift', 'Woorden|bos', 'Bessen|robot', 'Bessen|veld', 'Spring|stenen', 'Schuif|puzzel', 'Woord|zoeker', 'Kruis|woordjes', 'Kruis|woord', 'Dag|training', 'Foto|album', 'Krasplaat', 'Wiebel|sprong', 'Wiebel|pad', 'Teken|wiebel', 'Noten|race', 'Nacht|race', 'Vuur|vliegjes'];
+const afbreek = n => { for (const a of AFB) { const w = a.replace('|', ''); if (a.indexOf('|') > 0 && n.indexOf(w) >= 0) return n.replace(w, a.replace('|', '&shy;')); } return n; };
 function zetMoeite(G, age, v) { if (G.dif0) S.gd[G.name + '|' + age] = v; else S.dif[age] = v; }
 function moeite(G, age) { const k = G.name + '|' + age; return G.dif0 ? (S.gd[k] !== undefined ? S.gd[k] : G.dif0[age] !== undefined ? G.dif0[age] : S.dif[age]) : S.dif[age]; }
 function open(G, dtd) {
@@ -2577,7 +2581,7 @@ function kies(api, total, make) {
 const terzij = api => { const z = api.stage.clientWidth > api.stage.clientHeight * 1.45 && api.stage.clientHeight < 580; api.stage.classList.toggle('zij', z); return z; }, kant = (api, W, b) => api.stage.style.setProperty('--zij', Math.floor((W - b) / 2 - 22) + 'px');
 function bord(api, c, r, o) {
   o = o || {}; const e = el('div', 'bord ' + (o.cls || ''), '', api.stage), b = { e, s: 0, c, r };
-  b.size = () => { const n = o.naast && o.naast(), W = api.stage.clientWidth * (n ? .56 : 1), H = api.stage.clientHeight, z = !n && terzij(api), t = n || z ? 0 : o.top || 0, u = n || z ? 0 : o.bot || 0, s = Math.floor(Math.min((W - 20 - (z ? 320 : 0)) / c, (H - t - u - 20 - (z || n ? 0 : 2 * (o.rand || 0))) / r, o.max || 120)); kant(api, W, s * c); b.s = s; e.style.width = s * c + 'px'; e.style.height = s * r + 'px'; e.style.left = (W - s * c) / 2 + 'px'; e.style.top = t + (H - t - u - s * r) / 2 + 'px'; e.style.gridTemplateColumns = `repeat(${c},${s}px)`; e.style.gridTemplateRows = `repeat(${r},${s}px)`; e.style.fontSize = s * .55 + 'px'; };
+  b.size = () => { const n = o.naast && o.naast(), W = api.stage.clientWidth * (n ? .56 : 1), H = api.stage.clientHeight, z = !n && terzij(api), t = n || z ? 0 : o.top || 0, u = n || z ? 0 : o.bot || 0, s0 = Math.floor(Math.min((W - 20 - (z ? 320 : 0)) / c, (H - t - u - 20) / r, o.max || 120)); b.naast = !!o.rand && (z || (W - s0 * c) / 2 >= 110); const s = b.naast || n ? s0 : Math.floor(Math.min((W - 20) / c, (H - t - u - 20 - 2 * (o.rand || 0)) / r, o.max || 120)); kant(api, W, s * c); b.s = s; e.style.width = s * c + 'px'; e.style.height = s * r + 'px'; e.style.left = (W - s * c) / 2 + 'px'; e.style.top = t + (H - t - u - s * r) / 2 + 'px'; e.style.gridTemplateColumns = `repeat(${c},${s}px)`; e.style.gridTemplateRows = `repeat(${r},${s}px)`; e.style.fontSize = s * .55 + 'px'; };
   b.size(); return b;
 }
 const pil = (api, t) => { const h = el('div', 'hint', `<span>${persoonlijk(t)}</span>`, api.stage).firstChild; return v => { h.innerHTML = persoonlijk(v); }; };
@@ -3250,10 +3254,10 @@ function schaken(api) {
   // Geslagen stukken: wat de Wiebel van jou pakte boven het bord, wat jij van de Wiebel pakte eronder
   const vang = [el('div', 'vang', '', api.stage), el('div', 'vang', '', api.stage)];
   const leg = () => { const r = [[], []]; ch.history({ verbose: true }).forEach(m => { if (m.captured) r[m.color === 'b' ? 0 : 1].push(m.captured); }); vang.forEach((e, k) => { const l = r[k].sort((p, q) => WAARDE[q] - WAARDE[p] || (p < q ? -1 : 1)); e.innerHTML = l.map(t => stuk(t, k === 0)).join(''); const n = l.length + (l.length === 1 ? ' stuk' : ' stukken'); e.setAttribute('role', 'img'); e.setAttribute('aria-label', k ? 'Jij pakte ' + n : 'De Wiebel pakte ' + n); }); plaats(); };
-  // Staan de knoppen naast het bord (een liggende telefoon), dan komen de stukken links naast het bord: bovenaan wat de Wiebel pakte,
-  // onderaan wat jij pakte. Anders erboven en eronder.
-  const plaats = () => { const x = b.e.offsetLeft, y = b.e.offsetTop, w = b.e.offsetWidth, h = b.e.offsetHeight, zij = api.stage.classList.contains('zij'), n = Math.max(1, vang[0].childNodes.length, vang[1].childNodes.length);
-    vang.forEach((e, k) => { e.classList.toggle('zij', zij); if (zij) { const bw = Math.max(60, x - 24); e.style.left = '12px'; e.style.width = bw + 'px'; e.style.setProperty('--p', '24px'); e.style.top = (k ? y + h - e.offsetHeight : y) + 'px'; } else { e.style.left = x + 'px'; e.style.width = w + 'px'; e.style.top = (k ? y + h + 6 : y - 30) + 'px'; e.style.setProperty('--p', Math.min(24, Math.max(12, (w + 6) / n)) + 'px'); } }); };
+  // Is er links van het bord genoeg ruimte (een liggende telefoon of tablet), dan staan de stukken daar: bovenaan wat de Wiebel
+  // pakte, onderaan wat jij pakte, in één rij die zo nodig over elkaar schuift. Anders erboven en eronder.
+  const plaats = () => { const x = b.e.offsetLeft, y = b.e.offsetTop, w = b.e.offsetWidth, h = b.e.offsetHeight, zij = b.naast, n = Math.max(1, vang[0].childNodes.length, vang[1].childNodes.length), z = zij ? Math.round(Math.max(24, Math.min(40, b.s * .45))) : 24;
+    vang.forEach((e, k) => { e.classList.toggle('zij', zij); e.style.setProperty('--z', z + 'px'); if (zij) { const bw = Math.max(z, x - 24); e.style.left = (x - 12 - bw) + 'px'; e.style.width = bw + 'px'; e.style.top = (k ? y + h - z : y) + 'px'; e.style.setProperty('--p', Math.min(z, Math.max(10, (bw - z) / Math.max(1, n - 1))) + 'px'); } else { e.style.left = x + 'px'; e.style.width = w + 'px'; e.style.top = (k ? y + h + 6 : y - 30) + 'px'; e.style.setProperty('--p', Math.min(24, Math.max(12, (w + 6) / n)) + 'px'); } }); };
   const sz = b.size; b.size = () => { sz(); plaats(); };
   let kies = -1, doel = [], klaar = false, denkt = false, laatst = [], weg = '';
   const cel = range(64).map(i => btn((i + Math.floor(i / 8)) % 2 ? 'don' : '', '', b.e, () => tik(i), vak(i)));
