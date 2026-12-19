@@ -1004,6 +1004,22 @@ with sync_playwright() as p:
         check(f'Schaken {w}x{h}: 15 taken pieces a side stay on the screen, inside their row and off the board', v == [[15, True, True, True], [15, True, True, True]], str(v))
     page.context.close()
 
+    # 3.10: bigger chess pieces, the biggest board per screen, two rows instead of tiny pieces
+    page = start(360, 640)
+    page.evaluate("()=>{S.snd=false;S.lvl=3;open(SCHAAK,0)}")
+    page.wait_for_timeout(500)
+    st = page.evaluate("(()=>{const s=document.querySelector('.schaak [aria-label=e1] svg'),c=s.parentElement.getBoundingClientRect(),r=s.getBoundingClientRect();return [s.getAttribute('viewBox'), r.height/c.height]})()")
+    check('Schaken: the pieces fill most of their square, with their shapes kept', st[0] == '13 3 74 90' and st[1] > .9, str(st))
+    page.evaluate("p=>document.querySelector('.stage').laad(p)", LANG)
+    page.wait_for_timeout(150)
+    v = page.evaluate("(()=>{const b=document.querySelector('.schaak').getBoundingClientRect(),v=[...document.querySelectorAll('.vang')].map(e=>e.getBoundingClientRect());return [Math.round(b.width/8), v.every(r=>r.right<=b.left&&r.left>=0), v[0].top<v[1].top, v[1].bottom<=b.bottom+1]})()")
+    check('Schaken on a small phone standing up: the board is as big as in 3.8, the taken pieces in a column on the left', v[0] >= 38 and all(v[1:]), str(v))
+    page.set_viewport_size({'width': 568, 'height': 320})
+    page.wait_for_timeout(300)
+    v = page.evaluate("(()=>{const R=e=>e.getBoundingClientRect(),h=R(document.querySelector('.hint span')),hit=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;const v=[...document.querySelectorAll('.vang')];return [v.every(e=>e.classList.contains('twee')), v.every(e=>!hit(R(e),h)), parseFloat(v[0].style.getPropertyValue('--z'))]})()")
+    check('Schaken on a phone on its side with 15 taken pieces a side: two rows of readable pieces, clear of the hint', v[0] and v[1] and v[2] >= 20, str(v))
+    page.context.close()
+
 if bad:
     sys.exit(f'\n{len(bad)} problems: ' + '; '.join(bad))
 print('All earlier bugs are still fixed.')

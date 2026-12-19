@@ -1,6 +1,6 @@
 // ---------- Klassieke spellen met open software van anderen (zie THIRD_PARTY.md) ----------
 // Schaken: spelregels door chess.js. Tekeningen, tegenstander en scherm zijn van Wiebelwoud.
-const stuk = (t, wit) => {
+const stuk = (t, wit, groot) => {
   const a = wit ? '#fff6e0' : '#4b4a9c', b = wit ? '#6b3f1a' : '#24234f', v = d => `<path d="${d}" fill="${a}" stroke="${b}" stroke-width="5" stroke-linejoin="round"/>`, voet = v('M24 90 Q22 78 34 76 H66 Q78 78 76 90Z'), c = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${a}" stroke="${b}" stroke-width="5"/>`;
   const vorm = {
     p: v('M38 76 Q44 60 40 50 H60 Q56 60 62 76Z') + c(50, 38, 15),
@@ -10,26 +10,39 @@ const stuk = (t, wit) => {
     q: v('M32 76 L20 28 L37 46 L50 18 L63 46 L80 28 L68 76Z') + c(20, 26, 5) + c(50, 15, 6) + c(80, 26, 5),
     k: line('M50 34 V8 M40 17 H60', 7, b) + v('M34 76 L26 44 Q38 28 50 30 Q62 28 74 44 L66 76Z') + line('M34 58 H66', 5, b)
   }[t];
-  return svg(vorm + voet, 100, 100);
+  // groot: zonder de lege rand om de tekening, zodat het stuk zijn vakje beter vult; alle stukken houden dezelfde maat ten opzichte van elkaar
+  return groot ? svg(vorm + voet, 100, 100).replace('viewBox="0 0 100 100" width="100" height="100"', 'viewBox="13 3 74 90" width="74" height="90"') : svg(vorm + voet, 100, 100);
 };
 const WAARDE = { p: 100, n: 310, b: 320, r: 500, q: 900, k: 0 };
 function schaken(api) {
-  const d = api.d, ch = new OSS.Chess(), b = bord(api, 8, 8, { top: 58, bot: 74, max: 92, cls: 'schaak', rand: 26 }), o = onder(api), zet = pil(api, ''), vak = i => 'abcdefgh'[i % 8] + (8 - Math.floor(i / 8));
+  const d = api.d, ch = new OSS.Chess(), b = bord(api, 8, 8, { top: 58, bot: 74, max: 92, cls: 'schaak', rand: 30 }), o = onder(api), zet = pil(api, ''), vak = i => 'abcdefgh'[i % 8] + (8 - Math.floor(i / 8));
   // Geslagen stukken: wat de Wiebel van jou pakte boven het bord, wat jij van de Wiebel pakte eronder
   const vang = [el('div', 'vang', '', api.stage), el('div', 'vang', '', api.stage)];
-  const leg = () => { const r = [[], []]; ch.history({ verbose: true }).forEach(m => { if (m.captured) r[m.color === 'b' ? 0 : 1].push(m.captured); }); vang.forEach((e, k) => { const l = r[k].sort((p, q) => WAARDE[q] - WAARDE[p] || (p < q ? -1 : 1)); e.innerHTML = l.map(t => stuk(t, k === 0)).join(''); const n = l.length + (l.length === 1 ? ' stuk' : ' stukken'); e.setAttribute('role', 'img'); e.setAttribute('aria-label', k ? 'Jij pakte ' + n : 'De Wiebel pakte ' + n); }); plaats(); };
+  const leg = () => { const r = [[], []]; ch.history({ verbose: true }).forEach(m => { if (m.captured) r[m.color === 'b' ? 0 : 1].push(m.captured); }); vang.forEach((e, k) => { const l = r[k].sort((p, q) => WAARDE[q] - WAARDE[p] || (p < q ? -1 : 1)); e.innerHTML = l.map(t => stuk(t, k === 0, 1)).join(''); const n = l.length + (l.length === 1 ? ' stuk' : ' stukken'); e.setAttribute('role', 'img'); e.setAttribute('aria-label', k ? 'Jij pakte ' + n : 'De Wiebel pakte ' + n); }); plaats(); };
   // Is er links van het bord genoeg ruimte (een liggende telefoon of tablet), dan staan de stukken daar: bovenaan wat de Wiebel
   // pakte, onderaan wat jij pakte, in één rij die zo nodig over elkaar schuift. Anders erboven en eronder.
-  const plaats = () => { const x = b.e.offsetLeft, y = b.e.offsetTop, w = b.e.offsetWidth, h = b.e.offsetHeight, zij = b.naast, n = Math.max(1, vang[0].childNodes.length, vang[1].childNodes.length);
-    // Breedte die er is voor één rij (min de rand van 4 px aan elke kant); de stukken schuiven over elkaar, zodat de rij er altijd in past
-    const ruim = zij ? Math.max(30, x - 24) - 8 : w + 6 - 8; let z = zij ? Math.round(Math.max(24, Math.min(40, b.s * .45))) : 24; if (z + 10 * (n - 1) > ruim) z = Math.max(14, Math.floor(ruim - 10 * (n - 1)));
-    const p = n > 1 ? Math.min(z, Math.max(4, (ruim - z) / (n - 1))) : z;
-    vang.forEach((e, k) => { const m = e.childNodes.length, br = m ? z + p * (m - 1) + 8 : 0; e.classList.toggle('zij', zij); e.style.setProperty('--z', z + 'px'); e.style.setProperty('--p', p + 'px'); e.style.width = br + 'px';
-      if (zij) { e.style.left = (x - 12 - br) + 'px'; e.style.top = (k ? y + h - z : y) + 'px'; } else { e.style.left = (x + (w - br) / 2) + 'px'; e.style.top = (k ? y + h + 6 : y - 30) + 'px'; } }); };
+  const plaats = () => { const x = b.e.offsetLeft, y = b.e.offsetTop, w = b.e.offsetWidth, h = b.e.offsetHeight, zij = b.naast, kol = b.kolom, n = Math.max(1, vang[0].childNodes.length, vang[1].childNodes.length);
+    const hint = api.stage.querySelector('.hint span'), hh = hint && api.stage.classList.contains('zij') ? hint.offsetHeight : 0;
+    let z, p, L = 1;
+    if (kol) { const hoog = h / 2 - 4 - 8; z = Math.max(14, Math.min(30, x - 20)); p = n > 1 ? Math.min(z, Math.max(3, (hoog - z) / (n - 1))) : z; }
+    else {
+      // Breedte die er is voor één rij (min de rand van 4 px aan elke kant); de stukken schuiven over elkaar, zodat de rij er altijd in past
+      const ruim = zij ? Math.max(30, x - 24) - 8 : w + 6 - 8, maat = q => { let m = zij ? Math.round(Math.max(24, Math.min(40, b.s * .45))) : 24; if (m + 10 * (q - 1) > ruim) m = Math.max(14, Math.floor(ruim - 10 * (q - 1))); return m; };
+      const stap = (m, q) => q > 1 ? Math.min(m, Math.max(4, (ruim - m) / (q - 1))) : m;
+      z = maat(n); p = stap(z, n);
+      // Naast het bord: worden de stukken klein of schuiven ze ver over elkaar, dan liever twee rijen, als die niet tegen de tekst in het midden komen
+      if (zij && n > 1 && (z < 22 || p < z * .55)) { const q = Math.ceil(n / 2), z2 = maat(q), p2 = stap(z2, q); if ((z2 > z || p2 > p) && 2 * z2 + 4 <= (h - hh) / 2 - 6) { z = z2; p = p2; L = 2; } }
+    }
+    vang.forEach((e, k) => { const m = e.childNodes.length, per = Math.ceil(m / L), br = m ? (kol ? z + 8 : z + p * (per - 1) + 8 + (L > 1 ? 1 : 0)) : 0, hoog = m ? (kol ? z + p * (m - 1) + 8 : L * z + (L - 1) * 4) : 0;
+      e.classList.toggle('zij', zij); e.classList.toggle('kol', kol); e.classList.toggle('twee', L > 1); e.classList.toggle('omlaag', L > 1 && k === 1);
+      e.style.setProperty('--z', z + 'px'); e.style.setProperty('--p', p + 'px'); e.style.width = br + 'px'; e.style.height = hoog + 'px';
+      if (kol) { e.style.left = (x - 10 - br) + 'px'; e.style.top = (k ? y + h - hoog : y) + 'px'; }
+      else if (zij) { e.style.left = (x - 12 - br) + 'px'; e.style.top = (k ? y + h - hoog : y) + 'px'; }
+      else { e.style.left = (x + (w - br) / 2) + 'px'; e.style.top = (k ? y + h + 6 : y - 30) + 'px'; } }); };
   const sz = b.size; b.size = () => { sz(); plaats(); };
   let kies = -1, doel = [], klaar = false, denkt = false, laatst = [], weg = '';
   const cel = range(64).map(i => btn((i + Math.floor(i / 8)) % 2 ? 'don' : '', '', b.e, () => tik(i), vak(i)));
-  const draw = () => { leg(); const B = [].concat(...ch.board()); cel.forEach((e, i) => { const s = B[i], k = s ? s.type + s.color : ''; if (e.k !== k) { e.k = k; e.innerHTML = s ? stuk(s.type, s.color === 'w') : ''; } e.classList.toggle('sel', i === kies); e.classList.toggle('mag', doel.indexOf(vak(i)) >= 0); e.classList.toggle('net', laatst.indexOf(vak(i)) >= 0); e.classList.toggle('weg', vak(i) === weg); e.classList.toggle('schaakt', !!s && s.type === 'k' && s.color === ch.turn() && ch.isCheck()); }); };
+  const draw = () => { leg(); const B = [].concat(...ch.board()); cel.forEach((e, i) => { const s = B[i], k = s ? s.type + s.color : ''; if (e.k !== k) { e.k = k; e.innerHTML = s ? stuk(s.type, s.color === 'w', 1) : ''; } e.classList.toggle('sel', i === kies); e.classList.toggle('mag', doel.indexOf(vak(i)) >= 0); e.classList.toggle('net', laatst.indexOf(vak(i)) >= 0); e.classList.toggle('weg', vak(i) === weg); e.classList.toggle('schaakt', !!s && s.type === 'k' && s.color === ch.turn() && ch.isCheck()); }); };
   const eind = () => { if (!ch.isGameOver()) return false; klaar = true; const mat = ch.isCheckmate(), ik = ch.turn() === 'b'; zet(mat ? 'Schaakmat!' : 'Gelijkspel'); api.later(() => api.win(mat ? (ik ? 3 : 0) : 2), 1500); return true; };
   const beurt = () => zet(ch.isCheck() ? 'Schaak! Bescherm je koning' : 'Jij bent aan de beurt, met wit');
   const tik = i => {
