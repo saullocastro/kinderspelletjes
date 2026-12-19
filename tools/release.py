@@ -29,15 +29,17 @@ GIDS = """Wiebelwoud op een iPhone of iPad / on an iPhone or iPad
 
 Nederlands
 1. Open https://saullocastro.github.io/kinderspelletjes/ in Safari.
-2. Tik op Deel (het vierkantje met het pijltje) en kies Zet op beginscherm.
-3. Open Wiebelwoud een keer met internet. Daarna werkt het ook zonder internet.
+2. Tik op Deel (het vierkantje met het pijltje; op nieuwere iPhones en iPads tik je eerst op •••) en kies Zet op beginscherm.
+3. Open Wiebelwoud één keer met internet. Daarna werkt het ook zonder internet.
+Zegt Safari dat de pagina niet bestaat, dan staat de website nog niet aan: vraag het aan wie de app beheert.
 Een iPhone of iPad kan dit zip-bestand zelf niet installeren: de map moet eerst op een website staan.
 Wil je hem op een andere website zetten, zet dan alle bestanden uit deze map daar neer.
 
 English
 1. Open https://saullocastro.github.io/kinderspelletjes/ in Safari.
-2. Tap Share (the square with the arrow) and choose Add to Home Screen.
+2. Tap Share (the square with the arrow; on newer iPhones and iPads, tap ••• first) and choose Add to Home Screen.
 3. Open Wiebelwoud once while online. After that it also works offline.
+If Safari says the page does not exist, the website is not switched on yet: ask whoever looks after the app.
 An iPhone or iPad cannot install this zip file itself: the folder has to be on a website first.
 To put it on another website, upload all files of this folder there.
 """
@@ -119,10 +121,11 @@ def make(version, commit, out):
         shutil.copy(tree / 'release/Wiebelwoud.html', out / f'Wiebelwoud-{version}.html')
         # The web version for iPhone and iPad, with a short guide; an iPhone or iPad gets it from a website
         web = out.parent / f'web-{version}'
-        shutil.copytree(tree / 'docs', web, dirs_exist_ok=True)
-        (web / 'INSTALLEREN.txt').write_text(GIDS, encoding='utf-8')
-        for toestel in ('iPhone', 'iPad'):
-            shutil.make_archive(str(out / f'Wiebelwoud-{version}-{toestel}-web'), 'zip', web)
+        shutil.rmtree(web, ignore_errors=True)
+        shutil.copytree(tree / 'docs', web / 'Wiebelwoud')
+        (web / 'Wiebelwoud/INSTALLEREN.txt').write_text(GIDS, encoding='utf-8')
+        for toestel in ('iPhone', 'iPad'):   # one folder in the zip, so unzipping does not spread the files around
+            shutil.make_archive(str(out / f'Wiebelwoud-{version}-{toestel}-web'), 'zip', web, 'Wiebelwoud')
         log = (tree / 'CHANGELOG.md').read_text(encoding='utf-8') if (tree / 'CHANGELOG.md').exists() else ''
         part = re.search(rf'^## {re.escape(version)}\b[^\n]*\n(.*?)(?=^## |\Z)', log, re.S | re.M)
         (out.parent / f'notes-{version}.md').write_text((part.group(1).strip() + '\n\n' if part else '') + f'''| File | For |

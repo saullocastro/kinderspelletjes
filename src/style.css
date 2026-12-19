@@ -338,3 +338,4 @@ h2{font-size:5vmin;font-size:clamp(26px,5vmin,46px);margin-bottom:2.5vh;text-ali
 @media (orientation:portrait){.grid.vol{grid-template-columns:repeat(4,1fr)}.grid.vol .tile{font-size:clamp(10px,2.7vw,21px)}}
 .vang.kol{flex-direction:column;align-items:center;padding:4px 0}.vang.kol svg{margin-right:0;margin-bottom:calc(var(--p,24px) - var(--z,24px))}.vang.kol svg:last-child{margin-bottom:0}
 .vang.twee{flex-wrap:wrap;gap:4px 0;align-content:flex-start}.vang.twee.omlaag{flex-wrap:wrap-reverse}
+.vang.kol.twee{flex-wrap:wrap-reverse;gap:0 4px;align-content:flex-start}

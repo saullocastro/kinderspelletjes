@@ -24,16 +24,21 @@ function schaken(api) {
   const plaats = () => { const x = b.e.offsetLeft, y = b.e.offsetTop, w = b.e.offsetWidth, h = b.e.offsetHeight, zij = b.naast, kol = b.kolom, n = Math.max(1, vang[0].childNodes.length, vang[1].childNodes.length);
     const hint = api.stage.querySelector('.hint span'), hh = hint && api.stage.classList.contains('zij') ? hint.offsetHeight : 0;
     let z, p, L = 1;
-    if (kol) { const hoog = h / 2 - 4 - 8; z = Math.max(14, Math.min(30, x - 20)); p = n > 1 ? Math.min(z, Math.max(3, (hoog - z) / (n - 1))) : z; }
+    if (kol) {
+      // Een smalle kolom links: niet groter dan een vakje. Schuiven de stukken te ver over elkaar, dan twee kolommen naast elkaar.
+      const hoog = h / 2 - 4 - 8, stapK = (m, q) => q > 1 ? Math.min(m, Math.max(3, (hoog - m) / (q - 1))) : m;
+      z = Math.max(14, Math.min(30, x - 20, b.s * .9)); p = stapK(z, n);
+      if (n > 1 && p < z * .45) { const z2 = Math.max(14, Math.min(z, (x - 24) / 2)), q = Math.ceil(n / 2), p2 = stapK(z2, q); if (p2 / z2 > p / z) { z = z2; p = p2; L = 2; } }
+    }
     else {
       // Breedte die er is voor één rij (min de rand van 4 px aan elke kant); de stukken schuiven over elkaar, zodat de rij er altijd in past
       const ruim = zij ? Math.max(30, x - 24) - 8 : w + 6 - 8, maat = q => { let m = zij ? Math.round(Math.max(24, Math.min(40, b.s * .45))) : 24; if (m + 10 * (q - 1) > ruim) m = Math.max(14, Math.floor(ruim - 10 * (q - 1))); return m; };
       const stap = (m, q) => q > 1 ? Math.min(m, Math.max(4, (ruim - m) / (q - 1))) : m;
       z = maat(n); p = stap(z, n);
       // Naast het bord: worden de stukken klein of schuiven ze ver over elkaar, dan liever twee rijen, als die niet tegen de tekst in het midden komen
-      if (zij && n > 1 && (z < 22 || p < z * .55)) { const q = Math.ceil(n / 2), z2 = maat(q), p2 = stap(z2, q); if ((z2 > z || p2 > p) && 2 * z2 + 4 <= (h - hh) / 2 - 6) { z = z2; p = p2; L = 2; } }
+      if (zij && n > 1 && (z < 22 || p < z * .65)) { const q = Math.ceil(n / 2), z2 = maat(q), p2 = stap(z2, q); if ((z2 > z || p2 > p) && 2 * z2 + 4 <= (h - hh) / 2 - 6) { z = z2; p = p2; L = 2; } }
     }
-    vang.forEach((e, k) => { const m = e.childNodes.length, per = Math.ceil(m / L), br = m ? (kol ? z + 8 : z + p * (per - 1) + 8 + (L > 1 ? 1 : 0)) : 0, hoog = m ? (kol ? z + p * (m - 1) + 8 : L * z + (L - 1) * 4) : 0;
+    vang.forEach((e, k) => { const m = e.childNodes.length, per = Math.ceil(m / L), br = m ? (kol ? L * z + (L - 1) * 4 : z + p * (per - 1) + 8 + (L > 1 ? 1 : 0)) : 0, hoog = m ? (kol ? z + p * (per - 1) + 8 + (L > 1 ? 1 : 0) : L * z + (L - 1) * 4) : 0;
       e.classList.toggle('zij', zij); e.classList.toggle('kol', kol); e.classList.toggle('twee', L > 1); e.classList.toggle('omlaag', L > 1 && k === 1);
       e.style.setProperty('--z', z + 'px'); e.style.setProperty('--p', p + 'px'); e.style.width = br + 'px'; e.style.height = hoog + 'px';
       if (kol) { e.style.left = (x - 10 - br) + 'px'; e.style.top = (k ? y + h - hoog : y) + 'px'; }

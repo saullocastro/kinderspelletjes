@@ -15,8 +15,8 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SHOTS = ROOT / 'tests/iphone-shots'
-LANG = ('1. a3 h6 2. d3 a6 3. Bxh6 gxh6 4. Nd2 d6 5. h3 Bxh3 6. Nxh3 e5 7. g3 Nd7 8. f4 exf4 9. gxf4 Rh7 10. Rh2 Ne5 '
-        '11. fxe5 d5 12. c4 dxc4 13. dxc4 Qxd2+ 14. Kxd2 Bxa3 15. bxa3 Ke7 16. Rh1 Kd8 17. Kc1+ Ke8 18. Bg2 Rb8')
+# a game in which each side took 15 pieces, the most there can be
+LANG = '1. a3 h6 2. d3 a6 3. Bxh6 gxh6 4. Nd2 d6 5. h3 Bxh3 6. Nxh3 e5 7. g3 Nd7 8. f4 exf4 9. gxf4 Rh7 10. Rh2 Ne5 11. fxe5 d5 12. c4 dxc4 13. dxc4 Qxd2+ 14. Kxd2 Bxa3 15. bxa3 Ke7 16. Rh1 Kd8 17. Kc1+ Ke8 18. Bg2 Rb8 19. Bxb7 Rxb7 20. Qa4+ Kf8 21. Qxa6 Rb5 22. Qxh6+ Rxh6 23. cxb5 Rxh3 24. Rxh3 Ne7 25. Re3 Nf5 26. Kd1 Nxe3+ 27. Kd2 Nd5 28. Kc1 c6 29. bxc6 Nc3 30. e6 fxe6 31. e4 Nxe4 32. Kb1 Ke7 33. Kb2 Kf8 34. Ka2 Nf6 35. a4 Ne4 36. Rg1 Nd2 37. Rc1 Nf1 38. Rxf1+ Kg8 39. Kb1 Kh8 40. c7 Kg8 41. Kc2 Kg7 42. Rf3 Kg6 43. Rf7 Kxf7 44. Kc3 e5 45. a5 Kg6 46. c8=Q e4 47. Qb8 e3 48. Qc8 e2 49. Qd7 e1=Q+ 50. Kd3 Qxa5 51. Qg7+ Kxg7 52. Kc4 Qc3+ 53. Kxc3 *'
 # iPhones from small to big; each one standing up and on its side
 WANT = ['iPhone SE', 'iPhone 12 Mini', 'iPhone 13', 'iPhone 15 Pro Max']
 
@@ -43,8 +43,12 @@ with sync_playwright() as p:
             if d in p.devices:
                 devices.append(d)
     check('there are iPhones to test with', len(devices) >= 6, str(devices))
-    for d in devices:
-        spec = dict(p.devices[d])
+    # The iPhone SE as an app on the home screen (no Safari bars) and inside Safari with its bars
+    EXTRA = {'iPhone SE home screen': (375, 667), 'iPhone SE in Safari': (375, 548)}
+    for d in devices + list(EXTRA):
+        spec = dict(p.devices[d if d in p.devices else 'iPhone SE'])
+        if d in EXTRA:
+            spec['viewport'] = {'width': EXTRA[d][0], 'height': EXTRA[d][1]}
         if '--chromium' in sys.argv:
             spec.pop('default_browser_type', None)
         context = browser.new_context(**spec)
@@ -70,11 +74,17 @@ with sync_playwright() as p:
             page.wait_for_timeout(500)
             page.evaluate("p=>document.querySelector('.stage').laad(p)", LANG)
             page.wait_for_timeout(200)
-            v = page.evaluate("""(()=>{const R=e=>e.getBoundingClientRect(),bd=R(document.querySelector('.schaak')),hit=(a,b)=>a.left<b.right-.5&&b.left<a.right-.5&&a.top<b.bottom-.5&&b.top<a.bottom-.5;
-                const other=[...document.querySelectorAll('.hint span,.onder button,.bar')].map(R);
-                return [bd.left>=0&&bd.right<=innerWidth&&bd.bottom<=innerHeight, ...[...document.querySelectorAll('.vang')].map(e=>{const a=R(e);
-                return a.left>=0&&a.right<=innerWidth&&a.top>=0&&a.bottom<=innerHeight&&!hit(a,bd)&&other.every(o=>!hit(a,o))})]})()""")
-            check(f'{d}: chess board and taken pieces fit and do not overlap{" (dark)" if dark else ""}', all(v), str(v))
+            v = page.evaluate("""(()=>{const R=e=>e.getBoundingClientRect(),bd=R(document.querySelector('.schaak')),hit=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1,
+                inn=q=>q.left>=0&&q.right<=innerWidth&&q.top>=0&&q.bottom<=innerHeight;
+                const other=[...document.querySelectorAll('.hint span,.onder button,.bar')].map(R), rows=[...document.querySelectorAll('.vang')];
+                const st=rows.map(e=>[...e.querySelectorAll('svg')].map(R)), all=[].concat(...st);
+                const out={board:inn(bd)&&other.every(o=>!hit(bd,o)), count:st.map(x=>x.length).join('+'),
+                  pieces:all.every(q=>inn(q)&&!hit(q,bd)&&other.every(o=>!hit(q,o))),
+                  apart:st[0].every(a=>st[1].every(b=>!hit(a,b))),
+                  readable:rows.every(e=>{const z=parseFloat(e.style.getPropertyValue('--z')),p=parseFloat(e.style.getPropertyValue('--p'));return z>=14&&p>=z*.4})};
+                return out})()""")
+            check(f'{d}: chess with 15 taken pieces a side: board, pieces, hint and buttons fit and do not overlap{" (dark)" if dark else ""}', v['board'] and v['pieces'] and v['apart'] and v['count'] == '15+15', str(v))
+            check(f'{d}: the taken pieces stay recognisable (not squeezed together){" (dark)" if dark else ""}', v['readable'], str(v))
             page.screenshot(path=str(SHOTS / f'{tag}-schaken{"-donker" if dark else ""}.png'))
         # every game opens without an error
         names = page.evaluate("[0,1,2,3,4].map(a=>GAMES[a].concat(MEER[a]).filter(g=>!g.blad&&g!==STK).map(g=>g.name))")
@@ -93,7 +103,8 @@ with sync_playwright() as p:
     context = browser.new_context(**spec)
     page = context.new_page()
     page.goto(URL)
-    page.evaluate("navigator.serviceWorker.ready.then(()=>1)")
+    klaar = page.evaluate("Promise.race([navigator.serviceWorker.ready.then(()=>1), new Promise(r=>setTimeout(()=>r(0),10000))])")
+    check(f'{d}: the app gets ready to work offline', klaar == 1)
     page.reload()
     page.wait_for_timeout(1000)
     server.shutdown()

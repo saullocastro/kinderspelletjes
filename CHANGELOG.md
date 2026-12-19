@@ -3,7 +3,7 @@
 ## 3.10 (2026-12-19)
 
 - Schaken: the pieces are bigger. They fill more of their square, with the same shapes and the same sizes compared with each other
-- Schaken: each screen gets the biggest board that leaves room for the taken pieces. On small phones standing up they now stand in a narrow column left of the board, so the board is as big as in 3.8 again. With many taken pieces beside the board they go into two rows instead of becoming tiny
+- Schaken: each screen gets the biggest board that leaves room for the taken pieces. On small phones standing up they now stand in a narrow column left of the board, so the board is as big as in 3.8 again or nearly so. When many taken pieces would crowd, they go into two rows or two columns instead of becoming tiny
 - iPhone: every release now has a package for the iPhone (`-iPhone-web.zip`) with a short guide in Dutch and English. The app is now checked on every version with the browser engine of Safari on four iPhones, standing up and on their side, including starting without internet
 - A few game names no longer stick out of their tiles on very small screens (Krasplaat, Omdraaien)
 

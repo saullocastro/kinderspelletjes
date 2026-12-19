@@ -85,7 +85,7 @@ The app is built for Android 5.0 and later and asks for no permissions.
 An iPhone or iPad cannot install an APK, and Apple only allows apps from the App Store, which needs a paid developer account. So iPhones and iPads use the web version, which works like an app once it is on the home screen. It has to be on a website once. GitHub Pages can do that:
 
 1. Once only, the owner of the repository opens *Settings > Pages* and chooses *GitHub Actions* under *Source*. From then on every release is put there automatically.
-2. Open <https://saullocastro.github.io/kinderspelletjes/> in Safari and choose *Share > Add to Home Screen*.
+2. Open <https://saullocastro.github.io/kinderspelletjes/> in Safari and choose *Share > Add to Home Screen*. On newer iPhones and iPads, *Share* is in the *•••* menu next to the address bar.
 3. Open it once while online. After that it works offline, also when the phone is in flight mode.
 
 The web version is also in every release, as the files that end in `-iPhone-web.zip` and `-iPad-web.zip` (the same app, with a short guide in Dutch and English), for anyone who wants to put it on another website. Every version is checked with the browser engine of Safari on four iPhones, standing up and on their side (`tests/iphone.py`).
