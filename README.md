@@ -72,6 +72,14 @@ See also [AUTHORS.md](AUTHORS.md) and [CITATION.cff](CITATION.cff).
 
 ## Install
 
+| Device | How | Updates |
+|---|---|---|
+| Android tablet or phone | Install the `-Android.apk` file from the [latest release](https://github.com/saullocastro/kinderspelletjes/releases/latest) | Install the new APK over the old one; names, stars and drawings stay |
+| iPhone or iPad | Open <https://saullocastro.github.io/kinderspelletjes/> in Safari and add it to the home screen | By itself: opening the app with internet fetches a new version, and the next start shows it |
+| Computer | Open the `.html` file from the [latest release](https://github.com/saullocastro/kinderspelletjes/releases/latest) in a browser | Download the new file |
+
+Everything works offline once installed. Names, stars and drawings are kept on the device only.
+
 ### Android tablet
 
 1. Download the file that ends in `-Android.apk` from the [latest release](https://github.com/saullocastro/kinderspelletjes/releases/latest) on the tablet, and open it.
@@ -80,15 +88,20 @@ See also [AUTHORS.md](AUTHORS.md) and [CITATION.cff](CITATION.cff).
 
 The app is built for Android 5.0 and later and asks for no permissions.
 
-### iPad
+### iPhone and iPad
 
-iPads cannot install an APK, so they use the web version, which has to be on a website once. GitHub Pages can do that:
+An iPhone or iPad cannot install an APK, and Apple only allows apps from the App Store, which needs a paid developer account. So iPhones and iPads use the web version, which works like an app once it is on the home screen. Every release puts it on <https://saullocastro.github.io/kinderspelletjes/> by itself (GitHub Pages).
 
-1. Once only, the owner of the repository opens *Settings > Pages* and chooses *GitHub Actions* under *Source*. From then on every release is put there automatically.
-2. Open <https://saullocastro.github.io/kinderspelletjes/> in Safari and choose *Share > Add to Home Screen*.
-3. Open it once while online. After that it should work offline.
+1. Open <https://saullocastro.github.io/kinderspelletjes/> in **Safari** (not in another browser: only Safari can add it as an app).
+2. Tap *Share* (the square with the arrow). On newer iPhones and iPads, tap *•••* next to the address bar first.
+3. Choose *Add to Home Screen* and tap *Add*. Wiebelwoud now has its own icon and opens full screen, without the Safari bars.
+4. Open it once while online. After that it works offline, also in flight mode.
 
-The web version is also in every release, as the file that ends in `-iPad-web.zip`, for anyone who wants to put it on another website.
+Updates come by themselves: when a new version is released, the app fetches it the next time it is opened with internet, and shows it the time after that. Opening means starting it fresh: if it was still open in the background, close it first (swipe it away). To remove the app, press and hold its icon and remove it; its names, stars and drawings are then gone, because a home-screen app keeps them for itself.
+
+For the owner of the repository: GitHub Pages must be set to *GitHub Actions* under *Settings > Pages > Source* (done). The workflow [`ipad.yml`](.github/workflows/ipad.yml) puts every new release on the website.
+
+The web version is also in every release, as the files that end in `-iPhone-web.zip` and `-iPad-web.zip` (the same app, with a short guide in Dutch and English), for anyone who wants to put it on another website. Every version is checked with the browser engine of Safari on four iPhones, standing up and on their side (`tests/iphone.py`).
 
 ### Computer
 
@@ -114,7 +127,7 @@ In *Kleuren*, *Spiegeltekenen*, *Tekenwiebel* and the sticker book, tap the butt
 |---|---|
 | Android app, Android 10 and later | *Downloads*, in the folder *Wiebelwoud* |
 | Android app, Android 5 to 9 | A place you choose |
-| iPad, or the web version on another tablet or phone | The share menu, for example *Save to Files* |
+| iPhone, iPad, or the web version on another tablet or phone | The share menu, for example *Save to Files* |
 | Computer | The downloads folder of the browser |
 
 Most photo apps cannot show SVG files. A browser can open them, and so can drawing programs such as Inkscape.

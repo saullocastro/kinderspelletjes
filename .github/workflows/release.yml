@@ -44,7 +44,7 @@ jobs:
     uses: ./.github/workflows/test.yml
 
   release:
-    name: Make the HTML file, the Android app and the iPad version
+    name: Make the HTML file, the Android app and the iPhone and iPad version
     needs: test
     runs-on: ubuntu-24.04
     timeout-minutes: 30

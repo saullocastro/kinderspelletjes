@@ -2,6 +2,8 @@
 
 Dit bestand wordt gemaakt uit `src/uitleg.js` met `node tools/make_manual.mjs`. Dezelfde uitleg staat in het spel achter de knop **?**.
 
+Wiebelwoud installeren op een Android-tablet, een iPhone, een iPad of een computer staat in de [README](../README.md#install). Kort: Android met het APK-bestand uit de nieuwste versie, iPhone en iPad via https://saullocastro.github.io/kinderspelletjes/ in Safari en dan Deel > Zet op beginscherm (op nieuwere toestellen zit Deel achter •••).
+
 Bijna elk spel heeft drie niveaus: makkelijk, gewoon en moeilijk. Een paar hebben er geen: Aankleden, Stickers, Stickerboek, Fotoalbum, Krasplaat en Dagtraining. Een spel dat bij meer leeftijden voorkomt, wordt moeilijker naarmate de leeftijd stijgt.
 
 ## Overzicht per leeftijd

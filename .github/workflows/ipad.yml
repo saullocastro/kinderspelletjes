@@ -1,6 +1,6 @@
-name: iPad version
+name: iPhone and iPad version
 
-# Puts the web version of the newest release on GitHub Pages, for iPads.
+# Puts the web version of the newest release on GitHub Pages, for iPhones and iPads.
 # GitHub lets only the main branch publish there, so this runs after the release and not inside it.
 on:
   workflow_run:
@@ -31,7 +31,7 @@ jobs:
         run: |
           if gh api "repos/$GITHUB_REPOSITORY/pages" > /dev/null 2>&1; then
             echo "tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" >> "$GITHUB_OUTPUT"
-          else echo "::warning::GitHub Pages is off, so the iPad version is not online. Choose GitHub Actions under Settings > Pages > Source, and run this workflow again."; fi
+          else echo "::warning::GitHub Pages is off, so the iPhone and iPad version is not online. Choose GitHub Actions under Settings > Pages > Source, and run this workflow again."; fi
 
   publish:
     name: Publish

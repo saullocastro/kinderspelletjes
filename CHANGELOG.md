@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.10 (2026-12-19)
+
+- Schaken: the pieces are bigger. They fill more of their square, with the same shapes and the same sizes compared with each other
+- Schaken: each screen gets the biggest board that leaves room for the taken pieces. On small phones standing up they now stand in a narrow column left of the board, so the board is nearly as big as in 3.8 again (on the iPhone SE 38 instead of 42 pixels per square, against 35 in 3.9). When many taken pieces would crowd, they go into two rows or two columns, and every piece stays at least partly visible
+- iPhone and iPad: the app is now online at https://saullocastro.github.io/kinderspelletjes/. Open it in Safari and choose Share > Add to Home Screen (on newer iPhones Share is behind •••). Installing is explained in the README, in the game manual and in the app under Over dit spel (the i button)
+- iPhone: every release now has a package for the iPhone (`-iPhone-web.zip`) with a short guide in Dutch and English. The app is now checked on every version with the browser engine of Safari on four iPhones, standing up and on their side, including starting without internet
+- A few game names no longer stick out of their tiles on very small screens (Krasplaat, Omdraaien)
+
 ## 3.9 (2026-12-19)
 
 - Start screen: the "Kleed mij aan" label is gone. Tap the Wiebel to dress it up, as before. On phones in portrait the games now follow right under the top part, without an empty gap

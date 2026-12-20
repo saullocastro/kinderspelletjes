@@ -25,6 +25,26 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CERTIFICATE = '8e13f126514c6a3bfa0487b6227a08da3056967a8c996e155f3e12d98ab210fc'      # SHA-256 of the maker's certificate (public)
 
 
+GIDS = """Wiebelwoud op een iPhone of iPad / on an iPhone or iPad
+
+Nederlands
+1. Open https://saullocastro.github.io/kinderspelletjes/ in Safari.
+2. Tik op Deel (het vierkantje met het pijltje; op nieuwere iPhones en iPads tik je eerst op •••) en kies Zet op beginscherm.
+3. Open Wiebelwoud één keer met internet. Daarna werkt het ook zonder internet.
+Zie je een foutpagina (404), dan staat de website nog niet aan: vraag het aan wie de app beheert.
+Een iPhone of iPad kan dit zip-bestand zelf niet installeren: de map moet eerst op een website staan.
+Wil je hem op een andere website zetten, zet dan alle bestanden uit deze map daar neer.
+
+English
+1. Open https://saullocastro.github.io/kinderspelletjes/ in Safari.
+2. Tap Share (the square with the arrow; on newer iPhones and iPads, tap ••• first) and choose Add to Home Screen.
+3. Open Wiebelwoud once while online. After that it also works offline.
+If you see an error page (404), the website is not switched on yet: ask whoever looks after the app.
+An iPhone or iPad cannot install this zip file itself: the folder has to be on a website first.
+To put it on another website, upload all files of this folder there.
+"""
+
+
 def run(*args, cwd=ROOT, **kw):
     return subprocess.run(args, cwd=cwd, check=True, text=True, capture_output=True, **kw).stdout
 
@@ -99,17 +119,25 @@ def make(version, commit, out):
             sys.exit(f'{version}: wrong version in the app: {badging}')
         shutil.copy(signed, out / f'Wiebelwoud-{version}-Android.apk')
         shutil.copy(tree / 'release/Wiebelwoud.html', out / f'Wiebelwoud-{version}.html')
-        shutil.make_archive(str(out / f'Wiebelwoud-{version}-iPad-web'), 'zip', tree / 'docs')
+        # The web version for iPhone and iPad, with a short guide; an iPhone or iPad gets it from a website
+        web = out.parent / f'web-{version}'
+        shutil.rmtree(web, ignore_errors=True)
+        shutil.copytree(tree / 'docs', web / 'Wiebelwoud')
+        (web / 'Wiebelwoud/INSTALLEREN.txt').write_text(GIDS, encoding='utf-8')
+        for toestel in ('iPhone', 'iPad'):   # one folder in the zip, so unzipping does not spread the files around
+            shutil.make_archive(str(out / f'Wiebelwoud-{version}-{toestel}-web'), 'zip', web, 'Wiebelwoud')
         log = (tree / 'CHANGELOG.md').read_text(encoding='utf-8') if (tree / 'CHANGELOG.md').exists() else ''
         part = re.search(rf'^## {re.escape(version)}\b[^\n]*\n(.*?)(?=^## |\Z)', log, re.S | re.M)
         (out.parent / f'notes-{version}.md').write_text((part.group(1).strip() + '\n\n' if part else '') + f'''| File | For |
 |---|---|
 | `Wiebelwoud-{version}-Android.apk` | Android tablets and phones. Install it over the old version. |
 | `Wiebelwoud-{version}.html` | Computers. Open it in a browser; everything is in this one file. |
-| `Wiebelwoud-{version}-iPad-web.zip` | iPad and iPhone. An iPad cannot install this file itself: the folder has to be on a website first. See the README. |
+| `Wiebelwoud-{version}-iPhone-web.zip` | iPhone. Open https://saullocastro.github.io/kinderspelletjes/ in Safari and choose Share > Add to Home Screen (on newer iPhones Share is in the ••• menu). The zip is the same web version, for another website. |
+| `Wiebelwoud-{version}-iPad-web.zip` | iPad, in the same way as the iPhone. |
 ''', encoding='utf-8')
     finally:
         run('git', 'worktree', 'remove', '--force', str(tree))
+        shutil.rmtree(tree.parent, ignore_errors=True)   # the empty temporary folder around it
     for f in sorted(out.iterdir()):
         print(f.name, f.stat().st_size // 1024, 'kB')
 
