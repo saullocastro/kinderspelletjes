@@ -24,6 +24,8 @@ window.BOT=()=>{ const q=s=>[...document.querySelectorAll(s)],$=s=>document.quer
  if(n==='Draaifles'){ const b=$('.flesw .big'); if(b){ b.click(); return } const l=st.lijst(); if(l.length)st.typ(l[rnd(l.length)]); return }
  if(n==='Legpuzzel'){ const i=st.nu(); if(i>=0)q('.lvak')[i].click(); return }
  if(n==='Memory'){ if(q('.card.op:not(.ok)').length===0){const c=q('.card:not(.op)');if(c.length){const a=c[0],h=a.querySelector('.ft').innerHTML;a.click();c.find(x=>x!==a&&x.querySelector('.ft').innerHTML===h).click();}} return }
+ if(n==='Boskrant'){ const b=$('.bkb .bkh[data-goed]')||$('.bkd'); if(b)b.click(); return }
+ if(n==='Sommen'&&$('.ans[data-goed]')){ if(!q('.ans.yes').length)$('.ans[data-goed]').click(); return }
  if(['Sommen','Tafels','Hersenkrakers'].includes(n)){ const p=q('.pick .ans'); if(p.length){p[6].click();return} if(q('.ans.yes').length||!$('.sum'))return; const t=$('.sum').textContent.replace('−','-').replace(/×/g,'*').replace(':','/').replace('% van','/100*').replace('²','**2').split('='); const b=q('.ans').filter(x=>Math.abs(t[0].includes('?')?eval(t[0].replace('?',x.textContent))-t[1]:eval(t[0])-x.textContent)<1e-9); if(b.length!==1)wrong($('.sum').textContent+' '+q('.ans').map(x=>x.textContent)); b[0]&&b[0].click(); return }
  if(n==='Tellen'){ if(q('.ans.yes').length)return; const c=q('.tel i').length; q('.ans').find(x=>+x.textContent===c).click(); return }
  if(n==='Getallenreeks'){ if(q('.ans.yes').length)return; const b=q('.ans:not(.no)'); b[0]&&b[0].click(); return }

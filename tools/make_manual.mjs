@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), lees = f => fs.readFileSync(path.join(root, 'src', f), 'utf8');
 const niets = () => new Proxy(function () { }, { get: (t, k) => k === Symbol.toPrimitive ? () => '' : k === 'length' ? 0 : k === Symbol.iterator ? function* () { } : niets(), apply: () => niets(), construct: () => niets(), set: () => true });
 const ctx = { document: niets(), window: { addEventListener() { } }, localStorage: { getItem: () => null, setItem() { } }, setTimeout() { }, Image: class { }, requestAnimationFrame() { }, OSS: {}, LICENTIES: [] }; ctx.window.window = ctx.window;
-const code = ['art.js', 'stickers.js', 'woorden.js', 'app.js', 'open.js', 'blokken.js', 'meer.js', 'meer2.js', 'quiz.js', 'gazellen.js', 'gazelle.js', 'avontuur-regels.js', 'avonturen.js', 'avontuur.js', 'louis.js', 'uitleg.js', 'lijst2.js'].map(lees).join('\n').replace(/\nhome\(\);\s*$/, '\n') + '\n;UIT = { GAMES, MEER, UITLEG, AGE, DIF, NIV };';
+const code = ['art.js', 'stickers.js', 'woorden.js', 'app.js', 'rekenen.js', 'boskrant.js', 'open.js', 'blokken.js', 'meer.js', 'meer2.js', 'quiz.js', 'gazellen.js', 'gazelle.js', 'avontuur-regels.js', 'avonturen.js', 'avontuur.js', 'louis.js', 'uitleg.js', 'lijst2.js'].map(lees).join('\n').replace(/\nhome\(\);\s*$/, '\n') + '\n;UIT = { GAMES, MEER, UITLEG, AGE, DIF, NIV };';
 vm.runInNewContext(code, ctx);
 const klein1 = t => /^Engels/.test(t) ? t : t[0].toLowerCase() + t.slice(1);
 const { GAMES, MEER, UITLEG, AGE, DIF, NIV } = ctx.UIT, waar = {};

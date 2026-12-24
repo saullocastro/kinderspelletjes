@@ -176,7 +176,7 @@ function home() {
 }
 // Hoe moeilijk een spel begint. Meestal één keuze per leeftijd; een spel met dif0 (zoals Schaken) onthoudt zijn eigen keuze
 // Lange namen mogen op een smalle tegel afbreken, op een plek die klopt
-const AFB = ['Aan|kleden', 'Sticker|boek', 'Geluiden|memory', 'Wiebel|avontuur', 'Gazelle|sprong', 'Kastanje|boom', 'Letter|doolhof', 'Vissen|vijver', 'Letter|regen', 'Leg|puzzel', 'Eikel|golf', 'Spiegel|tekenen', 'Tafel|bubbels', 'Priem|bubbels', 'Letter|woorden', 'Getallen|reeks', 'Hersen|krakers', 'Geheim|schrift', 'Woorden|bos', 'Bessen|robot', 'Bessen|veld', 'Spring|stenen', 'Schuif|puzzel', 'Woord|zoeker', 'Kruis|woordjes', 'Kruis|woord', 'Dag|training', 'Foto|album', 'Kras|plaat', 'Om|draaien', 'ont|snapper', 'ont|houden', 'Hoofd|steden', 'Wiebel|sprong', 'Wiebel|pad', 'Teken|wiebel', 'Noten|race', 'Nacht|race', 'Vuur|vliegjes'];
+const AFB = ['Aan|kleden', 'Sticker|boek', 'Geluiden|memory', 'Wiebel|avontuur', 'Gazelle|sprong', 'Kastanje|boom', 'Letter|doolhof', 'Vissen|vijver', 'Letter|regen', 'Leg|puzzel', 'Eikel|golf', 'Spiegel|tekenen', 'Tafel|bubbels', 'Priem|bubbels', 'Letter|woorden', 'Getallen|reeks', 'Hersen|krakers', 'Geheim|schrift', 'Woorden|bos', 'Bessen|robot', 'Bessen|veld', 'Spring|stenen', 'Schuif|puzzel', 'Woord|zoeker', 'Kruis|woordjes', 'Kruis|woord', 'Bos|krant', 'Dag|training', 'Foto|album', 'Kras|plaat', 'Om|draaien', 'ont|snapper', 'ont|houden', 'Hoofd|steden', 'Wiebel|sprong', 'Wiebel|pad', 'Teken|wiebel', 'Noten|race', 'Nacht|race', 'Vuur|vliegjes'];
 const afbreek = n => { for (const a of AFB) { const w = a.replace('|', ''); if (a.indexOf('|') > 0 && n.indexOf(w) >= 0) return n.replace(w, a.replace('|', '&shy;')); } return n; };
 // De naam in de bovenbalk past altijd: eerst afbreken op een goede plek, dan kleiner, en als het echt niet gaat zonder de sterren.
 // Hij wordt nooit hoger dan de knoppen, zodat het spel zijn hoogte houdt.
@@ -316,13 +316,13 @@ const SOM = {
   over2: () => { const u = 3 + rnd(7); return [10 * (1 + rnd(4)) + u, 10 * (1 + rnd(4)) + 11 - u + rnd(u - 1), false]; }, terug2: () => { const u = 1 + rnd(8), t = 4 + rnd(6); return [10 * t + u, 10 * (1 + rnd(t - 2)) + u + 1 + rnd(9 - u), true]; }
 }, SOMMIX = ['plus plus plus plus plus min min min', 'over10 over10 terug10 terug10 dubbel plus20 plus20 min20', 'tien tienMin erbij eraf over terug over2 terug2'];
 // Hoogstens een som met 1, en geen som twee keer
-function somRij(L) { const l = []; let een = 0; SOMMIX[L].split(' ').forEach(k => { let s; do s = SOM[k](); while ((een && (s[0] === 1 || s[1] === 1)) || l.some(o => o.join() === s.join())); if (s[0] === 1 || s[1] === 1) een++; l.push(s); }); return shuf(l); }
+function somRij(L) { const l = []; let een = 0; SOMMIX[L].split(' ').forEach(k => { let s; do s = SOM[k](); while ((een && (s[0] === 1 || s[1] === 1)) || l.some(o => o.join() === s.join())); if (s[0] === 1 || s[1] === 1) een++; s.k = k; l.push(s); }); return shuf(l); }
+const hersens = api => quiz(api, 8, () => zwaar(api.lvl === 5 ? 3 + rnd(2) : api.lvl));
 function sommen(api) {
-  const L = api.lvl, rij = L > 2 ? null : somRij(L); if (rij) api.stage.rij = rij;
+  const L = api.lvl; if (L > 2) return rekenen(api); const rij = somRij(L); api.stage.rij = rij;
   return quiz(api, 8, q => {
-    if (L > 2) return zwaar(L === 5 ? 3 + rnd(2) : L);
     const [a, b, min] = rij[q], i = `<i>${berry}</i>`; let hulp = false;
-    return { a: min ? a - b : a + b, html: v => `${a} ${min ? '−' : '+'} ${b} = <em>${v}</em>`, say: `Hoeveel is ${a} ${min ? 'min' : 'plus'} ${b}?`, off: L === 2 ? [-10, -2, -1, 1, 2, 10] : null,
+    return { a: min ? a - b : a + b, leer: ['add', rij[q].k], html: v => `${a} ${min ? '−' : '+'} ${b} = <em>${v}</em>`, say: `Hoeveel is ${a} ${min ? 'min' : 'plus'} ${b}?`, off: L === 2 ? [-10, -2, -1, 1, 2, 10] : null,
       vis: L === 0 ? (min ? Array.from({ length: a }, (_, k) => k < a - b ? i : `<i class="weg">${berry}</i>`).join('') : i.repeat(a) + '<b>+</b>' + i.repeat(b)) : '',
       fout: (c, r) => { if (hulp) return; hulp = true; const oud = c.querySelector('.berries'); if (oud) oud.remove(); const h = el('div', 'rek', rekenrek(a, b, min)); c.insertBefore(h, r); zeg(min ? 'Bijna! Tel de bessen die overblijven.' : 'Bijna! Tel de bessen maar.'); } };
   });
@@ -1059,7 +1059,7 @@ const GAMES = [
     G_('Omdraaien', omdraai, 'Draai de bessen van de Wiebel om.', vak(4, () => '#4c8a2e') + [[1, 1, 0], [2, 1, 1], [1, 2, 1], [2, 2, 0], [0, 1, 0], [3, 1, 0]].map(a => C(18.5 + a[0] * 21, 18.5 + a[1] * 21, 8, a[2] ? '#ffd24a' : '#e6483d')).join('')),
     G_('Geheimschrift', geheim, 'Ontcijfer het geheime bericht.', R(8, 18, 84, 64, '#fff1d0', 6) + tx('d e f', 50, 46, 24, '#c2386b') + line('M50 51 V59', 4) + tx('a b c', 50, 76, 24, K)),
     G_('Getallenreeks', reeks, 'Welk getal komt hierna?', C(18, 62, 14, '#ffd24a') + C(44, 46, 15, '#ffd24a') + C(76, 28, 19, '#fff') + tx('2', 18, 69, 20, K) + tx('4', 44, 54, 21, K) + tx('?', 76, 39, 30, '#c2386b') + line('M14 88 H86', 5, '#8bc34a')),
-    G_('Hersenkrakers', sommen, 'Reken het uit.', R(8, 12, 84, 76, '#24544a', 10) + tx('20%', 50, 48, 28, '#ffe08f') + tx('12²', 50, 78, 28, '#fff'), [3, 5, 4]),
+    G_('Hersenkrakers', hersens, 'Reken het uit.', R(8, 12, 84, 76, '#24544a', 10) + tx('20%', 50, 48, 28, '#ffe08f') + tx('12²', 50, 78, 28, '#fff'), [3, 5, 4]),
     G_('Donker doolhof', a => doolhof(a, 1), 'Zoek je weg in het donker. Schuif met je vinger.', R(6, 8, 88, 84, '#1c2350', 10) + C(40, 56, 27, '#e9f4c4') + line('M24 50 H40 V68 M50 40 V58', 6, '#3a6e22') + C(80, 22, 6, '#ffd24a'), [2, 3, 4]),
     G_('Priembubbels', a => bubbels(a), 'Prik alleen de priemgetallen!', C(32, 58, 27, '#e6483d') + C(72, 36, 22, '#5da339') + C(72, 80, 15, '#ffc928') + tx('7', 32, 70, 32) + tx('13', 72, 45, 23) + tx('2', 72, 87, 19, K), [4, 4, 4])
   ]
