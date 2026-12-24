@@ -506,7 +506,7 @@ with sync_playwright() as p:
     for d, n in enumerate((5, 6, 7)):
         go(page, 'Gazellesprong', 3, d, 700)
         k = page.locator('.gzk button')
-        check(f'gallery of {n} by {n}', k.count() >= 60 and page.locator('.gzk button>svg').count() == k.count() and 'min. ' in k.last.text_content() and f'{n} bij {n}' in page.locator('.gzg h2').text_content())
+        check(f'gallery of {n} by {n}', k.count() >= 60 and page.locator('.gzk button>svg').count() == k.count() and ' zetten' in k.last.text_content() and f'{n} bij {n}' in page.locator('.gzg h2').text_content())
     go(page, 'Gazellesprong', 3, 0, 600)
     page.set_viewport_size({'width': 820, 'height': 1180})
     page.evaluate("for(let i=0;i<70;i++)S.gaz['7-'+i]=3")

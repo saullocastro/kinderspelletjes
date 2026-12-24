@@ -45,7 +45,7 @@ window.BOT=()=>{ const q=s=>[...document.querySelectorAll(s)],$=s=>document.quer
  if(n==='Wiebelsprong'){ const k=st.kijk(); if(k.y===0&&k.it.some(o=>o.k!=='b'&&o.x-k.X>.14&&o.x-k.X<.3))pe($('canvas'),'pointerdown',300,400); return }
  if(n==='Geheimschrift'){ const h=st.hulp&&st.hulp(); if(!h)return; const b=$(`.toets [data-l="${h}"]`)||q('.stage button').find(x=>x.textContent===h); if(b)b.click(); else wrong('knop '+h+' ontbreekt'); return }
  if(n==='Raad het woord'){ const c=$('.center'),w=c.dataset.w; const s=q('.slots:not(.gh) div'),i=s.findIndex(x=>!x.textContent); if(i<0)return; const b=$(`.toets [data-l="${w[i]}"]`); b.click(); return }
- if(n==='Vier bessen'){ const c=q('.vier button'); c[rnd(7)].click(); return }
+ if(n==='Vier bessen'){ if(menu(window.GD===1?'samen':'wiebel'))return; const c=q('.vier button'); c[rnd(7)].click(); return }
  if(n==='Vuurvliegjes'){ const p=st.op.shift(); if(p!==undefined)q('.licht button')[p].click(); return }
  if(n==='Bijenveld'){ const c=q('.bijen button'); if(!st.bij.size){c[0].click();return} const i=c.findIndex((e,k)=>!e.classList.contains('open')&&!st.bij.has(k)); if(i>=0)c[i].click(); return }
  if(n==='Sudoku'){ const c=q('.sud button'),i=c.findIndex(e=>!e.textContent); if(i>=0){c[i].click();q('.cijfers button')[st.op[i]-1].click()} return }
@@ -61,7 +61,7 @@ window.BOT=()=>{ const q=s=>[...document.querySelectorAll(s)],$=s=>document.quer
  if(n==='Japanse puzzel'){ const c=q('.jap button'),i=c.findIndex((e,k)=>st.sol[k]&&!e.classList.contains('vol')); if(i>=0)c[i].click(); return }
  if(n==='Kruiswoord'||n==='Kruiswoordjes'){ const l=st.volgende(); if(l)$(`.kb [data-l="${l}"]`).click(); return }
  if(n==='Woordenbos'){ const al=q('.onder2 span').map(x=>x.textContent),w=st.goed.find(x=>!al.includes(x)); if(q('.prog i:not(.on)').length===0)return; [...w].forEach(l=>{const b=q('.lets button:not(.weg)').find(x=>x.dataset.l===l); if(!b)wrong('letter '+l+' ontbreekt voor '+w); else b.click()}); q('.acties .big').pop().click(); return }
- if(n==='Omdraaien'){ const m=q('.omd .mag'); if(m.length)m[rnd(m.length)].click(); return }
+ if(n==='Omdraaien'){ if(menu(window.GD===1?'samen':'wiebel'))return; const m=q('.omd .mag'); if(m.length)m[rnd(m.length)].click(); return }
 };
 setInterval(window.BOT,110);
 window.H=[];new MutationObserver(m=>m.forEach(x=>{const c=x.target,p=c.parentNode;if(p&&p.classList&&p.classList.contains('choir')&&c.className.includes('zing')&&!String(x.oldValue).includes('zing')&&!window.ME)H.push([...p.children].indexOf(c))})).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});
