@@ -133,7 +133,7 @@ with sync_playwright() as p:
     check('Fotoalbum: browsing cancels deleting', page.get_by_text('Verwijder foto').count() == 1)
 
     words = page.evaluate("woordenlijst().concat(...MAAK.map(m=>Object.values(m).join(' ').split(' ')))")
-    wrong = sorted({w for w in words if re.search(r'shit|shemale|bitch|^beff|^rukk|^piss|^zeik|^mongool|^hufter|^temeier|^sodom|^orgie|^pedo|^vulva|neuk|^hoer|^slet|^kut|^lul|fuck', w)})
+    wrong = sorted({w for w in words if re.search(r'shit|shemale|bitch|^beff|^rukk|^piss|^zeik|^mongool|^hufter|^temeier|^sodom|^orgie|^pedo|^vulva|neuk|^hoer(?!a)|^slet|^kut|^lul|fuck', w)})
     check('word list is suitable for children', not wrong, str(wrong[:20]))
     sets = page.evaluate("[2,3,4].map(a=>MEER[a].find(g=>g.name==='Quiz').L)")
     check('Quiz: every level is different', all(len(set(s)) == 3 for s in sets))
@@ -301,7 +301,7 @@ with sync_playwright() as p:
     for letter in word[1:]:
         page.locator('.rkb button').get_by_text(letter, exact=True).click()
     tap(page.get_by_text('Klaar!', exact=True), 3, 130)
-    check('double tap on Klaar! is not a mistake', 'staat niet' not in page.locator('.typw').text_content() and 'moet 3' not in page.locator('.typw').text_content())
+    check('double tap on Klaar! is not a mistake', 'ken ik niet' not in page.locator('.typw').text_content() and 'moet 3' not in page.locator('.typw').text_content())
     page.evaluate("window.N=0;home()")
     go(page, 'Letterregen', 1, 1, 450)
     page.evaluate("document.querySelectorAll('.rkb button').forEach(b=>b.addEventListener('click',()=>{window.N++}))")
