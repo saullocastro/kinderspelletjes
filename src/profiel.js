@@ -138,6 +138,8 @@ function terugKind(i) {
 // Eén kind krijgt de stand van toen iedereen nog samen speelde, bijvoorbeeld als het per ongeluk opnieuw begon. Wat het nu heeft, komt bij de bewaarde kinderen (r).
 function kindVanToen(n) {
   samen(); const v = leesStand(KVOOR); if (!v) return false; const k = PN(n), nu = S.prof.van === k, mijn = nu ? pakEigen(S) : S.prof[k], prof = Object.assign({}, S.prof), o = pakEigen(schoon(Object.assign({}, v))), min = mijn && !isLeeg(mijn) ? 1 : 0;
+  // Diploma's en wat het kind heeft geoefend, zijn van het kind zelf en blijven: die waren er toen nog niet
+  if (mijn && mijn.leer) o.leer = o.leer ? leerSamen(o.leer, mijn.leer) : kopie(mijn.leer);
   if (min) prof.weg = [{ n, t: Date.now(), o: mijn, r: 1 }].concat(prof.weg).slice(0, WEGN); prof.oud = zonder(prof.oud, n); let nw; if (nu) nw = metEigen(o, prof, n); else { prof[k] = o; nw = Object.assign({}, S, { prof }); telBij(nw, k); } nw.namen = S.namen; return wordt(nw, null, 0, min);
 }
 function hernoem(n, naar) {
@@ -177,7 +179,7 @@ function kopieen(api, c, voor) {
   if (v) rij('Zoals het was voordat elk kind zijn eigen voortgang kreeg', v, KVOOR);
   if (v && S.namen.length) btn('big b2', 'Alleen voor één kind', d, () => {
     rust(); tick(); const h = el('div', 'hulp', '', api.stage), k = el('div', 'hulpk', `<h2>Voor welk kind?</h2><p>Dat kind gaat verder met alles van toen iedereen nog samen speelde: ${sterTekst(pakEigen(schoon(Object.assign({}, v))))}. Van de andere kinderen verandert niets.</p>`, h), a = el('div', 'acties', '', k);
-    S.namen.forEach(n => btn('big b2', n, a, () => { h.remove(); const p = S.prof.van === PN(n) ? S : S.prof[PN(n)], w = p && !isLeeg(p); vraag(`${n} zoals toen?`, w ? `${n} heeft nu ${sterTekst(p)}. Dat wordt hier apart bewaard, zodat je het weer kunt terughalen.${W.length >= WEGN ? ` ${W[WEGN - 1].n} (${sterTekst(W[WEGN - 1].o)}) verdwijnt dan uit deze lijst.` : ''}` : `${n} heeft nu nog geen sterren of stickers.`, 'Nee', 'Ja, terugzetten', () => { if (!kindVanToen(n)) { bad(); return meld(api, VOLK); } good(); rust(); d.remove(); kopieen(api, c, voor); meld(api, `${n} gaat verder met alles van toen.`); }); }));
+    S.namen.forEach(n => btn('big b2', n, a, () => { h.remove(); const p = S.prof.van === PN(n) ? S : S.prof[PN(n)], w = p && !isLeeg(p); vraag(`${n} zoals toen?`, w ? `${n} heeft nu ${sterTekst(p)}. Dat wordt hier apart bewaard, zodat je het weer kunt terughalen.${p.leer && Object.keys(p.leer.d).length ? ` De diploma’s van ${n} blijven gewoon staan.` : ''}${W.length >= WEGN ? ` ${W[WEGN - 1].n} (${sterTekst(W[WEGN - 1].o)}) verdwijnt dan uit deze lijst.` : ''}` : `${n} heeft nu nog geen sterren of stickers.`, 'Nee', 'Ja, terugzetten', () => { if (!kindVanToen(n)) { bad(); return meld(api, VOLK); } good(); rust(); d.remove(); kopieen(api, c, voor); meld(api, `${n} gaat verder met alles van toen.`); }); }));
     btn('big', 'Terug', a, () => { rust(); tick(); h.remove(); });
   }); if (na) rij('Zoals het was voordat er een kopie werd teruggezet', na, KNA);
 }

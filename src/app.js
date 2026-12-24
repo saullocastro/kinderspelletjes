@@ -215,8 +215,8 @@ function open(G, dtd) {
       bar.querySelector('.cnt span').textContent = S.ster[age]; pasTitel();
       // api.duo = 'Rood wint!': met z'n tweeën gespeeld, de zin zegt wie er wint. Dan geen naam en geen Moeilijker!
       const lr = leerNa(api), duo = api.duo, txt = duo || lof(n, age, api.tegen), slot = [duo ? 'Goed gespeeld, allebei!' : '', api.slot ? persoonlijk(api.slot) : ''].filter(Boolean).join(' '), NS = stikkers(age)[a], nw = z > a && !!NS;
-      const w = el('div', 'win', '', stage);
-      if (slot || nw || lr) w.className += ' vol'; if (n) for (let i = 0; i < 14; i++) { const l = el('div', 'lf', pSvg('blad'), w); l.style.left = rnd(100) + '%'; l.style.animationDelay = (-Math.random() * 3.4) + 's'; }
+      const w0 = el('div', 'win', '', stage), w = el('div', 'wk', '', w0);
+      if (slot || nw || lr) w0.className += ' vol'; if (n) for (let i = 0; i < 14; i++) { const l = el('div', 'lf', pSvg('blad')); w0.insertBefore(l, w); l.style.left = rnd(100) + '%'; l.style.animationDelay = (-Math.random() * 3.4) + 's'; }
       el('div', 'dn', wSvg(S.me.k, Object.assign({}, S.me, n ? { zing: 1 } : {})), w); el('h2', '', txt, w); if (slot) el('p', 'slot', slot, w);
       if (n) el('div', 'st', [0, 1, 2].map(i => `<i class="${i < n ? '' : 'nt'}" style="animation-delay:${.2 + i * .2}s">${IC.star}</i>`).join(''), w);
       if (nw) el('div', 'new', `<span>Nieuwe sticker: ${NS}!</span><i>${stSvg(NS)}</i>`, w); if (lr) el('div', 'new lr', `<span>${lr.t}</span><i>${lr.svg}</i>`, w);
@@ -272,18 +272,23 @@ function memory(api) {
   size(); return { size };
 }
 
+// Antwoorden zoals 3700 m staan op één regel, met ruimte tot de rand. Past er één niet, dan worden ze allemaal even groot kleiner.
+function knopPas(r) {
+  if (!r) return; const l = [...r.children]; r.classList.add('regel'); l.forEach(b => { b.style.fontSize = ''; }); const m = document.createRange();
+  const f = Math.min(1, ...l.map(b => { m.selectNodeContents(b); const w = m.getBoundingClientRect().width; return w ? Math.min(b.clientWidth - 32, b.clientWidth * .82) / w : 1; })); if (f < 1) { const z = Math.floor(parseFloat(getComputedStyle(l[0]).fontSize) * f); l.forEach(b => { b.style.fontSize = z + 'px'; }); }
+}
 function quiz(api, total, make) {
-  let q = 0, miss = 0, sm; const c = el('div', 'center', '', api.stage), pas = () => { sm.style.fontSize = ''; const b = api.stage.clientWidth - 20, w = sm.scrollWidth; if (w > b) sm.style.fontSize = Math.floor(parseFloat(getComputedStyle(sm).fontSize) * b / w) + 'px'; };
+  let q = 0, miss = 0, sm, ar; const c = el('div', 'center', '', api.stage), pas = () => { knopPas(ar); sm.style.fontSize = ''; const b = api.stage.clientWidth - 20, w = sm.scrollWidth; if (w > b) sm.style.fontSize = Math.floor(parseFloat(getComputedStyle(sm).fontSize) * b / w) + 'px'; };
   const next = () => {
     if (q === total) return api.win(miss === 0 ? 3 : miss < 4 ? 2 : 1);
     const m = make(q); c.innerHTML = '';
     el('div', 'prog', Array.from({ length: total }, (_, i) => `<i class="${i < q ? 'on' : ''}"></i>`).join(''), c);
     sm = el('div', 'sum' + (m.html('?').length > 26 ? ' lang' : ''), m.html('?'), c); pas(); if (m.vis) el('div', 'berries', m.vis, c);
-    const r = el('div', 'ansr', '', c), na = m.les ? el('p', 'tip', '', c) : null; let done = false;
+    const r = ar = el('div', 'ansr', '', c), na = m.les ? el('p', 'tip', '', c) : null; let done = false;
     const opts = new Set([m.a]), zeker = leerEen(api, m); let guard = 0;
     while (opts.size < 4) { const v = guard++ < 40 ? m.a + pick(m.off || [-3, -2, -1, 1, 2, 3]) : m.a + opts.size + guard - 40; if (v >= (m.min || 0)) opts.add(v); }
     shuf([...opts]).forEach(v => { const b = btn('ans', v, r, () => { if (done || b.classList.contains('no')) return; zeker(v === m.a); if (v === m.a) { done = true; b.classList.add('yes'); sm.innerHTML = m.html(v); pas(); good(); const les = m.les || m.goed; if (na) na.textContent = m.les; if (les) zeg(les); q++; api.later(next, na ? 2600 : m.goed ? 1300 : 900); } else { miss++; b.classList.add('no'); bad(); if (typeof m.fout === 'function') m.fout(c, r); else if (m.fout) wenk(api, m.fout); } }); if (v === m.a) b.dataset.goed = 1; });
-    if (m.na) m.na(c);
+    if (m.na) m.na(c); knopPas(r);
     if (m.say) { api.say = m.say; if (q) zeg(m.say); else { api.say = (/Reken/.test(api.G.say || '') ? api.G.say + ' ' : '') + m.say; } }
   };
   next(); return { size: pas };

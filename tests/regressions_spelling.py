@@ -103,6 +103,12 @@ with sync_playwright() as p:
         page.wait_for_timeout(400)
     check('Boskrant: the newspaper can be finished; one mistake gives two stars', page.evaluate("Q('.win .st i:not(.nt)').length") == 2 and '11 woorden' in page.evaluate("Q('.win .slot')[0].textContent"))
 
+    # All wrong: one page more, not six
+    r = page.evaluate("""async()=>{S.lvl=2;const w=window.setTimeout.bind(window),D=Date.now.bind(Date),t0=D();Date.now=()=>t0+(D()-t0)*30;window.setTimeout=(f,m,...a)=>w(f,(m||0)/30,...a);open(alleSpellen(2).find(g=>g.name==='Boskrant'),0);const st=document.querySelector('.stage');let n=0;
+      for(let i=0;i<4000&&!st.querySelector('.win');i++){const k=st.querySelector('.bkd');if(k)k.click();else{const f=[...st.querySelectorAll('.bkh')].find(b=>!b.dataset.goed&&!b.classList.contains('no')),g=st.querySelector('.bkh[data-goed]');if(g){const x=st.krant().nu;if(!x.geteld){x.geteld=1;n++}if(f)f.click();g.click()}}await new Promise(j=>w(j,8))}
+      const uit=[n,st.krant().rij.length,!!st.querySelector('.win')];window.setTimeout=w;Date.now=D;return uit}""")
+    check('Boskrant: who has everything wrong gets one page more', r == [16, 16, True], str(r))
+
     # The link with the learning system: one call per question, only for the first answer
     page.evaluate("window.MELD=[];window.leer=(a,v,i,g)=>MELD.push([v,i,g]);SP('Boskrant',boskrant,2,0)")
     ids = page.evaluate("[KR().nu.v.id]")

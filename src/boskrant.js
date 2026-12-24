@@ -504,11 +504,11 @@ function boskrant(api) {
   const blokken = () => { bl.innerHTML = ''; nu.v.o.forEach(t => { const b = btn('bkh' + (nu.weg && nu.weg.indexOf(t) >= 0 ? ' no' : ''), t, bl, () => leg(t, b)); if (t === nu.v.goed) b.dataset.goed = 1; }); };
   const leg = (t, b) => {
     if (bezig || !nu || b.classList.contains('no')) return; const r = nu, v = r.v; if (!r.al) krantMeld(api, v, t === v.goed);
-    if (t !== v.goed) { if (!r.al && !r.mis) miss++; r.al = true; r.fout++; r.weg = (r.weg || []).concat(t); b.classList.add('no'); bad(); zegUil(krantRegel(v)); if (r.fout === 1 && (r.keer || 0) < 2) later1(r); return; }
+    if (t !== v.goed) { if (!r.al && !r.mis) miss++; r.al = true; r.fout++; r.weg = (r.weg || []).concat(t); b.classList.add('no'); bad(); zegUil(krantRegel(v)); if (r.fout === 1 && (r.keer || 0) < 2 && rij.length < 12 + P) later1(r); return; }
     if (!r.al && !r.mis) goedIn1++; r.klaar = true; bezig = true; good(); r.e.innerHTML = tekst(r) + (r.f || ''); r.e.classList.remove('nu'); r.e.classList.add('af'); r.e.setAttribute('aria-label', v.zin); bl.innerHTML = ''; uz.textContent = ''; const open = l.filter(x => !x.klaar);
     api.later(() => { bezig = false; if (open.length) return kies(open[0]); nu = null; const k = knopI('big', 'verder', 'Druk de pagina', bl, () => { if (bezig) return; bezig = true; rust(); druk(); }); k.classList.add('bkd'); uz.textContent = 'Deze pagina is weer heel.'; zeg('Deze pagina is weer heel. Druk maar!'); }, r.al ? 1100 : 800);
   };
-  // Een woord dat misging, staat een paar vragen later in een verbetering
+  // Een woord dat misging, staat een paar vragen later in een verbetering. Er komt hoogstens één pagina bij; de rest komt terug in een volgend spel (leerKies).
   const later1 = r => { const j = Math.min(rij.length, Math.max(i0 + l.length, i0 + l.indexOf(r) + 4)); rij.splice(j, 0, { v: r.v, fout: 0, mis: true, keer: (r.keer || 0) + 1 }); koptekst(); };
   const koptekst = () => { const n = Math.ceil(rij.length / P); kop.innerHTML = `<b>De Boskrant</b><span><i>Nieuws uit het Wiebelwoud</i><i>Pagina ${blz + 1} van ${n}</i></span>`; };
   const druk = () => { [0, .14, .28].forEach(t => note(120, t, .12, 'square', .12)); pap.classList.add('druk'); api.later(() => { pap.classList.remove('druk'); i0 += l.length; blz++; pagina(); }, 750); };
