@@ -119,7 +119,7 @@ Level, question (at most 80, ends with ? or …), the right answer, three wrong 
 
 | Part | Shape | Rules |
 |---|---|---|
-| `regio` | `kies hoofd van om welk ligt` (sentences), `r: { ca: ['California', 'Sacramento', 'the Golden Gate Bridge'] }`, `plaats: [['Los Angeles', 'ca']]` | The child's own region (Mijn streek) and level 1 of Hoofdsteden. Codes of two or three small letters that never change: progress is kept on them. US 50 states, Brazil 26 states and the DF, UK 12: Scotland, Wales, Northern Ireland and nine parts of England (`''` when there is no capital; no entry for England as a whole, because its parts are in the list. Code change later: with fewer than four capitals the wrong answers come from `plaats`). At least 30 towns in 8 regions, no capitals among them, and no name that exists in two regions (Springfield, Portland). Known for: at most 34, only true for that one region |
+| `regio` | `kies hoofd van om welk ligt` (sentences), `r: { ca: ['California', 'Sacramento', 'the Golden Gate Bridge'] }`, `plaats: [['Los Angeles', 'ca']]` | The child's own region (Mijn streek) and level 1 of Hoofdsteden. Codes of two or three small letters that never change: progress is kept on them. US 50 states, Brazil 26 states and the DF, UK 12: Scotland, Wales, Northern Ireland and nine parts of England (`''` when there is no capital; no entry for England as a whole, because its parts are in the list. With fewer than four capitals the wrong answers come from `plaats`). At least 30 towns in 8 regions, no capitals among them, and no name that exists in two regions (Springfield, Portland). Known for: at most 34, only true for that one region |
 | `land` | `hoofd`, `van`, `1: { fr: ['France', 'Paris'] }`, `2: { … }` | 38 countries of Europe and 48 of the world, the same codes in every language. All must be there |
 
 Portuguese adds the form with *de*: `fr: ['França', 'Paris', 'da França']`, `ba: ['Bahia', 'Salvador', 'o Carnaval de Salvador', 'da Bahia']`. `{v}` in a sentence becomes that form if there is one, and the name if not: `hoofd: 'Qual é a capital {v}?'`.
@@ -162,7 +162,7 @@ Ages are groups: 4-5, 6-7, 8-9, 10-11 and older. "Interface" is only the sentenc
 | Kruiswoordjes | `lees`, `plaat`; 4, 5 or 7 words |
 | Kruiswoord | `kruis`; words of at most 6, 7, 8 letters |
 | Woordzoeker | `zoek`, `letters.vul`; 4, 6 or 8 words in 7, 9 or 11 squares |
-| Letterdoolhof | `lees`, `raad`, `kruis`. Code change later: the easiest level takes the eight shortest words of `lees`, not "less than 4 letters" |
+| Letterdoolhof | `lees`, `raad`, `kruis`. The easiest level takes the eight shortest words of `lees` |
 | Letterregen | `letters.jong`; the rest is a to z and digits |
 | Raad het woord | `raad`; list 1, list 2, both |
 | Geheimschrift | `post`, `raad`, `letters.cadeau` |

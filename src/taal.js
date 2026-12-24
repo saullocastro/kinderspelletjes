@@ -60,10 +60,10 @@ let TAALVRAAG = false; // een nieuw apparaat in een taal die wij niet hebben: da
 // Eén keer bij het begin. Wie al speelde toen er alleen Nederlands was, houdt Nederlands
 function taalBegin(eerder) {
   if (!TALENAAN) return; if (!eerder && !S.taal) { const k = taalVan(navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'nl']); TAALVRAAG = !k; S.taal = k || 'en-GB'; }
-  taalZet(S.taal);
+  taalZet(S.taal); if (!TAALVRAAG) stemNood();
 }
 // Voor elk scherm: speelt er nu een ander kind, dan geldt de taal van dat kind
-const taalNa = () => TALENAAN && taalZet(S.taal);
+const taalNa = () => { if (TALENAAN && taalZet(S.taal)) stemNood(); };
 function taalKies(k) { TAALVRAAG = false; S.taal = k; save(); taalZet(k); stemNood(true); }
 
 // ---------- Stem ----------

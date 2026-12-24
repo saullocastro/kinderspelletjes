@@ -1,14 +1,19 @@
-# From one language to four: the work after 3.15
+# From one language to four
 
-Counted in 3.15 as it stood on 24 December (branch v315-l) with `tools/taalzinnen.mjs`: about 1,910 places with a Dutch sentence, 12,700 words, and 226 single words to look at. The content (words, quiz, spelling, money) is ready in `src/inhoud_*.js` and does not count here.
+The ground is ready (steps 1 to 3 below, December 2026). **Now: the translations.** Until they are complete the languages are hidden: `TALENKLAAR = false` in `src/taal.js`. The app and the web version then hold no other language at all, only the same Dutch texts as before, so they can be released at any moment.
 
-Two tools do the watching. They need Acorn once: `npm install --no-save acorn@8 acorn-walk@8`.
-
+    python3 build.py                          also makes release/Wiebelwoud-talen.html: the app with all languages, for writers and tests
     node tools/taalzinnen.mjs                 how far is every file
     node tools/taalzinnen.mjs open.js         all sentences of a file: line, spoken or on a button, which game, what {0} is
-    node tools/taalzinnen.mjs --kaal open.js  what is not ready yet; must say "all good" at the end of step 2
+    node tools/taalzinnen.mjs --mens open.js  what needs extra care: a value that is a word or a piece of a sentence, and loose words
     node tools/taalzinnen.mjs --mal en-US open.js   src/zinnen/en-US/open.js to fill in; earlier translations stay
     node tools/taalzinnen.mjs --sleutels      are all translations there, with the same {0} and tags
+    node tools/taalzinnen.mjs --kaal          a new Dutch sentence without vt(); must say "all good"
+    python3 tests/regressions_language.py     changing language, language per child, voices, skills, every game in every language
+    python3 tests/regressions_language.py --rest pt-BR    Dutch that is left outside vt() and the content, per game
+    python3 tests/zelfde.py OLD.html NEW.html [AGE [GAME]]   proof that the Dutch app stays word for word the same
+
+`taalzinnen.mjs` needs Acorn once: `npm install --no-save acorn@8 acorn-walk@8`.
 
 ## How it works
 
@@ -19,75 +24,80 @@ Two tools do the watching. They need Acorn once: `npm install --no-save acorn@8 
 
 - **The Dutch sentence is the key.** In Dutch `vt` gives back the sentence itself, so nothing can change for the children who play now. A missing translation shows Dutch and is caught by `--sleutels`.
 - **No restart when the language changes.** Every child has a language, so it changes each time a brother or sister takes over. In the prototype, restarting from a file (as the Android app does) sometimes opened with old data. So: draw again, do not reload.
-- That gives one rule: **no `vt()` in a list that is made at the start** (`GAMES`, `UITLEG`, `DIF`, the skills in `leerstof.js`). It would keep the first language for ever. The list stays Dutch, `vt(list[i])` stands where it is shown, and the name of the list goes into `tools/zinnen_lijst.txt`. The check knows this rule.
+- That gives one rule: **no `vt()` in something that is made at the start** (`GAMES`, `UITLEG`, `DIF`, the skills in `leerstof.js`, `gaz()`, `avont()`). It would keep the first language for ever. The list stays Dutch, and `zinnenIn(LIST, 'names')` at the end of `lijst2.js` makes every text in it look for its translation at the moment it is read. The name of the list goes into `tools/zinnen_lijst.txt`. `TEVROEG` holds every `vt()` that came too early; the test wants it empty.
+- **What a game remembers** and is different per language: `const words = perTaal(() => …)`, or `bijTaal(() => { cache = null; })`. `taalZet` then empties it.
+- **One way to ask for content:** `inh('klok', KLOKNL)`. In Dutch that is the constant next to the game, elsewhere the part of `INHOUD`. What a game needs besides is in `src/taalspel.js`.
+- **Skills that belong to a language** (reading, spelling, places, foreign words) are apart: `vaardig('readnl')` is `readen` or `readpt` in another language. The Dutch keys in the saved data did not change, and a diploma stays visible in every language.
 - **Glued sentences are written out.** `'Je hebt ' + n + ' bessen'` becomes one sentence. The word order differs per language. The check finds these too.
 - **Names of games and pictures stay Dutch as identifiers.** Only where they are shown: `spelNaam(g.name)` and `plaatNaam(k)`, which read `INHOUD`. The top bar keeps the Dutch name in `data-n`; the tests look there.
 - **British** is American with the list `anders` of `inhoud_engb.js` over it, and then the few sentences in `src/zinnen/en-GB`.
 
 ## The steps
 
-Each step can be merged and released on its own; until step 5 nobody sees a difference.
+### 1 to 3. The ground, the sentences and the content: done
 
-### 1. The ground (one person, before the others start; about 200 lines)
+`tests/zelfde.py` played every Dutch game before and after with the same chance and the same clock. Everything that comes on the screen or is said is the same.
 
-- `src/taal.js`, first in `build.py`: `vt`, `ZINNEN`, `TAAL`, `taalZet(language)`, `spelNaam`, `plaatNaam`. `build.py` also takes `inhoud*.js`, `woorden_en.js`, `woorden_pt.js`, everything in `src/zinnen/`, and the licences of SCOWL and VERO in `LICENSES`.
-- `taalZet` also empties what games remember: `TIPS`, `MOOI`, the unpacked word lists, `KLANKX`, `Blockly.setLocale`.
-- The language is kept with the child: a new key `taal` in `S`, also in `EIGEN` of `profiel.js`. Without that key: Dutch if there are saved data, otherwise the language of the device.
-- `zeg` gives the language to the voice; the new `Android.taal('pt-BR')` in the Java wrapper. No voice in that language: silence and one message for the parent, not a wrong voice. `zegIn(text, language)` for the foreign words in Engels.
-- `src/inhoud_nl.js`: made once from the games by `tools/taal_nl.mjs`, so that all four languages have the same shape. `tests/inhoud_nl.mjs` already proves that nothing gets lost.
-- `?proeftaal` puts ⟦ ⟧ around every translated sentence and makes it a third longer. What has no ⟦ ⟧ on the screen or in speech was forgotten.
-- All present tests get `locale='nl-NL'`; otherwise they start in English.
+### 4. The translations (now)
 
-### 2. The sentences (seven people at the same time, each only their own files)
+Per file and per language one writer: `src/zinnen/en-US/`, `src/zinnen/pt-BR/`, and only what is really different in `src/zinnen/en-GB/`. British takes the American sentence with the words of `anders` in `inhoud_engb.js` (color, colour). The rules for writers are in `INHOUD.md`. Order: `app.js`, `naam.js`, `uitleg.js`, then the rest.
 
-| Who | Files | Places | Words | Take care |
-|---|---|---|---|---|
-| A | `app.js` | 336 | 1,776 | Top bar, start and win screen first: the others see them in every test |
-| B | `leerstof.js`, `leren.js` | 331 | 2,190 | Nearly all in lists that are made at the start. Names of skills are saved: identifiers |
-| C | `open.js`, `rekenen.js` | 263 | 1,486 | `rkS` gets a written and a spoken sum: the words come from `reken` |
-| D | `meer.js`, `meer2.js`, `lijst2.js`, `quiz.js` | 208 | 969 | `Hoort <em>x</em> bij …` is in the content (`soort.hoort`) |
-| E | `blokken.js`, `louis.js`, `avontuur.js`, `gazelle.js` | 200 | 1,320 | The block texts of Blockly itself come from its own en and pt-br files |
-| F | `naam.js`, `profiel.js`, `stickers.js` | 174 | 970 | `persoonlijk()` rewrites Dutch sentences with patterns: keep it for Dutch only. In the other languages the name goes at the end: `{0}, {n}!` |
-| G | `uitleg.js` | 399 | 4,031 | One list, shown in one place. Then straight on to the translation, it is a third of all words |
+| File | Sentences | Words |
+|---|---|---|
+| `app.js` | 309 | 1892 |
+| `avontuur.js` | 38 | 255 |
+| `blokken.js` | 108 | 876 |
+| `boskrant.js` | 13 | 75 |
+| `gazelle.js` | 19 | 108 |
+| `leerstof.js` | 255 | 1557 |
+| `leren.js` | 76 | 734 |
+| `lijst2.js` | 13 | 91 |
+| `louis.js` | 30 | 216 |
+| `meer.js` | 68 | 424 |
+| `meer2.js` | 54 | 284 |
+| `muziek.js` | 3 | 10 |
+| `naam.js` | 98 | 584 |
+| `open.js` | 140 | 1122 |
+| `profiel.js` | 29 | 242 |
+| `quiz.js` | 32 | 158 |
+| `rekenen.js` | 59 | 436 |
+| `stickers.js` | 31 | 168 |
+| `taal.js` | 3 | 74 |
+| `taalspel.js` | 54 | 317 |
+| `uitleg.js` | 350 | 4006 |
+| **Together** (each sentence once) | **1782** | **13629** |
 
-Nobody touches another file, `build.py` or `src/zinnen` of someone else. Ready is:
-1. `node tools/taalzinnen.mjs --kaal FILE` says "all good"; the single words marked UNSURE have been read;
-2. the Dutch app is the same: the list of `node tools/taalzinnen.mjs FILE` before and after differs only where a glued sentence was written out;
-3. the existing tests of these games are green.
+Take care, per file (`--mens` gives the lines):
 
-A text that is really not a sentence goes into `tools/zinnen_niet.txt`, at the end of the list, with the file name in front, so that merging is easy.
-
-### 3. The content into the games (the same people, the same files, after their own step 2)
-
-Every game reads `INHOUD` through `inh('lees')` instead of its own constant. Per game the table "Every game and what it needs" in `INHOUD.md` says which parts. Not a copy, but these need new code:
-
-- **Klokkijken** `inhoudTijd`, **Winkeltje** `inhoudGeld`, `inhoudMunt` (seven sides), **Boskrant** `inhoudKrant`.
-- **Boskrant** choices of eight letters or with a space (*por quê*): smaller letters or two rows at 390 wide.
-- **Woordenbos, Letterwoorden** `uitpak`, `woord.bij`, `woord.stil`. The word may be typed up to 16 letters now; *Papua New Guinea* fits, *Bosnia and Herzegovina* only under its short name.
-- **Letterwoorden, Draaifles** `soort.ook`: known when typed, never suggested or counted.
-- **Sommen** one new kind for the USA (feet and inches), **Hoofdsteden** wrong answers from towns where a region has no capital, **Letterdoolhof** the eight shortest words.
-- **Engels** foreign words with their article (`inhoudLid`), and the voice of that language.
-- Progress that belongs to a language (spelling, words, quiz, regions) gets the language in its key; the Dutch keys stay as they are.
-
-### 4. The translations (three writers, per file; may start for each file as soon as step 2 is merged)
-
-`--mal` makes the file, the writer fills it in, `--sleutels` checks it. The rules for writers are in `INHOUD.md`. American, Brazilian and the British differences can go at the same time: they are different folders. Order: `app.js`, `uitleg.js`, then the rest.
+- `leren.js`: `{0}` is the name of a diploma, which keeps its capital in the other languages. Write it so that every diploma fits: *Oefenen: {0}*.
+- `naam.js`, `profiel.js`: the name of a child. Never a word that says boy or girl: *Que bom ver você, {0}!*, not *Bem-vindo*. `persoonlijk()` puts the name into Dutch sentences only.
+- `rekenen.js`: `{0}` can be an amount or a measure (*3 metros*); `een` and `veel` of a measure come from the content.
+- `avontuur.js`: `{0}` is *the Mole King*, with its article. Portuguese *Cuidado com {0}!* works for both.
+- `meer.js` line of Draaifles: `{0}, met een {1}` is *animais, com {1}*: a kind and a letter.
+- `louis.js`: `{0}` is a whole cry (*Hebbes!*).
+- `blokken.js`: loose words such as *rechts*, *anders* stand on a block between other blocks. The rest of the text on blocks (delete, copy) is Blockly's own, in `src/blokwoorden.js`.
+- Plurals are always two whole sentences (`n === 1 ? vt('Nog één stuk') : vt`Nog ${n} stukken``).
 
 ### 5. Visible
 
-The flag on the start screen, the language when a child is added, a small flag next to each name in "Wie speelt er?", `<html lang>`, and the name Wobblekin.
+`TALENKLAAR = true`. That is all: the flag on the start screen, the language screen, a flag next to each name in "Wie speelt er nu?" and the first question on a new device are ready. Then the tests need `locale='nl-NL'`, otherwise they start in English.
 
 ### 6. Proof, then release
 
 - The bot plays every game in all four languages at every level, with the same tests: about four times as long, so in four jobs next to each other.
-- `?proeftaal` at 390x760, 740x360 and 1180x800: no text outside a button, no Dutch left. Then look at the screenshots of the real languages.
+- `window.WWPROEFTAAL = 1` before the app starts puts ⟦ ⟧ around every translated sentence and makes it a third longer. So at 390x760, 740x360 and 1180x800: no text outside a button, no Dutch left. Then look at the screenshots of the real languages.
 - `--kaal` and `--sleutels` without mistakes in the tests that run on every change.
 - On a real tablet: a voice in each language, one that is missing, and changing between two children 50 times.
 - The reading lists for parents and the list of `node tools/taalcheck.mjs --brits` read by people who grew up with the language.
+
+## Still open, small
+
+- The tiles of Kruiswoord and Kruiswoordjes have Dutch letters in the drawing (*bal*, *man*).
+- Boskrant: choices of eight letters or with a space (*por quê*) at 390 wide: look at it when the sentences are there.
+- The album in Fotoalbum has the name Wiebelwoud, as has the app: one name in every language, or not (*Wobblekin* was an idea).
 
 ## What can go wrong
 
 - **A changed Dutch sentence loses its translation.** `--sleutels` says so. Small corrections of Dutch texts are best done before step 4.
 - **Longer texts.** Portuguese and English help is up to a third longer; the buttons at 390 wide are the tightest.
-- **Two people in one file.** The files of step 2 and 3 belong to one person until both are merged.
 - **Size.** Content 255 kB and word lists 125 kB as text, 162 kB packed (measured). The sentences of three languages come on top, about 60 kB packed (estimate).

@@ -83,10 +83,11 @@ def main():
                 lines += len(a)
                 for t in a:
                     seen[hashlib.md5(t.encode()).digest()] = 1
-                for _ in range(2):          # a picture that is ready a moment later can change what a random tap meets
-                    if a != b:
-                        c, d = play(browser, OLD, age, name, how, level), play(browser, NEW, age, name, how, level)
-                        a, b = (c, d) if c == d else (a, d) if a == d else (c, b) if c == b else (a, b)
+                old, new = [a], [b]
+                while not any(x in new for x in old) and len(old) < 5:   # a picture that is ready a moment later can change what a random tap meets
+                    old.append(play(browser, OLD, age, name, how, level))
+                    new.append(play(browser, NEW, age, name, how, level))
+                b = a if any(x in new for x in old) else b
                 if a != b:
                     i = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
                     bad += 1
