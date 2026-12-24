@@ -126,7 +126,7 @@ const telSt = a => Math.min(stikkers(a).length, Math.floor(S.ster[a] / PER)), al
 function stickers(api) {
   const l = stikkers(S.lvl), n = telSt(S.lvl), s = el('div', 'stkp', '', api.stage), k = el('div', 'stkk', '', s), g = el('div', 'stk', '', s); api.say = n < l.length ? n === 1 ? vt('Je hebt 1 sticker. Speel spelletjes om er meer te verdienen! Tik op het boek om ermee te plakken.') : vt`Je hebt ${n} stickers. Speel spelletjes om er meer te verdienen! Tik op het boek om ermee te plakken.` : vt('Je hebt alle stickers! Tik op het boek om ermee te plakken.');
   btn('naarboek', vt`<i>${svg(BOEK.icon, 100, 100)}</i>Stickerboek`, k, () => { tick(); open(BOEK); }); btn('naardip', vt`<i>${IC.diploma}</i>Diploma’s`, k, () => { tick(); open(DIPLOMAS); }); el('p', '', vt`<b>${n}</b> van ${l.length} stickers`, k);
-  l.slice(0, n + 12).forEach((p, i) => { const b = btn(i < n ? '' : 'lk', stSvg(p), g, () => i < n ? (tick(), zeg(p)) : bad(), i < n ? p : vt('nog niet verdiend')); if (i < n) el('small', '', p, b); });
+  l.slice(0, n + 12).forEach((p, i) => { const b = btn(i < n ? '' : 'lk', stSvg(p), g, () => i < n ? (tick(), zeg(plaatNaam(p))) : bad(), i < n ? plaatNaam(p) : vt('nog niet verdiend')); if (i < n) el('small', '', plaatNaam(p), b); });
 }
 
 // ---------- Stickerboek ----------
@@ -147,7 +147,7 @@ function boek(api) {
     btn('nieuwb' + (vol ? ' vol' : ''), svg(C(50, 50, 40, '#4c8a2e') + line('M50 28 V72 M28 50 H72', 12, '#fff'), 100, 100), g, () => { if (vol) { bad(); return meld(api, vt('Het boek is vol. Gooi eerst een bladzijde weg.')); } tick(); kies4(bg => { S.boek.push({ bg, l: [] }); plak(S.boek.length - 1); }); }, vt('Nieuwe bladzijde'));
     S.boek.map((p, i) => i).reverse().forEach(i => { const d = el('div', '', '', g), b = btn('', '', d, () => { tick(); plak(i); }, vt`Bladzijde ${i + 1}`), m = new Image(); m.alt = ''; m.src = uri(bladSvg(S.boek[i])); b.appendChild(m); btn('weg3', svg(line('M28 28 L72 72 M72 28 L28 72', 14, '#fff'), 100, 100), d, () => vraag(vt('Deze bladzijde weggooien?'), () => { S.boek.splice(i, 1); bewaar(); overzicht(); }), vt`Bladzijde ${i + 1} weggooien`); });
   };
-  const kies4 = klaar => { const s = leeg(); el('h2', '', vt('Kies een achtergrond'), s); const g = el('div', 'blz', '', s); zegt(vt('Kies een achtergrond.')); Object.keys(ACHTER).forEach(k => { const d = el('div', '', '', g), b = btn('', '', d, () => { tick(); klaar(k); }, k === 'leeg' ? vt('leeg blad') : k), m = new Image(); m.alt = ''; m.src = uri(svg(ACHTER[k](), 600, 400)); b.appendChild(m); }); };
+  const kies4 = klaar => { const s = leeg(); el('h2', '', vt('Kies een achtergrond'), s); const g = el('div', 'blz', '', s); zegt(vt('Kies een achtergrond.')); Object.keys(ACHTER).forEach(k => { const d = el('div', '', '', g), b = btn('', '', d, () => { tick(); klaar(k); }, !isNl() ? inh('achter')[k] : k === 'leeg' ? 'leeg blad' : k), m = new Image(); m.alt = ''; m.src = uri(svg(ACHTER[k](), 600, 400)); b.appendChild(m); }); };
   // Eén bladzijde plakken
   const plak = nr => {
     leeg().remove(); const p = S.boek[nr], s = el('div', 'plak', '', api.stage), vel = el('div', 'sheet', '', s), tl = el('div', 'ptl', '', s), bak = el('div', 'sbak', '', s), oud = OUD.get(p) || []; OUD.set(p, oud); let kies = null, vast = new Map();
@@ -186,7 +186,7 @@ function boek(api) {
     // De bak met stickers: tikken of naar het blad slepen
     const mijn = { n: 'wiebel', w: { k: S.me.k } }; KLEREN.forEach(q => { if (S.me[q]) mijn.w[q] = S.me[q]; });
     [mijn].concat(KIND.map((q, i) => ({ n: 'wiebel', w: { k: i } })), alleSt().reverse().map(n => ({ n }))).forEach((t, i) => {
-      let a = null, geest = null, klik = true; const naam = i === 0 ? vt('jouw Wiebel') : t.n === 'wiebel' ? KIND[t.w.k].n : t.n, b = btn('', svg(plakG(t), 100, 100), bak, () => { if (!klik) return; leg(t, 300 + rnd(160) - 80, 200 + rnd(100) - 50); zeg(naam); }, naam), weg = () => { if (geest) geest.remove(); geest = a = null; };
+      let a = null, geest = null, klik = true; const naam = i === 0 ? vt('jouw Wiebel') : t.n === 'wiebel' ? wiebelNaam(t.w.k) : plaatNaam(t.n), b = btn('', svg(plakG(t), 100, 100), bak, () => { if (!klik) return; leg(t, 300 + rnd(160) - 80, 200 + rnd(100) - 50); zeg(naam); }, naam), weg = () => { if (geest) geest.remove(); geest = a = null; };
       b.addEventListener('pointerdown', e => { weg(); klik = true; a = [e.clientX, e.clientY]; });
       b.addEventListener('pointermove', e => { if (!a) return; if (!geest && Math.hypot(e.clientX - a[0], e.clientY - a[1]) > 14) { klik = false; try { b.setPointerCapture(e.pointerId); } catch (x) { } geest = el('div', 'geest', b.innerHTML, app); } if (geest) { geest.style.left = e.clientX - 45 + 'px'; geest.style.top = e.clientY - 45 + 'px'; } });
       b.addEventListener('pointerup', e => { if (geest) { const r = vg.getBoundingClientRect(), q = punt(e); if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom && q[0] >= 0 && q[0] <= 600 && q[1] >= 0 && q[1] <= 400) { leg(t, q[0], q[1]); zeg(naam); } } weg(); });

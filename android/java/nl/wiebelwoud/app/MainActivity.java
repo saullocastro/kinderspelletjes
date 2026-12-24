@@ -31,12 +31,23 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> gekozen;
     private TextToSpeech tts;
+    private volatile boolean gestart = false;             // de spraakmotor is klaar om te kiezen
+    private volatile String taal = "nl-NL";               // de taal van het spel; de app zegt het als die verandert
     private volatile boolean ready = false;
     private int nachtBits;
 
     public class Bridge {
         @JavascriptInterface public void zeg(String t) { if (ready) tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "w"); }
         @JavascriptInterface public void stil() { if (ready) tts.stop(); }
+        // De taal van het spel. Mag ook komen voordat de spraakmotor klaar is.
+        @JavascriptInterface public void taal(String t) { if (!isTaal(t) || t.equals(taal)) return; taal = t; if (gestart) kiesStem(); }
+        // Is er een stem voor deze taal? 0 = ja, 1 = de stem moet nog worden opgehaald, 2 = nee, -1 = nog niet bekend
+        @JavascriptInterface public int stem(String t) { return !isTaal(t) ? 2 : !gestart ? -1 : stand(tts.isLanguageAvailable(Locale.forLanguageTag(t))); }
+        // Eén woord uit een andere taal. De spraakmotor onthoudt de taal per zin, dus daarna kan de eigen taal meteen terug.
+        @JavascriptInterface public void zegIn(String t, String anders) {
+            if (!gestart || stem(anders) != 0) return;
+            synchronized (MainActivity.this) { tts.setLanguage(Locale.forLanguageTag(anders)); tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "w"); kiesStem(); }
+        }
         // Staat de tablet op donker? De WebView zegt dat niet zelf, omdat de app een licht thema heeft.
         @JavascriptInterface public boolean nacht() { return systeemNacht(); }
         // Onthoudt de keuze (1 donker, 0 licht, -1 zoals de tablet), zodat de app de volgende keer meteen met de goede kleur opent
@@ -137,9 +148,9 @@ public class MainActivity extends Activity {
         tts = new TextToSpeech(getApplicationContext(), new TextToSpeech.OnInitListener() {
             @Override public void onInit(int s) {
                 if (s != TextToSpeech.SUCCESS) return;
-                int r = tts.setLanguage(new Locale("nl", "NL"));
-                ready = r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED;
                 tts.setSpeechRate(0.95f);
+                gestart = true;
+                kiesStem();
             }
         });
         web = new WebView(this);
@@ -202,6 +213,11 @@ public class MainActivity extends Activity {
             @Override public void onReceiveValue(String v) { if (!"true".equals(v)) moveTaskToBack(true); }
         });
     }
+    private static boolean isTaal(String t) { return t != null && t.matches("[a-z]{2}-[A-Z]{2}"); }
+    private static int stand(int r) { return r == TextToSpeech.LANG_MISSING_DATA ? 1 : r == TextToSpeech.LANG_NOT_SUPPORTED ? 2 : 0; }
+    // Een stem van een andere taal leest alles verkeerd voor, dus dan liever geen stem
+    private synchronized void kiesStem() { ready = stand(tts.setLanguage(Locale.forLanguageTag(taal))) == 0; }
+
     @Override protected void onPause() { super.onPause(); if (ready) tts.stop(); web.onPause(); web.pauseTimers(); }
     @Override protected void onResume() { super.onResume(); web.resumeTimers(); web.onResume(); }
     @Override protected void onDestroy() { if (tts != null) tts.shutdown(); web.destroy(); super.onDestroy(); }

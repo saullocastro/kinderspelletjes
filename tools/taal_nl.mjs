@@ -24,8 +24,8 @@ export function bron() {
   // pieces that stand inside a function and have no name of their own
   const los = (f, re) => { const m = src(f).match(re); if (!m) throw new Error('taal_nl: not found any more in src/' + f + ': ' + re); return m[1]; };
   return BRON = Object.assign(c.__uit, {
-    TG: los('meer.js', /TG = '([^']+)'/), ZOEK: los('app.js', /ALLW\(\)\.concat\(\[([^\]]+)\]\)/).replace(/[' ]/g, '').split(','), ERBIJ: los('app.js', /api\.lvl \? \[\.\.\.'([a-z]+)'\] : KLANKX/), JONG: los('meer.js', /concat\(\[\.\.\.'([a-z]+)'\]\)/),
-    WLET: los('meer.js', /pick\(\[\.\.\.'([a-z]+)'\]\); lijst = woordenlijst/), GROEP: los('app.js', /klanken = w => w\.match\(\/([^/]+)\|\.\/g\)/), CADEAU: los('app.js', /if \(d\) \['([a-z])', '[a-z]'\]\.forEach/) + los('app.js', /if \(d\) \['[a-z]', '([a-z])'\]\.forEach/)
+    TG: los('meer.js', /TG = inh\('tegen', '([^']+)'/), ZOEK: los('app.js', /ALLW\(\)\.concat\(\[([^\]]+)\]\)/).replace(/[' ]/g, '').split(','), ERBIJ: los('app.js', /isNl\(\) \? '([a-z]+)' : inh\('letters'\)\.erbij/), JONG: los('meer.js', /\{ jong: '([a-z]+)' \}/),
+    WLET: los('meer.js', /inh\('woord', \{ letters: '([a-z]+)' \}/), GROEP: los('app.js', /klanken = w => w\.match\(\/([^/]+)\|\.\/g\)/), CADEAU: los('app.js', /\{ cadeau: '([a-z]+)' \}/)
   });
 }
 // Neutral codes, so that progress on a country means the same in every language (the same codes as src/leerstof.js)

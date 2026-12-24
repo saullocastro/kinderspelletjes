@@ -48,6 +48,8 @@ const KOMMA = () => isNl() ? ',' : inh('reken').komma, DEEL = () => isNl() ? ':'
 // ---------- Wisselen ----------
 // Wat een spel onthoudt en per taal anders is: bijTaal(() => { TIPS = null; }) maakt het leeg als de taal verandert
 const BIJTAAL = [], bijTaal = f => { BIJTAAL.push(f); };
+// Een lijst die per taal anders is: pas gemaakt als iemand erom vraagt, dan onthouden tot de taal verandert
+const perTaal = f => { let w, is = false; bijTaal(() => { w = undefined; is = false; }); return () => { if (!is) { w = f(); is = true; } return w; }; };
 function taalZet(k) {
   if (!heeftTaal(k)) k = 'nl-NL'; if (k === TAAL) return false; stil(); TAAL = k; ZIN = isNl() ? {} : zinnenVan(k);
   document.documentElement.lang = isNl() ? 'nl' : k; BIJTAAL.forEach(f => f()); stemNaar(); return true;
@@ -93,6 +95,8 @@ const VLAG = () => ({
   gb: R(0, 0, 60, 40, '#2b4b9b') + (line('M0 0 L60 40 M60 0 L0 40', 8, '#fff') + line('M0 0 L60 40 M60 0 L0 40', 3, '#c8332d') + line('M30 0 V40 M0 20 H60', 13, '#fff') + line('M30 0 V40 M0 20 H60', 8, '#c8332d')).replace(/round/g, 'butt')
 });
 const vlag = k => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40" class="vlag" aria-hidden="true">${VLAG()[TALEN[k].v]}</svg>`;
+// Naast elke naam bij Wie speelt er nu?: de vlag van de taal van dat kind
+const taalVlag = q => { if (!TALENAAN) return ''; const o = q === S.naam ? S : S.prof[PN(q)] || {}; return vlag(heeftTaal(o.taal) ? o.taal : 'nl-NL'); };
 // De naam van elke taal staat in die taal zelf, zodat iedereen de eigen taal vindt
 function taalScherm(api) {
   const c = el('div', 'center talen', '', api.stage); el('div', 'talenw', wSvg(S.me.k, S.me), c); const g = el('div', 'taalg', '', c); api.say = '';

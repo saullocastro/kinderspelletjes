@@ -454,17 +454,20 @@ function krantVraag(soort, regel) {
   const vorm = soort !== 'tt' ? woord : b === 'ik' ? 'ik ' + woord : b === 'jij' ? 'jij ' + woord : b === 'inv' ? woord + ' jij' : b === 'zus' ? woord + ' je zus' : (a === 'gebeuren' ? 'het ' : 'hij ') + woord;
   return { id: BKNAAM[soort] + ':' + vorm, soort, begin: m[1], goed, eind: m[5], woord, kop: voor, voor: voor.toLowerCase(), na, o, a, b, vorm, zin: zin.replace(/[[\]]/g, '') };
 }
-const BKV = []; // pas uitrekenen als iemand het spel opent
-const krantVragen = L => BKV[L] || (BKV[L] = [].concat(...Object.keys(BK[L]).map(s => BK[L][s].split('\n').map(r => krantVraag(s, r)))));
+const BKV = {}; // pas uitrekenen als iemand het spel opent, per taal
+function krantVragen(L) {
+  const k = TAAL + L; if (BKV[k]) return BKV[k]; const N = isNl() ? BK[L] : inh('krant').niveau[L], S2 = isNl() ? null : inh('krant').soort; return BKV[k] = [].concat(...Object.keys(N).map(s => N[s].split('\n').map(r => isNl() ? krantVraag(s, r) : inhoudKrant(s, S2[s], r))));
+}
 
 const krantHoofd = t => t[0].toUpperCase() + t.slice(1);
 // De tip van Uil, vóór het antwoord: hoe pak je dit aan?
-const krantTip = v => v.soort === 'eiij' ? (/(heid|teit|lijk|erij)$/.test(v.woord) ? 'Kijk naar het laatste stukje van het woord. Dat schrijf je altijd op dezelfde manier.' : 'Dit is een woord om te onthouden. Hoe heb je het vaker gezien?') : {
+const krantTip = v => !isNl() ? v.tip : v.soort === 'eiij' ? (/(heid|teit|lijk|erij)$/.test(v.woord) ? 'Kijk naar het laatste stukje van het woord. Dat schrijf je altijd op dezelfde manier.' : 'Dit is een woord om te onthouden. Hoe heb je het vaker gezien?') : {
   auou: 'Dit is een woord om te onthouden. Hoe heb je het vaker gezien?', dt: 'Maak het woord langer. Welke letter hoor je dan?', ol: 'Zeg het woord langzaam, in stukjes. Klinkt de klinker lang of kort?',
   fv: 'Een woord eindigt nooit op een v. Midden in een woord kan hij wel staan.', sz: 'Een Nederlands woord eindigt bijna nooit op een z. Midden in een woord kan hij wel staan.', tt: 'Zet een vorm van lopen op deze plek. Is het loop of loopt?', s: 'Haal de s weg. Is de laatste letter een a, i, o, u of y?',
   vt: `Haal -en van ${v.a} af. Zit de laatste letter in ’t kofschip? Dat zijn t, k, f, s, ch en p.`, vd: `Denk aan gisteren: hoe klinkt het woord dan? Hoor je -de of -te?` }[v.soort];
 // De regel, na een fout: één korte zin met dit woord als voorbeeld
 function krantRegel(v) {
+  if (!isNl()) return v.regel;
   const W = krantHoofd(v.woord), g = v.goed, w = v.woord;
   if (v.soort === 'eiij') { const e = w.match(/(heid|teit|lijk|erij)$/); return e ? `Woorden op -${e[1]} schrijf je altijd met ${g}: ${w}.` : `${W} schrijf je met een ${g === 'ei' ? 'korte ei' : 'lange ij'}. Dat is een woord om te onthouden.`; }
   if (v.soort === 'auou') return `${W} schrijf je met ${g}. Dat is een woord om te onthouden.`;
@@ -485,30 +488,30 @@ function krantRegel(v) {
   }
   return `Gisteren: ${v.a}. Je hoort ${g === 'd' ? '-de, dus schrijf je een d' : '-te, dus schrijf je een t'}: ${w}.`;
 }
-// Wat komt er aan de beurt? Zodra er een leerlijn 'spellnl' is, kiest die. Anders: wat het langst geleden is.
-function krantKies(L, n) { const l = krantVragen(L); if (typeof LEER !== 'undefined' && LEER.spellnl) return leerKies('spellnl', l.map(v => v.id), n).map(id => l.find(v => v.id === id)); return vers('boskrant' + L, l, n); }
-const krantMeld = (api, v, ok) => { if (typeof leer === 'function') leer(api, 'spellnl', v.id, ok); };
+// Wat komt er aan de beurt? Dat kiest de leerlijn 'spellnl', of die van de taal van nu.
+function krantKies(L, n) { const l = krantVragen(L); return leerKies(vaardig('spellnl'), l.map(v => v.id), n).map(id => l.find(v => v.id === id)); }
+const krantMeld = (api, v, ok) => leer(api, vaardig('spellnl'), v.id, ok);
 // Een foto bij het nieuws: een plaatje van iets uit de zin
-const krantFoto = v => { const l = v.zin.toLowerCase().split(/[^a-zé]+/), n = Object.keys(PIC).concat(Object.keys(PIC2)).filter(p => l.indexOf(p) >= 0); return n[0]; };
+const krantFoto = v => { const l = v.zin.toLowerCase().split(isNl() ? /[^a-zé]+/ : /[^a-zà-ÿ]+/), n = Object.keys(PIC).concat(Object.keys(PIC2)).filter(p => l.indexOf(isNl() ? p : plaatNaam(p).toLowerCase()) >= 0); return n[0]; };
 
 function boskrant(api) {
   const L = api.lvl, rij = krantKies(L, 12).map(v => ({ v, fout: 0, mis: false })), P = 4, uil = stSvg('uil'); let i0 = 0, blz = 0, nu = null, miss = 0, goedIn1 = 0, bezig = false, l = [];
-  const vel = el('div', 'bkrant', '', api.stage), pap = el('div', 'bkp', '', vel), kop = el('div', 'bkk', '', pap), art = el('div', 'bka', '', pap), la = el('div', 'bkl', '', vel), ub = btn('bku', uil + '<b>Tip</b>', la, () => { if (!nu || bezig) return; tick(); zegUil(krantTip(nu.v)); }, 'Uil, geef een tip'), uz = el('p', 'bkz', '', la), bl = el('div', 'bkb', '', la);
-  const zegUil = t => { uz.textContent = t; zeg(t); }, tekst = r => { const v = r.v, p = /^[^ ]/.test(v.eind) ? 1 : 0; return `${r.mis ? '<small>Verbetering</small>' : ''}<span>${v.begin}<em>${v.kop}<b class="${r.klaar ? 'vol' : 'gat'}">${r.klaar ? v.goed : ''}</b>${v.na}${v.eind.slice(0, p)}</em>${v.eind.slice(p)}</span>`; };
-  const kies = (r, stil) => { if (r.klaar || bezig) return; nu = r; l.forEach(x => x.e.classList.toggle('nu', x === r)); uz.textContent = r.fout ? krantRegel(r.v) : stil ? 'De regen heeft letters weggespoeld. Zet jij ze terug?' : 'Welke letters horen hier?'; blokken(); api.say = r.v.zin; if (stil) { api.say = 'De regen heeft letters uit de Boskrant gespoeld. Zet jij ze terug? ' + r.v.zin; api.kort = r.v.zin; } else zeg(r.v.zin); };
+  const vel = el('div', 'bkrant', '', api.stage), pap = el('div', 'bkp', '', vel), kop = el('div', 'bkk', '', pap), art = el('div', 'bka', '', pap), la = el('div', 'bkl', '', vel), ub = btn('bku', uil + `<b>${vt('Tip')}</b>`, la, () => { if (!nu || bezig) return; tick(); zegUil(krantTip(nu.v)); }, vt('Uil, geef een tip')), uz = el('p', 'bkz', '', la), bl = el('div', 'bkb', '', la);
+  const zegUil = t => { uz.textContent = t; zeg(t); }, tekst = r => { const v = r.v, p = /^[^ ]/.test(v.eind) ? 1 : 0; return `${r.mis ? `<small>${vt('Verbetering')}</small>` : ''}<span>${v.begin}<em>${v.kop}<b class="${r.klaar ? 'vol' : 'gat'}">${r.klaar ? v.goed : ''}</b>${v.na}${v.eind.slice(0, p)}</em>${v.eind.slice(p)}</span>`; };
+  const kies = (r, stil) => { if (r.klaar || bezig) return; nu = r; l.forEach(x => x.e.classList.toggle('nu', x === r)); uz.textContent = r.fout ? krantRegel(r.v) : stil ? vt('De regen heeft letters weggespoeld. Zet jij ze terug?') : vt('Welke letters horen hier?'); blokken(); api.say = r.v.zin; if (stil) { api.say = `${vt('De regen heeft letters uit de Boskrant gespoeld. Zet jij ze terug?')} ${r.v.zin}`; api.kort = r.v.zin; } else zeg(r.v.zin); };
   const blokken = () => { bl.innerHTML = ''; nu.v.o.forEach(t => { const b = btn('bkh' + (nu.weg && nu.weg.indexOf(t) >= 0 ? ' no' : ''), t, bl, () => leg(t, b)); if (t === nu.v.goed) b.dataset.goed = 1; }); };
   const leg = (t, b) => {
     if (bezig || !nu || b.classList.contains('no')) return; const r = nu, v = r.v; if (!r.al) krantMeld(api, v, t === v.goed);
     if (t !== v.goed) { if (!r.al && !r.mis) miss++; r.al = true; r.fout++; r.weg = (r.weg || []).concat(t); b.classList.add('no'); bad(); zegUil(krantRegel(v)); if (r.fout === 1 && (r.keer || 0) < 2) later1(r); return; }
     if (!r.al && !r.mis) goedIn1++; r.klaar = true; bezig = true; good(); r.e.innerHTML = tekst(r) + (r.f || ''); r.e.classList.remove('nu'); r.e.classList.add('af'); r.e.setAttribute('aria-label', v.zin); bl.innerHTML = ''; uz.textContent = ''; const open = l.filter(x => !x.klaar);
-    api.later(() => { bezig = false; if (open.length) return kies(open[0]); nu = null; const k = knopI('big', 'verder', 'Druk de pagina', bl, () => { if (bezig) return; bezig = true; rust(); druk(); }); k.classList.add('bkd'); uz.textContent = 'Deze pagina is weer heel.'; zeg('Deze pagina is weer heel. Druk maar!'); }, r.al ? 1100 : 800);
+    api.later(() => { bezig = false; if (open.length) return kies(open[0]); nu = null; const k = knopI('big', 'verder', vt('Druk de pagina'), bl, () => { if (bezig) return; bezig = true; rust(); druk(); }); k.classList.add('bkd'); uz.textContent = vt('Deze pagina is weer heel.'); zeg(vt('Deze pagina is weer heel. Druk maar!')); }, r.al ? 1100 : 800);
   };
   // Een woord dat misging, staat een paar vragen later in een verbetering
   const later1 = r => { const j = Math.min(rij.length, Math.max(i0 + l.length, i0 + l.indexOf(r) + 4)); rij.splice(j, 0, { v: r.v, fout: 0, mis: true, keer: (r.keer || 0) + 1 }); koptekst(); };
-  const koptekst = () => { const n = Math.ceil(rij.length / P); kop.innerHTML = `<b>De Boskrant</b><span><i>Nieuws uit het Wiebelwoud</i><i>Pagina ${blz + 1} van ${n}</i></span>`; };
+  const koptekst = () => { const n = Math.ceil(rij.length / P); kop.innerHTML = `<b>${vt('De Boskrant')}</b><span><i>${vt('Nieuws uit het Wiebelwoud')}</i><i>${vt`Pagina ${blz + 1} van ${n}`}</i></span>`; };
   const druk = () => { [0, .14, .28].forEach(t => note(120, t, .12, 'square', .12)); pap.classList.add('druk'); api.later(() => { pap.classList.remove('druk'); i0 += l.length; blz++; pagina(); }, 750); };
   const pagina = () => {
-    if (i0 >= rij.length) { api.slot = goedIn1 === 1 ? 'De Boskrant is gedrukt. Je had 1 woord meteen goed.' : `De Boskrant is gedrukt. Je had ${goedIn1} woorden meteen goed.`; return api.win(starsFor(miss, 0, 4)); }
+    if (i0 >= rij.length) { api.slot = goedIn1 === 1 ? vt('De Boskrant is gedrukt. Je had 1 woord meteen goed.') : vt`De Boskrant is gedrukt. Je had ${goedIn1} woorden meteen goed.`; return api.win(starsFor(miss, 0, 4)); }
     bezig = false; l = rij.slice(i0, i0 + P); koptekst(); art.innerHTML = ''; art.className = 'bka n' + l.length; let foto = false; l.forEach(r => { r.e = btn('bkm', '', art, () => { if (r !== nu) tick(); kies(r); }, r.v.begin + r.v.kop + '…' + r.v.na + r.v.eind); const f = !foto && krantFoto(r.v); if (f) { foto = true; r.f = `<u>${stSvg(f)}</u>`; r.e.classList.add('pf'); } r.e.innerHTML = tekst(r) + (r.f || ''); }); kies(l[0], blz === 0);
   };
   pagina(); api.stage.krant = () => ({ rij, l, nu });

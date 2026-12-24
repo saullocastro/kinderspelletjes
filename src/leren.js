@@ -132,7 +132,7 @@ const biedAan = (s, V, t, z) => ({ t, zeg: z, svg: lintje(V.kl, V.beeld()), knop
 // of zodra het kind genoeg heeft geoefend. Zo wordt niemand moe van een proef die niet lukt, en helpt gokken niet.
 // proefOver: over hoeveel dagen mag het weer? 0 = nu
 const proefOver = id => { const L = S.leer, nu = leerDag(); if (!L) return 0; const v = L.v[id], d = v === undefined ? 0 : v + (L.p[id] === v || leerStand(id).klaar ? 1 : 3) - nu; return Math.max(0, Math.min(3, d), Object.keys(L.v).filter(k => L.v[k] === nu).length > 2 ? 1 : 0); };
-const proefMag = id => !proefOver(id), proefWeer = id => ['Je mag de proef nu doen.', 'Morgen mag je de proef weer doen.', 'Over twee dagen mag je de proef weer doen.', 'Over drie dagen mag je de proef weer doen.'][proefOver(id)];
+const proefMag = id => !proefOver(id), proefWeer = id => [vt('Je mag de proef nu doen.'), vt('Morgen mag je de proef weer doen.'), vt('Over twee dagen mag je de proef weer doen.'), vt('Over drie dagen mag je de proef weer doen.')][proefOver(id)];
 const proefEis = id => { const { V, s } = leerStap(id), n = V.n || 10; return n < 10 || s.items.length < 4 || !leerStand(id).klaar ? n - 1 : n - 2; };
 // Is de proef al één keer gelukt, op een andere dag?
 const halfWeg = id => !!S.leer && S.leer.p[id] !== undefined && S.leer.p[id] !== leerDag();
@@ -154,7 +154,7 @@ function proef(api, id) {
   el('div', 'groot lint', lintje(V.kl, V.beeld()), c); el('h2', '', s.t, c);
   if (!proefMag(id)) { const t = proefWeer(id); el('p', 'tip', t, c); api.say = t; knopI('big', 'lijst', vt('Mijn diploma’s'), c, () => { tick(); open(DIPLOMAS); }); return; }
   const stand = proefStand(id), { klaar, half } = stand, eerst = !klaar && !half;
-  const uit = [`Je krijgt ${telw}. Neem rustig de tijd.`, eerst ? 'Lukt het op twee verschillende dagen? Dan is het diploma van jou.' : half ? 'Lukt het nog een keer? Dan is het diploma van jou.' : ''].filter(Boolean).join(' ');
+  const uit = [vt`Je krijgt ${telw}. Neem rustig de tijd.`, eerst ? vt('Lukt het op twee verschillende dagen? Dan is het diploma van jou.') : half ? vt('Lukt het nog een keer? Dan is het diploma van jou.') : ''].filter(Boolean).join(' ');
   el('p', 'tip proefuit', uit, c); if (!klaar) tweeKeer(c, half ? 1 : 0); api.say = `${s.t}. ${uit}`;
   // De proef telt als proef van vandaag zodra er iets mis is, of aan het eind. Wie zich vergist en meteen teruggaat, mag gewoon opnieuw.
   const telt = () => { leerWees().v[id] = leerDag(); save(); };
@@ -190,7 +190,7 @@ const lintG = (kl, beeld) => P('M30 62 L18 116 L38 104 L50 120 L56 66Z', '#e6483
 const lintje = (kl, beeld) => svg(lintG(kl, beeld), 100, 122);
 const badgeSvg = b => svg(petals(50, 50, 38, 11, 12, BADGE[b].kl) + C(50, 50, 40, BADGE[b].kl) + C(50, 50, 34, BADGE[b].lucht || '#8fd0e0') + at(BADGE[b].beeld(), 26, 26, .48), 100, 100);
 const MAAND = 'januari februari maart april mei juni juli augustus september oktober november december'.split(' ');
-const leerDatum = d => { const t = new Date((d + 20454) * 864e5); return `${t.getUTCDate()} ${MAAND[t.getUTCMonth()]} ${t.getUTCFullYear()}`; };
+const leerDatum = d => { const t = new Date((d + 20454) * 864e5); return isNl() ? `${t.getUTCDate()} ${MAAND[t.getUTCMonth()]} ${t.getUTCFullYear()}` : t.toLocaleDateString(TAAL, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); };
 const leerTekst = s => S.naam ? s.zin.replace('{n}', () => S.naam) : s.zinz;
 // Een takje met blaadjes en bessen, voor de rand
 const TAKJE = (() => { let t = line('M0 0 Q60 -14 120 0 T240 0', 4, '#4c8a2e'); range(8).forEach(i => { const x = 14 + i * 29, y = i < 4 ? -8 + Math.abs(i - 1.6) * 2 : 5 - Math.abs(i - 5.6) * 2; t += `<g transform="translate(${x} ${y}) rotate(${i % 2 ? 32 : -32})">${P(i % 2 ? 'M0 0 Q14 2 20 16 Q2 16 0 0Z' : 'M0 0 Q14 -2 20 -16 Q2 -16 0 0Z', i % 3 ? '#6cab3f' : '#8bc34a')}</g>`; }); return t + [40, 126, 206].map((x, i) => C(x, i % 2 ? -10 : 9, 7, '#c2386b') + C(x - 2, i % 2 ? -12 : 7, 2, '#ff8fb3')).join(''); })();
@@ -224,10 +224,10 @@ function stapRij(g, v, s, n) { const V = LEER[v], b = el('div', 'tak', `<i>${lin
 const heeftProef = v => !!(LEER[v].proef || LEER[v].doe);
 function diplomas(api) {
   const c = el('div', 'dipk', '', api.stage), L = S.leer, heeft = [], bezig = [], dag = v => Math.max(...Object.keys(L.i[v]).map(k => leerUit(L.i[v][k]).d));
-  for (const v in LEER) { LEER[v].stap.forEach(s => { if (leerHeeft(s.id)) heeft.push(s); }); if (!L) continue; const l = leerOpen(v), s = leerNu(v), h = l.filter(q => q !== s && (leerStand(q.id).klaar || isHalf(q.id))); (s && L.i[v] && leerStand(s.id).gezien || s && isHalf(s.id) ? [s] : []).concat(h).forEach(q => bezig.push([v, q, L.i[v] ? dag(v) : 0])); }
+  for (const v in LEER) { LEER[v].stap.forEach(s => { if (leerHeeft(s.id)) heeft.push(s); }); if (!L || !leerHier(v)) continue; const l = leerOpen(v), s = leerNu(v), h = l.filter(q => q !== s && (leerStand(q.id).klaar || isHalf(q.id))); (s && L.i[v] && leerStand(s.id).gezien || s && isHalf(s.id) ? [s] : []).concat(h).forEach(q => bezig.push([v, q, L.i[v] ? dag(v) : 0])); }
   const nD = heeft.length, zin = !nD ? vt('Hier komen jouw diploma’s. Speel een leerspel, dan groeien er blaadjes aan je tak.') : nD === 1 ? vt('Je hebt 1 diploma. Tik erop om het groot te zien.') : vt`Je hebt ${nD} diploma’s. Tik op een diploma om het groot te zien.`; api.say = zin; el('p', 'dipz', zin, c);
   if (nD) { const g = el('div', 'dipr', '', c); heeft.sort((a, b) => L.d[b.id] - L.d[a.id]).forEach(s => btn('dipt', diplomaKlein(s.id), g, () => { tick(); open(DIPLOMA(s.id)); }, vt`Diploma: ${s.t}`)); }
-  if (bezig.length) { el('h2', '', vt('Hier werk je aan'), c); const g = el('div', 'takr', '', c); bezig.sort((a, b) => b[2] - a[2]).slice(0, 6).forEach(q => { const s = q[1], st = leerStand(s.id), b = stapRij(g, q[0], s, Math.max(L.t[s.id] || 0, st.blad)), G = leerSpel(q[0], s), mag = heeftProef(q[0]) && (st.klaar || halfWeg(s.id)) && proefMag(s.id); if (isHalf(s.id)) tweeKeer(b.children[1], 1); if (mag) knopI('big', 'diploma', vt('Doe de proef'), b, () => { tick(); open(PROEF(s.id)); }); else if (G) btn('big speelk', IC.start, b, () => { tick(); leerOefen(q[0], s); }, vt`Oefenen met ${G.name}`); }); }
+  if (bezig.length) { el('h2', '', vt('Hier werk je aan'), c); const g = el('div', 'takr', '', c); bezig.sort((a, b) => b[2] - a[2]).slice(0, 6).forEach(q => { const s = q[1], st = leerStand(s.id), b = stapRij(g, q[0], s, Math.max(L.t[s.id] || 0, st.blad)), G = leerSpel(q[0], s), mag = heeftProef(q[0]) && (st.klaar || halfWeg(s.id)) && proefMag(s.id); if (isHalf(s.id)) tweeKeer(b.children[1], 1); if (mag) knopI('big', 'diploma', vt('Doe de proef'), b, () => { tick(); open(PROEF(s.id)); }); else if (G) btn('big speelk', IC.start, b, () => { tick(); leerOefen(q[0], s); }, vt`Oefenen met ${spelNaam(G.name)}`); }); }
   if (kanRij().length) knopI('big b3 kanal', 'diploma', vt('Ik kan dit al!'), c, () => { tick(); open(KANAL); });
   const B = Object.keys(BADGE).filter(b => L && L.b[b] !== undefined); if (B.length) { el('h2', '', vt('Mijn badges'), c); const g = el('div', 'badr', '', c); B.forEach(b => btn('', `<i>${badgeSvg(b)}</i><b>${BADGE[b].t}</b>`, g, () => { tick(); zeg(`${BADGE[b].t}. ${BADGE[b].uit}`); }, `${BADGE[b].t}. ${BADGE[b].uit}`)); }
   ouderKnop(c);
@@ -236,10 +236,10 @@ const DIPLOMAS = { name: 'Diploma’s', go: diplomas, say: '', vrij: 1, color: '
 // ---------- Ik kan dit al! ----------
 // Alle stappen die bij de spellen van deze leeftijd horen en nog open zijn. Wie iets al kent, laat het hier zien zonder eerst te oefenen.
 // Op de pagina met alles staan van elk onderwerp de eerste twee stappen: een lange lijst helpt een kind niet
-const kanRij = v0 => [].concat(...Object.keys(LEER).filter(v => (!v0 || v0.indexOf(v) >= 0) && heeftProef(v)).map(v => leerOpen(v).filter(s => leerGraad(v, s) >= 0).map(s => [v, s])));
+const kanRij = v0 => [].concat(...Object.keys(LEER).filter(v => (!v0 || v0.indexOf(v) >= 0) && heeftProef(v) && leerHier(v)).map(v => leerOpen(v).filter(s => leerGraad(v, s) >= 0).map(s => [v, s])));
 function kanAl(api, v0) {
   const c = el('div', 'dipk', '', api.stage), t = vt('Kun je iets al heel goed? Laat het zien in een proef. Lukt het op twee verschillende dagen, dan krijg je het diploma.'), nu = leerDag(), vol = Object.keys((S.leer || {}).v || {}).filter(k => S.leer.v[k] === nu).length > 2; api.say = t; el('p', 'dipz', t, c); if (vol) el('p', 'dipz', vt('Voor vandaag is het genoeg. Morgen mag je weer een proef doen.'), c);
-  const g = el('div', 'takr kanr', '', c); kanRij(v0).filter((q, i, l) => v0 || isHalf(q[1].id) || l.filter(x => x[0] === q[0]).indexOf(q) < 2).forEach(q => { const b = stapRij(g, q[0], q[1]); if (isHalf(q[1].id)) tweeKeer(b.children[1], 1); if (proefMag(q[1].id)) knopI('big', 'diploma', vt('Doe de proef'), b, () => { tick(); open(PROEF(q[1].id)); }); else el('span', 'morgen', ['', 'Morgen weer', 'Over twee dagen weer', 'Over drie dagen weer'][proefOver(q[1].id)], b); });
+  const g = el('div', 'takr kanr', '', c); kanRij(v0).filter((q, i, l) => v0 || isHalf(q[1].id) || l.filter(x => x[0] === q[0]).indexOf(q) < 2).forEach(q => { const b = stapRij(g, q[0], q[1]); if (isHalf(q[1].id)) tweeKeer(b.children[1], 1); if (proefMag(q[1].id)) knopI('big', 'diploma', vt('Doe de proef'), b, () => { tick(); open(PROEF(q[1].id)); }); else el('span', 'morgen', ['', vt('Morgen weer'), vt('Over twee dagen weer'), vt('Over drie dagen weer')][proefOver(q[1].id)], b); });
 }
 const KANAL = { name: 'Ik kan dit al!', go: a => kanAl(a), say: '', vrij: 1, color: '#2d7d9c' };
 
@@ -257,7 +257,7 @@ function ouders(api) {
   const toon = () => {
     c.innerHTML = ''; c.scrollTop = 0; if (l.length > 1) { const r = el('div', 'kindr', '', c); l.forEach(k => { const o = k === S.prof.van ? S : S.prof[k], b = btn('big' + (k === wie ? '' : ' b2'), `<i aria-hidden="true">${wSvg(o.me.k, o.me)}</i><span>${escT(k === S.prof.van ? S.naam : k.slice(2)) || vt('Zonder naam')}</span>`, r, () => { tick(); wie = k; toon(); }); b.setAttribute('aria-pressed', k === wie); }); }
     metKind(wie, () => { el('div', '', ouderTekst(), c); const k = wie, d = el('div', 'oud', '', c); if (S.leer && S.leer.b.helper !== undefined) el('p', '', vt`De badge Helper is gegeven op ${leerDatum(S.leer.b.helper)}.`, d); else { el('p', '', vt('Helpt je kind iemand, bijvoorbeeld een broertje, zusje of vriend? Dat ziet het spel niet, maar jij wel. Met deze badge kun je dat laten merken. Je kind ziet hem na het volgende spel.'), d); btn('big b2', vt('Geef de badge Helper'), d, () => { metKind(k, () => leerBadge('helper')); save(); good(); toon(); }); } });
-    el('div', '', OUDERUIT, c);
+    el('div', '', vt(OUDERUIT), c);
   }; toon();
 }
 const escT = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -265,7 +265,7 @@ const OUDERUIT = '<h3>Hoe werkt dit?</h3><p>Het spel let alleen op het eerste an
 function ouderTekst() {
   const n = S.naam, L = S.leer, nu = leerDag(); let t = `<h2>${n ? vt`Zo gaat het met ${escT(n)}` : vt('Zo gaat het leren')}</h2>`, iets = false;
   for (const v in LEER) {
-    if (!L || !L.i[v]) continue; iets = true; const V = LEER[v], open2 = leerOpen(v), s = leerNu(v), af = V.stap.filter(q => leerHeeft(q.id)), laatst = Math.max(...Object.keys(L.i[v]).map(k => leerUit(L.i[v][k]).d)), geleden = nu - laatst; t += `<div class="oud"><h3>${V.naam}</h3>`;
+    if (!L || !L.i[v] || !leerHier(v) && !LEER[v].stap.some(q => leerHeeft(q.id))) continue; iets = true; const V = LEER[v], open2 = leerOpen(v), s = leerNu(v), af = V.stap.filter(q => leerHeeft(q.id)), laatst = Math.max(...Object.keys(L.i[v]).map(k => leerUit(L.i[v][k]).d)), geleden = nu - laatst; t += `<div class="oud"><h3>${V.naam}</h3>`;
     if (af.length) t += `<p>${vt`<b>Diploma:</b> ${af.map(q => `${klein1(q.t)} (${leerDatum(L.d[q.id])})`).join('; ')}.`}</p>`;
     if (s) { const st = leerStand(s.id), heel = V.ken && st.ken > 1 ? V.ken.replace('{n}', st.n).replace('{k}', st.ken) : V.ken && !st.ken ? vt('Dit is net begonnen.') : ''; t += `<p>${vt`<b>Nu aan het leren:</b> ${klein1(s.t)}. ${heel}`}</p>`; if (isHalf(s.id)) t += `<p>${vt('De diplomaproef is al één keer gelukt.')}</p>`; } else if (!open2.length) t += `<p>${vt('Alle stappen zijn gehaald.')}</p>`;
     const las = Object.keys(L.i[v]).filter(k => lastigIt(v, k) && !kentIt(v, k) && V.lees(k)).sort((a, b) => leerVan(v, a).k - leerVan(v, b).k).slice(0, V.soort ? 3 : 5); t += las.length ? `<p>${(l => las.length > 1 ? vt`<b>Goed om samen te oefenen:</b> ${l}. In het spel komen deze vanzelf vaker terug.` : vt`<b>Goed om samen te oefenen:</b> ${l}. In het spel komt dit vanzelf vaker terug.`)(las.map(k => V.soort ? V.lees(k) : `<span class="heel">${V.lees(k)}</span>`).join(V.soort ? '; ' : ', '))}</p>` : `<p>${vt('Er is op dit moment niets dat steeds misgaat.')}</p>`;

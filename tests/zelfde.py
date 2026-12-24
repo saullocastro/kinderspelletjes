@@ -36,7 +36,11 @@ def play(browser, url, age, name, how, level, saved=SAVED):
         const G = /^[A-Z0-9]+$/.test(n) ? eval(n) : GAMES[age].concat(MEER[age]).find(g => g.name === n); if (!G) return; if (l >= 0 && !G.vrij) zetMoeite(G, age, l); open(G); if (how === 'help' && UITLEG[n]) hulp(G, () => 0);
         if (how === 'aap') setInterval(AAP, 700); }""", [name, level, age, how, 1000 * age + 10 * level + len(name)])
     for _ in range(1 if how == 'help' else 12 if how == 'bot' else 8):
-        page.clock.run_for(6000)
+        try:
+            page.clock.run_for(6000)
+        except Exception as e:                       # a tap that finds nothing: both builds should do the same
+            errors.append('E ' + str(e).split('\n')[0][:200])
+            continue
         if how == 'bot' and page.evaluate("!!document.querySelector('.win')"):
             page.clock.run_for(1500)
             break

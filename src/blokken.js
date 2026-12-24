@@ -59,7 +59,7 @@ function blokken() {
     { type: 'w_start', message0: vt('als je op Start tikt'), nextStatement: null, colour: '#c2386b' }, A('w_v', vt('ga vooruit'), [], '#2d7d9c'), A('w_l', vt('draai naar links ↺'), [], '#2d7d9c'), A('w_r', vt('draai naar rechts ↻'), [], '#2d7d9c'),
     A('w_h', vt('herhaal %1 keer'), [D('N', o(TEL))], '#e0783a', { message1: '%1', args1: [I('A')] }), A('w_t', vt('herhaal tot je thuis bent'), [], '#e0783a', { message1: '%1', args1: [I('A')] }),
     A('w_a', vt('als er een pad is %1'), [D('K', kant)], '#4b4a9c', { message1: '%1', args1: [I('A')] }), A('w_e', vt('als er een pad is %1'), [D('K', kant)], '#4b4a9c', { message1: '%1', args1: [I('A')], message2: vt('anders'), message3: '%1', args3: [I('B')] }), A('w_b', vt('als je net een bes hebt gepakt'), [], '#4b4a9c', { message1: '%1', args1: [I('A')] }),
-    A('t_v', vt('teken %1 stappen'), [D('N', o(LEN))], '#2d7d9c'), A('t_l', vt('draai links %1'), [D('N', o(HOEK, '°'))], '#2d7d9c'), A('t_r', vt('draai rechts %1'), [D('N', o(HOEK, '°'))], '#2d7d9c'), A('t_k', vt('kies kleur %1'), [D('N', KLEUR.map((k, i) => [vt(k[0]), String(i)]))], '#4c8a2e')
+    A('t_v', vt('teken %1 stappen'), [D('N', o(LEN))], '#2d7d9c'), A('t_l', vt('draai links %1'), [D('N', o(HOEK, '°'))], '#2d7d9c'), A('t_r', vt('draai rechts %1'), [D('N', o(HOEK, '°'))], '#2d7d9c'), A('t_k', vt('kies kleur %1'), [D('N', KLEUR.map((k, i) => [isNl() ? k[0] : inh('kleur').blok[i], String(i)]))], '#4c8a2e')
   ]);
 }
 // Korte schrijfwijze voor de oplossingen: v l r, h4(..), t(..), al(..), El(..)(..), b(..) = net een bes gepakt; bij tekenen v50 r90

@@ -24,6 +24,7 @@ const LINT = (() => {
 const LVAK = {}; LINT.forEach((q, i) => q.v.forEach(c => { LVAK[c] = i; }));
 // De rij: van de ingang tot vóór de balie
 const LPAD = (() => { const p = [[15, 8], [14, 8]]; const lijn = (y, a, b) => { for (let x = a; a < b ? x <= b : x >= b; x += a < b ? 1 : -1) p.push([x, y]); }; lijn(8, 13, 4); p.push([4, 7]); lijn(6, 4, 13); p.push([13, 5]); lijn(4, 13, 4); p.push([4, 3]); lijn(2, 4, 13); p.push([14, 2], [15, 2]); return p; })();
+const louisZin = q => isNl() ? q.z : inh('louis')[['ijs', 'speelhoek', 'vliegtuigen', 'bagage', 'duiven', 'hond', 'verstoppen'][LDOEL.indexOf(q)]];
 const LDOEL = [{ z: 'Hij wil naar de ijsjes.', x: 2, y: 2, d: [1.5, 1] }, { z: 'Hij wil naar de speelhoek.', x: 2, y: 10, d: [1, 10] }, { z: 'Hij wil naar de vliegtuigen kijken.', x: 9, y: 1, d: [9, 0] }, { z: 'Hij wil naar de bagageband.', x: 16, y: 9, d: [17, 9] }, { z: 'Hij wil naar de duiven.', x: 8, y: 10, d: [8, 10.3] }, { z: 'Hij wil het hondje aaien.', x: 2, y: 5, d: [1, 6] }, { z: 'Hij wil zich verstoppen.', x: 15, y: 10, d: [16, 10] }];
 // Het hondje van opzij; de staart tekenen we los, want die kwispelt
 const LHOND = svg([26, 40, 60, 72].map((v, i) => R(v, 66, 10, 26, i % 2 ? '#b8743a' : '#96592a', 5)).join('') + E(50, 58, 32, 17, '#b8743a') + E(50, 67, 20, 7, '#f0d2a8') + R(66, 38, 12, 20, '#b8743a', 5) + line('M65 50 L80 54', 6, '#e6483d') + E(90, 36, 13, 9, '#f0d2a8') + C(76, 28, 18, '#b8743a') + E(88, 37, 12, 8, '#f0d2a8') + E(98, 32, 5, 4, K) + P('M66 12 Q50 14 52 36 Q56 48 65 40 Q72 28 66 12Z', '#6e3f1c') + C(82, 25, 3.6, K) + C(83, 24, 1.2, '#fff') + P('M86 44 Q90 54 94 43Z', '#ff8fa8'), 104, 96);
@@ -106,7 +107,7 @@ function louis(api) {
   const stap = (o, v, dt, louisLoopt) => { if (!o.pad.length) return true; const [tx, ty] = o.pad[0], s = v * (louisLoopt && dicht([tx, ty]) ? .5 : 1) * dt, dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy); if (d <= s) { o.x = tx; o.y = ty; o.pad.shift(); } else { o.x += dx / d * s; o.y += dy / d * s; } o.kant = dx < -.01 ? -1 : dx > .01 ? 1 : o.kant; o.kantY = dy < -.01 ? -1 : dy > .01 ? 1 : o.kantY; return !o.pad.length; };
   const ontsnap = () => {
     ontsnapt++; if (plekNu() === 0) ontsnapt = E; rustT = 4; const opties = LDOEL.filter(q => !lou.doel || q !== lou.doel), q = pick(opties); lou.doel = q; lou.s = 'ren'; lou.pad = weg(cel(lou), [q.x, q.y], 2) || [];
-    zegT(pick([vt('O nee, Louis rent weg!'), vt('Hé Louis, waar ga je heen?'), vt('Daar gaat Louis weer!')]) + ' ' + q.z); note(660, 0, .1); note(880, .1, .12);
+    zegT(pick([vt('O nee, Louis rent weg!'), vt('Hé Louis, waar ga je heen?'), vt('Daar gaat Louis weer!')]) + ' ' + louisZin(q)); note(660, 0, .1); note(880, .1, .12);
   };
   const vang = () => { lou.s = 'gedragen'; ik.draagt = true; note(523, 0, .1); note(784, .1, .16); zegT(vt`${pick([vt('Hebbes!'), vt('Gevangen!'), vt('Daar ben je!')])} Terug naar de rij.`); ik.pad = weg(cel(ik), plekVan(plekNu()), 0) || []; };
   const doe = dt => {

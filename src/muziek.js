@@ -34,6 +34,7 @@ function stukKracht(l) {
     g.forEach(q => { const z = oud[q.p], her = z !== undefined && q.t - z.t <= 12 && n - z.n > 1; oud[q.p] = { t: q.t, n }; q.her = her ? .55 : 1; }); n++;
     g.forEach(q => { q.v = q.her * (top && q.p === hoog ? 1 : q.p === laag && laag < 52 ? .62 : .5) * (.93 + Math.random() * .12) * (.9 + .12 * Math.sin(q.t / 96 * Math.PI / 4)) * (q.t % 24 ? .95 : 1); }); i = j; }
 }
+const muziekMaker = m => m === 'Oud wijsje' ? vt('Oud wijsje') : m === 'Uit het boekje van A.M. Bach' ? vt('Uit het boekje van A.M. Bach') : m === 'P.I. Tsjaikovski' ? vt('P.I. Tsjaikovski') : m;
 const muziekNu = () => MZ ? MUZIEK[MZ.stuk].slice(0, 2) : null;
 const muziekMag = () => S.muz && MZstil !== tok && !document.hidden;
 function muziekStart(stuk) {

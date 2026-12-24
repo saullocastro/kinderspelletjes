@@ -22,3 +22,9 @@ open.js SLES0
 profiel.js VOLK
 rekenen.js RKPROC
 uitleg.js UITLEG
+avontuur.js avont
+louis.js LOUIS
+taalspel.js STREEKT
+taalspel.js SPAANST
+taalspel.js ENGELST
+leerstof.js spellnl

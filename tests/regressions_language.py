@@ -1,0 +1,212 @@
+"""Checks for the other languages. While TALENKLAAR in src/taal.js is false, nobody sees them in the app itself: they are only
+in release/Wiebelwoud-talen.html, which python3 build.py makes for translators and for this test.
+
+Usage: python3 tests/regressions_language.py              all checks
+       python3 tests/regressions_language.py --rest pt-BR  a list of Dutch that is left outside vt() and the content, per game
+"""
+import json
+import pathlib
+import re
+import sys
+
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+APP, URL = (ROOT / 'release/Wiebelwoud.html').as_uri(), (ROOT / 'release/Wiebelwoud-talen.html').as_uri()
+LANGS = ['en-US', 'en-GB', 'pt-BR']
+bad = 0
+
+
+def check(name, ok, info=''):
+    global bad
+    bad += not ok
+    print('ok  ' if ok else 'FAIL', name, '' if ok else info, flush=True)
+
+
+# A synthesizer that writes down what is said and in which language; with voices for the languages given
+VOICE = """window.ZEI=[];window.SpeechSynthesisUtterance=function(t){this.text=t};const V=%s,B={cancel(){},speak(u){ZEI.push([u.lang,u.text,u.voice?u.voice.lang:''])},getVoices:()=>V.map(l=>({lang:l,localService:true})),addEventListener(){}};
+Object.defineProperty(window,'speechSynthesis',{get:()=>B});"""
+HELP = """()=>{let z=11;Math.random=()=>{z=z*16807%2147483647;return (z-1)/2147483646};window.Q=s=>[...document.querySelectorAll(s)];
+window.SPEL=(n,a,l)=>{S.lvl=a;const G=GAMES[a].concat(MEER[a]).find(g=>g.name===n);if(!G.vrij)zetMoeite(G,a,l);open(G)};
+window.ZIE=()=>[document.body.innerText].concat(Q('[aria-label],[title],[alt],[placeholder]').map(e=>['aria-label','title','alt','placeholder'].map(k=>e.getAttribute(k)||'').join(' ')),Q('svg text').map(e=>e.textContent)).join('\\n');
+// Dutch words that are neither marked as a translation nor in the content of the language of now
+window.REST=t=>{if(!window.NLW){NLW=new Set(LIJST.match(/\\d[a-z]*/g).reduce((r,x)=>{r.push((r[r.length-1]||'').slice(0,+x[0])+x.slice(1));return r},[]));'de het een ik je jij is en op van met zijn dat die niet ook of er aan te naar'.split(' ').forEach(w=>NLW.add(w));}
+if(window.OKT!==TAAL){OKT=TAAL;OK=new Set(woordT().lijst.concat(Object.keys(woordT().mooi)));uitpak(TAAL==='pt-BR'?LIJST_PT:LIJST_EN).forEach(w=>OK.add(w));(JSON.stringify(inhoudNu()).toLowerCase().match(/[a-zà-ÿ]+/g)||[]).forEach(w=>OK.add(w));'noor wiebel wiebelwoud nederlands do as os das'.split(' ').forEach(w=>OK.add(w));}
+for(let i=0;i<4;i++)t=t.replace(/⟦[^⟦⟧]*⟧/g,' ');return [...new Set((t.toLowerCase().match(/[a-zà-ÿ]{2,}/g)||[]).filter(w=>NLW.has(w)&&!OK.has(w)))]};}"""
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+
+    def start(url=URL, locale='nl-NL', saved=None, voices=('nl-NL', 'en-US', 'en-GB', 'pt-BR', 'es-ES'), size=(1180, 800), extra='', clock=False):
+        page = browser.new_context(viewport={'width': size[0], 'height': size[1]}, has_touch=True, locale=locale).new_page()
+        page.errors = []
+        page.on('pageerror', lambda e: page.errors.append(str(e)[:200]))
+        page.add_init_script(VOICE % json.dumps(voices) + extra)
+        if clock:
+            page.clock.install(time='2026-03-02T10:00:00')
+            page.clock.pause_at('2026-03-02T10:00:05')
+        if saved is not None:
+            page.add_init_script(f"if(!localStorage.getItem('wiebelwoud1'))localStorage.setItem('wiebelwoud1',{json.dumps(json.dumps(dict({'snd': True, 'muz': False}, **saved)))})")
+        page.goto(url)
+        page.evaluate(HELP)
+        return page
+
+    # ---------- What is left in Dutch, per game ----------
+    def rest(lang, ages=range(5), show=False):
+        """Opens every game in the language with marked translations. Returns the Dutch left over, the errors and the missing content."""
+        page = start(saved={'lvl': 1, 'naam': 'Noor', 'taal': lang, 'ster': [9, 30, 60, 90, 120]}, extra='window.WWPROEFTAAL=1;', clock=True)
+        uit, raar = {}, {}
+        for age in ages:
+            for name in page.evaluate("a=>GAMES[a].concat(MEER[a]).map(g=>g.name)", age):
+                for level in (0, 1, 2):
+                    page.evaluate("([n,a,l])=>{ZEI=[];SPEL(n,a,l)}", [name, age, level])
+                    page.clock.run_for(1200)
+                    page.evaluate("()=>{const b=Q('.stage .keuze button, .stage .ans, .stage button');if(b.length)b[rnd(b.length)].click()}")
+                    page.clock.run_for(1500)
+                    left, odd = page.evaluate("()=>{const t=ZIE()+'\\n'+ZEI.map(z=>z[1]).join('\\n');return [REST(t),(t.match(/.{0,30}(undefined|NaN|\\[object|\\bnull\\b|\\{\\d\\}).{0,20}/)||[])[0]]}")
+                    if left:
+                        uit.setdefault(name, set()).update(left)
+                    if odd:
+                        raar[f'{name} {age} {level}'] = odd
+        mist = page.evaluate("[...GEMIST].filter(k=>/^[a-z]+: /.test(k))")
+        errors = page.errors
+        page.context.close()
+        return {k: sorted(v) for k, v in uit.items()}, raar, errors, mist
+
+    if len(sys.argv) > 2 and sys.argv[1] == '--rest':
+        for part in rest(sys.argv[2]):
+            print(json.dumps(part, ensure_ascii=False, indent=1))
+        browser.close()
+        sys.exit()
+
+    # ---------- The app itself: nobody notices anything ----------
+    page = start(APP, 'pt-BR')
+    aan = page.evaluate('TALENAAN')
+    if not aan:
+        r = page.evaluate("[document.documentElement.lang,TAAL,Q('.vlag,.vlk').length,Object.keys(INHOUD).length,typeof LIJST_EN,TAALVRAAG,'taal' in S,document.querySelector('.hoi').textContent]")
+        check('Switched off: Dutch on every device, no flag, no content and no word lists', r == ['nl', 'nl-NL', 0, 0, 'undefined', False, False, 'Wie ben jij?'], r)
+        page.evaluate("S.taal='pt-BR';home();open(OVER)")
+        check('Switched off: a saved language does nothing, and no licence of a word list is shown', page.evaluate("TAAL==='nl-NL'&&!/SCOWL|VERO/.test(ZIE())"))
+        check('Switched off: a new child has no language', page.evaluate("JSON.stringify(nieuwKind()).indexOf('taal')<0"))
+    page.context.close()
+
+    # ---------- Which language comes first ----------
+    r = {}
+    for loc in ('nl-NL', 'nl-BE', 'pt-BR', 'pt-PT', 'en-US', 'en-CA', 'en-GB', 'en-AU', 'fr-FR'):
+        page = start(locale=loc)
+        r[loc] = page.evaluate("[TAAL,TAALVRAAG,TEVROEG.length,document.documentElement.lang]")
+        if loc == 'fr-FR':
+            check('First time on a device in another language: the language screen, with every language in its own name', page.evaluate("Q('.taalk').map(b=>b.textContent.trim()).join()") == 'Nederlands,English (US),English (UK),Português (Brasil)')
+            page.click('.taalk[lang=pt-BR]')
+            check('A choice there opens the app in that language and is kept', page.evaluate("[TAAL,S.taal,!!document.querySelector('.home'),JSON.parse(localStorage.wiebelwoud1).taal]") == ['pt-BR', 'pt-BR', True, 'pt-BR'])
+        page.context.close()
+    wil = {'nl-NL': 'nl-NL', 'nl-BE': 'nl-NL', 'pt-BR': 'pt-BR', 'pt-PT': 'pt-BR', 'en-US': 'en-US', 'en-CA': 'en-US', 'en-GB': 'en-GB', 'en-AU': 'en-GB', 'fr-FR': 'en-GB'}
+    check('The first time the app follows the device', all(r[k][0] == v and r[k][1] == (k == 'fr-FR') for k, v in wil.items()), r)
+    check('No text is translated before the language is known', all(v[2] == 0 for v in r.values()), r)
+    page = start(locale='en-US', saved={'naam': 'Noor', 'namen': ['Noor'], 'ster': [5, 0, 0, 0, 0]})
+    check('Who already played stays in Dutch', page.evaluate("[TAAL,TAALVRAAG,S.ster[0]]") == ['nl-NL', False, 5])
+
+    # ---------- Changing without loading again ----------
+    page.evaluate("window.MERK=1")
+    page.click('.vlk')
+    check('The flag button opens the language screen, with the language of now marked', page.evaluate("Q('.taalk[aria-pressed=true]').map(b=>b.lang).join()") == 'nl-NL')
+    for lang in ('pt-BR', 'en-GB', 'en-US', 'nl-NL', 'pt-BR'):
+        if page.query_selector('.vlk'):
+            page.click('.vlk')
+        page.click(f'.taalk[lang={lang}]')
+        r = page.evaluate("[window.MERK,TAAL,document.documentElement.lang,S.ster[0],S.naam,Q('.tile').map(t=>t.innerText.trim()).slice(1,4).join()]")
+        names = page.evaluate("GAMES[0].slice(1,4).map(g=>spelNaam(g.name).replace(/\\u00ad/g,'')).join()")
+        check(f'Change to {lang}: same page, same stars, right names and lang', r[:5] == [1, lang, 'nl' if lang == 'nl-NL' else lang, 5, 'Noor'] and r[5].replace('\xad', '') == names, r)
+    page.evaluate("ZEI=[];SPEL('Tellen',0,0)")
+    page.wait_for_timeout(300)
+    check('The voice is the voice of the language', page.evaluate("ZEI.length>0&&ZEI.every(z=>z[0]==='pt-BR'&&z[2]==='pt-BR')"), page.evaluate('ZEI'))
+    check('No errors while changing', not page.errors, page.errors)
+    page.context.close()
+
+    # ---------- One language per child ----------
+    page = start(saved={'taal': 'pt-BR', 'naam': 'Ana', 'namen': ['Ana', 'Sam'], 'lvl': 1, 'ster': [0, 7, 0, 0, 0]})
+    page.evaluate("open(WIE)")
+    page.evaluate("Q('.wrij .big').find(b=>/Sam/.test(b.textContent)).click()")
+    page.evaluate("home();taalKies('en-GB');home()")
+    r = [page.evaluate("[S.naam,TAAL]")]
+    page.evaluate("open(WIE);Q('.wrij .big').find(b=>/Ana/.test(b.textContent)).click();home()")
+    r.append(page.evaluate("[S.naam,TAAL,S.ster[1]]"))
+    check('Every child has an own language and keeps it', r == [['Sam', 'en-GB'], ['Ana', 'pt-BR', 7]], r)
+    page.evaluate("open(WIE)")
+    check('A flag stands next to every name', page.evaluate("Q('.wrij .vlag').length") == 2)
+    page.reload()
+    page.evaluate(HELP)
+    check('It is still there after closing the app', page.evaluate("[S.naam,TAAL]") == ['Ana', 'pt-BR'])
+    page.context.close()
+
+    # ---------- Voices ----------
+    page = start(locale='pt-BR', voices=('nl-NL', 'en-US'))
+    page.evaluate("S.snd=true;ZEI=[];zeg('Oi!')")
+    page.wait_for_timeout(1900)
+    check('Without a voice for the language the app is silent and tells the parents once', page.evaluate("ZEI.length===0&&Q('.melding.vol').length===1&&/ouders/.test(Q('.melding.vol')[0].textContent)"), page.evaluate("[ZEI,Q('.melding').length]"))
+    page.context.close()
+    andr = "window.DEED=[];window.Android={zeg:t=>DEED.push(['zeg',t]),zegIn:(t,l)=>DEED.push(['zegIn',t,l]),stil:()=>{},taal:t=>DEED.push(['taal',t]),stem:t=>t==='pt-BR'?1:0,wakker:()=>{},achter:()=>{},nacht:()=>false};"
+    page = start(locale='pt-BR', extra=andr)
+    page.wait_for_timeout(1900)
+    check('Android hears which language to speak, and a voice that has to be fetched gives the note', page.evaluate("DEED.some(d=>d[0]==='taal'&&d[1]==='pt-BR')&&Q('.melding.vol').length===1"), page.evaluate('DEED'))
+    page.evaluate("taalKies('en-US');home();DEED=[];SPEL('Engels',3,0)")
+    page.wait_for_timeout(200)
+    page.evaluate("Q('.ans')[0].click()")
+    page.wait_for_timeout(1500)
+    page.evaluate("Q('.ans:not(.no)').forEach(b=>b.click())")
+    page.wait_for_timeout(300)
+    check('A Spanish word is said by a Spanish voice', page.evaluate("DEED.some(d=>d[0]==='zegIn'&&/^es/.test(d[2]))"), page.evaluate('DEED'))
+    page.context.close()
+
+    # ---------- What a child learns is kept per language ----------
+    page = start(saved={'lvl': 1, 'taal': 'pt-BR'})
+    r = page.evaluate("""()=>{const uit={};for(const v in LEER){const V=LEER[v],ids=[].concat(...V.stap.map(s=>s.items));uit[v]=[V.taal||'',V.naam,ids.length,new Set(ids).size,V.stap.every(s=>s.items.length>0&&s.t&&s.zin.indexOf('{n}')>=0&&s.zinz.indexOf('{n}')<0),ids.every(i=>{const t=V.lees(i);return t&&!/undefined|NaN/.test(t)})]}return uit}""")
+    check('Every skill has items, names and readable items', all(v[1] and v[2] and v[2] == v[3] and v[4] and v[5] for v in r.values()), {k: v for k, v in r.items() if not (v[1] and v[2] and v[2] == v[3] and v[4] and v[5])})
+    check('Reading, spelling, places and foreign words are apart per language', {k: v[0] for k, v in r.items() if v[0]} == {'readnl': 'nl-NL', 'spellnl': 'nl-NL', 'placesnl': 'nl-NL', 'wordsen': 'nl-NL', 'readen': 'en-US en-GB', 'readpt': 'pt-BR', 'spellen': 'en-US en-GB', 'spellpt': 'pt-BR', 'placesus': 'en-US', 'placesgb': 'en-GB', 'placesbr': 'pt-BR', 'wordses': 'en-US en-GB', 'wordsenpt': 'pt-BR'}, {k: v[0] for k, v in r.items() if v[0]})
+    page.evaluate("()=>{leer({},'readpt','zon',true);leer({},'plus',LEER.plus?LEER.plus.stap[0].items[0]:'',true)}")
+    r = page.evaluate("[Object.keys(S.leer.i),leerHier('readpt'),leerHier('readnl'),leerHier('times')]")
+    check('A word in Portuguese counts for Portuguese only', 'readpt' in r[0] and 'readnl' not in r[0] and r[1:] == [True, False, True], r)
+    for lang in LANGS + ['nl-NL']:
+        page.evaluate("l=>{taalKies(l);SPEL('Quiz',2,0);Q('.kz button')[0].click()}", lang)
+    r = page.evaluate("Object.keys(S.qz)")
+    check('The quiz remembers its questions per language', sorted(r) == ['Algemeen', 'en:Algemeen', 'pt:Algemeen'], r)
+    page.reload()
+    check('and still knows them the next time', sorted(page.evaluate("Object.keys(S.qz)")) == ['Algemeen', 'en:Algemeen', 'pt:Algemeen'])
+    page.context.close()
+
+    # ---------- Numbers, clock and money ----------
+    page = start(saved={'taal': 'en-US'})
+    r = page.evaluate("""()=>['nl-NL','en-US','en-GB','pt-BR'].map(l=>{taalZet(l);return [somT('12 : 3'),rkKomma(345,2),tijdTekst(15,30,'dag'),rkEuro(250),rkEuroZeg(250)]})""")
+    check('Signs, decimals, time and money', [x[:2] for x in r] == [['12 : 3', '3,45'], ['12 ÷ 3', '3.45'], ['12 ÷ 3', '3.45'], ['12 ÷ 3', '3,45']] and r[0][3] == '€ 2,50' and r[1][3] == '$2.50' and r[2][3] == '£2.50' and re.fullmatch(r'R\$\s2,50', r[3][3]), r)
+    check('Every language says the time and an amount in its own way', len({x[2] for x in r}) >= 3 and len({x[4] for x in r}) == 4, r)
+
+    # ---------- Blocks ----------
+    r = []
+    for lang in ('en-US', 'pt-BR', 'nl-NL'):
+        page.evaluate("l=>{taalKies(l);GEMIST.clear();SPEL('Wiebelpad',2,0)}", lang)
+        page.wait_for_timeout(500)
+        r.append(page.evaluate("[Blockly.Msg.DELETE_BLOCK,Q('.blocklyText').length>0]"))
+    check('The blocks change language too', len({x[0] for x in r}) == 3 and all(x[1] for x in r), r)
+    check('No errors in all this', not page.errors, page.errors)
+    page.context.close()
+
+    # ---------- The language screen fits ----------
+    r = {}
+    for size in ((1180, 800), (740, 360), (390, 760), (320, 568)):
+        page = start(locale='fr-FR', size=size)
+        page.wait_for_timeout(150)
+        r[size] = page.evaluate("Q('.taalk').every(b=>{const q=b.getBoundingClientRect(),t=b.querySelector('b').getBoundingClientRect();return q.left>=0&&q.top>=0&&q.right<=innerWidth&&q.bottom<=innerHeight&&q.height>=44&&t.left>=q.left&&t.right<=q.right&&t.bottom<=q.bottom+1})")
+        page.context.close()
+    check('The language screen fits on every size', all(r.values()), r)
+
+    # ---------- Every game in every language ----------
+    for lang in LANGS:
+        uit, raar, errors, mist = rest(lang)
+        check(f'{lang}: every game opens without an error', not errors, errors[:5])
+        check(f'{lang}: no undefined, NaN or empty value on the screen', not raar, raar)
+        check(f'{lang}: nothing is missing in the content', not mist, mist[:20])
+        check(f'{lang}: no Dutch outside vt() and the content', not uit, uit)
+    browser.close()
+
+print('all good' if not bad else f'{bad} failed')
+sys.exit(1 if bad else 0)

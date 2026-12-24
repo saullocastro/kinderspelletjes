@@ -39,7 +39,7 @@ function wie(api) {
   const los = () => { if (key) { window.removeEventListener('keydown', key); key = null; } c.innerHTML = ''; c.classList.remove('vraagt'); };
   const kiezen = () => {
     samen(); los(); c.classList.add('vraagt'); el('h2', '', vt('Wie speelt er nu?'), c); const l = el('div', 'wnamen', '', c);
-    S.namen.forEach(q => { const r = el('div', 'wrij', '', l), b = btn('big' + (q === S.naam ? ' b3' : ''), `<i aria-hidden="true">${poppetje(q)}</i><span>${q}</span>`, r, () => ga(q)); b.setAttribute('aria-pressed', q === S.naam); btn('wweg', svg(line('M24 24 L76 76 M76 24 L24 76', 13, 'currentColor'), 100, 100), r, () => { rust(); tick(); weg(q); }, vt`${q} weghalen of de naam veranderen`); });
+    S.namen.forEach(q => { const r = el('div', 'wrij', '', l), b = btn('big' + (q === S.naam ? ' b3' : ''), `<i aria-hidden="true">${poppetje(q)}</i><span>${q}</span>${taalVlag(q)}`, r, () => ga(q)); b.setAttribute('aria-pressed', q === S.naam); btn('wweg', svg(line('M24 24 L76 76 M76 24 L24 76', 13, 'currentColor'), 100, 100), r, () => { rust(); tick(); weg(q); }, vt`${q} weghalen of de naam veranderen`); });
     const o = el('div', 'acties', '', c); if (S.namen.length < NVOL) btn('big b2', vt('Nieuwe naam'), o, () => { rust(); tick(); n = ''; schrijf(); }); if (S.naam) btn('big b2', vt('Zonder naam'), o, () => ga('')); zegt(vt('Wie speelt er nu? Tik op je naam.'));
   };
   // Naar een ander kind. Wie nog geen eigen spullen heeft, kiest eerst: verdergaan, of opnieuw beginnen.
