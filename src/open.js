@@ -112,11 +112,11 @@ function mancala(api) {
 
 // Woordenbos: woorden van OpenTaal.
 function woordenbos(api) {
-  const d = api.d, G = MAAK[d], basis = pick(Object.keys(G)), goed = G[basis].split(' '), doel = [5, 8, 12][d], vond = []; let nu = [], tips = 0, L = shuf([...basis]).map(l => ({ l })); api.say = `Maak ${doel} woorden met deze letters.`;
+  const d = api.d, G = MAAK[d], basis = vers('Woordenbos' + d, Object.keys(G), 1)[0], goed = G[basis].split(' '), doel = [5, 8, 12][d], vond = []; let nu = [], tips = 0, L = shuf([...basis]).map(l => ({ l })); api.say = `Maak ${doel} woorden met deze letters.`;
   const c = el('div', 'center bosw', '', api.stage), pr = el('div', '', '', c), w = el('div', 'slots woord', '', c), lt = el('div', 'lets' + (basis.length > 9 ? ' klein' : ''), '', c), a = el('div', 'acties', '', c), tp = el('p', 'tip', 'Minstens drie letters', c), v = el('div', 'onder2', '', c); api.stage.goed = goed;
   const draw = () => { pr.innerHTML = prog(vond.length, doel); w.innerHTML = nu.map(i => `<div class="v">${L[i].l}</div>`).join('') || '<div></div>'; lt.innerHTML = ''; L.forEach((x, i) => { const b = btn(nu.indexOf(i) >= 0 ? 'weg' : '', x.l, lt, () => { if (nu.indexOf(i) < 0) { nu.push(i); tick(); draw(); } }); b.dataset.l = x.l; }); v.innerHTML = vond.map(x => `<span>${x}</span>`).join(''); };
-  btn('big b2', 'Wis', a, () => { nu.pop(); tick(); draw(); }); btn('big b2', 'Hussel', a, () => { nu = []; L = shuf(L); tick(); draw(); }); btn('big b2', 'Tip', a, eens(() => { const t = goed.filter(x => vond.indexOf(x) < 0 && x.length < 6); if (!t.length) return; const x = pick(t); tips++; tp.textContent = `Er is een woord met ${x.length} letters dat begint met ${x.slice(0, 2)}`; tick(); }));
-  btn('big', 'Klaar!', a, () => { const x = nu.map(i => L[i].l).join(''); if (vond.length >= doel) return; if (x.length < 3) { tp.textContent = 'Minstens drie letters'; return bad(); } if (x === basis) { tp.textContent = 'Wauw, je gebruikt alle letters!'; } else if (vond.indexOf(x) >= 0) { tp.textContent = 'Dat woord heb je al'; nu = []; draw(); return bad(); } else if (goed.indexOf(x) < 0) { tp.textContent = `"${x}" staat niet in de woordenlijst`; nu = []; draw(); return bad(); } else tp.textContent = 'Goed gevonden!'; if (vond.indexOf(x) < 0) vond.unshift(x); good(); zeg(x); nu = []; draw(); if (vond.length === doel) api.later(() => api.win(starsFor(tips, 1, 5)), 900); });
+  btn('big b2', 'Wis', a, () => { nu.pop(); tick(); draw(); }); btn('big b2', 'Hussel', a, () => { nu = []; L = shuf(L); tick(); draw(); }); btn('big b2', 'Tip', a, eens(() => { let t = goed.filter(x => vond.indexOf(x) < 0 && x.length < 6); if (!t.length) return; const g = tipwoorden(), gewoon = t.filter(x => g.indexOf(x) >= 0); if (gewoon.length) t = gewoon; const x = pick(t); tips++; tp.innerHTML = `Zoek een woord van ${x.length} letters dat begint met <b>${x.slice(0, 2)}</b>`; tick(); }));
+  btn('big', 'Klaar!', a, () => { const x = nu.map(i => L[i].l).join(''); if (vond.length >= doel) return; if (x.length < 3) { tp.textContent = 'Minstens drie letters'; return bad(); } if (x === basis) { tp.textContent = 'Wauw, je gebruikt alle letters!'; } else if (vond.indexOf(x) >= 0) { tp.textContent = 'Dat woord heb je al'; nu = []; draw(); return bad(); } else if (goed.indexOf(x) < 0) { tp.textContent = `Het woord "${x}" ken ik niet. Probeer een ander!`; nu = []; draw(); return bad(); } else tp.textContent = 'Goed gevonden!'; if (vond.indexOf(x) < 0) vond.unshift(x); good(); zeg(x); nu = []; draw(); if (vond.length === doel) api.later(() => api.win(starsFor(tips, 1, 5)), 900); });
   draw();
 }
 
@@ -131,22 +131,71 @@ function springen(api) {
   api.stage.antw = m ? m.answer.map(j => [plek[j.from], plek[j.to]]) : null; draw(); api.say = 'Spring met een bes over een andere bes. Die verdwijnt dan. Houd er maar één over!'; return b;
 }
 
-// Japanse puzzel: monkey-nonogram controleert of de puzzel met nadenken op te lossen is.
+// De plaatjes van de Japanse puzzel. Elke letter is een kleur, een punt blijft leeg. tests/regressions_d.py controleert dat elk plaatje precies één oplossing heeft.
+const JAPKL = { r: '#e6483d', o: '#f2a13d', y: '#ffd24a', g: '#6cab3f', G: '#3f7d2c', b: '#4a9fbe', B: '#3b63a8', p: '#ff8fb3', v: '#9a4f9c', n: '#8a5a35', k: '#24363b', w: '#d9dde0', c: '#e8c98f', s: '#8f9aa0' };
+const JAPPLAAT = [
+  [
+    ['een hart', '.r.r. rrrrr rrrrr .rrr. ..r..'],
+    ['een huis', '..r.. .rrr. rrrrr .cnc. .cnc.'],
+    ['een zeilboot', '..n.. .yn.. yynyy nnnnn .nnn.'],
+    ['een boom', '.ggg. ggggg ggggg ..n.. ..n..'],
+    ['een paddenstoel', '.rrr. rwrwr ..c.. ..c.. .ccc.'],
+    ['een mok', '.s.s. bbbbb bbb.b bbbbb bbb..'],
+    ['een paraplu', '..v.. .vvv. vvvvv ..n.. .nn..'],
+    ['een kat', 'o...o ooooo okoko oopoo .ooo.'],
+    ['een eend', '.yy.. oyy.. .yy.y .yyyy ..yy.'],
+    ['een bloem', '.p.p. ppypp .p.p. ..g.. .gg..'],
+    ['een appel', '..G.. .rrr. rrrrr rrrrr .r.r.'],
+    ['een raket', '..r.. .sss. .sbs. rsssr r.o.r'],
+    ['een robot', '..r.. sssss sksks sssss s.s.s'],
+    ['een ijsje', '.ppp. ppppp ccccc .ccc. ..c..'],
+    ['een spook', '.www. wkwkw wwwww wwwww w.w.w']
+  ], [
+    ['een slak', '.....g.g .rrr.g.g rnnnrggg rnrnrgkg rnnrrggg .rrrrgg. gggggggg .gggggg.'],
+    ['een vis', '...oo... o.oyyoo. oooyyoko oooyyooo oooyyooo o.oyyoo. ...oo... bb..bb.b'],
+    ['een vlinder', 'vv.kk.vv vvvkkvvv vpvkkvpv vvvkkvvv .vvkkvv. ..vkkv.. .vvkkvv. .vv..vv.'],
+    ['een sleutel', '..yyyy.. .yyyyyy. yyy..yyy yyy..yyy .yyyyyy. ...yy... ...yyyy. ...yyy..'],
+    ['een auto', '..bbbb.. .bccbcb. bbccbccb bbbbbbbb bbbbbbby bkkbbkkb .kk..kk. ssssssss'],
+    ['een uil', 'n......n nnn..nnn nykyykyn nyyooyyn nnnoonnn nnccccnn .nccccn. ..o..o..'],
+    ['een kikker', '.gg..gg. gkg..gkg gggggggg gggggggg grrrrrrg .gggggg. g.gggg.g gg....gg'],
+    ['een konijn', '.ss..ss. .sp..ps. .ss..ss. .ssssss. ssksskss sssppsss .sswwss. ..ssss..'],
+    ['een aardbei', '...GG... .GGGGGG. rrGrrGrr ryrrryrr rrrryrrr .ryrrry. ..rrrr.. ...rr...'],
+    ['een lieveheersbeestje', '..k..k.. ...kk... .rrkkrr. rkrkkrkr rrrkkrrr rkrkkrkr .rrkkrr. k..kk..k'],
+    ['een theepot', '...yy... ..vvvv.. v.vvvvv. vvvvvv.v .vppvv.v .vvvvvv. ..vvvv.. .ssssss.'],
+    ['een dinosaurus', '.....ggg .....gkg .....ggg g...ggg. gg.ggggg gggggg.. .ggggg.. ..g..g..'],
+    ['een kasteel', 's.s..s.s sss..sss sbssssbs ssssssss sssnnsss sssnnsss sssnnsss GGGGGGGG'],
+    ['de maan met een ster', '..yyyy.. .yyy.... yyy...o. yyy..ooo yyy...o. yyyy...y .yyyyyy. ..yyyy..']
+  ], [
+    ['een walvis', '.....b.b.. ......b... B.B..BBBB. BBB.BBBBBB .B.BBBBBBB .BBBBBBkBB .BBBBBBBBB ..BBBBBBBB ..wwwwwww. bb.bbb.bbb'],
+    ['een luchtballon', '...ryyr... ..rryyrr.. .rrryyrrr. rrrryyrrrr rrrryyrrrr .rrryyrrr. ..rryyrr.. ...n..n... ...nnnn... ...nnnn...'],
+    ['een pinguïn', '...kkkk... ..kkkkkk.. ..kwkkwk.. ..kkookk.. .kkwwwwkk. kkwwwwwwkk k.wwwwww.k ..wwwwww.. ..kwwwwk.. ..oo..oo..'],
+    ['een cactus', '....pp.... ....gg.... gg..gg..gg gg..gg..gg gg..gg..gg gggggg..gg .ggggggggg ....ggggg. ..oooooo.. ...oooo...'],
+    ['een schildpad', '....gg.... ....gg.... gg.nnnn.gg ggnnGGnngg ..nGnnGn.. ..nGnnGn.. ..nnGGnn.. ggnnnnnngg gg.nnnn.gg ....gg....'],
+    ['een vuurtoren', '...rrrr... yy.yyyy.yy ..kkkkkk.. ...rrrr... ...wwww... ...rrrr... ..wwwwww.. ..rrrrrr.. ..wwnnww.. ssssssssss'],
+    ['een verjaardagstaart', '..y..y..y. ..b..b..b. ..b..b..b. .pppppppp. .pcppcppp. .cccccccc. pppppppppp pcppcppcpp cccccccccc .ssssssss.'],
+    ['een stoomtrein', 'sss....... ..ss...... ..k..rrrrr ..k..rbbr. bbbbbrbbr. bbbbbrrrr. bbbbbrrrr. kkkkkkkkk. .yy.yy.yy. .yy.yy.yy.'],
+    ['een olifant', '..ssss.... .ssssssss. skspssssss ssppssssss ssppssssss s.ssssssss s.ssssssss s.ss..ss.. w.ss..ss.s ..ss..ss..'],
+    ['een hond', '.nn....nn. nnnccccnnn nnnccccnnn nnckcckcnn nnccccccnn .nccccccn. ..cckkcc.. ..cccccc.. ...crrc... ....rr....'],
+    ['een appelboom', '...GGGG... .GGGrGGGG. GGrGGGGrGG GGGGGrGGGG GrGGGGGGGG .GGGrGGrG. ...GnnG... ....nn.... ....nn.... gggggggggg'],
+    ['een zeilschip', '....nr.... ....nrr... .yyyn..... .yyynyyyy. yyyynyyyyy yyyynyyyyy ....n..... nnnnnnnnnn .nnnnnnnn. bbb.bb.bbb'],
+    ['een vulkaan', '..r..r..r. ...ror.... r..ooo..r. ...nrrn... ..nnrrnn.. ..nnrnnn.. .nnnrrnnn. .nnnnrnnnn nnnnnnnnnn GGGGGGGGGG']
+  ]
+];
+// Japanse puzzel: elk plaatje komt een keer aan de beurt. Daarna komen ze terug, soms in spiegelbeeld.
 function japans(api) {
-  const d = api.d, n = [5, 8, 10][d], h = [2, 3, 3][d], groep = l => { const r = []; let t = 0; l.concat(0).forEach(v => { if (v) t++; else if (t) { r.push(t); t = 0; } }); return r; }; let s, dicht = [.62, .6, .62][d], keer = 0;
-  do { s = range(n).map(() => { const l = range(Math.ceil(n / 2)).map(() => Math.random() < dicht ? 1 : 0); return range(n).map(x => l[Math.min(x, n - 1 - x)]); }); if (++keer % 40 === 0) dicht = Math.min(.85, dicht + .04); } while (s.some(r => !r.some(Boolean)) || range(n).some(x => !s.some(r => r[x])) || s.every(r => r.every(Boolean)) || !new OSS.Creator().createFromGrid(s));
+  const d = api.d, P = JAPPLAAT[d], n = [5, 8, 10][d], h = [2, 3, 3][d], groep = l => { const r = []; let t = 0; l.concat(0).forEach(v => { if (v) t++; else if (t) { r.push(t); t = 0; } }); return r; }, over = range(P.length).filter(i => !(S.jap[d] >> i & 1)), welk = vers('Japans' + d, P, over.length ? P.length : 1), nr = over.length ? pick(over) : P.indexOf(welk[0]), K2 = P[nr][1].split(' ').map(r => [...r]); if (!over.length && rnd(2)) K2.forEach(r => r.reverse()); const s = K2.map(r => r.map(c => c === '.' ? 0 : 1));
   const e = el('div', 'bord jap', '', api.stage), o = onder(api), zet = pil(api, ''), vol = new Set(), kr = new Set(), tot = s.reduce((t, r) => t + r.reduce((a, v) => a + v, 0), 0); let kruis = false, miss = 0, klaar = false;
   el('div', '', '', e).style.cssText = `grid-column:1/span ${h};grid-row:1/span ${h}`;
   const kh = range(n).map(x => { const q = el('div', 'hk', groep(s.map(r => r[x])).map(v => `<b>${v}</b>`).join(''), e); q.style.cssText = `grid-column:${h + x + 1};grid-row:1/span ${h}`; return q; }), rh = range(n).map(y => { const q = el('div', 'hr', groep(s[y]).map(v => `<b>${v}</b>`).join(''), e); q.style.cssText = `grid-row:${h + y + 1};grid-column:1/span ${h}`; return q; });
   const cel = range(n * n).map(i => { const c = btn((i % n % 5 === 0 && i % n ? 'li ' : '') + (Math.floor(i / n) % 5 === 0 && i >= n ? 'bo' : ''), '', e, () => tik(i), 'vakje'); c.style.gridColumn = h + i % n + 1; c.style.gridRow = h + Math.floor(i / n) + 1; return c; }), upd = () => { zet(`Vakjes: ${vol.size}/${tot}`); kh.forEach((q, x) => q.classList.toggle('af', range(n).every(y => !s[y][x] || vol.has(y * n + x)))); rh.forEach((q, y) => q.classList.toggle('af', range(n).every(x => !s[y][x] || vol.has(y * n + x)))); };
-  const tik = i => { if (klaar || vol.has(i)) return; if (kruis) { kr.has(i) ? kr.delete(i) : kr.add(i); cel[i].innerHTML = kr.has(i) ? '×' : ''; return tick(); } if (kr.has(i)) return; if (s[Math.floor(i / n)][i % n]) { vol.add(i); cel[i].classList.add('vol'); note(420 + vol.size * 8, 0, .08); upd(); if (vol.size === tot) { klaar = true; good(); e.classList.add('mooi'); api.later(() => api.win(starsFor(miss, 1, 4)), 1300); } } else { miss++; bad(); kr.add(i); cel[i].innerHTML = '<u>×</u>'; } };
+  const tik = i => { if (klaar || vol.has(i)) return; if (kruis) { kr.has(i) ? kr.delete(i) : kr.add(i); cel[i].innerHTML = kr.has(i) ? '×' : ''; return tick(); } if (kr.has(i)) return; if (s[Math.floor(i / n)][i % n]) { vol.add(i); cel[i].classList.add('vol'); note(420 + vol.size * 8, 0, .08); upd(); if (vol.size === tot) { klaar = true; good(); e.classList.add('mooi'); K2.forEach((r, y) => r.forEach((c, x) => { if (c !== '.') cel[y * n + x].style.background = JAPKL[c]; })); S.jap[d] |= 1 << nr; const af2 = range(P.length).filter(k => S.jap[d] >> k & 1).length, t = `Het is ${P[nr][0]}!`; zet(t); zeg(t); api.slot = af2 < P.length ? `${t} Je hebt nu ${af2} van de ${P.length} plaatjes gevonden.` : `${t} Je hebt alle ${P.length} plaatjes gevonden!`; api.later(() => api.win(starsFor(miss, 1, 4)), 2600); } } else { miss++; bad(); kr.add(i); cel[i].innerHTML = '<u>×</u>'; } };
   const k = btn('wis', '', o, () => { kruis = !kruis; tick(); kn(); }), kn = () => { k.innerHTML = kruis ? 'Nu: kruisje zetten' : 'Nu: vakje vullen'; k.classList.toggle('on', kruis); }; kn(); upd(); api.stage.sol = [].concat(...s);
   const size = () => { const W = api.stage.clientWidth, H = api.stage.clientHeight, zij = terzij(api), z = Math.floor(Math.min((W - 16 - (zij ? 320 : 0)) / (n + h), (H - (zij ? 0 : 136) - 12) / (n + h), 78)); kant(api, W, z * (n + h)); e.style.gridTemplateColumns = `repeat(${n + h},${z}px)`; e.style.gridTemplateRows = `repeat(${n + h},${z}px)`; e.style.width = e.style.height = z * (n + h) + 'px'; e.style.left = (W - z * (n + h)) / 2 + 'px'; e.style.top = (zij ? (H - z * (n + h)) / 2 : 58 + (H - 136 - z * (n + h)) / 2) + 'px'; e.style.fontSize = z * .52 + 'px'; }; size();
-  api.say = 'De getallen vertellen hoeveel vakjes naast elkaar gekleurd zijn in die rij of kolom.'; return { size };
+  api.say = 'De getallen vertellen hoeveel vakjes naast elkaar gekleurd zijn in die rij of kolom. Welk plaatje zit erin verstopt?'; return { size };
 }
 
 // Kruiswoord: cwg legt de woorden in elkaar. De omschrijvingen zijn van Wiebelwoud.
-const OMSCHR = [['anker', 'Houdt een schip op zijn plek'], ['banaan', 'Krom, geel fruit'], ['cactus', 'Stekelige plant uit de woestijn'], ['draak', 'Spuwt vuur in sprookjes'], ['eiland', 'Land met water eromheen'], ['fluit', 'Daar blaas je op voor muziek'], ['herfst', 'Dan vallen de bladeren'], ['iglo', 'Huis van sneeuw'], ['kanaal', 'Gegraven vaarweg'], ['lente', 'Seizoen na de winter'], ['magneet', 'Trekt spijkers aan'], ['neus', 'Daarmee ruik je'], ['oase', 'Groene plek in de woestijn'], ['robot', 'Machine die klusjes doet'], ['storm', 'Heel harde wind'], ['tunnel', 'Weg onder de grond'], ['uil', 'Vogel die in de nacht jaagt'], ['vulkaan', 'Berg die lava spuwt'], ['zebra', 'Dier met strepen'], ['adelaar', 'Grote roofvogel'], ['bliksem', 'Flits bij onweer'], ['dokter', 'Helpt als je ziek bent'], ['gitaar', 'Instrument met zes snaren'], ['ladder', 'Daarmee klim je omhoog'], ['molen', 'Draait door de wind'], ['piramide', 'Graf van een farao'], ['raket', 'Vliegt naar de ruimte'], ['trommel', 'Daar sla je op voor muziek'], ['kompas', 'Wijst het noorden aan'], ['piraat', 'Rover op zee'], ['tulp', 'Bekende Nederlandse bloem'], ['dam', 'Houdt water tegen'], ['fiets', 'Heeft twee wielen en trappers'], ['regen', 'Valt uit de wolken'], ['honing', 'Wordt gemaakt door bijen'], ['octopus', 'Zeedier met acht armen'], ['spiegel', 'Daarin zie je jezelf'], ['kameel', 'Dier met twee bulten'], ['egel', 'Rolt zich op tot een stekelbal'], ['brug', 'Daarmee ga je over het water'], ['schaduw', 'Donkere vorm die met je meeloopt'], ['winter', 'Koudste seizoen'], ['planeet', 'Draait om een ster'], ['eekhoorn', 'Verstopt nootjes']];
+const OMSCHR = [['anker', 'Houdt een schip op zijn plek'], ['banaan', 'Krom, geel fruit'], ['cactus', 'Stekelige plant uit de woestijn'], ['draak', 'Spuwt vuur in sprookjes'], ['eiland', 'Land met water eromheen'], ['fluit', 'Muziekinstrument waar je op blaast'], ['herfst', 'Dan vallen de bladeren'], ['iglo', 'Huis van sneeuw'], ['kanaal', 'Gegraven vaarweg'], ['lente', 'Seizoen na de winter'], ['magneet', 'Trekt spijkers aan'], ['neus', 'Daarmee ruik je'], ['oase', 'Groene plek in de woestijn'], ['robot', 'Machine die klusjes doet'], ['storm', 'Heel harde wind'], ['tunnel', 'Weg door een berg of onder water'], ['uil', 'Vogel die ’s nachts jaagt'], ['vulkaan', 'Berg die lava spuwt'], ['zebra', 'Dier met strepen'], ['adelaar', 'Grote roofvogel'], ['bliksem', 'Flits bij onweer'], ['dokter', 'Helpt als je ziek bent'], ['gitaar', 'Instrument met zes snaren'], ['ladder', 'Daarmee klim je omhoog'], ['molen', 'Draait door de wind'], ['piramide', 'Graf van een farao'], ['raket', 'Vliegt naar de ruimte'], ['trommel', 'Muziekinstrument waar je op slaat'], ['kompas', 'Wijst het noorden aan'], ['piraat', 'Rover op zee'], ['tulp', 'Bekende Nederlandse bloem'], ['dam', 'Houdt water tegen'], ['fiets', 'Heeft twee wielen en trappers'], ['regen', 'Valt uit de wolken'], ['honing', 'Wordt gemaakt door bijen'], ['octopus', 'Zeedier met acht armen'], ['spiegel', 'Daarin zie je jezelf'], ['kameel', 'Dier met twee bulten'], ['egel', 'Rolt zich op tot een stekelbal'], ['brug', 'Daarmee ga je over het water'], ['schaduw', 'Donkere vorm die met je meeloopt'], ['winter', 'Koudste seizoen'], ['planeet', 'Draait om een ster'], ['eekhoorn', 'Verstopt nootjes']];
 function kruis(api, pl) {
   const d = api.d, N = pl ? [4, 5, 7][d] : [5, 7, 9][d], M = [8, 9, 11][d], alle = pl ? ALLW().filter(w => w.indexOf('ij') < 0 && w.length < 9).map(w => [w, w]) : OMSCHR.filter(o => o[0].length < [7, 8, 9][d]); let r, keer = 0;
   do r = OSS.kruiswoord(shuf(alle).slice(0, keer > 300 ? Math.max(3, N - 2) : N).map(o => o[0])); while (++keer < 900 && (!r || r.width > M || r.height > M));
