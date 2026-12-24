@@ -120,6 +120,13 @@ with sync_playwright() as p:
     page.evaluate("ST().laad({board:{light:1<<30,dark:1<<5,king:0},player:'dark'});Q('.dam .kan')[0].click();Q('.dam .mag')[0].click()")
     page.wait_for_selector('.win', timeout=5000)
     check('Dammen for two: the board says who won', 'Rood wint' in page.evaluate('HINT()'), page.evaluate('HINT()'))
+    r = page.evaluate("[Q('.win h2')[0].textContent,Q('.win .st i:not(.nt)').length]")
+    check('Dammen for two: the end screen names the winner and gives one star', r == ['Rood wint!', 1], str(r))
+    go(page, 'Dammen', d=0)
+    page.evaluate("ST().laad({board:{light:1<<9,dark:1<<17,king:0},player:'dark'});Q('.dam .kan')[0].click();Q('.dam .mag')[0].click()")
+    page.wait_for_selector('.win', timeout=9000)
+    r = page.evaluate("Q('.win')[0].textContent")
+    check('Dammen lost: the end screen says that the Wiebel wins', 'wint de Wiebel' in r and not page.locator('.win .st i:not(.nt)').count(), r)
     # ---- Springstenen
     n = [page.evaluate("l=>{GA('Springstenen',2,[l,l,l],0);return Q('.spring .p1').length}", lvl) for lvl in range(6)]
     check('Springstenen: 4, 6, 9, 12, 14 and 32 berries', n == [4, 6, 9, 12, 14, 32], str(n))

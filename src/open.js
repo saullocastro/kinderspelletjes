@@ -87,7 +87,7 @@ function schaken(api, na) {
     if (na && best.promotion) dame = 'b'; const ep = best.flags.indexOf('e') >= 0; weg = ep ? best.to[0] + best.from[1] : '';
     draw(); if (eind()) return; if (ep) { const t = 'En passant! De Wiebel sloeg je pion' + (ch.isCheck() ? '. Schaak!' : ''); zet(t); zeg(persoonlijk(t)); api.later(() => { if (!klaar && !denkt) beurt(); }, 3500); } else beurt(); };
     // Makkelijk: de Wiebel gokt vaak, vooral in het begin, en ziet een groot stuk soms over het hoofd
-    if (d === 0) { if (Math.random() < (ch.history().length < 20 ? .55 : .42)) { best = pick(z.filter(m => !m.captured || WAARDE[m.captured] < 500).concat(z.slice(0, 1))); return zetten(); } if (rnd(2)) { const k = z.filter(m => !m.captured || WAARDE[m.captured] < 500); if (k.length) z.splice(0, z.length, ...k); best = z[0]; } }
+    if (d === 0) { if (Math.random() < (ch.history().length < 20 ? .6 : .5)) { best = pick(z.filter(m => !m.captured || WAARDE[m.captured] < 500).concat(z.slice(0, 1))); return zetten(); } if (rnd(2)) { const k = z.filter(m => !m.captured || WAARDE[m.captured] < 500); if (k.length) z.splice(0, z.length, ...k); best = z[0]; } }
     // Steeds één zet bekijken en dan het scherm weer laten bijwerken
     let n = 0, k = 0, t = -1e9, m0 = best, l = z; const stapje = () => { if (!api.ok()) return; if (PAUZE) { stopt += 120; return setTimeout(stapje, 120); } const tot = Date.now() + 25; try { do { const m = l[k++]; ch.move(m); let v; try { v = zoek(n, t, 1e9); } finally { ch.undo(); } if (v > t) { t = v; m0 = m; } if (k === l.length) { best = m0; if (++n >= [1, 2, 4][d]) return zetten(); k = 0; t = -1e9; l = [best].concat(z.filter(q => q !== best)); } } while (Date.now() < tot); } catch (e) { if (e !== 0) throw e; return zetten(); } setTimeout(stapje, 0); }; stapje();
   };
@@ -129,7 +129,7 @@ function schaakles(api) {
   const klaar = (k, n) => { S.les = S.les || []; if (n && S.les.indexOf(k) < 0) S.les.push(k); save(); const v = lijst[lijst.indexOf(k) + 1]; G.na = { t: !v ? 'Hele partij' : v === 'mat' ? 'Schaakmat in één zet' : v === 'pion' ? 'Pionnenspel' : 'Volgende les', f: () => v ? lesOpen(v) : open(SCHAAK) }; G.weer = { t: 'Opnieuw', f: () => lesOpen(k) }; api.win(n); };
   const menu = () => {
     menuOpen = true; api.say = 'Wat wil je leren?'; const c = el('div', 'center keuze lessen', '', api.stage); el('h2', '', 'Wat wil je leren?', c); const p = el('div', 'kz', '', c);
-    lijst.forEach(k => { const af = S.les && S.les.indexOf(k) >= 0, b = btn('ans', `<i>${k === 'mat' ? stuk('k', false, 1) : k === 'pion' ? stuk('p', false, 1) : stuk(k, true, 1)}</i><span>${knopNaam(k)}</span>${af ? `<u>${IC.star}</u>` : ''}`, p, () => lesOpen(k), knopNaam(k) + (af ? ', al gedaan' : '')); b.dataset.k = k; });
+    lijst.forEach(k => { const af = S.les && S.les.indexOf(k) >= 0, b = btn('ans', `<i style="background:#e9cfa0;border-radius:14px;padding:4px">${k === 'mat' ? stuk('k', false, 1) : k === 'pion' ? stuk('p', false, 1) : stuk(k, true, 1)}</i><span>${knopNaam(k)}</span>${af ? `<u>${IC.star}</u>` : ''}`, p, () => lesOpen(k), knopNaam(k) + (af ? ', al gedaan' : '')); b.dataset.k = k; });
     btn('big', 'Hele partij', c, () => { tick(); open(SCHAAK); });
   };
   const les = l => {
