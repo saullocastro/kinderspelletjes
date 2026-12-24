@@ -1,6 +1,6 @@
 """Checks of the learning and thinking games changed in 3.13: Sommen, Woorden, Klokkijken, Doolhof, Verschillen, Notenrace,
 Zing na, Mancala, Kruiswoordjes, Letterdoolhof, Boter-kaas-en-eieren, Bessenveld and Kaartjes.
-Usage: python3 tests/regressions_b.py"""
+Usage: python3 tests/regressions_age6.py"""
 import json
 import pathlib
 import re

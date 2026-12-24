@@ -21,7 +21,9 @@ const OOK = (blz, naar, van, naam, L) => (blz ? MEER : GAMES)[naar].splice(blz ?
 GAMES[1].find(g => g.name === 'Doolhof').L = [1, 2, 3];
 OOK(1, 0, 1, 'Doolhof', [0, 5, 1]); OOK(1, 0, 1, 'Zing na', [5, 0, 6]); OOK(1, 0, 1, 'Boter-kaas-en-eieren', [0, 4, 1]);
 OOK(0, 1, 0, 'Memory', [2, 3, 4]); OOK(0, 1, 0, 'Pijlenpad', [1, 2, 3]);
+OOK(0, 1, 2, 'Dammen', [3, 0, 1]); OOK(0, 1, 2, 'Winkeltje', [3, 4, 5]); OOK(0, 1, 2, 'Schuifpuzzel', [0, 3, 1]); OOK(1, 1, 2, 'Spiegeltekenen', [0, 3, 1]);
 OOK(0, 2, 1, 'Klokkijken', [1, 2, 3]); OOK(0, 2, 1, 'Mancala'); OOK(0, 2, 1, 'Kaartjes'); OOK(0, 2, 1, 'Getallen onthouden', [1, 2, 3]); OOK(1, 2, 1, 'Zing na', [1, 2, 3]);
 OOK(0, 3, 4, 'Sudoku'); OOK(0, 3, 4, 'Japanse puzzel'); OOK(1, 3, 1, 'Kaartjes'); OOK(1, 3, 1, 'Eikelgolf', [2, 3, 5]);
+OOK(0, 3, 2, 'Dammen', [0, 1, 2]); OOK(0, 3, 2, 'Springstenen', [2, 3, 5]); OOK(1, 3, 2, 'Schuifpuzzel', [1, 4, 2]); OOK(1, 3, 2, 'Wiebelpad', [1, 2, 3]);
 OOK(0, 4, 3, 'Bijenveld'); OOK(0, 4, 3, 'Engels');
 home();

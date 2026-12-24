@@ -1,4 +1,4 @@
-"""Checks for the word games, puzzles and programming games of version 3.13. Usage: python3 tests/regressions_d.py"""
+"""Checks for the word games, puzzles and programming games of version 3.13. Usage: python3 tests/regressions_age10.py"""
 import functools
 import itertools
 import json

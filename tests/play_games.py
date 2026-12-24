@@ -62,8 +62,6 @@ def play(page, tap, index, level):
         page.mouse.move(box['x'] + box['width'] * .8, box['y'] + box['height'] * .4, steps=6)
         page.mouse.up()
         return name, None
-    if name == 'Schuifpuzzel' and level == 2:
-        return name, None                       # too long to solve here; only opened
     page.evaluate('([n,d,q])=>{window.H=[];window.ME=0;window.GD=d;window.QK=q;window.GN=n}', [name, level, (age - 2) * 3 + level])
     try:
         page.wait_for_selector('.win', timeout=LIMIT)

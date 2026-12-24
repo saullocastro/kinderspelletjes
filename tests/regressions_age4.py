@@ -1,4 +1,4 @@
-"""Checks of the games for looking, listening and thinking (4-5 years and up). Usage: python3 tests/regressions_a.py"""
+"""Checks of the games for looking, listening and thinking (4-5 years and up). Usage: python3 tests/regressions_age4.py"""
 import json
 import pathlib
 import sys

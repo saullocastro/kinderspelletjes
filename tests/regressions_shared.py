@@ -1,4 +1,4 @@
-"""Checks of the 3.13 changes to the shared screens, Louis, Gazellesprong and Omdraaien. Usage: python3 tests/regressions_e.py"""
+"""Checks of the 3.13 changes to the shared screens, Louis, Gazellesprong and Omdraaien. Usage: python3 tests/regressions_shared.py"""
 import json
 import pathlib
 import sys
