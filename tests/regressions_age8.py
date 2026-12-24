@@ -75,14 +75,19 @@ with sync_playwright() as p:
         const s=(Q('.toonbank.meer .wl>*').length||1)+(c.dataset.beurs?'k':'');Q('.win2>.big')[0].click();return Q('.toonbank .goed').length?s:'fout'}"""
     for lvl, want in ((0, ['1'] * 5), (1, ['1', '2', '1', '2', '2']), (2, ['1', '3', '5k', '1', '5k']), (3, ['1'] * 5), (4, ['1'] * 5), (5, ['1', '2', '1', '2', '2'])):
         go(page, 'Winkeltje', 2, [lvl] * 3)
-        got = []
+        got, uit = [], 0
         for i in range(5):
+            uit += page.evaluate("Q('.toonbank .wl>* svg').filter(x=>{const a=x.getBoundingClientRect(),k=x.closest('.wl>*').getBoundingClientRect();return a.left<k.left-1||a.right>k.right+1||a.top<k.top-1||a.bottom>k.bottom+1}).length")
             got.append(str(page.evaluate(SOLVE)))
             page.wait_for_function("i=>Q('.win').length||Q('.prog i.on').length>i&&!Q('.toonbank .goed').length", arg=i, timeout=4000)
         check(f'Winkeltje level {lvl}: every round can be paid', got == want and page.locator('.win .st i:not(.nt)').count() == 3, str(got))
+        check(f'Winkeltje level {lvl}: every picture stays inside its card', uit == 0, str(uit))
     # ---- Woordzoeker: the filler letters give nothing away, and wrong swipes cost stars
     r = page.evaluate("""(()=>{const t={};for(let i=0;i<40;i++){GA('Woordzoeker',2,null,1);const w=new Set();ST().ws.forEach(x=>x.p.forEach(p=>w.add(p[1]*9+p[0])));Q('.letters>div').forEach((c,i)=>{if(!w.has(i))t[c.textContent]=(t[c.textContent]||0)+1})}return t})()""")
     check('Woordzoeker: h, j, p, w and z are also filler letters', all(r.get(x, 0) > 3 for x in 'hjpwz'), str(r))
+    r = page.evaluate("""(()=>{const uit=[],t0=performance.now();for(const d of [0,1,2])for(let k=0;k<120;k++){GA('Woordzoeker',2,null,d);const n=[7,9,11][d],g=Q('.letters>div').map(c=>c.textContent),heel=ST().ws.map(x=>x.w).join(' ');
+        for(const v of [[1,0],[0,1],[1,1],[-1,1]])for(let s=0;s<n*n;s++){let t='';for(let x=s%n,y=s/n|0;x>=0&&x<n&&y<n;x+=v[0],y+=v[1])t+=g[y*n+x];const w=LELIJK.find(w=>t.startsWith(w)&&!heel.includes(w));if(w)uit.push(w)}}return [uit,(performance.now()-t0)/360]})()""")
+    check('Woordzoeker: no rude word appears by chance', not r[0], str(r))
     go(page, 'Woordzoeker', d=0)
     page.evaluate("""()=>{const b=Q('.bord')[0],r=b.getBoundingClientRect(),s=r.width/7,pe=(t,x,y)=>b.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:y,bubbles:true,pointerId:1})),X=p=>r.left+(p[0]+.5)*s,Y=p=>r.top+(p[1]+.5)*s,v=(a,z)=>{pe('pointerdown',X(a),Y(a));pe('pointermove',X(z),Y(z));pe('pointerup',X(z),Y(z))};
         for(let i=0;i<5;i++)v([0,0],[6,6]);ST().ws.forEach(w=>v(w.p[0],w.p[w.p.length-1]))}""")
@@ -138,6 +143,10 @@ with sync_playwright() as p:
                 break
             page.wait_for_timeout(720) if i < 2 else page.evaluate("Date.now=(o=>()=>o()+1e4*(window.EX=(window.EX||0)+1))(Date.now.bind(Date))")
         check(f'Springstenen with {n[lvl]} berries: Tip leads to one berry', page.evaluate("Q('.spring .p1').length") == 1, str(r))
+    # A tip on the full board may not freeze the game
+    go(page, 'Springstenen', 2, [5] * 3)
+    t = page.evaluate("()=>{const T=Q('.wis').find(b=>b.textContent==='Tip');let m=0;for(let k=0;k<6;k++){const a=Q('.spring .kan');if(!a.length)break;a[a.length-1].click();const n=Q('.spring .mag');n[n.length-1].click();const s=performance.now();T.click();m=Math.max(m,performance.now()-s)}return m}")
+    check('Springstenen: Tip answers quickly on the full board', t < 1200, str(t))
     page.context.close()
 
     page = start()

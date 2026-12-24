@@ -17,7 +17,7 @@ New in the games:
 - Japanse puzzel: 42 pictures that appear in colour, each with exactly one solution
 - Geheimschrift: whole secret messages and a code wheel. Sudoku: a pencil for small notes. Nachtrace: really dark, with a headlight and fireflies
 - Tekenwiebel: draw freely. Bessenrobot: your program stays for the next maze, and there are new hard mazes
-- Quiz: 110 new questions. Engels and Hoofdsteden: many more questions. All three repeat themselves less
+- Quiz: 110 new questions, and at the hardest level the voice explains sums with brackets correctly. Engels and Hoofdsteden: many more questions. All three repeat themselves less
 - Wiebelpad: new levels. Springstenen: smaller boards and a tip. Kastanjeboom: golden acorns
 - Many more pictures and scenes in the picture games and puzzles, and new challenges in Bubbels, Opruimen, Schaduw and Wat hoort bij elkaar?
 - Playing together: Dammen, Mancala, Vier bessen and Omdraaien can be played by two. The end screen names the winner, and a game for two gives one star
@@ -26,7 +26,7 @@ New in the games:
 
 Ages:
 
-- 24 times a game is now also offered at a neighbouring age, such as Doolhof at 4-5, Dammen and Winkeltje at 6-7, Klokkijken at 8-9, Sudoku at 10-11 and Engels at 12+. No age lost a game
+- 23 times a game is now also offered at a neighbouring age, such as Doolhof at 4-5, Dammen and Winkeltje at 6-7, Klokkijken at 8-9, Sudoku at 10-11 and Engels at 12+. No age lost a game
 - Memory at 4-5 grows in smaller steps: 3, 4 and 6 pairs
 
 For children who cannot read yet:
@@ -48,10 +48,10 @@ Fixed:
 - Letterwoorden and Draaifles: hints show only the start of a word, and good words are no longer counted as mistakes
 - Letterdoolhof says its first word. Kaartjes asks the right question for every card
 - Winkeltje: the coin of 1 euro has the right colours
-- Woordzoeker: rare letters no longer give the hidden words away
+- Woordzoeker: rare letters no longer give the hidden words away, and rude words can no longer appear by chance.
 - Schaduw and Wie hoor je?: no brown bar behind the answers. Wie hoor je?: the sound waits for the voice, and the heartbeat can be heard on a tablet
 - Krasplaat: the scratch layer is exactly as big as the picture
-- Game names are no longer cut off on phones, and the Stickers button can be seen at 12+
+- Almost all game names now fit in the bar on phones, and the Stickers button can be seen at 12+
 
 ## 3.12 (2026-12-24)
 
