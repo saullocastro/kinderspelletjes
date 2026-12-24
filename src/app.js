@@ -2,20 +2,24 @@
 const KEY = 'wiebelwoud1';
 let S = { lvl: 0, stars: 0, snd: true, me: { k: 0, hat: 'bloemen', bg: 0 } };
 try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); if (o && typeof o === 'object' && !Array.isArray(o)) S = Object.assign(S, o); } catch (e) { }
-// Opgeslagen gegevens kunnen oud of beschadigd zijn: alles wat niet klopt, krijgt een veilige waarde.
-(() => {
+// Opgeslagen gegevens kunnen oud of beschadigd zijn: alles wat niet klopt, krijgt een veilige waarde. Ook voor elk kind in S.prof (profiel.js).
+const NAKIJK = []; // wat de spellen zelf nakijken, met elkKind()
+const schoon = S => {
   const heel = (v, min, max, d) => Number.isInteger(v) && v >= min && v <= max ? v : d, vijf = (l, max) => [0, 1, 2, 3, 4].map(i => heel(Array.isArray(l) ? l[i] : 0, 0, max, 0)), obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
   if (!S || typeof S !== 'object') S = {}; S.lvl = heel(S.lvl, 0, 4, 0); S.blad = S.blad === 1 ? 1 : 0; S.snd = S.snd !== false; S.muz = S.muz === undefined ? S.snd : S.muz !== false; if (!Array.isArray(S.ster)) { const n = heel(S.stars, 0, 1e6, 0); S.ster = [0, 0, 0, 0, 0]; S.ster[S.lvl] = n; } S.ster = vijf(Array.isArray(S.ster) ? S.ster.map(v => typeof v === 'number' && v > 1e6 ? 1e6 : v) : S.ster, 1e6); S.dif = vijf(S.dif, 2); if (!S.gd || typeof S.gd !== 'object' || Array.isArray(S.gd)) S.gd = {}; for (const k in S.gd) if (![0, 1, 2].includes(S.gd[k])) delete S.gd[k];
   if (S.donker !== true && S.donker !== false) delete S.donker;
   const m = obj(S.me), me = { k: heel(m.k, 0, 4, 0), bg: heel(m.bg, 0, 4, 0) }; [['hat', HAT], ['face', FACE], ['neck', NECK], ['hand', HAND]].forEach(r => { me[r[0]] = typeof m[r[0]] === 'string' && Object.prototype.hasOwnProperty.call(r[1], m[r[0]]) ? m[r[0]] : ''; }); S.me = me;
   const vr = obj(S.vers); S.vers = {}; Object.keys(vr).slice(0, 40).forEach(k => { if (/^[A-Za-z]+\d$/.test(k) && Array.isArray(vr[k])) S.vers[k] = vr[k].filter((v, i) => heel(v, 0, 499, -1) >= 0 && vr[k].indexOf(v) === i); });
   const jp = Array.isArray(S.jap) ? S.jap : []; S.jap = [0, 1, 2].map(i => heel(jp[i], 0, 0xffffff, 0));
-  const dt = obj(S.dt); S.dt = {}; Object.keys(dt).forEach(k => { S.dt[k] = heel(dt[k], 0, 2, 0); }); S.dagen = (Array.isArray(S.dagen) ? S.dagen : []).filter(t => typeof t === 'string'); S.eigen = (Array.isArray(S.eigen) ? S.eigen : []).filter(q => Array.isArray(q) && q.length > 2 && q.every(t => typeof t === 'string'));
-})();
+  const dt = obj(S.dt); S.dt = {}; Object.keys(dt).forEach(k => { S.dt[k] = heel(dt[k], 0, 2, 0); }); S.dagen = (Array.isArray(S.dagen) ? S.dagen : []).filter(t => typeof t === 'string'); S.eigen = (Array.isArray(S.eigen) ? S.eigen : []).filter(q => Array.isArray(q) && q.length > 2 && q.every(t => typeof t === 'string')); const av = obj(S.av); S.av = {}; Object.keys(av).forEach(k => { if (/^\d+$/.test(k) && heel(av[k], 1, 8, 0)) S.av[k] = av[k]; }); NAKIJK.forEach(f => f(S)); return S;
+};
+schoon(S);
+// Een spel dat zelf iets bewaart, kijkt het na bij elk kind: nu, en later als er gewisseld wordt
+const elkKind = f => { NAKIJK.push(f); f(S); Object.keys(S.prof || {}).forEach(k => { if (k.slice(0, 2) === 'n:') f(S.prof[k]); }); };
 donkerZet();
 let SND0 = null; // geluid dat een luisterspel tijdelijk aanzet
 let VOLT = 0; // wanneer we voor het laatst zeiden dat de opslag vol is
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SND0 === null ? S : Object.assign({}, S, { snd: SND0 }))); return true; } catch (e) { if (Date.now() - VOLT > 60000) { VOLT = Date.now(); setTimeout(() => { const m = el('div', 'melding vol', 'Let op: de opslag van dit apparaat is vol of staat uit. Sterren, namen en kleren worden nu niet bewaard.', document.body); m.setAttribute('role', 'status'); setTimeout(() => m.remove(), 6000); }, 400); } return false; } };
+const save = () => { samen(); if (schrijfS()) return true; if (Date.now() - VOLT > 60000) { VOLT = Date.now(); setTimeout(() => { const m = el('div', 'melding vol', 'Let op: de opslag van dit apparaat is vol of staat uit. Sterren, namen en kleren worden nu niet bewaard.', document.body); m.setAttribute('role', 'status'); setTimeout(() => m.remove(), 6000); }, 400); } return false; };
 const app = document.getElementById('app');
 const rnd = n => Math.floor(Math.random() * n);
 const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -164,7 +168,7 @@ function home() {
   if (A.nacht) { const z = el('div', 'sterren', '', h); for (let i = 0; i < 14; i++) { const q = el('i', '', '', z); q.style.left = (i * 37 + 5) % 97 + '%'; q.style.top = (i * 23 + 4) % 60 + '%'; } }
   const s = el('div', 'side', '', h);
   el('div', 'logo', [...'Wiebelwoud'].map(c => `<span>${c}</span>`).join(''), s).setAttribute('aria-label', 'Wiebelwoud');
-  btn('hoi', S.naam ? groet() : 'Wie ben jij?', s, () => { tick(); open(WIE); }, S.naam ? `${S.naam}. Andere naam kiezen` : 'Vul je naam in');
+  btn('hoi', `<span${S.naam.length > 9 ? ' class="lang"' : ''}>${wieNu()}</span>${anderen()}`, s, () => { tick(); open(WIE); }, S.naam ? `${S.naam} speelt nu. Tik om een andere naam te kiezen.` : S.namen.length ? 'Kies wie er speelt' : 'Vul je naam in');
   btn('me', wSvg(S.me.k, S.me), s, () => { tick(); open(KLEED); }, 'Kleed jouw Wiebel aan');
   const lv = el('div', 'lv', '', s); el('p', '', 'Hoe oud ben je?', lv);
   AGE.forEach((l, i) => { const b = btn(i === S.lvl ? 'on' : '', `<b>${l.n}</b>jaar`, lv, () => { S.lvl = i; S.blad = 0; save(); tick(); home(); app.querySelector('.grid').classList.add('nieuw'); zeg('Spelletjes voor ' + AGE[i].zeg); }, l.n + ' jaar'); b.setAttribute('aria-pressed', i === S.lvl); });
@@ -845,13 +849,13 @@ function winkel(api) {
 // Vulletters: vooral letters uit de verborgen woorden, en verder zoals ze in het Nederlands voorkomen. Zo verraadt geen letter een woord.
 const NLLET = 'eeeeeeeeennnnnaaaatttiiirrrooodddsslllgghhvvkkmmuubbppwwjjzzccff';
 // Woorden die niet per ongeluk in de letters mogen staan
-const LELIJK = 'lul kut hoer neger pik piemel penis vagina tiet tieten kont anus reet poep pis kak stront slet seks sex porno homo flikker mof jood nazi hitler kanker tering tyfus kloot klote neuk neuken fuck shit cunt dick cock bitch nigger nigga slut whore puta merda bunda porra dood moord drugs'.split(' ');
+const LELIJK = 'lul kut hoer neger pik piemel penis vagina tiet tieten kont anus reet poep pis kak stront slet seks sex porno homo flikker mof jood nazi hitler kanker tering tyfus kloot klote neuk neuken fuck shit cunt dick cock bitch nigger nigga slut whore puta merda bunda porra dood moord drugs trut teef drol bef'.split(' ');
 function zoeker(api) {
   const d = api.d, n = [7, 9, 11][d], m = [4, 6, 8][d], dirs = [[1, 0], [0, 1]].concat(d ? [[1, 1], [1, -1]] : [], d > 1 ? [[-1, 0], [0, -1], [-1, -1]] : []); let g, ws, mis = 0, uitw, vul;
   // Elk lelijk woord naar rechts, omlaag of schuin omlaag, behalve als het gewoon in een verborgen woord zit, zoals hoer in hoera
   const lelijk = () => { const uit = []; [[1, 0], [0, 1], [1, 1], [-1, 1]].forEach(v => range(n * n).forEach(s => { const p = []; for (let x = s % n, y = Math.floor(s / n); x >= 0 && x < n && y < n; x += v[0], y += v[1]) p.push(y * n + x); const t = p.map(i => vul[i]).join(''); LELIJK.forEach(w => { if (t.indexOf(w)) return; const q = p.slice(0, w.length); if (!ws.some(a => { const c = a.p.map(k => k[1] * n + k[0]), i = c.indexOf(q[0]); return i >= 0 && q.every((k, j) => c[i + j] === k); })) uit.push(q); }); })); return uit; }, letter = () => Math.random() < .7 ? pick([...uitw]) : pick([...NLLET]);
   const schoon = () => { uitw = ws.map(w => w.w).join(''); vul = g.map(l => l || letter()); for (let k = 0; k < 60; k++) { const l = lelijk(); if (!l.length) return true; if (l.some(q => q.every(i => g[i]))) return false; l.forEach(q => q.forEach(i => { if (!g[i]) vul[i] = letter(); })); } return false; };
-  do { g = Array(n * n).fill(''); ws = []; shuf(ALLW().concat(['uil', 'egel', 'vos', 'beer', 'haas', 'konijn', 'mol', 'eik', 'tent', 'wolk', 'regen', 'bos'])).filter(w => w.length <= n && w.indexOf('ij') < 0).some(w => { for (let k = 0; k < 60; k++) { const v = pick(dirs), x = rnd(n), y = rnd(n), p = [...w].map((_, i) => [x + v[0] * i, y + v[1] * i]); if (p.every((a, i) => a[0] >= 0 && a[1] >= 0 && a[0] < n && a[1] < n && (!g[a[1] * n + a[0]] || g[a[1] * n + a[0]] === w[i]))) { p.forEach((a, i) => g[a[1] * n + a[0]] = w[i]); ws.push({ w, p }); break; } } return ws.length === m; }); } while (ws.length < m || !schoon());
+  do { g = Array(n * n).fill(''); ws = []; shuf(ALLW().concat(['uil', 'egel', 'vos', 'beer', 'haas', 'konijn', 'mol', 'eik', 'tent', 'wolk', 'bos'])).filter((w, i, a) => a.indexOf(w) === i && w.indexOf('regen') && w.length <= n && w.indexOf('ij') < 0).some(w => { for (let k = 0; k < 60; k++) { const v = pick(dirs), x = rnd(n), y = rnd(n), p = [...w].map((_, i) => [x + v[0] * i, y + v[1] * i]); if (p.every((a, i) => a[0] >= 0 && a[1] >= 0 && a[0] < n && a[1] < n && (!g[a[1] * n + a[0]] || g[a[1] * n + a[0]] === w[i]))) { p.forEach((a, i) => g[a[1] * n + a[0]] = w[i]); ws.push({ w, p }); break; } } return ws.length === m; }); } while (ws.length < m || !schoon());
   const b = bord(api, n, n, { bot: 108, cls: 'letters' }), o = onder(api), cel = vul.map(l => el('div', '', l, b.e)), vond = new Set(); let van = null, nu = []; ws.forEach(w => el('span', '', w.w, o)); api.stage.ws = ws;
   const plek = e => { const r = b.e.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / b.s), Math.floor((e.clientY - r.top) / b.s)]; }, lijn = (a, z) => { let x = z[0] - a[0], y = z[1] - a[1]; const l = Math.max(Math.abs(x), Math.abs(y)); if (l) { if (Math.abs(x) < l * .42) x = 0; else x = Math.sign(x) * l; if (Math.abs(y) < l * .42) y = 0; else y = Math.sign(y) * l; } return range(l + 1).map(i => [a[0] + Math.sign(x) * i, a[1] + Math.sign(y) * i]).filter(p => p[0] >= 0 && p[1] >= 0 && p[0] < n && p[1] < n); };
   b.e.style.touchAction = 'none'; const kleurt = () => { cel.forEach(c => c.classList.remove('nu')); nu.forEach(p => cel[p[1] * n + p[0]].classList.add('nu')); };
