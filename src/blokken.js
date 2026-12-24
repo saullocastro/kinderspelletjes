@@ -10,16 +10,43 @@ const padPlaat = () => ({ h: sprite(pSvg('huis')), b: sprite(berry), w: sprite(w
 const vind = (K2, t) => { for (let j = 0; j < K2.length; j++) { const i = K2[j].indexOf(t); if (i >= 0) return [i, j]; } return null; };
 const bessen = K2 => { const s = new Set(); K2.forEach((r, j) => [...r].forEach((c, i) => { if (c === 'b') s.add(j * r.length + i); })); return s; };
 
-// 4-5 jaar: route leggen met pijlen
+// 4-5 jaar (en 6-7): route leggen met pijlen. Vanaf niveau 2 liggen er bessen op de weg die eerst mee moeten.
+// Per niveau: veld, bessen, kortste en langste weg, hoeveel richtingen je echt nodig hebt
+const PADNIV = [[3, 0, 3, 4, 1], [4, 1, 5, 8, 2], [5, 2, 7, 12, 3], [6, 3, 9, 14, 4]];
 function pijlen(api) {
-  const n = [3, 4, 5][api.d], rondes = 4, s = el('div', 'pijl', '', api.stage), pr = el('div', '', '', s), veld = el('div', 'veld', '', s), rij = el('div', 'route', '', s), kn = el('div', 'pknop', '', s), im = padPlaat(), cv = canvas({ stage: veld }); let q = 0, miss = 0, K2, st, cmd = [], bezig = false, kort = [];
+  const [n, nb, kortst, langst, richt] = PADNIV[api.lvl], rondes = 4, s = el('div', 'pijl', '', api.stage), pr = el('div', '', '', s), veld = el('div', 'veld', '', s), rij = el('div', 'route', '', s), kn = el('div', 'pknop', '', s), im = padPlaat(), cv = canvas({ stage: veld }); let q = 0, miss = 0, K2, st, van, cmd = [], bezig = false, kort = [], nog = [0, 1, 2, 3];
   const teken = () => { if (K2) { cv.pas(); padTeken(cv, K2, st, im); } }, pijl = d => svg(`<g transform="rotate(${d * 90} 50 50)">${line('M16 50 H80 M54 22 L84 50 L54 78', 15, '#fff')}</g>`, 100, 100);
-  const weg = () => { const v = new Map([[0, null]]), Q = [0]; for (let k = 0; k < Q.length; k++) { const c = Q[k], x = c % n, y = Math.floor(c / n); RI.forEach((r, d) => { const a = x + r[0], b = y + r[1], t = b * n + a; if (a >= 0 && b >= 0 && a < n && b < n && K2[b][a] !== '#' && !v.has(t)) { v.set(t, [c, d]); Q.push(t); } }); } let t = n * n - 1; if (!v.has(t)) return null; const r = []; while (v.get(t)) { r.unshift(v.get(t)[1]); t = v.get(t)[0]; } return r; };
-  const rijT = nu => { rij.innerHTML = ''; cmd.forEach((d, i) => { const b = btn(i === nu ? 'nu' : '', pijl(d), rij, () => { if (!bezig) { cmd.splice(i, 1); tick(); rijT(); } }, 'pijl weghalen'); b.className += ' r' + d; }); if (!cmd.length) rij.innerHTML = '<span>Tik op de pijlen</span>'; teken(); };
-  const nieuw = () => { pr.innerHTML = prog(q, rondes); if (q === rondes) return api.win(starsFor(miss, 1, 4)); do { K2 = range(n).map(j => range(n).map(i => i + j === 0 ? '.' : i === n - 1 && j === n - 1 ? 'H' : Math.random() < [.2, .3, .34][api.d] ? '#' : '.').join('')); kort = weg(); } while (!kort || !K2.join('').includes('#')); st = { x: 0, y: 0, d: -1, b: new Set() }; cmd = []; rijT(); cv.size(); teken(); };
-  const start = () => { if (bezig || !cmd.length) return; bezig = true; st.x = st.y = 0; let i = 0; const mis = () => { miss++; bad(); st.au = 1; teken(); api.later(() => { st.au = 0; st.x = st.y = 0; bezig = false; rijT(); teken(); }, 700); }; const stap = () => { if (K2[st.y][st.x] === 'H') { good(); q++; return api.later(() => { bezig = false; nieuw(); }, 900); } if (i === cmd.length) return mis(); rijT(i); const r = RI[cmd[i++]], a = st.x + r[0], b = st.y + r[1]; if (a < 0 || b < 0 || a >= n || b >= n || K2[b][a] === '#') return mis(); st.x = a; st.y = b; note(440 + i * 30, 0, .08); teken(); api.later(stap, 380); }; teken(); api.later(stap, 250); };
-  [2, 3, 1, 0].forEach(d => btn('r' + d, pijl(d), kn, () => { if (bezig || cmd.length > 13) return; cmd.push(d); tick(); rijT(); }, ['rechts', 'omlaag', 'links', 'omhoog'][d]).dataset.d = d); btn('big', 'Start!', kn, start); nieuw(); api.stage.kort = () => bezig || q === rondes ? null : kort; [im.h, im.w].forEach(i => { i.onload = teken; });
-  api.say = 'Tik op de pijlen om de weg naar huis te leggen. Tik dan op start!'; return { size: () => { cv.size(); teken(); } };
+  // De kortste weg langs alle bessen naar huis; zonder: een richting die niet mag, om te zien of die echt nodig is
+  const weg = zonder => {
+    const B = [...bessen(K2)], N = n * n, vol = (1 << B.length) - 1, v = new Map([[van, null]]), Q = [van]; for (let k = 0; k < Q.length; k++) {
+      const c = Q[k], cel = c % N, m = Math.floor(c / N), x = cel % n, y = Math.floor(cel / n); if (m === vol && K2[y][x] === 'H') { const r = []; let t = c; while (v.get(t)) { r.unshift(v.get(t)[1]); t = v.get(t)[0]; } return r; }
+      RI.forEach((r, d) => { const a = x + r[0], b = y + r[1]; if (d === zonder || a < 0 || b < 0 || a >= n || b >= n || K2[b][a] === '#') return; const i = B.indexOf(b * n + a), t = b * n + a + N * (i < 0 ? m : m | 1 << i); if (!v.has(t)) { v.set(t, [c, d]); Q.push(t); } });
+    } return null;
+  };
+  // Elke ronde heeft een richting nodig die nog niet aan de beurt was; na vier rondes zijn ze alle vier nodig geweest
+  const maak = () => {
+    for (let k = 0; ; k++) {
+      const l = range(n * n).map(() => Math.random() < [.2, .26, .28, .28][api.lvl] ? '#' : '.'), vrij = shuf(range(n * n).filter(i => l[i] === '.')); if (vrij.length < nb + 2 || vrij.length === n * n) continue;
+      van = vrij[0]; l[vrij[1]] = 'H'; range(nb).forEach(i => { l[vrij[i + 2]] = 'b'; }); K2 = range(n).map(j => l.slice(j * n, j * n + n).join('')); kort = weg(); if (!kort || kort.length < (q || nb ? kortst : 2) || kort.length > langst) continue;
+      const nodig = [0, 1, 2, 3].filter(d => !weg(d)); if (k < 4000 && nodig.length < richt || !nodig.some(d => nog.includes(d)) && nog.length) continue;
+      nog = nog.filter(d => !nodig.includes(d)); return;
+    }
+  };
+  const rijT = (nu, mis) => { rij.innerHTML = ''; cmd.forEach((d, i) => { const b = btn(i === nu ? 'nu' : i === mis ? 'mis' : '', pijl(d), rij, () => { if (!bezig) { cmd.splice(i, 1); tick(); rijT(); } }, 'pijl weghalen'); b.className += ' r' + d; }); if (!cmd.length) rij.innerHTML = '<span>Tik op de pijlen</span>'; teken(); };
+  const terug = () => { st.x = van % n; st.y = Math.floor(van / n); st.b = bessen(K2); };
+  const nieuw = () => { pr.innerHTML = prog(q, rondes); if (q === rondes) return api.win(starsFor(miss, 1, 4)); maak(); st = { d: -1 }; terug(); cmd = []; rijT(); cv.size(); teken(); };
+  const start = () => {
+    if (bezig || !cmd.length) return; bezig = true; terug(); let i = 0;
+    const mis = (zin, w) => { miss++; bad(); st.au = 1; teken(); zeg(zin); api.later(() => { st.au = 0; terug(); bezig = false; rijT(-1, w); }, 700); };
+    const stap = () => {
+      if (K2[st.y][st.x] === 'H' && !st.b.size) { good(); q++; return api.later(() => { bezig = false; nieuw(); }, 900); }
+      if (i === cmd.length) return st.b.size ? mis('Er ligt nog een bes. Pak eerst alle bessen en ga dan naar huis.') : mis('Je bent er nog niet. Leg er nog een pijl bij.');
+      rijT(i); const r = RI[cmd[i++]], a = st.x + r[0], b = st.y + r[1]; if (a < 0 || b < 0 || a >= n || b >= n || K2[b][a] === '#') return mis('Oeps, daar kan de Wiebel niet lopen. Tik op de pijl met de rode rand om hem weg te halen.', i - 1);
+      st.x = a; st.y = b; if (st.b.delete(b * n + a)) { note(784, 0, .1); note(988, .08, .14); } else note(440 + i * 30, 0, .08); teken(); api.later(stap, 380);
+    }; teken(); api.later(stap, 250);
+  };
+  [2, 3, 1, 0].forEach(d => btn('r' + d, pijl(d), kn, () => { if (bezig || cmd.length > 13) return; cmd.push(d); tick(); rijT(); }, ['rechts', 'omlaag', 'links', 'omhoog'][d]).dataset.d = d); btn('big', metIc(IC.start, 'Start!'), kn, start); nieuw(); api.stage.kort = () => bezig || q === rondes ? null : kort; api.stage.nodig = () => [0, 1, 2, 3].filter(d => !weg(d)); [im.h, im.w, im.b].forEach(i => { i.onload = teken; });
+  api.say = (nb ? 'Pak eerst alle bessen en breng de Wiebel dan naar huis.' : 'Breng de Wiebel naar huis.') + (api.age ? ' Leg de pijlen neer en tik op Start.' : ' Leg eerst de pijlen neer. Tik dan op de gele knop.'); return { size: () => { cv.size(); teken(); } };
 }
 
 // Blokken
