@@ -53,7 +53,7 @@ with sync_playwright() as p:
         go(page, 'Sommen', 1, level)
         r = page.evaluate("""()=>{const [a,b,m]=document.querySelector('.stage').rij[0],v=m?a-b:a+b;LOG.length=0;
             [...document.querySelectorAll('.ans')].filter(x=>+x.textContent!==v).slice(0,2).forEach(x=>x.click());
-            const c=[...document.querySelectorAll('.rek circle')],vol=c.filter(x=>x.getAttribute('r')==='8').length;return [document.querySelectorAll('.rek').length,vol,v,LOG.length,LOG[0]]}""")
+            const c=[...document.querySelectorAll('.rrek circle')],vol=c.filter(x=>x.getAttribute('r')==='8').length;return [document.querySelectorAll('.rrek').length,vol,v,LOG.length,LOG[0]]}""")
         check(f'Sommen level {level}: a counting rack with the right number after a mistake, said once', r[0] == 1 and r[1] == r[2] and r[3] == 1 and r[4].startswith('Bijna!'), str(r))
 
     # --- Words

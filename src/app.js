@@ -181,7 +181,7 @@ const afbreek = n => { for (const a of AFB) { const w = a.replace('|', ''); if (
 // Hij wordt nooit hoger dan de knoppen, zodat het spel zijn hoogte houdt.
 function pasTitel() {
   const bar = app.querySelector('.bar'), h = bar && bar.querySelector('h1'), c = bar && bar.querySelector('.cnt'); if (!h) return; const naam = h.textContent; h.removeAttribute('style'); h.textContent = naam; c.style.display = ''; if (!h.offsetWidth) return;
-  const af = afbreek(naam).replace('&shy;', '<i class="kst"></i><br>'), past = () => h.scrollWidth <= h.clientWidth && h.scrollHeight <= Math.min(h.clientHeight + 1, hoog), hoog = bar.querySelector('.rb').offsetHeight, s0 = parseFloat(getComputedStyle(h).fontSize); if (past()) return;
+  const af = afbreek(naam).replace('&shy;', '<i class="kst"></i><br>'), rg = document.createRange(), breed = () => { rg.selectNodeContents(h); const cs = getComputedStyle(h); return rg.getBoundingClientRect().width <= h.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + .05; }, past = () => h.scrollWidth <= h.clientWidth && breed() && h.scrollHeight <= Math.min(h.clientHeight + 1, hoog), hoog = bar.querySelector('.rb').offsetHeight, s0 = parseFloat(getComputedStyle(h).fontSize); if (past()) return;
   h.style.whiteSpace = 'normal'; h.style.lineHeight = 1.05;
   for (let k = 0; k < 3; k++) { for (let s = s0; s > (k < 2 ? 11.9 : 9.5); s -= s > 20 ? 2 : 1) { h.style.fontSize = s + 'px'; for (const t of af === naam ? [naam] : [naam, af]) { h.innerHTML = t; if (past()) return; } } if (!k) c.style.display = 'none'; }
 }
@@ -206,7 +206,7 @@ function open(G, dtd) {
     win: n => {
       if (my !== tok || stage.querySelector('.win')) return; rust(800); if (n) tada(); else { note(392, 0, .2); note(330, .18, .3); }
       const a = Math.floor(S.ster[age] / PER); S.ster[age] += n; save(); const z = Math.floor(S.ster[age] / PER);
-      bar.querySelector('.cnt span').textContent = S.ster[age];
+      bar.querySelector('.cnt span').textContent = S.ster[age]; pasTitel();
       // api.duo = 'Rood wint!': met z'n tweeën gespeeld, de zin zegt wie er wint. Dan geen naam en geen Moeilijker!
       const duo = api.duo, txt = duo || lof(n, age, api.tegen), slot = [duo ? 'Goed gespeeld, allebei!' : '', api.slot ? persoonlijk(api.slot) : ''].filter(Boolean).join(' '), NS = stikkers(age)[a], nw = z > a && !!NS;
       const w = el('div', 'win', '', stage);
@@ -323,7 +323,7 @@ function sommen(api) {
     const [a, b, min] = rij[q], i = `<i>${berry}</i>`; let hulp = false;
     return { a: min ? a - b : a + b, html: v => `${a} ${min ? '−' : '+'} ${b} = <em>${v}</em>`, say: `Hoeveel is ${a} ${min ? 'min' : 'plus'} ${b}?`, off: L === 2 ? [-10, -2, -1, 1, 2, 10] : null,
       vis: L === 0 ? (min ? Array.from({ length: a }, (_, k) => k < a - b ? i : `<i class="weg">${berry}</i>`).join('') : i.repeat(a) + '<b>+</b>' + i.repeat(b)) : '',
-      fout: (c, r) => { if (hulp) return; hulp = true; const oud = c.querySelector('.berries'); if (oud) oud.remove(); const h = el('div', 'rek', rekenrek(a, b, min)); c.insertBefore(h, r); zeg(min ? 'Bijna! Tel de bessen die overblijven.' : 'Bijna! Tel de bessen maar.'); } };
+      fout: (c, r) => { if (hulp) return; hulp = true; const oud = c.querySelector('.berries'); if (oud) oud.remove(); const h = el('div', 'rrek', rekenrek(a, b, min)); c.insertBefore(h, r); zeg(min ? 'Bijna! Tel de bessen die overblijven.' : 'Bijna! Tel de bessen maar.'); } };
   });
 }
 function tafels(api) {

@@ -17,7 +17,7 @@ New in the games:
 - Japanse puzzel: 42 pictures that appear in colour, each with exactly one solution
 - Geheimschrift: whole secret messages and a code wheel. Sudoku: a pencil for small notes. Nachtrace: really dark, with a headlight and fireflies
 - Tekenwiebel: draw freely. Bessenrobot: your program stays for the next maze, and there are new hard mazes
-- Quiz: 110 new questions. Engels and Hoofdsteden: many more questions. All three repeat themselves less
+- Quiz: 110 new questions, and at the hardest level the voice explains sums with brackets correctly. Engels and Hoofdsteden: many more questions. All three repeat themselves less
 - Wiebelpad: new levels. Springstenen: smaller boards and a tip. Kastanjeboom: golden acorns
 - Many more pictures and scenes in the picture games and puzzles, and new challenges in Bubbels, Opruimen, Schaduw and Wat hoort bij elkaar?
 - Playing together: Dammen, Mancala, Vier bessen and Omdraaien can be played by two. The end screen names the winner, and a game for two gives one star
@@ -51,7 +51,7 @@ Fixed:
 - Woordzoeker: rare letters no longer give the hidden words away
 - Schaduw and Wie hoor je?: no brown bar behind the answers. Wie hoor je?: the sound waits for the voice, and the heartbeat can be heard on a tablet
 - Krasplaat: the scratch layer is exactly as big as the picture
-- Game names are no longer cut off on phones, and the Stickers button can be seen at 12+
+- Almost all game names now fit in the bar on phones, and the Stickers button can be seen at 12+
 
 ## 3.12 (2026-12-24)
 
