@@ -277,6 +277,11 @@ with sync_playwright() as p:
     q.evaluate(ANTW, 0)
     r = q.evaluate("()=>{home();return [S.leer.o,S.leer.v.times1,proefOver('times1')]}")
     check('... until it cannot be passed any more', r == [None, 400, 3], str(r))
+    r = q.evaluate("""()=>{const f=[],l=leerStap('times1').s.items.slice(0,10);for(const a of [1,0,null,true,[],['1'],{},'k','kk','2','1'.repeat(11),'k'+'1'.repeat(11),undefined])for(const o of [[400,a].concat(l),[400,a],[a],a,{times1:a}]){try{const u=leerSchoon({leer:{i:{},d:{times2:5},b:{},t:{},p:{},v:{},o:{times1:o}}});if(!u.leer||u.leer.d.times2!==5)f.push('lost '+JSON.stringify(o));S.leer=u.leer;open(PROEF('times1'));open(DIPLOMAS)}catch(e){f.push(JSON.stringify(o)+e.message)}}S.leer=undefined;home();return f}""")
+    check('a damaged half proof never stops the app', r == [], str(r)[:300])
+    # Not ready at the start: a pause during the proof does not make the child ready, although the answers count as practice
+    r = q.evaluate("""()=>{S.leer=undefined;const a=leerTafel([2,5,10]);zet('times',a,3,15);const l=a.slice(0,10);leerWees().o={times1:[400,'11111111'].concat(l)};const x=[leerStand('times1').klaar,proefStand('times1').klaar,proefStand('times1').eis];S.leer.o.times1[1]='k11111111';x.push(proefStand('times1').klaar,proefStand('times1').eis);S.leer=undefined;return x}""")
+    check('a pause never makes the proof easier or harder', r == [True, False, 9, True, 8], str(r))
     # A child that was ready stays ready, also after mistakes and a pause: eight of ten is enough
     for pauze in (False, True):
         q.evaluate("()=>{S.leer=undefined;zet('times',leerTafel([2,5,10]),3,15);home();open(PROEF('times1'))}")
