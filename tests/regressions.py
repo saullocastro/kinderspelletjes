@@ -78,7 +78,9 @@ with sync_playwright() as p:
 
     page = start()
     for name, age in (('Hongerige rups', 2), ('Letterregen', 0), ('Wiebelsprong', 2), ('Notenrace', 1)):
-        go(page, name, age, 2, 1500)
+        go(page, name, age, 2, 1200)
+        page.mouse.click(500, 500)   # Hongerige rups and Wiebelsprong wait for the first tap (3.13)
+        page.wait_for_timeout(300)
         page.evaluate("hulp(GAMES[S.lvl].concat(MEER[S.lvl]).find(g=>g.name===document.querySelector('.bar h1').textContent),()=>{})")
         see = "JSON.stringify((document.querySelector('.stage').kijk||(()=>0))())"
         page.wait_for_timeout(200)
@@ -133,7 +135,7 @@ with sync_playwright() as p:
     check('Fotoalbum: browsing cancels deleting', page.get_by_text('Verwijder foto').count() == 1)
 
     words = page.evaluate("woordenlijst().concat(...MAAK.map(m=>Object.values(m).join(' ').split(' ')))")
-    wrong = sorted({w for w in words if re.search(r'shit|shemale|bitch|^beff|^rukk|^piss|^zeik|^mongool|^hufter|^temeier|^sodom|^orgie|^pedo|^vulva|neuk|^hoer|^slet|^kut|^lul|fuck', w)})
+    wrong = sorted({w for w in words if re.search(r'shit|shemale|bitch|^beff|^rukk|^piss|^zeik|^mongool|^hufter|^temeier|^sodom|^orgie|^pedo|^vulva|neuk|^hoer(?!a)|^slet|^kut|^lul|fuck', w)})
     check('word list is suitable for children', not wrong, str(wrong[:20]))
     sets = page.evaluate("[2,3,4].map(a=>MEER[a].find(g=>g.name==='Quiz').L)")
     check('Quiz: every level is different', all(len(set(s)) == 3 for s in sets))
@@ -158,7 +160,7 @@ with sync_playwright() as p:
     go(page, 'Wiebelpad', 2, 2)
     page.evaluate("(()=>{const w=BLK.default.getMainWorkspace();bouw(w,w.getTopBlocks()[0],'t(r)')})()")
     page.locator('.wknop .big').first.click()
-    page.wait_for_function("document.querySelector('.wtip').textContent.includes('stopt nooit')", timeout=8_000)
+    page.wait_for_function("document.querySelector('.wtip').textContent.includes('nooit thuis')", timeout=8_000)
     check('endless turning is noticed', True)
     page.context.close()
     for w, h in ((390, 760), (600, 960), (760, 390), (960, 540), (1280, 800)):
@@ -301,7 +303,7 @@ with sync_playwright() as p:
     for letter in word[1:]:
         page.locator('.rkb button').get_by_text(letter, exact=True).click()
     tap(page.get_by_text('Klaar!', exact=True), 3, 130)
-    check('double tap on Klaar! is not a mistake', 'staat niet' not in page.locator('.typw').text_content() and 'moet 3' not in page.locator('.typw').text_content())
+    check('double tap on Klaar! is not a mistake', 'ken ik niet' not in page.locator('.typw').text_content() and 'moet 3' not in page.locator('.typw').text_content())
     page.evaluate("window.N=0;home()")
     go(page, 'Letterregen', 1, 1, 450)
     page.evaluate("document.querySelectorAll('.rkb button').forEach(b=>b.addEventListener('click',()=>{window.N++}))")
@@ -506,7 +508,7 @@ with sync_playwright() as p:
     for d, n in enumerate((5, 6, 7)):
         go(page, 'Gazellesprong', 3, d, 700)
         k = page.locator('.gzk button')
-        check(f'gallery of {n} by {n}', k.count() >= 60 and page.locator('.gzk button>svg').count() == k.count() and 'min. ' in k.last.text_content() and f'{n} bij {n}' in page.locator('.gzg h2').text_content())
+        check(f'gallery of {n} by {n}', k.count() >= 60 and page.locator('.gzk button>svg').count() == k.count() and ' zetten' in k.last.text_content() and f'{n} bij {n}' in page.locator('.gzg h2').text_content())
     go(page, 'Gazellesprong', 3, 0, 600)
     page.set_viewport_size({'width': 820, 'height': 1180})
     page.evaluate("for(let i=0;i<70;i++)S.gaz['7-'+i]=3")

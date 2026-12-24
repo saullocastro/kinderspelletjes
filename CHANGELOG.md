@@ -1,5 +1,58 @@
 # Changelog
 
+## 3.13 (2026-12-24)
+
+A review of all games, with fixes, deeper games and better texts.
+
+New in the games:
+
+- Schaken: *Leer de stukken*, a short lesson for each piece, then checkmate in one move and a game with only pawns. The easy level is kinder, and the help says how every piece moves
+- Winkeltje: shopping lists with prices, a budget, and clear hints when the amount is too low or too high
+- Klokkijken: digital times, and you set the hands yourself
+- Sommen: a better mix with more sums past ten, and berries in rows of ten after a mistake
+- Woorden, Kruiswoordjes and Letterdoolhof: 56 words with pictures instead of 22. At the easy level sounds such as *oe* and *ui* are one tile
+- Boter-kaas-en-eieren: on the hardest level every player has three marks and the oldest one disappears, so the game can be won
+- Doolhof: gates that open with the matching key. Notenrace: a shopping list
+- Pijlenpad: berries to collect on the way home, and routes in every direction
+- Japanse puzzel: 42 pictures that appear in colour, each with exactly one solution
+- Geheimschrift: whole secret messages and a code wheel. Sudoku: a pencil for small notes. Nachtrace: really dark, with a headlight and fireflies
+- Tekenwiebel: draw freely. Bessenrobot: your program stays for the next maze, and there are new hard mazes
+- Quiz: 110 new questions, and at the hardest level the voice explains sums with brackets correctly. Engels and Hoofdsteden: many more questions. All three repeat themselves less
+- Wiebelpad: new levels. Springstenen: smaller boards and a tip. Kastanjeboom: golden acorns
+- Many more pictures and scenes in the picture games and puzzles, and new challenges in Bubbels, Opruimen, Schaduw and Wat hoort bij elkaar?
+- Playing together: Dammen, Mancala, Vier bessen and Omdraaien can be played by two. The end screen names the winner, and a game for two gives one star
+- Dammen: take back a move. Vier bessen: an easier opponent on the first two levels
+- Gazellesprong: the puzzles are grouped by number of moves. Puzzles you solved stay solved
+
+Ages:
+
+- 23 times a game is now also offered at a neighbouring age, such as Doolhof at 4-5, Dammen and Winkeltje at 6-7, Klokkijken at 8-9, Sudoku at 10-11 and Engels at 12+. No age lost a game
+- Memory at 4-5 grows in smaller steps: 3, 4 and 6 pairs
+
+For children who cannot read yet:
+
+- Pictures on the buttons, a spoken hint after a mistake, and at 4-5 the help reads itself aloud
+- The reason for winning or losing is spoken too. Tellen counts aloud
+
+Everywhere:
+
+- Praise fits the result and the age, and the name is used in the sentence
+- Louis de ontsnapper: Louis is easier to spot, and there is a real dog
+- Names can have ã and õ
+
+Fixed:
+
+- Hongerige rups and Wiebelsprong wait for your first tap, instead of starting during the explanation
+- Letterregen: the letters no longer fall behind the number keys
+- Donker doolhof is really dark
+- Letterwoorden and Draaifles: hints show only the start of a word, and good words are no longer counted as mistakes
+- Letterdoolhof says its first word. Kaartjes asks the right question for every card
+- Winkeltje: the coin of 1 euro has the right colours
+- Woordzoeker: rare letters no longer give the hidden words away, and rude words can no longer appear by chance.
+- Schaduw and Wie hoor je?: no brown bar behind the answers. Wie hoor je?: the sound waits for the voice, and the heartbeat can be heard on a tablet
+- Krasplaat: the scratch layer is exactly as big as the picture
+- Almost all game names now fit in the bar on phones, and the Stickers button can be seen at 12+
+
 ## 3.12 (2026-12-24)
 
 - Schaken: on screens with room beside the board the taken pieces stand in more columns, so they no longer crowd in one narrow column. A side with only a few taken pieces no longer overlaps because the other side has many

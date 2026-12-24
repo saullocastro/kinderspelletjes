@@ -209,7 +209,7 @@ GitHub Actions runs these checks after every change:
 - every game of every age group is played on every difficulty in Chromium
 - every explanation opens, and the manual matches the explanations
 - the web version still works without a connection
-- bugs that were found earlier stay fixed
+- bugs that were found earlier stay fixed, and the newer games and levels do what the explanation says (`tests/regressions*.py`)
 - saved drawings are valid SVG files and look the same as on the screen
 - in the dark screen every text is easy to read on its background (contrast of at least 3 to 1, `tests/contrast.js`): on every screen, at the start of every game on every difficulty, and while every game is played on the easiest difficulty. Other checks make sure the colours that matter for playing stay the same, such as right answers, shadows, maze floors and board squares
 - every puzzle of *Gazellesprong* can be solved in exactly the number of moves that is shown, checked with a separate solver
@@ -222,14 +222,14 @@ To run them yourself:
 pip install playwright
 playwright install chromium
 python3 tests/offline.py
-python3 tests/regressions.py
+python3 tests/regressions.py        # and regressions_shared.py, _age4.py, _age6.py, _age8.py and _age10.py
 python3 tests/puzzles.py
 node tests/avontuur.mjs
 python3 tests/play_games.py 0    # 0 to 4, from 4-5 years up to 12+
 python3 tests/play_games.py --donker 0    # the same in the dark screen, with a check of all text
 ```
 
-The hardest sliding puzzle is opened but not solved, and the free drawing games are only checked for errors. The tests do not replace trying the app on a physical tablet. Sound, the voice and the photo album were tried on one Android tablet with version 3.0. Saving drawings has not been tried on a physical tablet yet.
+The free drawing games are only checked for errors. The tests do not replace trying the app on a physical tablet. Sound, the voice and the photo album were tried on one Android tablet with version 3.0. Saving drawings has not been tried on a physical tablet yet.
 
 ### Releases
 

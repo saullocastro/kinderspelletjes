@@ -8,31 +8,32 @@ Bijna elk spel heeft drie niveaus: makkelijk, gewoon en moeilijk. Een paar hebbe
 
 ## Overzicht per leeftijd
 
-- **4-5 jaar:** Memory, Tellen, Schaduw, Bubbels, Puzzel, Opruimen, Kiekeboe, Kleuren, Pijlenpad, Wiebelavontuur, Louis de ontsnapper, Legpuzzel, Wie hoor je?, Vissenvijver, Krasplaat, Geluidenmemory, Wat hoort bij elkaar?, Wat is er anders?, Letterregen, Fotoalbum, Dagtraining
-- **6-7 jaar:** Sommen, Woorden, Klokkijken, Doolhof, Verschillen, Notenrace, Zing na, Namaken, Mancala, Kruiswoordjes, Gazellesprong, Wiebelavontuur, Louis de ontsnapper, Letterregen, Letterdoolhof, Boter-kaas-en-eieren, Eikelgolf, Getallen onthouden, Bessenveld, Wie hoor je?, Kaartjes, Fotoalbum, Dagtraining
-- **8-9 jaar:** Tafels, Winkeltje, Schuifpuzzel, Hongerige rups, Woordzoeker, Tafelbubbels, Wiebelsprong, Spiegeltekenen, Dammen, Springstenen, Wiebelpad, Gazellesprong, Wiebelavontuur, Louis de ontsnapper, Schaken, Kastanjeboom, Letterregen, Quiz, Legpuzzel, Letterdoolhof, Eikelgolf, Wat is er anders?, Vissenvijver, Fotoalbum, Dagtraining
-- **10-11 jaar:** Breuken, Hoofdsteden, Raad het woord, Vier bessen, Vuurvliegjes, Engels, Bijenveld, Nachtrace, Schaken, Kruiswoord, Tekenwiebel, Gazellesprong, Wiebelavontuur, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Bessenveld, Geluidenmemory, Wat hoort bij elkaar?, Letterregen, Fotoalbum, Dagtraining
-- **12+ jaar:** Sudoku, Code kraken, Omdraaien, Geheimschrift, Getallenreeks, Hersenkrakers, Donker doolhof, Priembubbels, Woordenbos, Japanse puzzel, Bessenrobot, Gazellesprong, Wiebelavontuur, Schaken, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Wat is er anders?, Kastanjeboom, Eikelgolf, Letterdoolhof, Fotoalbum, Dagtraining
+- **4-5 jaar:** Memory, Tellen, Schaduw, Bubbels, Puzzel, Opruimen, Kiekeboe, Kleuren, Pijlenpad, Wiebelavontuur, Louis de ontsnapper, Legpuzzel, Wie hoor je?, Vissenvijver, Krasplaat, Geluidenmemory, Wat hoort bij elkaar?, Wat is er anders?, Letterregen, Doolhof, Zing na, Boter-kaas-en-eieren, Fotoalbum, Dagtraining
+- **6-7 jaar:** Sommen, Woorden, Klokkijken, Doolhof, Verschillen, Notenrace, Zing na, Namaken, Mancala, Kruiswoordjes, Memory, Pijlenpad, Dammen, Winkeltje, Schuifpuzzel, Gazellesprong, Wiebelavontuur, Louis de ontsnapper, Letterregen, Letterdoolhof, Boter-kaas-en-eieren, Eikelgolf, Getallen onthouden, Bessenveld, Wie hoor je?, Kaartjes, Spiegeltekenen, Fotoalbum, Dagtraining
+- **8-9 jaar:** Tafels, Winkeltje, Schuifpuzzel, Hongerige rups, Woordzoeker, Tafelbubbels, Wiebelsprong, Spiegeltekenen, Dammen, Springstenen, Wiebelpad, Klokkijken, Mancala, Kaartjes, Getallen onthouden, Gazellesprong, Wiebelavontuur, Louis de ontsnapper, Schaken, Kastanjeboom, Letterregen, Quiz, Legpuzzel, Letterdoolhof, Eikelgolf, Wat is er anders?, Vissenvijver, Zing na, Fotoalbum, Dagtraining
+- **10-11 jaar:** Breuken, Hoofdsteden, Raad het woord, Vier bessen, Vuurvliegjes, Engels, Bijenveld, Nachtrace, Schaken, Kruiswoord, Tekenwiebel, Sudoku, Japanse puzzel, Dammen, Springstenen, Gazellesprong, Wiebelavontuur, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Bessenveld, Geluidenmemory, Wat hoort bij elkaar?, Letterregen, Kaartjes, Schuifpuzzel, Wiebelpad, Fotoalbum, Dagtraining
+- **12+ jaar:** Sudoku, Code kraken, Omdraaien, Geheimschrift, Getallenreeks, Hersenkrakers, Donker doolhof, Priembubbels, Woordenbos, Japanse puzzel, Bessenrobot, Bijenveld, Engels, Gazellesprong, Wiebelavontuur, Schaken, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Wat is er anders?, Kastanjeboom, Eikelgolf, Letterdoolhof, Fotoalbum, Dagtraining
 
 ## De spellen
 
 ### Memory
 
-- **Leeftijd:** 4-5 jaar
+- **Leeftijd:** 4-5, 6-7 jaar
 - **Je oefent:** onthouden
 
 Bekijk eerst alle plaatjes. Tik op Start: de kaartjes draaien om. Draai er steeds twee om en zoek dezelfde. Je krijgt meer sterren als je minder beurten gebruikt.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 4-5 | 3 paren | 6 paren | 12 paren |
+| 4-5 | 3 paren | 4 paren | 6 paren |
+| 6-7 | 6 paren | 8 paren | 10 paren |
 
 ### Tellen
 
 - **Leeftijd:** 4-5 jaar
 - **Je oefent:** tellen en cijfers herkennen
 
-Tel de plaatjes en tik op het goede getal.
+Tel de plaatjes en tik op het goede getal. Tik je op een plaatje, dan telt de stem met je mee.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -47,7 +48,7 @@ Zoek bij de schaduw het goede plaatje. Vanaf Gewoon is het soms andersom: dan zo
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 4-5 | 3 keuzes | 4 keuzes | 6 keuzes |
+| 4-5 | 3 keuzes | 4 keuzes | 6 keuzes die op elkaar lijken |
 
 ### Bubbels
 
@@ -58,7 +59,7 @@ Prik de bubbels lek voordat ze wegvliegen.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 4-5 | Alle bubbels tellen | Alle bubbels, maar sneller | Alleen de kleur en vorm die bovenaan staan. Die veranderen |
+| 4-5 | Alle bubbels zijn goed | Alleen de kleur die bovenaan staat. Die verandert | Alleen de kleur en vorm die bovenaan staan, zoals rode sterren. Die veranderen |
 
 ### Puzzel
 
@@ -80,7 +81,7 @@ Sleep het ding naar de mand waar het bij hoort. Je mag ook op de mand tikken.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 4-5 | Op kleur en vorm, 2 manden | Op kleur en vorm, 4 manden | Op soort: eten, dieren, kleren en vervoer |
+| 4-5 | Op kleur en vorm, 2 manden | Op soort: eten, dieren, kleren en vervoer | Eerst op kleur, daarna op vorm |
 
 ### Kiekeboe
 
@@ -106,14 +107,15 @@ Kies een plaat, kies een kleur en tik op een vlak. Met het pijltje ga je een sta
 
 ### Pijlenpad
 
-- **Leeftijd:** 4-5 jaar
+- **Leeftijd:** 4-5, 6-7 jaar
 - **Je oefent:** vooruitdenken
 
-Leg met pijlen de weg naar huis en tik op Start. Tik op een pijl in de rij om hem weg te halen.
+Leg met pijlen de weg naar huis en tik op Start. Liggen er bessen, pak die dan eerst allemaal. Tik op een pijl in de rij om hem weg te halen. Ging het mis, dan krijgt de pijl waar het misging een rode rand.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 4-5 | Veld van 3 bij 3 | Veld van 4 bij 4 | Veld van 5 bij 5 |
+| 4-5 | Veld van 3 bij 3 | Veld van 4 bij 4 met een bes | Veld van 5 bij 5 met twee bessen |
+| 6-7 | Veld van 4 bij 4 met een bes | Veld van 5 bij 5 met twee bessen | Veld van 6 bij 6 met drie bessen |
 
 ### Wiebelavontuur
 
@@ -191,7 +193,7 @@ Kies een soort platen en veeg met je vinger tot je de plaat ziet. Tik op Nieuwe 
 - **Leeftijd:** 4-5, 10-11 jaar
 - **Je oefent:** luisteren en onthouden
 
-Tik op een kaart om een geluid te horen. Zoek de kaart met hetzelfde geluid.
+Tik op een kaart om een geluid te horen. Zoek de kaart met hetzelfde geluid. Tik nog eens op de open kaart om hem weer te horen.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -207,7 +209,7 @@ Tik op twee kaarten die bij elkaar horen.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 4-5 | 3 paren, dezelfde plaatjes | 4 paren, plaatje en schaduw | 6 paren, plaatje en beginletter |
+| 4-5 | 3 paren, dezelfde plaatjes | 4 paren die bij elkaar passen, zoals een aap en een banaan | 6 paren, plaatje en beginletter |
 | 10-11 | 8 paren, plaatje en woord | 10 paren, plaatje en Engels woord | 12 paren, som en antwoord |
 
 ### Wat is er anders?
@@ -237,6 +239,43 @@ Tik op de letter of het cijfer voordat de druppel de grond raakt. Een echt toets
 | 8-9 | Kleine letters en cijfers | Hoofdletters | Hoofdletters en kleine letters |
 | 10-11 | Hoofdletters | Hoofdletters en kleine letters | Alles door elkaar, snel |
 
+### Doolhof
+
+- **Leeftijd:** 4-5, 6-7 jaar
+- **Je oefent:** een weg vinden
+
+Schuif met je vinger door het doolhof en breng de Wiebel naar huis. Is er een poortje dicht? Zoek dan de sleutel met dezelfde kleur en vorm.
+
+| Leeftijd | Makkelijk | Gewoon | Moeilijk |
+|---|---|---|---|
+| 4-5 | 6 bij 4 vakken | 8 bij 5 vakken en één poortje | 10 bij 7 vakken en één poortje |
+| 6-7 | 10 bij 7 vakken en één poortje | 15 bij 10 vakken en twee poortjes | 20 bij 13 vakken en drie poortjes |
+
+### Zing na
+
+- **Leeftijd:** 4-5, 6-7, 8-9 jaar
+- **Je oefent:** luisteren en onthouden
+
+Luister welke Wiebels zingen en tik ze in dezelfde volgorde aan. De rij wordt steeds langer.
+
+| Leeftijd | Makkelijk | Gewoon | Moeilijk |
+|---|---|---|---|
+| 4-5 | Tot 3 tonen, met drie Wiebels | Tot 4 tonen | Tot 5 tonen |
+| 6-7 | Tot 4 tonen | Tot 6 tonen | Tot 8 tonen |
+| 8-9 | Tot 6 tonen | Tot 8 tonen | Tot 10 tonen, met vijf Wiebels |
+
+### Boter-kaas-en-eieren
+
+- **Leeftijd:** 4-5, 6-7 jaar
+- **Je oefent:** vooruitdenken
+
+Zet drie tekens op een rij. Speel tegen de Wiebel of met z’n tweeën. Bij Drie en weg heeft ieder hoogstens drie tekens. Zet je een vierde, dan verdwijnt je oudste. Dat teken zie je dan al vager worden.
+
+| Leeftijd | Makkelijk | Gewoon | Moeilijk |
+|---|---|---|---|
+| 4-5 | De Wiebel gokt | De Wiebel maakt een rij af, maar houdt jou niet tegen | De Wiebel let op |
+| 6-7 | De Wiebel gokt | De Wiebel let op | Drie en weg. De Wiebel let op |
+
 ### Fotoalbum
 
 - **Leeftijd:** 4-5, 6-7, 8-9, 10-11, 12+ jaar
@@ -249,58 +288,48 @@ Kies een album en blader met de pijlen, of tik op Afspelen. Tik op de foto om de
 - **Leeftijd:** 4-5, 6-7, 8-9, 10-11, 12+ jaar
 - **Je oefent:** elke dag even oefenen
 
-Je doet vijf korte oefeningen achter elkaar. Met drie sterren wordt een oefening de volgende keer moeilijker. Met nul of één ster wordt hij makkelijker. Aan het eind zie je je resultaat.
+Je doet vijf kleine spelletjes achter elkaar. Met drie sterren wordt een oefening de volgende keer moeilijker. Met nul of één ster wordt hij makkelijker. Aan het eind zie je je resultaat.
 
 ### Sommen
 
 - **Leeftijd:** 6-7 jaar
 - **Je oefent:** plus en min
 
-Reken de som uit en tik op het antwoord.
+Reken de som uit en tik op het antwoord. Na een fout zie je de bessen in rijen van tien. Tel ze maar.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 6-7 | Tot en met 10, met bessen om te tellen | Tot en met 20 | Tot en met 100 |
+| 6-7 | Tot en met 10, met bessen om te tellen | Tot en met 20, vaak over de tien heen | Tot en met 100 |
 
 ### Woorden
 
 - **Leeftijd:** 6-7 jaar
-- **Je oefent:** spelling
+- **Je oefent:** lezen en spelling
 
-Tik de letters aan in de goede volgorde. Tik op het plaatje om het woord te horen.
+Kijk naar het plaatje en tik de letters aan in de goede volgorde. Tik op het plaatje om het woord te horen.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 6-7 | Korte woorden, 1 letter te veel | Woorden van vier letters, 2 te veel | Langere woorden, 2 te veel |
+| 6-7 | Korte woorden. Klanken zoals oo en ui staan samen op één blokje | Woorden van vier en vijf letters, letter voor letter | Langere woorden |
 
 ### Klokkijken
 
-- **Leeftijd:** 6-7 jaar
+- **Leeftijd:** 6-7, 8-9 jaar
 - **Je oefent:** klokkijken
 
-Kijk naar de wijzers en kies de goede tijd.
+Kijk naar de klok en kies de goede tijd. Soms zet je de klok zelf: sleep de wijzers met je vinger en tik op Klaar. De kleine wijzer loopt vanzelf een stukje mee met de grote.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 6-7 | Hele en halve uren | Ook kwartieren | Per vijf minuten |
-
-### Doolhof
-
-- **Leeftijd:** 6-7 jaar
-- **Je oefent:** een weg vinden
-
-Schuif met je vinger en breng de Wiebel naar huis.
-
-| Leeftijd | Makkelijk | Gewoon | Moeilijk |
-|---|---|---|---|
-| 6-7 | 6 bij 4 vakken | 10 bij 7 vakken | 15 bij 10 vakken |
+| 6-7 | Hele en halve uren | Ook kwartieren, en de digitale klok | Per vijf minuten, en de digitale klok |
+| 8-9 | Ook kwartieren, en de digitale klok | Per vijf minuten, en de digitale klok | De digitale klok met 24 uur |
 
 ### Verschillen
 
 - **Leeftijd:** 6-7 jaar
 - **Je oefent:** goed kijken
 
-Zoek wat er anders is op de twee platen en tik erop. Met Tip zie je er even een. Dat kost wel sterren.
+Zoek wat er anders is op de twee platen en tik erop. Er kan iets weg zijn, kleiner zijn of andersom staan. Met Tip zie je er even een. Dat kost wel sterren.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -309,24 +338,13 @@ Zoek wat er anders is op de twee platen en tik erop. Met Tip zie je er even een.
 ### Notenrace
 
 - **Leeftijd:** 6-7 jaar
-- **Je oefent:** reageren
+- **Je oefent:** reageren en kiezen
 
-Tik op een baan om erheen te rijden. Pak bessen en ontwijk de modder.
-
-| Leeftijd | Makkelijk | Gewoon | Moeilijk |
-|---|---|---|---|
-| 6-7 | Rustig | Sneller | Snel |
-
-### Zing na
-
-- **Leeftijd:** 6-7 jaar
-- **Je oefent:** luisteren en onthouden
-
-Luister welke Wiebels zingen en tik ze in dezelfde volgorde aan. De rij wordt steeds langer.
+Bovenaan staat je boodschappenlijstje. Tik op een baan om erheen te rijden. Pak alles wat op je lijstje staat en ontwijk de modder.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 6-7 | Tot 4 tonen | Tot 6 tonen | Tot 8 tonen |
+| 6-7 | Twee dingen op je lijstje, rustig | Drie dingen op je lijstje, sneller | Drie dingen op volgorde, snel |
 
 ### Namaken
 
@@ -341,14 +359,15 @@ Maak dezelfde Wiebel als het voorbeeld en tik op Klaar.
 
 ### Mancala
 
-- **Leeftijd:** 6-7 jaar
+- **Leeftijd:** 6-7, 8-9 jaar
 - **Je oefent:** vooruitdenken en tellen
 
-Kies een kuiltje aan jouw kant. De bessen worden een voor een verder gelegd. Heb je er meer dan één, dan blijft de eerste liggen. Eindig je in jouw pot, dan mag je nog een keer. Eindig je alleen in een leeg kuiltje van jezelf, dan pak je ook de bessen aan de overkant. Maak je een kuiltje van de Wiebel even, dan zijn die bessen voor jou. Is een kant leeg, dan krijgt die speler de rest.
+Kies een kuiltje aan jouw kant. De bessen gaan een voor een verder. Wie aan het eind de meeste bessen in de pot heeft, wint. Eindig je in jouw eigen pot, dan mag je nog een keer. Ligt er meer dan één bes in het kuiltje, dan blijft de eerste liggen. Komt je laatste bes in een leeg kuiltje van jezelf, dan pak je ook de bessen aan de overkant. Maak je een kuiltje van de Wiebel even, dan zijn die bessen voor jou. Is een kant leeg, dan krijgt die speler de rest. Met z’n tweeën speelt de een met rood en de ander met groen.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 6-7 | De Wiebel gokt vaak | De Wiebel denkt even na | De Wiebel denkt ver vooruit |
+| 6-7 | De Wiebel gokt vaak | De Wiebel let op, maar gokt soms | De Wiebel denkt ver vooruit |
+| 8-9 | De Wiebel gokt vaak | De Wiebel let op, maar gokt soms | De Wiebel denkt ver vooruit |
 
 ### Kruiswoordjes
 
@@ -360,6 +379,44 @@ Tik op een woord en schrijf wat je op het plaatje ziet. Op een kruispunt wissel 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
 | 6-7 | 4 woorden | 5 woorden | 7 woorden |
+
+### Dammen
+
+- **Leeftijd:** 6-7, 8-9, 10-11 jaar
+- **Je oefent:** vooruitdenken
+
+Jij speelt met rood. Tik op een steen en dan op een vakje met een stip. Stenen gaan schuin vooruit. Spring over een groene steen om hem te slaan. Kun je slaan, dan moet dat. Aan de overkant krijg je een dam, die ook achteruit mag. Met Zet terug probeer je iets anders. Je kunt ook met z’n tweeën spelen: rood begint. Dit zijn de Engelse regels op 64 vakken: een steen slaat alleen vooruit en een dam gaat één vakje per keer.
+
+| Leeftijd | Makkelijk | Gewoon | Moeilijk |
+|---|---|---|---|
+| 6-7 | De Wiebel gokt bijna altijd | De Wiebel gokt vaak | De Wiebel denkt even na |
+| 8-9 | De Wiebel gokt vaak | De Wiebel denkt even na | De Wiebel denkt ver vooruit |
+| 10-11 | De Wiebel gokt vaak | De Wiebel denkt even na | De Wiebel denkt ver vooruit |
+
+### Winkeltje
+
+- **Leeftijd:** 6-7, 8-9 jaar
+- **Je oefent:** rekenen met geld
+
+Tik op munten en biljetten tot het bedrag klopt. Tik op geld in de groene bak om het terug te pakken. Staan er meer dingen op je lijstje? Tel dan eerst de prijzen op.
+
+| Leeftijd | Makkelijk | Gewoon | Moeilijk |
+|---|---|---|---|
+| 6-7 | Hele euro’s, tot 5 euro | Hele euro’s, tot 10 euro | Hele euro’s, ook twee dingen samen |
+| 8-9 | Eén ding, hele euro’s | Ook centen, en een lijstje met twee dingen | Een lijstje met drie dingen, wisselgeld teruggeven, en kiezen wat precies past bij je geld |
+
+### Schuifpuzzel
+
+- **Leeftijd:** 6-7, 8-9, 10-11 jaar
+- **Je oefent:** vooruitdenken
+
+Tik op een stukje naast het lege vak. Het schuift dan naar het lege vak. De nummers helpen je: ze staan straks op volgorde.
+
+| Leeftijd | Makkelijk | Gewoon | Moeilijk |
+|---|---|---|---|
+| 6-7 | 3 bij 2 | 3 bij 3, weinig geschud | 3 bij 3 |
+| 8-9 | 3 bij 2 | 3 bij 3 | 4 bij 4 |
+| 10-11 | 3 bij 3 | 4 bij 3 | 4 bij 4 |
 
 ### Gazellesprong
 
@@ -380,24 +437,13 @@ Breng alle gazellen naar het water. Een gazelle kan niet lopen, alleen springen:
 - **Leeftijd:** 6-7, 8-9, 12+ jaar
 - **Je oefent:** spelling
 
-Loop met je vinger door het doolhof en pak de letters in de goede volgorde. Maak drie woorden. Met weinig fouten krijg je een bonusdoolhof met bessen.
+Kijk naar het plaatje. Loop met je vinger door het doolhof en pak de letters van het woord in de goede volgorde. Met de knop met het praatwolkje hoor je het woord nog een keer. Na een fout zie je welke letter je nodig hebt. Maak drie woorden. Met weinig fouten krijg je een bonusdoolhof met bessen.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 6-7 | 7 bij 5, woorden van drie letters | 9 bij 7, woorden van vier letters | 9 bij 7, ook langere woorden |
+| 6-7 | 7 bij 5, woorden van drie letters | 9 bij 7, woorden van vier of vijf letters | 9 bij 7, ook langere woorden |
 | 8-9 | 9 bij 7, ook langere woorden | 11 bij 9, vijf letters of meer | 13 bij 9, zes letters of meer |
 | 12+ | 11 bij 9, vijf letters of meer | 13 bij 9, zes letters of meer | 15 bij 11, zeven of acht letters |
-
-### Boter-kaas-en-eieren
-
-- **Leeftijd:** 6-7 jaar
-- **Je oefent:** vooruitdenken
-
-Zet drie tekens op een rij. Speel tegen de Wiebel of met z’n tweeën.
-
-| Leeftijd | Makkelijk | Gewoon | Moeilijk |
-|---|---|---|---|
-| 6-7 | De Wiebel gokt | De Wiebel let op | De Wiebel maakt geen fouten |
 
 ### Eikelgolf
 
@@ -414,7 +460,7 @@ Trek naar achteren en laat los. Hoe verder je trekt, hoe harder de eikel gaat. S
 
 ### Getallen onthouden
 
-- **Leeftijd:** 6-7, 10-11, 12+ jaar
+- **Leeftijd:** 6-7, 8-9, 10-11, 12+ jaar
 - **Je oefent:** onthouden en volgorde
 
 Onthoud waar de getallen staan en tik op Begin. Tik ze daarna aan van klein naar groot.
@@ -422,6 +468,7 @@ Onthoud waar de getallen staan en tik op Begin. Tik ze daarna aan van klein naar
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
 | 6-7 | 4 getallen | 5 getallen | 6 getallen |
+| 8-9 | 5 getallen | 6 getallen | 7 getallen |
 | 10-11 | 6 getallen | 7 getallen | 8 getallen |
 | 12+ | 7 getallen | 8 getallen | 9 getallen |
 
@@ -430,7 +477,7 @@ Onthoud waar de getallen staan en tik op Begin. Tik ze daarna aan van klein naar
 - **Leeftijd:** 6-7, 10-11 jaar
 - **Je oefent:** reageren en samen spelen
 
-Sleep je schijf en sla de bes weg. Tegen de muur: raak de bes 20 keer, en je mag hem twee keer missen. Tegen de Wiebel of met z’n tweeën: wie het eerst 11 punten heeft, wint. Met z’n tweeën speelt ieder aan een eigen kant van de tablet.
+Sleep je schijf en sla de bes weg. Tegen de muur: raak de bes 20 keer, en je mag hem twee keer missen. Tegen de Wiebel of met z’n tweeën: wie het eerst genoeg punten heeft, wint. Bij 6-7 jaar zijn dat 5 punten, daarna 11. Met z’n tweeën speelt ieder aan een eigen kant van de tablet.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -439,14 +486,28 @@ Sleep je schijf en sla de bes weg. Tegen de muur: raak de bes 20 keer, en je mag
 
 ### Kaartjes
 
-- **Leeftijd:** 6-7 jaar
+- **Leeftijd:** 6-7, 8-9, 10-11 jaar
 - **Je oefent:** feiten leren
 
 Kies een onderwerp. Denk eerst na, draai het kaartje om en vertel eerlijk of je het wist. Kaartjes die je nog niet wist, komen terug.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 6-7 | 6 kaartjes | 10 kaartjes | 15 kaartjes |
+| 6-7 | 5 kaartjes | 8 kaartjes | 12 kaartjes, en moeilijkere vragen |
+| 8-9 | 5 kaartjes | 8 kaartjes | 12 kaartjes, en moeilijkere vragen |
+| 10-11 | 5 kaartjes | 8 kaartjes | 12 kaartjes, en moeilijkere vragen |
+
+### Spiegeltekenen
+
+- **Leeftijd:** 6-7, 8-9 jaar
+- **Je oefent:** symmetrie
+
+Teken maar. De spiegel tekent mee. De stip verandert de dikte van de stift, de gebogen pijl gaat een stap terug. Met de pijl naar beneden bewaar je je tekening.
+
+| Leeftijd | Makkelijk | Gewoon | Moeilijk |
+|---|---|---|---|
+| 6-7 | Links en rechts | Links, rechts, boven en onder | Vier keer rond |
+| 8-9 | Links en rechts | Vier keer rond | Tien keer rond |
 
 ### Tafels
 
@@ -459,34 +520,12 @@ Kies een tafel of alles door elkaar, en kies steeds het goede antwoord.
 |---|---|---|---|
 | 8-9 | Op volgorde | Door elkaar, soms mist een ander getal | Ook deelsommen |
 
-### Winkeltje
-
-- **Leeftijd:** 8-9 jaar
-- **Je oefent:** rekenen met geld
-
-Tik op munten en biljetten tot het bedrag klopt. Tik op geld in de bak om het terug te pakken.
-
-| Leeftijd | Makkelijk | Gewoon | Moeilijk |
-|---|---|---|---|
-| 8-9 | Hele euro’s | Euro’s en centen | Wisselgeld teruggeven |
-
-### Schuifpuzzel
-
-- **Leeftijd:** 8-9 jaar
-- **Je oefent:** vooruitdenken
-
-Tik op een stukje naast het lege vak om het te schuiven. De nummers helpen je.
-
-| Leeftijd | Makkelijk | Gewoon | Moeilijk |
-|---|---|---|---|
-| 8-9 | 3 bij 2 | 3 bij 3 | 4 bij 4 |
-
 ### Hongerige rups
 
 - **Leeftijd:** 8-9 jaar
 - **Je oefent:** sturen en vooruitkijken
 
-Veeg om de rups te sturen, of tik naast hem. Elk blaadje maakt hem langer. Bijt niet in je eigen staart.
+De rups wacht tot jij veegt of tikt. Veeg om hem te sturen, of tik naast hem. Elk blaadje maakt hem langer. Bijt niet in je eigen staart. Heeft hij genoeg gegeten, dan wordt hij een vlinder.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -497,7 +536,7 @@ Veeg om de rups te sturen, of tik naast hem. Elk blaadje maakt hem langer. Bijt 
 - **Leeftijd:** 8-9 jaar
 - **Je oefent:** lezen
 
-Sleep met je vinger over de letters van een woord uit de lijst.
+Sleep met je vinger over de letters van een woord uit de lijst. Met weinig foute woorden krijg je drie sterren.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -508,7 +547,7 @@ Sleep met je vinger over de letters van een woord uit de lijst.
 - **Leeftijd:** 8-9 jaar
 - **Je oefent:** de tafels
 
-Prik alleen getallen uit de tafel die bovenaan staat.
+Prik alleen de getallen uit de tafel die bovenaan staat.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -519,87 +558,67 @@ Prik alleen getallen uit de tafel die bovenaan staat.
 - **Leeftijd:** 8-9 jaar
 - **Je oefent:** reageren
 
-Tik om te springen. Tik in de lucht nog eens voor een dubbele sprong. Pak bessen en bots nergens tegenaan.
+Na je eerste tik begint de Wiebel te lopen. Tik om te springen. Tik in de lucht nog eens voor een dubbele sprong. Pak bessen en bots nergens tegenaan.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
 | 8-9 | Rustig | Sneller en langer | Snel en lang |
 
-### Spiegeltekenen
-
-- **Leeftijd:** 8-9 jaar
-- **Je oefent:** symmetrie
-
-Teken. Je lijnen worden vanzelf gespiegeld. De stip verandert de dikte van de stift, de gebogen pijl gaat een stap terug. Met de pijl naar beneden bewaar je je tekening.
-
-| Leeftijd | Makkelijk | Gewoon | Moeilijk |
-|---|---|---|---|
-| 8-9 | Links en rechts | Vier keer rond | Tien keer rond |
-
-### Dammen
-
-- **Leeftijd:** 8-9 jaar
-- **Je oefent:** vooruitdenken
-
-Jij bent rood. Tik op een steen en dan op een vakje. Stenen gaan schuin vooruit. Spring over groen om te slaan. Slaan is verplicht. Aan de overkant krijg je een dam, die ook achteruit mag. Dit zijn de Engelse regels op 64 vakken.
-
-| Leeftijd | Makkelijk | Gewoon | Moeilijk |
-|---|---|---|---|
-| 8-9 | De Wiebel gokt vaak | De Wiebel denkt even na | De Wiebel denkt ver vooruit |
-
 ### Springstenen
 
-- **Leeftijd:** 8-9 jaar
+- **Leeftijd:** 8-9, 10-11 jaar
 - **Je oefent:** vooruitdenken
 
-Spring met een bes over een andere bes naar een leeg kuiltje. De bes waar je overheen springt verdwijnt. Houd er één over.
+Spring met een bes over een andere bes naar een leeg kuiltje. De bes waar je overheen springt verdwijnt. Houd er één over. Tip laat een goede sprong zien, maar kost sterren.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 8-9 | 6 bessen | 12 bessen | Een vol bord met 32 bessen |
+| 8-9 | 4 bessen | 6 bessen | 9 bessen |
+| 10-11 | 9 bessen | 12 bessen | Een vol bord met 32 bessen |
 
 ### Wiebelpad
 
-- **Leeftijd:** 8-9 jaar
+- **Leeftijd:** 8-9, 10-11 jaar
 - **Je oefent:** programmeren
 
-Sleep blokken onder het roze startblok en tik op Start. De Wiebel doet precies wat er staat. Tip helpt je op weg.
+Sleep blokken onder het roze startblok en tik op Start. De Wiebel doet precies wat er staat. Liggen er bessen, pak die dan eerst. Tip helpt je op weg.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
 | 8-9 | Stappen en bochten | Herhalen | Herhalen tot je thuis bent, en kiezen met als |
+| 10-11 | Herhalen | Herhalen tot je thuis bent, en kiezen met als | Kiezen met als en anders, met zijpaden die doodlopen |
 
 ### Schaken
 
 - **Leeftijd:** 8-9, 10-11, 12+ jaar
 - **Je oefent:** vooruitdenken
 
-Jij bent wit. Tik op een stuk: de stippen laten zien waar het heen mag. Zet de koning van de Wiebel schaakmat. Een pion die de overkant haalt, wordt een dame. Zet je een pion twee stappen vooruit, zodat hij naast een pion van de Wiebel komt? Dan mag de Wiebel hem meteen schuin slaan, alsof hij maar één stap zette. Dat heet en passant, en jij mag het ook. Geslagen stukken staan bij het bord: wat jij pakte onderaan, wat de Wiebel pakte bovenaan. Met Zet terug probeer je iets anders.
+Zet de koning van de Wiebel vast: hij wordt aangevallen en kan nergens meer heen. Dat heet schaakmat. Jij speelt met wit. Tik op een stuk en dan op een stip. De toren gaat recht. De loper gaat schuin. De dame gaat recht en schuin. De koning gaat één stap. Het paard springt twee recht en een opzij, ook over andere stukken heen. De pion gaat één stap vooruit, vanaf zijn eerste plek ook twee, en slaat schuin. Aan de overkant wordt hij een dame. Staat je koning schaak, dan moet je hem eerst redden. Met Leer de stukken oefen je elk stuk apart. Op Makkelijk krijgt een stuk van jou een rode rand als de Wiebel het zomaar kan pakken. Geslagen stukken staan bij het bord. Met Zet terug probeer je iets anders. En passant is een bijzondere zet: gaat een pion twee stappen vooruit en komt hij naast een pion van de ander, dan mag die hem meteen schuin slaan, alsof hij maar één stap zette. Rokeren is er ook een: één keer mag de koning twee stappen naar een toren toe, en de toren springt eroverheen. Dat kan alleen als ze allebei nog niet verzet zijn, er niets tussen staat en de koning niet schaak staat.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 8-9 | De Wiebel gokt vaak | De Wiebel denkt even na | De Wiebel denkt langer na |
-| 10-11 | De Wiebel gokt vaak | De Wiebel denkt even na | De Wiebel denkt langer na |
-| 12+ | De Wiebel gokt vaak | De Wiebel denkt even na | De Wiebel denkt langer na |
+| 8-9 | De Wiebel gokt vaak en ziet soms iets over het hoofd | De Wiebel denkt even na | De Wiebel denkt langer na |
+| 10-11 | De Wiebel gokt vaak en ziet soms iets over het hoofd | De Wiebel denkt even na | De Wiebel denkt langer na |
+| 12+ | De Wiebel gokt vaak en ziet soms iets over het hoofd | De Wiebel denkt even na | De Wiebel denkt langer na |
 
 ### Kastanjeboom
 
 - **Leeftijd:** 8-9, 12+ jaar
 - **Je oefent:** richten
 
-Richt met je vinger en laat los. De kastanje stuitert tegen de bladeren. Gele en oranje bladeren moet je vaker raken. Schiet de boom leeg voordat de kastanjes op zijn.
+Richt met je vinger en laat los. De kastanje stuitert tegen de bladeren. Maak de weg vrij en raak de gouden eikels, voordat de kastanjes op zijn. Gele en oranje bladeren moet je vaker raken. Met weinig kastanjes krijg je drie sterren.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 8-9 | 3 rijen, elk blad één keer raken | 3 rijen, een paar gele bladeren | 4 rijen met gaten |
-| 12+ | 4 rijen, meer gele bladeren | 5 rijen, ook oranje bladeren | 5 rijen, veel gele en oranje bladeren |
+| 8-9 | 1 gouden eikel, 3 rijen bladeren | 2 gouden eikels, een paar gele bladeren | 3 gouden eikels, 4 rijen bladeren |
+| 12+ | 2 gouden eikels, 4 rijen bladeren | 3 gouden eikels, 5 rijen, ook oranje bladeren | 3 gouden eikels, 5 rijen, veel gele en oranje bladeren |
 
 ### Quiz
 
 - **Leeftijd:** 8-9, 10-11, 12+ jaar
 - **Je oefent:** algemene kennis
 
-Kies een onderwerp en beantwoord de vragen. Een fout antwoord wordt lichter en dan mag je nog een keer. Bij Mijn streek kies je je provincie. Bij Eigen vragen maakt je gezin zelf vragen.
+Kies een onderwerp en beantwoord de vragen. Een fout antwoord wordt lichter en dan mag je nog een keer. Vragen die je net hebt gehad, komen niet meteen terug. Bij Mijn streek kies je je provincie. Bij Eigen vragen maakt je gezin zelf vragen.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -623,11 +642,11 @@ Kies het goede antwoord.
 - **Leeftijd:** 10-11 jaar
 - **Je oefent:** aardrijkskunde
 
-Kies de goede hoofdstad.
+Kies het goede antwoord.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 10-11 | Tien Nederlandse provincies (niet Groningen en Utrecht: die heten hetzelfde als hun hoofdstad) | Europa | De wereld, ook andersom |
+| 10-11 | Provincies, hun hoofdsteden en andere plaatsen in Nederland | Europa | De wereld, ook andersom |
 
 ### Raad het woord
 
@@ -645,11 +664,11 @@ Tik op letters. Bij een foute letter valt er een bloemblaadje af. Raad drie woor
 - **Leeftijd:** 10-11 jaar
 - **Je oefent:** vooruitdenken
 
-Laat bessen in een rij vallen. Leg er vier naast elkaar, boven elkaar of schuin, voordat de Wiebel het doet.
+Laat bessen in een rij vallen. Leg er vier naast elkaar, boven elkaar of schuin, voordat de Wiebel het doet. Met z’n tweeën is de een rood en de ander groen.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 10-11 | De Wiebel gokt vaak | De Wiebel let op | De Wiebel denkt ver vooruit |
+| 10-11 | De Wiebel gokt vaak | De Wiebel let op, maar vergist zich soms | De Wiebel denkt ver vooruit |
 
 ### Vuurvliegjes
 
@@ -664,32 +683,34 @@ Tik op een vuurvliegje. Het gaat aan of uit, en de buren ook. Laat ze allemaal s
 
 ### Engels
 
-- **Leeftijd:** 10-11 jaar
+- **Leeftijd:** 10-11, 12+ jaar
 - **Je oefent:** Engelse woorden
 
 Kies de goede vertaling.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 10-11 | Plaatje naar Engels | Nederlands naar Engels | Engels naar Nederlands |
+| 10-11 | Plaatje naar Engels | Nederlands naar Engels | Engels naar Nederlands, met valkuilen: woorden die op een Nederlands woord lijken |
+| 12+ | Plaatje naar Engels | Nederlands naar Engels | Engels naar Nederlands, met valkuilen: woorden die op een Nederlands woord lijken |
 
 ### Bijenveld
 
-- **Leeftijd:** 10-11 jaar
+- **Leeftijd:** 10-11, 12+ jaar
 - **Je oefent:** logisch denken
 
-Open alle vakjes zonder bij. Een getal vertelt hoeveel bijen eromheen zitten. Zet een bloem waar je een bij verwacht: met de knop onderaan of door lang te drukken. Na drie prikken is het voorbij.
+Open alle vakjes zonder bij. Een getal vertelt hoeveel bijen eromheen zitten. Zet een bloem waar je een bij verwacht: met de knop onderaan of door lang te drukken. Je hebt evenveel bloemen als er bijen zijn. Na drie prikken is het voorbij.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
 | 10-11 | 5 bijen | 10 bijen | 18 bijen |
+| 12+ | 5 bijen | 10 bijen | 18 bijen |
 
 ### Nachtrace
 
 - **Leeftijd:** 10-11 jaar
 - **Je oefent:** reageren
 
-Tik op een baan om erheen te rijden. Pak bessen en rijd om de plassen heen.
+Tik op een baan om erheen te rijden. Pak bessen en rijd om de plassen heen. Je lamp gaat langzaam zachter branden. Een vuurvliegje geeft weer meer licht.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -711,18 +732,42 @@ Lees de omschrijving en typ het woord. Op een kruispunt wissel je van richting d
 - **Leeftijd:** 10-11 jaar
 - **Je oefent:** programmeren en meetkunde
 
-Bouw een programma dat de grijze lijnen natekent. Je mag ook een andere kleur kiezen. Met de pijl naar beneden bewaar je je laatste tekening.
+Bouw een programma dat de grijze lijnen natekent. Je mag ook een andere kleur kiezen. Met de pijl naar beneden bewaar je je laatste tekening. Bij Vrij tekenen maak je wat je zelf wilt.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
 | 10-11 | Lijnen en hoeken | Herhalen | Herhalen binnen een herhaling |
+
+### Sudoku
+
+- **Leeftijd:** 10-11, 12+ jaar
+- **Je oefent:** logisch denken
+
+Elk cijfer komt één keer voor in elke rij, elke kolom en elk blok. Tik op een leeg vak en dan op een cijfer. Weet je het nog niet zeker? Tik op het potlood en schrijf kleine cijfers in het vak.
+
+| Leeftijd | Makkelijk | Gewoon | Moeilijk |
+|---|---|---|---|
+| 10-11 | 6 bij 6 | 9 bij 9 | 9 bij 9 met minder cijfers |
+| 12+ | 6 bij 6 | 9 bij 9 | 9 bij 9 met minder cijfers |
+
+### Japanse puzzel
+
+- **Leeftijd:** 10-11, 12+ jaar
+- **Je oefent:** logisch denken
+
+De getallen vertellen hoeveel vakjes naast elkaar gekleurd zijn. Met de knop onderaan kies je tussen vullen en een kruisje zetten. Aan het eind zie je welk plaatje erin zat.
+
+| Leeftijd | Makkelijk | Gewoon | Moeilijk |
+|---|---|---|---|
+| 10-11 | 5 bij 5 | 8 bij 8 | 10 bij 10 |
+| 12+ | 5 bij 5 | 8 bij 8 | 10 bij 10 |
 
 ### Letterwoorden
 
 - **Leeftijd:** 10-11, 12+ jaar
 - **Je oefent:** woordenschat
 
-Bedenk woorden die met de letter beginnen. Alleen woorden van 3 tot en met 7 letters uit de woordenlijst tellen. Na een paar letters krijg je voorbeelden, behalve op de twee moeilijkste niveaus.
+Bedenk woorden die met de letter beginnen. Ze moeten 3 tot en met 7 letters lang zijn. Na een paar letters zie je het begin van een paar woorden, behalve op Moeilijk bij 12+.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -734,30 +779,19 @@ Bedenk woorden die met de letter beginnen. Alleen woorden van 3 tot en met 7 let
 - **Leeftijd:** 10-11, 12+ jaar
 - **Je oefent:** woordenschat
 
-Draai de fles. Hij kiest een onderwerp en een letter. Noem dingen die daarbij passen en in de woordenlijst staan. Weet je niets meer, kies dan Andere letter. Dat kost sterren. Speel drie rondes.
+Draai de fles. Hij kiest een onderwerp en een letter. Noem dingen die daarbij passen. Kent de Wiebel een woord niet, dan beslis jij of het erbij hoort. Weet je niets meer, kies dan Andere letter. Dat kost sterren. Speel drie rondes.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
 | 10-11 | 2 woorden per ronde | 3 woorden per ronde | 4 woorden per ronde |
 | 12+ | 3 woorden per ronde | 4 woorden per ronde | 5 woorden per ronde |
 
-### Sudoku
-
-- **Leeftijd:** 12+ jaar
-- **Je oefent:** logisch denken
-
-Elk cijfer komt één keer voor in elke rij, elke kolom en elk blok. Tik op een leeg vak en dan op een cijfer.
-
-| Leeftijd | Makkelijk | Gewoon | Moeilijk |
-|---|---|---|---|
-| 12+ | 6 bij 6 | 9 bij 9 | 9 bij 9 met minder cijfers |
-
 ### Code kraken
 
 - **Leeftijd:** 12+ jaar
 - **Je oefent:** logisch denken
 
-Kies plaatjes en tik op Kijk na. Groen: goed plaatje op de goede plek. Geel: goed plaatje op een andere plek.
+Kies plaatjes en tik op Kijk na. Groen: goed plaatje op de goede plek. Geel: goed plaatje op een andere plek. Een plaatje kan ook twee keer in de code zitten.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -768,7 +802,7 @@ Kies plaatjes en tik op Kijk na. Groen: goed plaatje op de goede plek. Geel: goe
 - **Leeftijd:** 12+ jaar
 - **Je oefent:** vooruitdenken
 
-Leg een rode bes zodat gele bessen tussen twee rode liggen. Die draaien om. Kun je niets omdraaien, dan is de ander nog een keer. Wie heeft aan het eind de meeste?
+Leg een rode bes zodat gele bessen tussen twee rode liggen. Die draaien om. Kun je niets omdraaien, dan is de ander nog een keer aan de beurt. Wie heeft aan het eind de meeste? Met z’n tweeën is de een rood en de ander geel.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -779,11 +813,11 @@ Leg een rode bes zodat gele bessen tussen twee rode liggen. Die draaien om. Kun 
 - **Leeftijd:** 12+ jaar
 - **Je oefent:** logisch denken en spelling
 
-Elke letter is een paar plekken opgeschoven in het alfabet. Zoek uit wat er staat.
+Elke letter is een paar plekken opgeschoven in het alfabet. Zoek uit wat er staat. Na twee woorden komt er geheime post: een heel bericht.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 12+ | Met een tabel | Met alleen de sleutel | De sleutel is onbekend |
+| 12+ | Met een tabel | Met alleen de sleutel, en een draaischijf voor de berichten | De sleutel is onbekend, en in het bericht zit het alfabet door elkaar |
 
 ### Getallenreeks
 
@@ -834,33 +868,22 @@ Prik alleen getallen die je alleen door 1 en door zichzelf kunt delen.
 - **Leeftijd:** 12+ jaar
 - **Je oefent:** woordenschat
 
-Maak woorden met de letters. Alleen woorden uit de woordenlijst tellen. Tip verklapt het begin van een woord.
+Maak woorden met de letters. De Wiebel kent niet alle woorden, dus probeer er gerust nog een. Tip verklapt het begin van een woord.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
 | 12+ | 5 woorden | 8 woorden | 12 woorden |
-
-### Japanse puzzel
-
-- **Leeftijd:** 12+ jaar
-- **Je oefent:** logisch denken
-
-De getallen vertellen hoeveel vakjes naast elkaar gekleurd zijn. Met de knop onderaan kies je tussen vullen en een kruisje zetten.
-
-| Leeftijd | Makkelijk | Gewoon | Moeilijk |
-|---|---|---|---|
-| 12+ | 5 bij 5 | 8 bij 8 | 10 bij 10 |
 
 ### Bessenrobot
 
 - **Leeftijd:** 12+ jaar
 - **Je oefent:** programmeren
 
-Bouw een programma dat alle bessen pakt en naar huis loopt. Tip helpt je op weg.
+Bouw een programma dat alle bessen pakt en naar huis loopt. Je programma blijft staan voor het volgende doolhof. Tip helpt je op weg.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 12+ | Herhalen binnen een herhaling | Kiezen met als | Een programma voor elk doolhof, met als en anders |
+| 12+ | Herhalen binnen een herhaling | Kiezen met als | Eén programma voor verschillende doolhoven, met als en anders |
 
 ### Aankleden
 

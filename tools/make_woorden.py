@@ -24,6 +24,17 @@ WEG += ('aanrand', 'abattoir', 'bajes', 'barbaar', 'blowj', 'bom', 'cum', 'decol
 WEG += ('gekloot', 'gegeil', 'gepoep', 'gekakt', 'bilna', 'dikbil', 'topless', 'tanga', 'mietje', 'janet', 'gasdood', 'putgalg', 'sigaren')
 # Deze woorden beginnen toevallig hetzelfde, maar zijn wel goed.
 TOCH = {'dief', 'diefje', 'diefjes', 'soap', 'soaps', 'tutor', 'tutu', 'bombast', 'barbaar', 'borst', 'doof', 'zakken', 'vrije', 'nikkel', 'klapte', 'klapten', 'borstel', 'borstels', 'borstelt', 'drankje', 'drankjes', 'drank', 'gerukt', 'griet', 'lijf', 'lijfje', 'mijt', 'spijker', 'spijkers', 'tut', 'bomen', 'bom', 'bommen', 'lijkt', 'lijken', 'lijk' + 't', 'wapen', 'wapens', 'wijfje', 'wijfjes', 'lijkje' * 0, 'eikel', 'eikels', 'bonken', 'bongo', 'doofpot', 'galgje', 'graf', 'grafiek', 'heks', 'heksen', 'japon', 'japonnen', 'klap', 'klappen', 'klapper', 'klapt', 'mars', 'marsen', 'mokken', 'nicht', 'nichten', 'nichtje', 'nuk', 'nukkig', 'pees', 'pijp', 'pijpen', 'poot', 'poten', 'pootje', 'pootjes', 'poten', 'prut', 'ruk', 'rukt', 'rukwind', 'slijm', 'spuit', 'spuiten', 'spuitje', 'strip', 'strips', 'stripje', 'swing', 'tetter', 'tippen', 'tipt', 'trip', 'triplex', 'tuig', 'vloek', 'vrij', 'vrijdag', 'vrijer', 'vrijheid', 'wipt', 'wip', 'wippen', 'wipneus', 'zwart', 'zwarte', 'zwartst', 'lust', 'lusten', 'kreng', 'bloot', 'blote', 'potentie', 'sloerie'} - {'', 'lijkje', 'sloerie', 'potentie', 'ruk', 'rukt', 'pijpen', 'kreng', 'bloot', 'blote', 'lusten', 'vrijer'}
+# Ook gewone woorden die het begin van een woord hierboven hebben.
+TOCH |= set("""behaal behaalt behaald behaalde behaalden behalen behalve behandel behandelt behandeld behang behangt behangen behanger behangers behangsel bommetje bommetjes bonk bonkt condor condors
+cumulus dieft diefstal doofde doofheid doperwt doperwten doperwtje dopen drollig fagot fagotten grafiet grafisch grafieken graffiti hashtag hashtags hekst heksje heksjes heksend hoera
+hoeraatje jodelen jodelt jodel jodium kakel kakelt kakelen kakelde kakelden kakelend kakelbont kakelvers kaketoe kaketoes kakkerlak kaki klapbes klaphek klapje klapjes klappert klapperen
+klapwiek klapstuk klitten lesboek lesboeken lesboekje lesbrief lijfelijk luster lustig lustige lustrum marsje marsjes marsepein mijter mijters mijtertje mokka naaktslak nichtjes nikkelen
+niks niksje niksdoen niksen pijplijn pikant pikante pikdonker pikzwart pikzwarte pikken pikte pikten pikt pikeur pissebed pistache pistaches piste pistes piston prutsen prutst prutser
+prutsers prutsding pruttel pruttelt pruttelen pruttelde rapen rapend secretie sextant slijmerig slijmpjes snuiven spijkert spijkeren spijkerde spuitbus spuitfles stripjes swingen swingt
+swingend swingde schaamt schaamte teelt teelde tutorial tuigage tuigje tuigjes trippelt trippelen trippel tripje tripjes trips tyfoon tyfoons triptiek verdoofd verdooft verdoven verdoving
+verdorde verdord verdort verdorren verdonker verdoken verkramp verkrampt verkreeg verkregen verkreukt verkreuk verkrijg verkrijgt verkrimp verkrimpt vloekt vloeken vrijaf vrijdagen vrijdags
+vrijgeven vrijgevig vrijkomen vrijlaten vrijlaat vrijloop vrijmaken vrijstaan vrijuit vrijwel wapent wapentje wapenrok wieden wiedt wipmolen wipneuzen wipkip wipwap wipplank zaad zaadje
+zaadjes zaadcel zaadknop zwartste""".split())
 d = pathlib.Path(sys.argv[1])
 rules = collections.defaultdict(list)
 for line in (d / 'index.aff').read_text(encoding='utf-8').replace('ĳ', 'ij').splitlines():
@@ -46,7 +57,7 @@ for line in (d / 'index.dic').read_text(encoding='utf-8').replace('ĳ', 'ij').sp
         for strip, add, cond in rules.get(flag, ()):
             if (not strip or w.endswith(strip)) and (cond == '.' or re.search('(?:' + cond + ')$', w)) and re.fullmatch('[a-z]*', add):
                 words.add((w[:-len(strip)] if strip else w) + add)
-words = {w for w in words if 3 <= len(w) <= 9 and (w in TOCH or not w.startswith(WEG)) and not re.search('kanker|neuk|shit|fuck|kut(?!$)|cumshot|blow(?!n)|lul$|hoer|porno|seks|sperma|tiet|bitch|pisser|klote|nazi|anaal|penis|vagina|zeiker|mongool|rukker|debiel', w) and re.search('[aeiouy]', w)}
+words = {w for w in words if 3 <= len(w) <= 9 and (w in TOCH or not w.startswith(WEG)) and not re.search('kanker|neuk|shit|fuck|kut(?!$)|cumshot|blow(?!n)|lul$|hoer(?!a)|porno|seks|sperma|tiet|bitch|pisser|klote|nazi|anaal|penis|vagina|zeiker|mongool|rukker|debiel', w) and re.search('[aeiouy]', w)}
 out = []
 for group in BASE:
     g = {}
