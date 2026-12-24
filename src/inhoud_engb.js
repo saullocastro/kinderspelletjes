@@ -258,6 +258,7 @@ INHOUD['en-GB'] = {
       ['aunque', 'although'], ['sin embargo', 'however'], ['desarrollar', 'to develop'], ['conocimiento', 'knowledge'], ['medio ambiente', 'environment'], ['lograr', 'to achieve'], ['de repente', 'suddenly'], ['evitar', 'to avoid'], ['descubrir', 'to discover'], ['mejorar', 'to improve'], ['creer', 'to believe'], ['viaje', 'journey'], ['libertad', 'freedom'], ['prueba', 'proof'], ['cosecha', 'harvest'], ['quizás', 'perhaps'], ['todavía', 'still'], ['ambos', 'both'], ['mientras', 'while'], ['huella', 'footprint'], ['sombra', 'shadow'], ['orilla', 'shore'], ['semilla', 'seed'], ['ventaja', 'advantage'], ['meta', 'goal'], ['esfuerzo', 'effort'], ['enseñar', 'to teach'], ['esconder', 'to hide'], ['elegir', 'to choose'], ['amanecer', 'dawn'], ['estrecho', 'narrow'], ['profundo', 'deep'], ['trueno', 'thunder'], ['relámpago', 'lightning'], ['ladrillo', 'brick']]
   } },
   krantanders: {
+    'Skunk sli[pp]ed on a banana peel.|p|slip;p|dubbel': 'Weasel sli[pp]ed on a banana skin.|p|slip;p|dubbel',
     'Donkey pulls the m[ai]l cart uphill.': 'Frog filled a p[ai]l with fresh milk.',
     'My n[ei]ghbor is a noisy woodpecker.|||ay': 'My n[ei]ghbour is a noisy woodpecker.|||ay',
     'What col[or] is the new bridge?|our er||us': 'What col[our] is the new bridge?|or er||uk',
