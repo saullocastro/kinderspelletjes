@@ -75,7 +75,8 @@ function leerKies(v, l, n) {
   // Lastig, bezig en nieuw: ongeveer in de leervolgorde. Wat het kind al kent: wat het langst op zich laat wachten eerst.
   Object.keys(bak).forEach(k => bak[k].sort((a, b) => a[1] - b[1]));
   const uit = [], pak = (k, m) => { while (m-- > 0 && uit.length < n && bak[k].length) uit.push([bak[k].shift()[0], k === 'lastig']); }, derde = Math.max(1, Math.floor(n / 3)), open = bak.lastig.length;
-  pak('lastig', derde); pak('bezig', Math.ceil(n * .4)); pak('nieuw', Math.max(1, Math.ceil(n / 2) - Math.floor(open / 2))); pak('toe', derde); ['rust', 'toe', 'bezig', 'straks', 'lastig', 'nieuw'].forEach(k => pak(k, n));
+  pak('lastig', derde); pak('bezig', Math.ceil(n * .4)); pak('nieuw', Math.max(1, Math.ceil(n / 2) - Math.floor(open / 2))); pak('toe', derde); // Gaat alles goed, dan liever iets nieuws dan iets wat vandaag al goed ging
+  ['rust', 'toe', 'bezig'].concat(open < derde ? ['nieuw', 'straks', 'lastig'] : ['straks', 'lastig', 'nieuw']).forEach(k => pak(k, n));
   for (let i = 0; uit.length < n && uit.length; i++) uit.push(uit[i]);
   return leerRijg(uit);
 }

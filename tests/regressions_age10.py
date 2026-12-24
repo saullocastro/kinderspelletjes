@@ -125,7 +125,7 @@ with sync_playwright() as p:
         most = 24 if level else 22                  # there are only ten provinces to ask the capital of
         check(f'{name} level {level}: {most} different questions in three games', len(set(seen)) == most, f'{len(set(seen))}')
     go(page, 'Engels', 3, 2, 60)
-    check('Engels: the trap is one of the answers', page.evaluate("""()=>{const o=[];for(let i=0;i<40;i++){open(GAMES[3].find(g=>g.name==='Engels'));const w=document.querySelector('.stage h2 em').textContent,e=ENG2[1].find(x=>x[0]===w);if(e[2])o.push([...document.querySelectorAll('.ans')].some(a=>a.textContent===e[2]))}return o.length>3&&o.every(Boolean)}"""))
+    check('Engels: the trap is one of the answers', page.evaluate("""()=>{const o=[];for(let i=0;i<40;i++){delete S.leer;shuf(ENG2[1]).forEach((x,k)=>{ENG2[1][k]=x});open(GAMES[3].find(g=>g.name==='Engels'));const w=document.querySelector('.stage h2 em').textContent,e=ENG2[1].find(x=>x[0]===w);if(e[2])o.push([...document.querySelectorAll('.ans')].some(a=>a.textContent===e[2]))}return o.length>3&&o.every(Boolean)}"""))
     done(page, 'words and facts')
 
     # Japanse puzzel
