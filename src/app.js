@@ -19,7 +19,7 @@ const elkKind = f => { NAKIJK.push(f); f(S); Object.keys(S.prof || {}).forEach(k
 donkerZet();
 let SND0 = null; // geluid dat een luisterspel tijdelijk aanzet
 let VOLT = 0; // wanneer we voor het laatst zeiden dat de opslag vol is
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SND0 === null ? S : Object.assign({}, S, { snd: SND0 }))); return true; } catch (e) { if (Date.now() - VOLT > 60000) { VOLT = Date.now(); setTimeout(() => { const m = el('div', 'melding vol', 'Let op: de opslag van dit apparaat is vol of staat uit. Sterren, namen en kleren worden nu niet bewaard.', document.body); m.setAttribute('role', 'status'); setTimeout(() => m.remove(), 6000); }, 400); } return false; } };
+const save = () => { samen(); if (schrijfS()) return true; if (Date.now() - VOLT > 60000) { VOLT = Date.now(); setTimeout(() => { const m = el('div', 'melding vol', 'Let op: de opslag van dit apparaat is vol of staat uit. Sterren, namen en kleren worden nu niet bewaard.', document.body); m.setAttribute('role', 'status'); setTimeout(() => m.remove(), 6000); }, 400); } return false; };
 const app = document.getElementById('app');
 const rnd = n => Math.floor(Math.random() * n);
 const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
