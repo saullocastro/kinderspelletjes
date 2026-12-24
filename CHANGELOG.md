@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.11 (2026-12-24)
+
+- Louis de ontsnapper: you can no longer walk through the ribbons of the queue. Drag the yellow buckle aside to open a ribbon, and drag it back to its post to close it. The long way round is always possible, but it takes more time
+- Louis still crawls under the ribbons, but a closed ribbon slows him down. Closing the ribbons while you wait makes him easier to catch
+- A moving finger and a spoken line show how to open a ribbon the first time you need it; for 4-5 years the finger keeps helping
+- Louis de ontsnapper: a little more time before the check-in closes
+
 ## 3.10 (2026-12-19)
 
 - Schaken: the pieces are bigger. They fill more of their square, with the same shapes and the same sizes compared with each other

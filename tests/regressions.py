@@ -765,6 +765,16 @@ with sync_playwright() as p:
     page.context.close()
 
     # 3.6: Louis de ontsnapper
+    def lint(page, q, naar):
+        # sleep de gesp van lint q opzij, of terug naar het paaltje
+        box = page.locator('canvas').bounding_box()
+        van, tot = q['gesp'], q['b'] if naar == 'dicht' else [q['a'][n] * .6 + q['b'][n] * .4 for n in (0, 1)]
+        page.mouse.move(box['x'] + van[0], box['y'] + van[1])
+        page.mouse.down()
+        for f in (.3, .7, 1):
+            page.mouse.move(box['x'] + van[0] + (tot[0] - van[0]) * f, box['y'] + van[1] + (tot[1] - van[1]) * f)
+        page.mouse.up()
+
     page = start(390, 760)
     page.evaluate("()=>{S.lvl=2;S.dif[2]=2;open(MEER[2].find(g=>g.name==='Louis de ontsnapper'))}")
     page.wait_for_timeout(300)
@@ -808,15 +818,42 @@ with sync_playwright() as p:
     page.evaluate("document.querySelector('.stage').snel=4")
     page.wait_for_function(K + ".weg", timeout=30000, polling=30)
     page.evaluate("document.querySelector('.stage').snel=1")
+    page.wait_for_timeout(500)
     t0 = page.evaluate(K + ".tijd")
     for i in range(80):
         k = page.evaluate(K)
         if not k['weg']:
             break
         box = page.locator('canvas').bounding_box()
+        if k['tip'] >= 0:
+            lint(page, k['linten'][k['tip']], 'open')
         page.mouse.click(box['x'] + k['l'][0], box['y'] + k['l'][1])
         page.wait_for_timeout(150)
     check('following Louis closely catches him quickly', not page.evaluate(K + ".weg") and page.evaluate(K + ".tijd") - t0 < 10, str(page.evaluate(K + ".tijd") - t0))
+    # 3.11: linten houden je tegen en gaan open en dicht door te slepen
+    for w, h in ((1180, 800), (390, 760), (740, 360)):
+        page.set_viewport_size({'width': w, 'height': h})
+        page.evaluate("()=>{S.snd=false;S.lvl=1;S.dif[1]=1;open(MEER[1].find(g=>g.name==='Louis de ontsnapper'))}")
+        page.wait_for_timeout(500)
+        ok = []
+        for i in range(page.evaluate(K + ".linten.length")):
+            lint(page, page.evaluate(K)['linten'][i], 'open')
+            ok.append(page.evaluate(K)['linten'][i]['open'])
+        check(f'Louis: every ribbon can be dragged open ({w}x{h})', all(ok), str(ok))
+        page.wait_for_timeout(600)
+        ok = []
+        for i in range(page.evaluate(K + ".linten.length")):
+            lint(page, page.evaluate(K)['linten'][i], 'dicht')
+            ok.append(not page.evaluate(K)['linten'][i]['open'])
+        check(f'Louis: every ribbon can be dragged shut again ({w}x{h})', all(ok), str(ok))
+    page.set_viewport_size({'width': 1180, 'height': 800})
+    page.evaluate("()=>{S.lvl=0;S.dif[0]=0;open(MEER[0].find(g=>g.name==='Louis de ontsnapper'))}")
+    page.wait_for_timeout(500)
+    r = page.evaluate('''async()=>{const st=document.querySelector('.stage'),c=st.querySelector('canvas');let fout=0,om=0;st.snel=4;const t0=Date.now();
+        while(Date.now()-t0<12000&&!document.querySelector('.win')){await new Promise(r=>requestAnimationFrame(r));const k=st.kijk();if(k.weg){om=1;const b=c.getBoundingClientRect();
+        c.dispatchEvent(new PointerEvent('pointerdown',{clientX:b.left+k.l[0],clientY:b.top+k.l[1],bubbles:true,pointerId:1}))}
+        const v=LVAK[k.cel];if(v!==undefined&&!k.linten[v].open)fout++}return [fout,om]}''')
+    check('Louis: you never walk through a closed ribbon', r == [0, 1], str(r))
     check('no page errors in Louis de ontsnapper (2)', not page.errors, str(page.errors))
     check('no page errors in Louis de ontsnapper', not page.errors, str(page.errors))
     page.context.close()
