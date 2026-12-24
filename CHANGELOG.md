@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.14 (2026-12-24)
+
+Separate progress for each child:
+
+- Every name has its own Wiebel, age, difficulty, stars, stickers, sticker book, adventure, solved puzzles and chess lessons. Playing without a name has its own progress too
+- The start screen shows who is playing, with the Wiebels of the other children next to the name
+- The child whose name is selected keeps everything. Another name is asked once, with pictures and aloud: go on with a copy of everything, or start again. Nothing of the other child disappears
+- Photos and your own quiz questions stay shared by the family. Sound, music and the dark screen stay the same for everyone on the tablet
+- A name can be changed. Taking a name away also takes away the progress of that child, so the app now asks twice
+- Before the change the app keeps a full copy. An adult can put it back under *Over dit spel*; the present state is kept first
+- If the storage is full, switching changes nothing and the app says so
+
 ## 3.13 (2026-12-24)
 
 A review of all games, with fixes, deeper games and better texts.
