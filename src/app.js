@@ -61,8 +61,16 @@ const IC = {
   noot: uit => svg(line('M34 74 V24 L78 16 V64', 8, '#fff') + E(24, 76, 13, 10, '#fff') + E(68, 66, 13, 10, '#fff') + (uit ? line('M10 10 L92 92', 16, '#173b42') + line('M10 10 L92 92', 9, '#ff6b5e') : ''), 100, 100),
   mute: svg(P('M12 38 H32 L56 16 V84 L32 62 H12Z', '#fff') + line('M70 38 L92 62 M92 38 L70 62', 9, '#fff'), 100, 100),
   star: svg(P(starPath(50, 54, 46, 21), '#ffd24a'), 100, 100),
-  leaf: pSvg('blad')
+  leaf: pSvg('blad'),
+  start: svg(P('M22 10 L90 50 L22 90Z', K), 100, 100),
+  oog: svg(P('M4 50 Q50 4 96 50 Q50 96 4 50Z', '#fff') + C(50, 50, 19, K) + C(56, 44, 6, '#fff') + `<path d="M4 50 Q50 4 96 50 Q50 96 4 50Z" fill="none" stroke="${K}" stroke-width="7" stroke-linejoin="round"/>`, 100, 100)
 };
+// Een knop met een plaatje ervoor, voor wie nog niet kan lezen
+const metIc = (i, t) => `<i class="kic" aria-hidden="true">${i}</i>${t}`;
+// Een gesproken aanwijzing na een fout. Niet bij elke tik opnieuw, dat wordt te druk.
+function wenk(api, t) { if (Date.now() - (api.wenk || 0) < 4000) return; api.wenk = Date.now(); zeg(t); }
+// Wacht tot de stem ongeveer klaar is; zonder stem alleen ms
+function naStem(api, f, ms) { api.later(() => { const r = MZzacht - Date.now(); if (S.snd && r > 0) api.later(f, r); else f(); }, ms); }
 
 // Twee knoppen: de luidspreker is voor geluiden en praten, het muzieknootje alleen voor muziek
 function geluidKnoppen(par, cls, weer) {
@@ -123,6 +131,11 @@ document.addEventListener('touchend', e => [...e.changedTouches].forEach(t => {
 document.addEventListener('click', e => { const b = e.isTrusted && knopVan(e); if (!b) return; WACHT.forEach(v => { if (v.b === b) v.klik = 1; }); if (b.zelf && Date.now() - b.zelf < 500) { b.zelf = 0; e.stopPropagation(); e.preventDefault(); } }, true);
 function stop() { tok++; MZzacht = 0; stil(); stilLang(); PAUZE = false; rust(); if (SND0 !== null) { S.snd = SND0; SND0 = null; } if (cur && cur.end) cur.end(); cur = null; }
 const STICK = Object.keys(PIC), PER = 4;
+// Plaatjes voor de zoek- en onthoudspellen: STICK en de duidelijkste stickers, met een naam die iedereen kent.
+// Zonder witte figuren (vallen weg op een witte kaart), zonder figuren met dunne donkere lijnen (vallen weg in het donker) en zonder dubbelgangers van STICK, zoals de zeester en de palmboom.
+const PLAAT = STICK.concat('kat hond konijn muis egel uil kikker schildpad olifant giraf leeuw beer vos koe varken paard aap eend krab octopus walvis lieveheersbeestje bij rups flamingo dino aardbei banaan citroen watermeloen ananas taart donut pizza kaas auto trein vliegtuig raket tractor brandweerauto helikopter cactus eikel robot vlieger trommel gitaar trompet paraplu sleutel boek potlood cadeau kroon laars schatkist molen klomp tent kasteel draak'.split(' '));
+// Groepjes die als schaduw op elkaar lijken
+const LIJKT = ['appel peer citroen aardbei bal ballon', 'kat hond beer vos muis konijn koe', 'bus auto trein tractor brandweerauto boot', 'boom bloem paddenstoel blad wortel ijs cactus', 'slak schildpad vis walvis eend varken', 'huis tent kasteel molen boot ster'].map(t => t.split(' '));
 const tx = (t, x, y, s, f) => `<text x="${x}" y="${y}" font-family="Grandstander" font-weight="700" font-size="${s}" fill="${f || '#fff'}" text-anchor="middle">${t}</text>`;
 
 const AGE = [
@@ -219,17 +232,18 @@ const pos = (e, c) => { const b = c.getBoundingClientRect(); return [e.clientX -
 
 // ---------- Spellen ----------
 function memory(api) {
-  const n = [3, 4, 6, 8, 10, 12][api.lvl], set = shuf(STICK).slice(0, n), cards = [];
+  const n = [3, 4, 6, 8, 10, 12][api.lvl], set = shuf(PLAAT).slice(0, n), cards = [];
+  api.say = api.age ? 'Kijk goed waar alles ligt en tik op Start. Zoek dan steeds twee dezelfde plaatjes.' : 'Kijk goed waar alles ligt. Tik dan op de gele knop. Zoek steeds twee dezelfde plaatjes.';
   let a = null, busy = false, left = n, turns = 0;
   shuf(set.concat(set)).forEach(p => {
-    const c = btn('card', `<div class="bk">${IC.leaf}</div><div class="ft">${pSvg(p)}</div>`, api.stage, () => {
+    const c = btn('card', `<div class="bk">${IC.leaf}</div><div class="ft">${stSvg(p)}</div>`, api.stage, () => {
       if (busy || c.classList.contains('op')) return; c.classList.add('op'); tick(); zeg(p);
       if (!a) { a = c; return; } turns++; const b = a; a = null;
       if (b.p === p) { b.classList.add('ok'); c.classList.add('ok'); api.later(good, 250); if (!--left) api.later(() => api.win(turns <= n * 1.6 ? 3 : turns <= n * 2.4 ? 2 : 1), 1000); }
       else { busy = true; api.later(() => { b.classList.remove('op'); c.classList.remove('op'); busy = false; }, 1000); }
     }, 'kaartje'); c.p = p; cards.push(c);
   });
-  busy = true; cards.forEach(c => c.classList.add('op')); const so = onder(api), sb = btn('big', 'Start', so, () => { cards.forEach(c => c.classList.remove('op')); so.remove(); busy = false; tick(); });
+  busy = true; cards.forEach(c => c.classList.add('op')); const so = onder(api), sb = btn('big', metIc(IC.start, 'Start'), so, () => { cards.forEach(c => c.classList.remove('op')); so.remove(); busy = false; tick(); });
   const size = () => { const W = api.stage.clientWidth, H = api.stage.clientHeight - 84, g = 12, f = fit(W, H, n * 2, 1, g), ox = (W - f.c * (f.s + g) + g) / 2, oy = (H - f.r * (f.s + g) + g) / 2; cards.forEach((c, i) => { c.style.width = c.style.height = f.s + 'px'; c.style.left = ox + (i % f.c) * (f.s + g) + 'px'; c.style.top = oy + Math.floor(i / f.c) * (f.s + g) + 'px'; }); };
   size(); return { size };
 }
@@ -243,8 +257,9 @@ function quiz(api, total, make) {
     const sm = el('div', 'sum' + (m.html('?').length > 26 ? ' lang' : ''), m.html('?'), c); if (m.vis) el('div', 'berries', m.vis, c);
     const r = el('div', 'ansr', '', c); let done = false;
     const opts = new Set([m.a]); let guard = 0;
-    while (opts.size < 4) { const v = guard++ < 40 ? m.a + pick(m.off || [-3, -2, -1, 1, 2, 3]) : m.a + opts.size + guard - 40; if (v >= 0) opts.add(v); }
-    shuf([...opts]).forEach(v => { const b = btn('ans', v, r, () => { if (done || b.classList.contains('no')) return; if (v === m.a) { done = true; b.classList.add('yes'); sm.innerHTML = m.html(v); good(); q++; api.later(next, 900); } else { miss++; b.classList.add('no'); bad(); } }); });
+    while (opts.size < 4) { const v = guard++ < 40 ? m.a + pick(m.off || [-3, -2, -1, 1, 2, 3]) : m.a + opts.size + guard - 40; if (v >= (m.min || 0)) opts.add(v); }
+    shuf([...opts]).forEach(v => { const b = btn('ans', v, r, () => { if (done || b.classList.contains('no')) return; if (v === m.a) { done = true; b.classList.add('yes'); sm.innerHTML = m.html(v); good(); if (m.goed) zeg(m.goed); q++; api.later(next, m.goed ? 1300 : 900); } else { miss++; b.classList.add('no'); bad(); if (m.fout) wenk(api, m.fout); } }); });
+    if (m.na) m.na(c);
     if (m.say) { api.say = m.say; if (q) zeg(m.say); else { api.say = (/Reken/.test(api.G.say || '') ? api.G.say + ' ' : '') + m.say; } }
   };
   next();
@@ -292,13 +307,33 @@ function tafels(api) {
   btn('ans wide', 'Alles door elkaar', p, () => start(0));
 }
 
+// Een plaat maken van een achtergrond van het stickerboek: op vaste plekken steeds andere figuren, en meestal een Wiebel (x, y, schaal)
+const TAFEREEL = {
+  bos: [[230, 180, .8], ['luchtballon vlieger vlinder', 200, 6, .8], ['schildpad slak rups egel', 40, 262, 1.1], ['paddenstoel lieveheersbeestje uil', 430, 262, 1.1]],
+  zee: [null, ['vis octopus onderzeeër', 60, 90, 1.4], ['walvis schildpad vis', 360, 120, 1.6], ['krab schatkist', 240, 270, 1.1], ['zeester schelp', 480, 290, .8], ['octopus vis', 250, 20, .8]],
+  boerderij: [[250, 170, .85], ['luchtballon vlieger vlinder', 300, 10, 1], ['eend', 375, 285, .9], ['tractor kuiken kip', 60, 280, 1.15], ['zonnebloem tulp', 520, 250, .9]],
+  stad: [[250, 190, .7], ['auto bus', 30, 290, 1.2], ['brandweerauto fiets', 440, 284, 1.2], ['helikopter vliegtuig ballon', 290, 4, .75]],
+  ruimte: [[230, 180, .85], ['raket ufo', 60, 130, 1.5], ['robot ufo', 440, 240, 1.3], ['ster maan', 300, 50, .8]],
+  kasteel: [[250, 210, .75], ['draak eenhoorn', 420, 170, 1.5], ['luchtballon vlinder vlieger', 40, 134, 1], ['schatkist bloem slak', 130, 300, .9]],
+  slaapkamer: [[110, 180, .85], ['trein robot trommel', 300, 280, 1.1], ['bal ballon cadeau', 20, 270, .9], ['klok beer', 90, 38, .8]]
+};
+const tafereel = k => { const T = TAFEREEL[k], al = {}, w = T[0]; return ACHTER[k]() + T.slice(1).map(f => { const n = pick(f[0].split(' ').filter(x => !al[x])); al[n] = 1; return at(tekening(n), f[1], f[2], f[3]); }).join('') + (w ? at(rnd(3) ? wiebel(rnd(5), { hat: pick(Object.keys(HAT)), neck: pick(Object.keys(NECK)) }) : wiebel(S.me.k, S.me), w[0], w[1], w[2]) : ''); };
+// Een grote plaat, nooit twee keer achter elkaar dezelfde soort
+let PLVORIG = -1; const plaat = () => { const T = Object.keys(TAFEREEL); let i; do i = rnd(SCENE.length + T.length); while (i === PLVORIG); PLVORIG = i; return i < SCENE.length ? SCENE[i]() : tafereel(T[i - SCENE.length]); };
+// Stukjes die er precies hetzelfde uitzien (zoals lege lucht of behang) mogen op elkaars plek. Geeft per stukje het nummer van het eerste dat gelijk is.
+function gelijk(src, c, r, klaar) {
+  const im = new Image(); im.onload = () => { try {
+    const k = document.createElement('canvas'), q = k.getContext('2d'), w = 600 / c, h = 400 / r; k.width = 600; k.height = 400; q.drawImage(im, 0, 0, 600, 400);
+    const D = range(c * r).map(i => q.getImageData(Math.round(i % c * w) + 1, Math.round(Math.floor(i / c) * h) + 1, Math.floor(w) - 2, Math.floor(h) - 2).data);
+    klaar(D.map((d, i) => { for (let j = 0; j < i; j++) { const e = D[j]; let z = 0; while (z < d.length && Math.abs(d[z] - e[z]) < 12) z++; if (z >= d.length) return j; } return i; }));
+  } catch (e) { } }; im.src = uri(src);
+}
 function puzzel(api) {
-  const [c, r] = [[2, 2], [3, 2], [4, 3]][api.lvl], n = c * r, src = svg(pick(SCENE)(), 600, 400), bg = `url("${uri(src)}")`;
-  // Stukjes die er precies hetzelfde uitzien (zoals lege lucht) mogen op elkaars plek.
-  let sig = [...Array(n).keys()]; const im = new Image(); im.onload = () => { try { const k = document.createElement('canvas'); k.width = 600; k.height = 400; const q = k.getContext('2d'); q.drawImage(im, 0, 0, 600, 400); const w = 600 / c, h = 400 / r, seen = {}; sig = sig.map(i => { const d = q.getImageData(Math.round(i % c * w) + 1, Math.round(Math.floor(i / c) * h) + 1, Math.floor(w) - 2, Math.floor(h) - 2).data, a = d[0], b = d[1], e = d[2]; for (let j = 0; j < d.length; j += 4) if (d[j] !== a || d[j + 1] !== b || d[j + 2] !== e) return i; const key = a + ',' + b + ',' + e; if (!(key in seen)) seen[key] = i; return seen[key]; }); } catch (e) { } }; im.src = uri(src);
+  const [c, r] = [[2, 2], [3, 2], [4, 3]][api.lvl], n = c * r, src = svg(plaat(), 600, 400), bg = `url("${uri(src)}")`;
+  let sig = range(n); gelijk(src, c, r, l => { sig = l; });
   const fits = i => sig[ord[i]] === sig[i];
   let ord; do ord = shuf([...Array(n).keys()]); while (ord.filter((v, i) => v === i).length > 1);
-  let sel = null, moves = 0, done = false, W, H, ox, oy; const t = [];
+  let sel = null, moves = 0, done = false, W, H, ox, oy; const t = []; api.say = 'De plaat is door elkaar. Tik op twee stukjes, dan ruilen ze van plek.';
   for (let i = 0; i < n; i++) t.push(btn('pz', '', api.stage, () => {
     if (done) return; if (sel === null) { sel = i; t[i].classList.add('sel'); tick(); return; }
     t[sel].classList.remove('sel'); if (sel !== i) { const a = ord.indexOf(sel), b = ord.indexOf(i);[ord[a], ord[b]] = [ord[b], ord[a]]; moves++; fits(a) || fits(b) ? good() : tick(); size(); if (ord.every((v, k) => fits(k))) { done = true; api.later(() => t.forEach(e => e.classList.add('done')), 250); api.later(() => api.win(moves <= n ? 3 : moves <= n * 1.6 ? 2 : 1), 1900); } } sel = null;
@@ -395,29 +430,35 @@ function race(api, nacht) {
 // Elke kleur heeft een vaste vorm, zodat ook kleurenblinde kinderen ze uit elkaar kunnen houden
 const BC = [['rode', '#e6483d'], ['gele', '#ffc928'], ['blauwe', '#2f74b5'], ['groene', '#3f8a2a'], ['paarse', '#9a4f9c']];
 const VORM = f => [C(50, 50, 38, f), P(starPath(50, 54, 46, 22), f), R(14, 14, 72, 72, f, 12), P('M50 10 L92 86 H8Z', f), P('M50 88 Q6 56 14 32 Q22 12 40 20 Q48 24 50 34 Q52 24 60 20 Q78 12 86 32 Q94 56 50 88Z', f)], vormen = f => VORM(f).map(v => svg(v, 100, 100));
+// De vormen in het meervoud, in de volgorde van VORM; VERWAR: kleuren die een kleurenblind kind makkelijk verwisselt
+const VORMN = ['rondjes', 'sterren', 'vierkanten', 'driehoeken', 'harten'], VERWAR = [3, -1, 4, 0, 2];
 const prime = n => { if (n < 2) return false; for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; };
 function som(v) { const k = rnd(4), d = [2, 3, 4, 6].filter(x => v % x === 0); if (k === 0 && d.length) { const a = pick(d); return `${a}×${v / a}`; } if (k === 1) { const a = 2 + rnd(4); return `${v * a}:${a}`; } if (k === 2) { const a = 3 + rnd(25); return `${v + a}−${a}`; } const a = 1 + rnd(v - 1); return `${a}+${v - a}`; }
 function bubbels(api) {
-  const cv = canvas(api), x = cv.x, L = api.lvl, goal = [15, 12, 12, 12, 15][L]; let n = 0, miss = 0, wait = 0, done = false, B = [], bits = [], want = rnd(5); const T = L === 3 ? pick([12, 16, 18, 20, 24, 30, 36]) : pick([[2, 5, 10], [3, 4, 6], [6, 7, 8, 9]][api.d]);
-  const VS = L === 1 ? vormen('#fff').map(sprite) : [];
+  const cv = canvas(api), x = cv.x, L = api.lvl, goal = [15, 12, 12, 12, 15, 12][L]; let n = 0, miss = 0, wait = 0, done = false, B = [], bits = [], want = rnd(5), wv = 1 + rnd(4); const KV = L === 1 || L === 5; const T = L === 3 ? pick([12, 16, 18, 20, 24, 30, 36]) : pick([[2, 5, 10], [3, 4, 6], [6, 7, 8, 9]][api.d]);
+  const VS = KV ? vormen('#fff').map(sprite) : [], opdracht = () => L === 5 ? `Prik alleen de ${BC[want][0]} ${VORMN[wv]}!` : `Prik alleen de ${BC[want][0]} bubbels!`;
+  // Geen rondjes, want een bubbel is zelf al rond.
+  const anders = () => pick([1, 2, 3, 4].filter(v => v !== wv));
+  // Kleur en vorm van een bubbel. Bij kleur én vorm klopt een foute bubbel vaak half: de goede kleur of de goede vorm
+  const trek = yes => L !== 5 ? [L === 1 && yes ? want : rnd(5), 0] : yes ? [want, wv] : rnd(2) ? [want, anders()] : [pick([0, 1, 2, 3, 4].filter(k => k !== want && k !== VERWAR[want])), rnd(3) ? wv : anders()];
   const h = el('div', 'hint', '<span></span>', api.stage).firstChild;
-  const upd = () => { h.innerHTML = (L === 0 ? 'Prik de bubbels' : L === 1 ? `Prik de ${BC[want][0]} bubbels<u class="vu">${vormen(BC[want][1])[want]}</u>` : L === 2 ? `Prik de tafel van ${T}` : L === 3 ? `Prik alles waar ${T} uitkomt` : 'Prik de priemgetallen') + `&nbsp; ${n}/${goal}`; };
-  api.say = L === 0 ? 'Prik alle bubbels lek!' : L === 1 ? `Prik alleen de ${BC[want][0]} bubbels!` : L === 2 ? `Prik alleen getallen uit de tafel van ${T}!` : L === 3 ? `Prik alle sommen waar ${T} uitkomt!` : 'Prik alleen de priemgetallen! Die kun je alleen delen door 1 en door zichzelf.'; upd();
-  const okB = b => L === 0 || (L === 1 ? b.c === want : L === 2 ? b.v % T === 0 : L === 3 ? b.v === T : prime(b.v));
+  const upd = () => { h.innerHTML = (L === 0 ? 'Prik de bubbels' : KV ? `Prik de ${BC[want][0]} ${L === 5 ? VORMN[wv] : 'bubbels'}<u class="vu">${vormen(BC[want][1])[L === 5 ? wv : want]}</u>` : L === 2 ? `Prik de tafel van ${T}` : L === 3 ? `Prik alles waar ${T} uitkomt` : 'Prik de priemgetallen') + `&nbsp; ${n}/${goal}`; };
+  api.say = L === 0 ? 'Prik alle bubbels lek!' : KV ? opdracht() : L === 2 ? `Prik alleen getallen uit de tafel van ${T}!` : L === 3 ? `Prik alle sommen waar ${T} uitkomt!` : 'Prik alleen de priemgetallen! Die kun je alleen delen door 1 en door zichzelf.'; upd();
+  const okB = b => L === 0 || (L === 5 ? b.c === want && b.v5 === wv : L === 1 ? b.c === want : L === 2 ? b.v % T === 0 : L === 3 ? b.v === T : prime(b.v));
   cv.c.addEventListener('pointerdown', e => {
     if (done) return; const p = pos(e, cv.c); for (let i = B.length - 1; i >= 0; i--) { const b = B[i]; if (Math.hypot(b.x - p[0], b.y - p[1]) < b.r * 1.15) {
-      if (!okB(b)) { miss++; b.sh = .4; bad(); return; } B.splice(i, 1); for (let k = 0; k < 10; k++) bits.push({ x: b.x, y: b.y, a: k * .628, l: .4, c: BC[b.c][1], r: b.r }); note(500 + rnd(5) * 90, 0, .09, 'sine', .3); n++;
-      if (n >= goal) { done = true; api.later(() => api.win(miss < 2 ? 3 : miss < 6 ? 2 : 1), 600); } else if (L === 1 && n % 4 === 0) { want = (want + 1 + rnd(4)) % 5; api.say = `Nu de ${BC[want][0]} bubbels!`; zeg(api.say); } upd(); return;
+      if (!okB(b)) { miss++; b.sh = .4; bad(); if (KV) wenk(api, opdracht()); return; } B.splice(i, 1); for (let k = 0; k < 10; k++) bits.push({ x: b.x, y: b.y, a: k * .628, l: .4, c: BC[b.c][1], r: b.r }); note(500 + rnd(5) * 90, 0, .09, 'sine', .3); n++;
+      if (n >= goal) { done = true; api.later(() => api.win(miss < 2 ? 3 : miss < 6 ? 2 : 1), 600); } else if (KV && n % 4 === 0) { want = (want + 1 + rnd(4)) % 5; if (L === 5) wv = anders(); api.say = opdracht(); api.wenk = Date.now(); zeg(L === 5 ? `Nu de ${BC[want][0]} ${VORMN[wv]}!` : `Nu de ${BC[want][0]} bubbels!`); } upd(); return;
     } }
   });
   loop(api, (dt, t) => {
-    wait -= dt; if (wait <= 0 && !done) { wait = [.75, .6, .7, .95, .6][L]; const r = Math.min(cv.w, cv.h) * [.095, .085, .085, .105, .08][L], yes = rnd(5) < 2; let v = yes ? T * (1 + rnd(10)) : 1 + rnd(T * 10), tx = null; if (L === 3) { v = yes ? T : T + pick([-6, -4, -2, -1, 1, 2, 4, 6]); tx = som(v); } if (L === 4) do v = 2 + rnd([28, 58, 96][api.d]); while (prime(v) !== yes); B.push({ x: r + Math.random() * (cv.w - 2 * r), y: cv.h + r, r, c: L === 1 && yes ? want : rnd(5), v, tx, s: cv.h * (.12 + Math.random() * .07) * [1, 1.12, 1.15, .95, 1.2][L] * [.85, 1.05, 1.3][api.d], p: Math.random() * 6 }); }
+    wait -= dt; if (wait <= 0 && !done) { wait = [.75, .6, .7, .95, .6, .65][L]; const r = Math.min(cv.w, cv.h) * [.095, .085, .085, .105, .08, .095][L], yes = rnd(5) < 2; let v = yes ? T * (1 + rnd(10)) : 1 + rnd(T * 10), tx = null; if (L === 3) { v = yes ? T : T + pick([-6, -4, -2, -1, 1, 2, 4, 6]); tx = som(v); } if (L === 4) do v = 2 + rnd([28, 58, 96][api.d]); while (prime(v) !== yes); const kv = trek(yes); B.push({ x: r + Math.random() * (cv.w - 2 * r), y: cv.h + r, r, c: KV ? kv[0] : rnd(5), v5: kv[1], v, tx, s: cv.h * (.12 + Math.random() * .07) * [1, 1.12, 1.15, .95, 1.2, .9][L] * [.85, 1.05, 1.3][api.d], p: Math.random() * 6 }); }
     x.fillStyle = '#d6f1f7'; x.fillRect(0, 0, cv.w, cv.h); x.fillStyle = '#a5d46a'; x.beginPath(); x.ellipse(cv.w * .3, cv.h + 40, cv.w * .7, 110, 0, 0, 7); x.fill(); x.fillStyle = '#6cab3f'; x.beginPath(); x.ellipse(cv.w * .85, cv.h + 50, cv.w * .6, 110, 0, 0, 7); x.fill();
     B = B.filter(b => b.y > -b.r); B.forEach(b => {
       b.y -= b.s * dt; b.sh = Math.max(0, (b.sh || 0) - dt); const X = b.x + Math.sin(t * 1.4 + b.p) * 12 + (b.sh ? Math.sin(t * 50) * 6 : 0);
       x.globalAlpha = .85; x.fillStyle = BC[b.c][1]; x.beginPath(); x.arc(X, b.y, b.r, 0, 7); x.fill(); x.globalAlpha = 1; x.strokeStyle = '#fff'; x.lineWidth = 4; x.stroke(); x.fillStyle = 'rgba(255,255,255,.75)'; x.beginPath(); x.ellipse(X - b.r * .42, b.y - b.r * .45, b.r * .2, b.r * .12, -.8, 0, 7); x.fill();
-      if (L === 1 && VS[b.c].complete) x.drawImage(VS[b.c], X - b.r * .42, b.y - b.r * .38, b.r * .84, b.r * .84);
-      if (L > 1) { x.fillStyle = b.c === 1 ? K : '#fff'; x.font = `700 ${b.tx ? b.r * 2.6 / Math.max(4, b.tx.length) : b.r}px Grandstander`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(b.tx || b.v, X, b.y + b.r * .1); }
+      const vs = KV && VS[L === 5 ? b.v5 : b.c]; if (vs && vs.complete) x.drawImage(vs, X - b.r * .42, b.y - b.r * .38, b.r * .84, b.r * .84);
+      if (L > 1 && L < 5) { x.fillStyle = b.c === 1 ? K : '#fff'; x.font = `700 ${b.tx ? b.r * 2.6 / Math.max(4, b.tx.length) : b.r}px Grandstander`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(b.tx || b.v, X, b.y + b.r * .1); }
     });
     bits = bits.filter(b => (b.l -= dt) > 0); bits.forEach(b => { const d = b.r * (1.6 - b.l * 1.6); x.fillStyle = b.c; x.beginPath(); x.arc(b.x + Math.cos(b.a) * d, b.y + Math.sin(b.a) * d, 7 * b.l / .4, 0, 7); x.fill(); });
   });
@@ -503,7 +544,7 @@ function kies(api, total, make) {
   const next = () => {
     if (q === total) return api.win(starsFor(miss, 0, 3)); const m = make(q); c.innerHTML = prog(q, total); el('div', 'vraag', m.q, c);
     const r = el('div', 'ansr ' + (m.cls || 'txt'), '', c); let done = false;
-    shuf(m.o.map((h, i) => [h, i])).forEach(p => { const b = btn('ans', p[0], r, () => { if (done || b.classList.contains('no')) return; if (p[1] === 0) { done = true; b.classList.add('yes'); good(); q++; api.later(next, 900); } else { miss++; b.classList.add('no'); bad(); } }); if (p[1] === 0) b.dataset.goed = 1; });
+    shuf(m.o.map((h, i) => [h, i])).forEach(p => { const b = btn('ans', p[0], r, () => { if (done || b.classList.contains('no')) return; if (p[1] === 0) { done = true; b.classList.add('yes'); good(); if (m.goed) zeg(m.goed); q++; api.later(next, m.goed ? 1300 : 900); } else { miss++; b.classList.add('no'); bad(); if (m.fout) wenk(api, m.fout); } }); if (p[1] === 0) b.dataset.goed = 1; });
     if (m.say) { api.say = m.say; if (q) zeg(m.say); } if (m.na) m.na(c);
   }; next();
 }
@@ -526,27 +567,35 @@ const ALLW = () => [].concat(WORDS[0], WORDS[1], WORDS[2]);
 
 // ---------- 4-5 jaar ----------
 function schaduw(api) {
-  const n = [3, 4, 6][api.d]; kies(api, 6, () => { const s = shuf(STICK).slice(0, n), om = api.d > 0 && rnd(2); return { cls: 'plaat' + (n === 4 ? ' vier' : ''), q: `<div class="groot${om ? '' : ' zwart'}">${pSvg(s[0])}</div>`, o: s.map(p => `<div class="${om ? 'zwart' : ''}">${pSvg(p)}</div>`), say: om ? 'Welke schaduw hoort bij dit plaatje?' : 'Welk plaatje hoort bij deze schaduw?' }; });
+  // Op Moeilijk lijken de keuzes op elkaar. Geen plaatje komt twee keer aan de beurt.
+  const n = [3, 4, 6][api.d], al = {}; kies(api, 6, q => { const l = api.d === 2 ? LIJKT[q % LIJKT.length] : PLAAT, s = shuf(l).slice(0, n), i = s.findIndex(p => !al[p]); [s[0], s[i]] = [s[i], s[0]]; al[s[0]] = 1; const om = api.d > 0 && rnd(2); return { cls: 'plaat' + (n === 4 ? ' vier' : ''), q: `<div class="groot${om ? '' : ' zwart'}">${stSvg(s[0])}</div>`, o: s.map(p => `<div class="${om ? 'zwart' : ''}">${stSvg(p)}</div>`), goed: s[0], fout: om ? 'Kijk goed naar de vorm van het plaatje.' : 'Kijk goed naar de vorm van de schaduw.', say: om ? 'Welke schaduw hoort bij dit plaatje?' : 'Welk plaatje hoort bij deze schaduw?' }; });
 }
 function tellen(api) {
-  const top = [5, 10, 20][api.d]; let last = 0;
-  quiz(api, 6, () => { let a; do a = 1 + rnd(top); while (a === last); last = a; const p = pick(['appel', 'ster', 'vis', 'bloem', 'vlinder', 'ballon', 'peer']); return { a, html: v => `<em>${v}</em>`, say: 'Hoeveel zie je er?', vis: `<div class="tel${top > 10 ? ' veel' : ''}">${`<i>${pSvg(p)}</i>`.repeat(a)}</div>` }; });
+  const top = [5, 10, 20][api.d]; let last = 0, last0 = 0;
+  // Tik op een plaatje: het krijgt een getal en de stem telt hardop mee
+  const telMee = c => { let n = 0; [...c.querySelectorAll('.tel i')].forEach(e => e.addEventListener('click', () => { if (!e.dataset.n) { e.dataset.n = ++n; el('u', '', n, e); } e.classList.add('nu'); api.later(() => e.classList.remove('nu'), 260); tick(); zeg(e.dataset.n); })); };
+  quiz(api, 6, () => { let a; do a = 1 + rnd(top); while (a === last); last = a; const p = pick(['appel', 'ster', 'vis', 'bloem', 'vlinder', 'ballon', 'peer', 'aardbei', 'kat', 'auto', 'eikel', 'schildpad', 'raket', 'cadeau']); return { a, min: 1, goed: String(a), fout: 'Tik de plaatjes een voor een aan. Dan tellen we samen.', html: v => `<em>${v}</em>`, say: last0 ? 'Hoeveel zie je er?' : (last0 = 1, 'Hoeveel zie je er? Tik op de plaatjes, dan tellen we samen.'), na: telMee, vis: `<div class="tel${top > 10 ? ' veel' : ''}">${`<i>${stSvg(p)}</i>`.repeat(a)}</div>` }; });
 }
-const SOORT = [['eten', ['appel', 'peer', 'wortel', 'ijs'], 'appel'], ['dieren', ['vis', 'slak', 'vlinder'], 'vis'], ['kleren', ['sok', 'pet'], 'sok'], ['om mee te reizen', ['bus', 'boot'], 'bus']];
+const SOORT = [['eten', ['appel', 'peer', 'wortel', 'ijs', 'banaan', 'kaas', 'pizza', 'taart'], 'appel'], ['dieren', ['vis', 'slak', 'vlinder', 'kat', 'hond', 'koe', 'olifant', 'eend'], 'vis'], ['kleren', ['sok', 'pet', 'laars', 'klomp'], 'sok'], ['om mee te reizen', ['bus', 'boot', 'auto', 'trein', 'helikopter', 'vliegtuig'], 'bus']];
+// Op Moeilijk wisselt halverwege de regel: eerst telt alleen de kleur, daarna alleen de vorm. De manden laten zien wat telt.
+const KLODDER = f => svg(C(48, 52, 26, f) + C(26, 40, 13, f) + C(66, 32, 15, f) + C(72, 62, 13, f) + C(36, 74, 13, f) + C(84, 24, 6, f) + C(16, 66, 6, f) + C(62, 86, 6, f), 100, 100);
 function opruimen(api) {
-  const d = api.d, kl = shuf(BC).slice(0, [2, 4, 4][d]), bins = d < 2 ? kl.map(k => ({ k: k[1], h: vormen(k[1])[BC.indexOf(k)] })) : SOORT.map(s => ({ k: s[0], h: pSvg(s[2]) })), total = [6, 10, 12][d];
-  const list = range(total).map(i => { if (d < 2) { const q2 = kl[i % kl.length]; return { k: q2[1], h: vormen(q2[1])[BC.indexOf(q2)] }; } const s = SOORT[i % 4]; return { k: s[0], h: pSvg(pick(s[1])) }; });
-  const it = shuf(list); let q = 0, miss = 0; const c = el('div', 'center ruim', '', api.stage), pr = el('div', '', '', c), z = el('div', 'ding', '', c), bs = el('div', 'manden', '', c);
-  let item, busy = false; api.say = d < 2 ? 'Sleep alles in de mand met dezelfde kleur en vorm.' : 'Wat hoort bij elkaar? Sleep het in de goede mand.';
-  const put = (i, b) => { if (busy || !it[q]) return; if (bins[i].k === it[q].k) { busy = true; good(); b.classList.add('blij'); z.innerHTML = ''; api.later(() => { b.classList.remove('blij'); busy = false; q++; toon(); }, 450); } else { miss++; bad(); item.style.transform = ''; } };
+  const d = api.d, wissel = d === 2, half = 6, total = [6, 10, 12][d], kl = wissel ? shuf([BC[pick([0, 3])], BC[1], BC[pick([2, 4])]]) : shuf(BC).slice(0, 2), vm = shuf(range(5)).slice(0, 3);
+  const manden = fase => wissel ? (fase ? vm.map(v => ({ k: 'v' + v, h: vormen('#7d8f96')[v] })) : kl.map(k => ({ k: k[1], h: KLODDER(k[1]) }))) : d ? SOORT.map(s => ({ k: s[0], h: stSvg(s[2]) })) : kl.map(k => ({ k: k[1], h: vormen(k[1])[BC.indexOf(k)] }));
+  let bins = manden(0); const regel = () => wissel ? (q < half ? 'Leg dezelfde kleuren bij elkaar. De vorm maakt niet uit.' : 'Leg nu dezelfde vormen bij elkaar. De kleur maakt niet uit.') : d ? 'Waar hoort dit bij? Sleep het naar de goede mand.' : 'Sleep alles naar de mand met dezelfde kleur en vorm.';
+  const list = range(total).map(i => { if (wissel) { const k = i < half ? kl[i % 3] : pick(kl), v = i < half ? pick(vm) : vm[i % 3]; return { k: i < half ? k[1] : 'v' + v, h: vormen(k[1])[v] }; } if (d) { const s = SOORT[i % 4]; return { k: s[0], h: stSvg(pick(s[1])) }; } const k = kl[i % 2]; return { k: k[1], h: vormen(k[1])[BC.indexOf(k)] }; });
+  const it = wissel ? shuf(list.slice(0, half)).concat(shuf(list.slice(half))) : shuf(list); let q = 0, miss = 0; const c = el('div', 'center ruim', '', api.stage), pr = el('div', '', '', c), z = el('div', 'ding', '', c), bs = el('div', 'manden', '', c);
+  let item, busy = false; api.say = regel();
+  const put = (i, b) => { if (busy || !it[q]) return; if (bins[i].k === it[q].k) { busy = true; good(); b.classList.add('blij'); z.innerHTML = ''; api.later(() => { b.classList.remove('blij'); busy = false; q++; if (wissel && q === half) draai(); toon(); }, 450); } else { miss++; bad(); wenk(api, wissel ? (q < half ? 'Kijk alleen naar de kleur.' : 'Kijk alleen naar de vorm.') : d ? 'Kijk goed naar de plaatjes op de manden.' : 'Kijk goed naar de kleur en de vorm.'); item.style.transform = ''; } };
+  const draai = () => { bins = manden(1); bb.forEach((b, i) => { b.innerHTML = `<i>${bins[i].h}</i>`; b.dataset.k = bins[i].k; b.classList.add('blij'); api.later(() => b.classList.remove('blij'), 500); }); api.say = regel(); api.wenk = Date.now(); zeg('Let op, nu wordt het anders! ' + api.say); };
   const bb = bins.map((x, i) => { const b = btn('mand', `<i>${x.h}</i>`, bs, () => put(i, b), 'mand'); b.dataset.k = x.k; return b; });
   const toon = () => { pr.innerHTML = prog(q, total); if (q === total) return api.win(starsFor(miss, 1, 4)); z.innerHTML = ''; item = el('div', '', it[q].h, z); z.dataset.k = it[q].k; let a = null; const me = item; me.style.touchAction = 'none'; me.addEventListener('pointerdown', e => { a = [e.clientX, e.clientY]; try { me.setPointerCapture(e.pointerId); } catch (x) { } }); me.addEventListener('pointermove', e => { if (a) me.style.transform = `translate(${e.clientX - a[0]}px,${e.clientY - a[1]}px)`; }); const los = e => { if (!a) return; a = null; const i = bb.findIndex(b => { const r = b.getBoundingClientRect(); return e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom; }); if (i >= 0) put(i, bb[i]); else me.style.transform = ''; }; me.addEventListener('pointerup', los); me.addEventListener('pointercancel', los); };
   toon();
 }
 function kiekeboe(api) {
   const d = api.d, [c, r] = [[3, 2], [3, 3], [4, 3]][d], b = bord(api, c, r, { top: 60, max: 230, cls: 'hol' }), goal = [10, 15, 20][d], tijd = [2100, 1500, 1050][d], zet = pil(api, ''); let n = 0, miss = 0, last = -1, done = false;
-  const upd = () => zet(`Gekieteld: ${n}/${goal}`); upd(); api.say = d === 2 ? 'Kietel de Wiebels, maar raak de slak niet aan!' : 'Kietel de Wiebels als ze tevoorschijn komen!';
-  const g = range(c * r).map(() => { const x = btn('', '<div class="kuil"></div><div class="kop"></div>', b.e, () => { if (!x.op || done) return; if (x.slak) { miss++; bad(); } else { n++; note(600 + rnd(4) * 90, 0, .12); note(880, .08, .12); x.querySelector('.kop').innerHTML = wSvg(x.k, { zing: 1 }); upd(); } x.op = false; api.later(() => x.classList.remove('op'), 160); if (n >= goal) { done = true; api.later(() => api.win(starsFor(miss, 2, 6)), 700); } }, 'holletje'); return x; });
+  const upd = () => zet(`Gekieteld: ${n}/${goal}`); upd(); api.say = d === 2 ? 'Kietel de Wiebels, maar raak de slak niet aan!' : 'Zie je een Wiebel? Tik er snel op, dan kietel je hem.';
+  const g = range(c * r).map(() => { const x = btn('', '<div class="kuil"></div><div class="kop"></div>', b.e, () => { if (!x.op || done) return; if (x.slak) { miss++; bad(); wenk(api, 'Oeps, dat was de slak! Kietel alleen de Wiebels.'); } else { n++; note(600 + rnd(4) * 90, 0, .12); note(880, .08, .12); x.querySelector('.kop').innerHTML = wSvg(x.k, { zing: 1 }); upd(); } x.op = false; api.later(() => x.classList.remove('op'), 160); if (n >= goal) { done = true; api.later(() => api.win(starsFor(miss, 2, 6)), 700); } }, 'holletje'); return x; });
   const pop = () => { if (done) return; let i; do i = rnd(g.length); while (i === last || g[i].op); last = i; const x = g[i], t = (x.t = (x.t || 0) + 1); x.slak = d === 2 && rnd(4) === 0; x.k = rnd(5); x.querySelector('.kop').innerHTML = x.slak ? pSvg('slak') : wSvg(x.k, {}); x.op = true; x.classList.add('op'); x.dataset.goed = x.slak ? '' : 1; api.later(() => { if (x.op && x.t === t) { x.op = false; x.classList.remove('op'); if (!x.slak) miss += .5; } }, tijd); api.later(pop, tijd * .62); };
   api.later(pop, 900); return b;
 }
