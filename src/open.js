@@ -122,7 +122,7 @@ const SMAT = ['6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1', '7k/1R6/8/8/8/8/8/R3K3 w - - 
 
 let lesNu = ''; // de les die meteen moet beginnen
 const lesOpen = id => { lesNu = id || ''; open(Object.assign({}, SLES0, { color: SCHAAK.color || '#24807a', dark: SCHAAK.dark })); };
-(() => { const goed = SLES.map(l => l.id).concat('mat', 'pion'); if (S.les !== undefined) { S.les = (Array.isArray(S.les) ? S.les : []).filter((v, i, a) => goed.indexOf(v) >= 0 && a.indexOf(v) === i); if (!S.les.length) delete S.les; } })();
+elkKind(S => { const goed = SLES.map(l => l.id).concat('mat', 'pion'); if (S.les !== undefined) { S.les = (Array.isArray(S.les) ? S.les : []).filter((v, i, a) => goed.indexOf(v) >= 0 && a.indexOf(v) === i); if (!S.les.length) delete S.les; } });
 function schaakles(api) {
   const G = api.G, id = lesNu; let nu = null, menuOpen = false; lesNu = '';
   const lijst = SLES.map(l => l.id).concat('mat', 'pion'), knopNaam = k => k === 'mat' ? 'Schaakmat in één zet' : k === 'pion' ? 'Pionnenspel' : SLES.find(l => l.id === k).naam;

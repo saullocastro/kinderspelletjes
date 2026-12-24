@@ -3,6 +3,7 @@ const KEY = 'wiebelwoud1';
 let S = { lvl: 0, stars: 0, snd: true, me: { k: 0, hat: 'bloemen', bg: 0 } };
 try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); if (o && typeof o === 'object' && !Array.isArray(o)) S = Object.assign(S, o); } catch (e) { }
 // Opgeslagen gegevens kunnen oud of beschadigd zijn: alles wat niet klopt, krijgt een veilige waarde. Ook voor elk kind in S.prof (profiel.js).
+const NAKIJK = []; // wat de spellen zelf nakijken, met elkKind()
 const schoon = S => {
   const heel = (v, min, max, d) => Number.isInteger(v) && v >= min && v <= max ? v : d, vijf = (l, max) => [0, 1, 2, 3, 4].map(i => heel(Array.isArray(l) ? l[i] : 0, 0, max, 0)), obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
   if (!S || typeof S !== 'object') S = {}; S.lvl = heel(S.lvl, 0, 4, 0); S.blad = S.blad === 1 ? 1 : 0; S.snd = S.snd !== false; S.muz = S.muz === undefined ? S.snd : S.muz !== false; if (!Array.isArray(S.ster)) { const n = heel(S.stars, 0, 1e6, 0); S.ster = [0, 0, 0, 0, 0]; S.ster[S.lvl] = n; } S.ster = vijf(Array.isArray(S.ster) ? S.ster.map(v => typeof v === 'number' && v > 1e6 ? 1e6 : v) : S.ster, 1e6); S.dif = vijf(S.dif, 2); if (!S.gd || typeof S.gd !== 'object' || Array.isArray(S.gd)) S.gd = {}; for (const k in S.gd) if (![0, 1, 2].includes(S.gd[k])) delete S.gd[k];
@@ -10,9 +11,11 @@ const schoon = S => {
   const m = obj(S.me), me = { k: heel(m.k, 0, 4, 0), bg: heel(m.bg, 0, 4, 0) }; [['hat', HAT], ['face', FACE], ['neck', NECK], ['hand', HAND]].forEach(r => { me[r[0]] = typeof m[r[0]] === 'string' && Object.prototype.hasOwnProperty.call(r[1], m[r[0]]) ? m[r[0]] : ''; }); S.me = me;
   const vr = obj(S.vers); S.vers = {}; Object.keys(vr).slice(0, 40).forEach(k => { if (/^[A-Za-z]+\d$/.test(k) && Array.isArray(vr[k])) S.vers[k] = vr[k].filter((v, i) => heel(v, 0, 499, -1) >= 0 && vr[k].indexOf(v) === i); });
   const jp = Array.isArray(S.jap) ? S.jap : []; S.jap = [0, 1, 2].map(i => heel(jp[i], 0, 0xffffff, 0));
-  const dt = obj(S.dt); S.dt = {}; Object.keys(dt).forEach(k => { S.dt[k] = heel(dt[k], 0, 2, 0); }); S.dagen = (Array.isArray(S.dagen) ? S.dagen : []).filter(t => typeof t === 'string'); S.eigen = (Array.isArray(S.eigen) ? S.eigen : []).filter(q => Array.isArray(q) && q.length > 2 && q.every(t => typeof t === 'string')); const av = obj(S.av); S.av = {}; Object.keys(av).forEach(k => { if (/^\d+$/.test(k) && heel(av[k], 1, 8, 0)) S.av[k] = av[k]; }); return S;
+  const dt = obj(S.dt); S.dt = {}; Object.keys(dt).forEach(k => { S.dt[k] = heel(dt[k], 0, 2, 0); }); S.dagen = (Array.isArray(S.dagen) ? S.dagen : []).filter(t => typeof t === 'string'); S.eigen = (Array.isArray(S.eigen) ? S.eigen : []).filter(q => Array.isArray(q) && q.length > 2 && q.every(t => typeof t === 'string')); const av = obj(S.av); S.av = {}; Object.keys(av).forEach(k => { if (/^\d+$/.test(k) && heel(av[k], 1, 8, 0)) S.av[k] = av[k]; }); NAKIJK.forEach(f => f(S)); return S;
 };
 schoon(S);
+// Een spel dat zelf iets bewaart, kijkt het na bij elk kind: nu, en later als er gewisseld wordt
+const elkKind = f => { NAKIJK.push(f); f(S); Object.keys(S.prof || {}).forEach(k => { if (k.slice(0, 2) === 'n:') f(S.prof[k]); }); };
 donkerZet();
 let SND0 = null; // geluid dat een luisterspel tijdelijk aanzet
 let VOLT = 0; // wanneer we voor het laatst zeiden dat de opslag vol is
