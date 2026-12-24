@@ -218,7 +218,7 @@ with sync_playwright() as p:
                 page.locator('.keuze .ans').last.click()
             if name == 'Sommen':
                 page.evaluate("(()=>{const [a,b,m]=document.querySelector('.stage').rij[0];[...document.querySelectorAll('.ans')].find(x=>+x.textContent!==(m?a-b:a+b)).click()})()")
-            r = page.evaluate("""()=>{const s=document.querySelector('.stage').getBoundingClientRect();return [...document.querySelectorAll('.stage button,.stage .rek,.stage .klokk,.stage .slots div')].filter(e=>{const b=e.getBoundingClientRect();return b.width&&(b.left<s.left-1||b.right>s.right+1||b.top<s.top-1||b.bottom>s.bottom+1)}).length}""")
+            r = page.evaluate("""()=>{const s=document.querySelector('.stage').getBoundingClientRect();return [...document.querySelectorAll('.stage button,.stage .rrek,.stage .klokk,.stage .slots div')].filter(e=>{const b=e.getBoundingClientRect();return b.width&&(b.left<s.left-1||b.right>s.right+1||b.top<s.top-1||b.bottom>s.bottom+1)}).length}""")
             check(f'{name} {level} fits on {w}x{h}', r == 0, str(r))
         check(f'no errors on {w}x{h}', not page.errors, str(page.errors))
     browser.close()
