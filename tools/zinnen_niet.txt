@@ -35,3 +35,6 @@ leerstof.js|terug
 leerstof.js|part
 leerstof.js|order
 leerstof.js|square
+taalspel.js|¡Hola!
+leerstof.js|Groningen
+leerstof.js|Utrecht

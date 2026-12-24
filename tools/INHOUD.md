@@ -148,7 +148,7 @@ A line is `sentence with [gap]|wrong choices|help|which rule|own name`; everythi
 - **Help**: values for `{a}` to `{f}`, with `;` between. The rule can also use `{w}` the word, `{W}` with a capital, `{g}` the missing letters.
 - **Which rule**: `regel` and `tip` are one sentence, or several with a name. Without a name in the line, the right letters are the name, and otherwise `anders`.
 - **Own name**: only when a word comes twice in one kind and level (`rose:flower`). Progress is kept on `kind:word`, so do not change it later.
-- **tip** (at most 125): how do you find out, without the answer. **regel** (at most 150): one short, true sentence after a mistake, with this word as the example. No rule that has too many exceptions; then say honestly that it is a word to remember.
+- **tip** (at most 125; the Dutch ones at most 150): how do you find out, without the answer. **regel** (at most 150): one short, true sentence after a mistake, with this word as the example. No rule that has too many exceptions; then say honestly that it is a word to remember.
 
 Kinds for **English**: silent e (*hop/hope*), doubling (*hopping*), ie/ei, plurals (-s, -es, -ies, -ves), homophones (their/there/they’re, to/two/too, its/it’s), -ed and -ing, silent letters (kn, wr, mb), long sounds (ai/ay, oa/ow, ee/ea). For **Portuguese**: s/ss/ç/c, x/ch, g/j, m before p and b, r/rr, ã/ão/am, accents (*avó/avô, e/é*), lh/li, u/l at the end (*mau/mal*), mas/mais, por que/porque, plural of -ão.
 

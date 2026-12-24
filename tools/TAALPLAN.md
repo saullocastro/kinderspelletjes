@@ -11,6 +11,7 @@ The ground is ready (steps 1 to 3 below, December 2026). **Now: the translations
     node tools/taalzinnen.mjs --kaal          a new Dutch sentence without vt(); must say "all good"
     python3 tests/regressions_language.py     changing language, language per child, voices, skills, every game in every language
     python3 tests/regressions_language.py --rest pt-BR    Dutch that is left outside vt() and the content, per game
+    python3 tests/taalmist.py pt-BR           every sentence that is asked for and has no translation yet, with the place
     python3 tests/zelfde.py OLD.html NEW.html [AGE [GAME]]   proof that the Dutch app stays word for word the same
 
 `taalzinnen.mjs` needs Acorn once: `npm install --no-save acorn@8 acorn-walk@8`.
@@ -40,32 +41,27 @@ The ground is ready (steps 1 to 3 below, December 2026). **Now: the translations
 
 ### 4. The translations (now)
 
-Per file and per language one writer: `src/zinnen/en-US/`, `src/zinnen/pt-BR/`, and only what is really different in `src/zinnen/en-GB/`. British takes the American sentence with the words of `anders` in `inhoud_engb.js` (color, colour). The rules for writers are in `INHOUD.md`. Order: `app.js`, `naam.js`, `uitleg.js`, then the rest.
+1. **en-US and pt-BR at the same time**, each divided over four writers by file, as in the table. Nobody works in the file of someone else. A sentence that is in more files belongs to one of them only.
+2. **en-GB after en-US is ready**, by one writer. British takes the American sentence with the words of `anders` in `inhoud_engb.js` (color, colour). Read all American sentences, and write in `src/zinnen/en-GB/` only those that are still not right (*recess*, *math*, *store*). First see if a word in `anders` solves it everywhere.
 
-| File | Sentences | Words |
-|---|---|---|
-| `app.js` | 309 | 1892 |
-| `avontuur.js` | 38 | 255 |
-| `blokken.js` | 108 | 876 |
-| `boskrant.js` | 13 | 75 |
-| `gazelle.js` | 19 | 108 |
-| `leerstof.js` | 255 | 1557 |
-| `leren.js` | 76 | 734 |
-| `lijst2.js` | 13 | 91 |
-| `louis.js` | 30 | 216 |
-| `meer.js` | 68 | 424 |
-| `meer2.js` | 54 | 284 |
-| `muziek.js` | 3 | 10 |
-| `naam.js` | 98 | 584 |
-| `open.js` | 140 | 1122 |
-| `profiel.js` | 29 | 242 |
-| `quiz.js` | 32 | 158 |
-| `rekenen.js` | 59 | 436 |
-| `stickers.js` | 31 | 168 |
-| `taal.js` | 3 | 74 |
-| `taalspel.js` | 54 | 317 |
-| `uitleg.js` | 350 | 4006 |
-| **Together** (each sentence once) | **1782** | **13629** |
+Each file goes like this:
+
+    node tools/taalzinnen.mjs --mal pt-BR naam.js     makes src/zinnen/pt-BR/naam.js: 'Dutch': '' on every line
+    node tools/taalzinnen.mjs naam.js                 where each sentence is shown or said, and what {0} is
+    node tools/taalzinnen.mjs --mens naam.js          where to take care
+    node tools/taalzinnen.mjs --sleutels pt-BR naam.js   must say "all good"
+
+Leave the left side alone, keep every `{0}`, `{n}` and tag, use ’ “ ” and never ' or ". `--mal` again adds new sentences and keeps what is there. The rules for the language are in `INHOUD.md`; names of games and pictures must be the same as in `inhoud_pt.js` and `inhoud_en.js`.
+
+When all files of a language are there: `python3 build.py`, `python3 tests/taalmist.py pt-BR` (a sentence without translation), `python3 tests/regressions_language.py --rest pt-BR` (Dutch that is left), and look at the screens at 390x760.
+
+| Writer | Files (sentences) | Sentences | Words |
+|---|---|---|---|
+| 1 | `app.js` 315, `naam.js` 100, `profiel.js` 42, `stickers.js` 31, `lijst2.js` 13, `taal.js` 3, `louis.js` 30 | 534 | 3383 |
+| 2 | `uitleg.js` 385 | 385 | 4056 |
+| 3 | `leerstof.js` 348, `leren.js` 87, `rekenen.js` 57, `quiz.js` 32 | 524 | 3514 |
+| 4 | `open.js` 140, `blokken.js` 108, `meer.js` 69, `meer2.js` 54, `taalspel.js` 54, `avontuur.js` 38, `gazelle.js` 22, `boskrant.js` 13, `muziek.js` 3 | 501 | 3475 |
+| **Together** | each sentence once | **1944** | **14428** |
 
 Take care, per file (`--mens` gives the lines):
 

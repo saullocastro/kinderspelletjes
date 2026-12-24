@@ -7,9 +7,10 @@ import gzip, hashlib, json, os, pathlib, sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent
-OLD, NEW = (pathlib.Path(a).resolve().as_uri() for a in sys.argv[1:3])
-AGES = [int(sys.argv[3])] if len(sys.argv) > 3 else range(5)
-ONLY = sys.argv[4:]
+MAIN = __name__ == '__main__'                        # taalmist.py uses the saved data of this file
+OLD, NEW = (pathlib.Path(a).resolve().as_uri() for a in sys.argv[1:3]) if MAIN else ('', '')
+AGES = [int(sys.argv[3])] if MAIN and len(sys.argv) > 3 else range(5)
+ONLY = sys.argv[4:] if MAIN else []
 SAVED = {'lvl': 0, 'naam': 'Noor', 'snd': True, 'muz': False, 'ster': [9, 30, 60, 90, 120], 'me': {'k': 1, 'hat': 'kroon', 'bg': 2}}
 EXTRA = ['STK', 'KLEED', 'BOEK', 'WIE', 'OVER', 'DIPLOMAS', 'KANAL', 'OUDERS', 'SLES0']
 # The same for a family that played a lot: diplomas, a test half way, children who were removed, and copies from before
@@ -109,4 +110,5 @@ def main():
     sys.exit(1 if bad else 0)
 
 
-main()
+if MAIN:
+    main()
