@@ -22,14 +22,17 @@ function schaken(api) {
   // Is er links van het bord genoeg ruimte (een liggende telefoon of tablet), dan staan de stukken daar: bovenaan wat de Wiebel
   // pakte, onderaan wat jij pakte, in één rij die zo nodig over elkaar schuift. Anders erboven en eronder.
   const plaats = () => { const x = b.e.offsetLeft, y = b.e.offsetTop, w = b.e.offsetWidth, h = b.e.offsetHeight, zij = b.naast, kol = b.kolom, n = Math.max(1, vang[0].childNodes.length, vang[1].childNodes.length);
-    const hint = api.stage.querySelector('.hint span'), hh = hint && api.stage.classList.contains('zij') ? hint.offsetHeight : 0;
-    let z, p, L = 1;
+    const mk = vang.map(e => e.childNodes.length), hint = api.stage.querySelector('.hint span'), hh = hint && api.stage.classList.contains('zij') ? hint.offsetHeight : 0;
+    let z, p, L = 1, stapV; // stapV: de afstand tussen de stukken bij q stukken in een rij of kolom
     if (kol) {
       // Een smalle kolom links: niet groter dan een vakje. Schuiven de stukken te ver over elkaar, dan twee kolommen naast elkaar.
       const hoog = h / 2 - 4 - 8, stapK = (m, q) => q > 1 ? Math.min(m, Math.max(3, (hoog - m) / (q - 1))) : m;
       z = Math.max(14, Math.min(30, x - 18, b.s * .9)); p = stapK(z, n);
       // twee kolommen: ook zo klein dat elk stuk voor minstens de helft te zien blijft
       if (n > 1 && p < z * .45) { const q = Math.ceil(n / 2), z2 = Math.max(14, Math.min(z, (x - 22) / 2, hoog / (1 + .55 * (q - 1)))), p2 = stapK(z2, q); if (p2 / z2 > p / z) { z = z2; p = p2; L = 2; } }
+      // Is er links meer ruimte (een groter scherm), dan zoveel kolommen van volle grootte dat er niets over elkaar schuift
+      const past = Math.min(4, Math.floor((x - 18) / (z + 4))); if (z >= 28) while (L < past && p < z) p = stapK(z, Math.ceil(n / ++L));
+      stapV = q => stapK(z, q);
     }
     else {
       // Breedte die er is voor één rij (min de rand van 4 px aan elke kant); de stukken schuiven over elkaar, zodat de rij er altijd in past
@@ -38,12 +41,14 @@ function schaken(api) {
       z = maat(n); p = stap(z, n);
       // Naast het bord: worden de stukken klein of schuiven ze ver over elkaar, dan liever twee rijen, als die niet tegen de tekst in het midden komen
       if (zij && n > 1 && (z < 22 || p < z * .65)) { const q = Math.ceil(n / 2), z2 = maat(q), p2 = stap(z2, q); if ((z2 > z || p2 > p) && 2 * z2 + 4 <= (h - hh) / 2 - 6) { z = z2; p = p2; L = 2; } }
+      stapV = q => stap(z, q);
     }
-    vang.forEach((e, k) => { const m = e.childNodes.length, per = Math.ceil(m / L), br = m ? (kol ? (L > 1 && m > 1 ? 2 * z + 4 : z) : z + p * (per - 1) + 8 + (L > 1 ? 1 : 0)) : 0, hoog = m ? (kol ? z + p * (per - 1) + 8 : L * z + (L - 1) * 4) : 0;
+    // per kant: een kant met weinig stukken schuift niet over elkaar omdat de andere kant vol is
+    const alle = L; vang.forEach((e, k) => { const m = mk[k]; let L = 1; while (L < alle && stapV(Math.ceil(m / L)) < z) L++; const per = Math.ceil(m / L), p = stapV(per), br = m ? (kol ? L * z + (L - 1) * 4 : z + p * (per - 1) + 8 + (L > 1 ? 1 : 0)) : 0, hoog = m ? (kol ? z + p * (per - 1) + 8 : L * z + (L - 1) * 4) : 0;
       e.classList.toggle('zij', zij); e.classList.toggle('kol', kol); e.classList.toggle('twee', L > 1); e.classList.toggle('omlaag', L > 1 && k === 1);
       e.style.setProperty('--z', z + 'px'); e.style.setProperty('--p', p + 'px'); e.style.width = br + 'px'; e.style.height = hoog + 'px';
-      // twee kolommen als raster: precies de helft (naar boven afgerond) in de eerste kolom
-      e.style.gridTemplateRows = kol && L > 1 ? (per > 1 ? `repeat(${per - 1}, ${p}px) ${z}px` : `${z}px`) : '';
+      // kolommen als raster: even veel stukken in elke kolom, de laatste kan korter zijn
+      e.style.gridTemplateColumns = kol && L > 1 ? `repeat(${L}, ${z}px)` : ''; e.style.gridTemplateRows = kol && L > 1 ? (per > 1 ? `repeat(${per - 1}, ${p}px) ${z}px` : `${z}px`) : '';
       if (kol) { e.style.left = (x - 10 - br) + 'px'; e.style.top = (k ? y + h - hoog : y) + 'px'; }
       else if (zij) { e.style.left = (x - 12 - br) + 'px'; e.style.top = (k ? y + h - hoog : y) + 'px'; }
       else { e.style.left = (x + (w - br) / 2) + 'px'; e.style.top = (k ? y + h + 6 : y - 30) + 'px'; } }); };
@@ -157,7 +162,7 @@ function kruis(api, pl) {
 function over(api) {
   const c = el('div', 'over', '', api.stage), esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const mz = el('div', 'nuspeelt', '', c), toon = () => { const q = muziekNu(); mz.firstChild.textContent = !S.muz ? 'De muziek staat uit.' : q ? `Nu hoor je: ${q[1]} (${q[0]})` : 'Zo begint er een muziekstuk.'; }; el('span', '', '', mz); btn('big', 'Volgend stuk', mz, () => { tick(); if (!S.muz) { S.muz = true; save(); api.knop(); } muziekVolgend(1); muziekAan(); api.later(toon, 900); }); const kijk = () => { toon(); api.later(kijk, 1500); }; kijk();
-  el('div', '', `<h2>Wiebelwoud</h2><p>Gemaakt door <b>Claude</b> (Anthropic) en <b>Lis Isler Castro</b> (eisen en testen), met een bijdrage van <b>Saullo G. P. Castro</b>: conceptualisering, eisen, en de keuze van spellen en muziek.</p><p>De app speelt ${MUZIEK.length} klassieke stukken. De noten komen van het Mutopia Project en van The Fryderyk Chopin Institute (Chopin First Editions, CC BY 4.0).</p><h3>Op een andere tablet of telefoon</h3><p><b>Android:</b> zet het bestand dat eindigt op <i>-Android.apk</i> erop, uit de nieuwste versie op github.com/<wbr>saullocastro/<wbr>kinderspelletjes/<wbr>releases.</p><p><b>iPhone en iPad:</b> open saullocastro.github.io/<wbr>kinderspelletjes in Safari, tik op Deel (op nieuwere toestellen eerst op •••) en kies Zet op beginscherm. Open het één keer met internet, daarna werkt het ook zonder.</p><p><b>Computer:</b> open het bestand dat eindigt op <i>.html</i>, uit dezelfde nieuwste versie, in een browser.</p><p>Namen, sterren en tekeningen blijven alleen op dit toestel.</p><p>Dit spel is open software. Het gebruikt ook open software en een lettertype van anderen. Hieronder staan alle licenties.</p>` + LICENTIES.map(l => `<details><summary>${esc(l[0])} <small>${esc(l[1])}</small></summary><pre>${esc(l[2])}</pre></details>`).join(''), c);
+  el('div', '', `<h2>Wiebelwoud</h2><p>Gemaakt door <b>Claude</b> (Anthropic) en <b>Lis Isler Castro</b> (eisen en testen), met een bijdrage van <b>Saullo G. P. Castro</b>: conceptualisering, eisen, en de keuze van spellen en muziek.</p><p>De app speelt ${MUZIEK.length} klassieke stukken. De noten komen van het Mutopia Project en van The Fryderyk Chopin Institute (Chopin First Editions, CC BY 4.0).</p><h3>Op een andere tablet of telefoon</h3><p><b>Android:</b> zet het bestand dat eindigt op <i>-Android.apk</i> erop, uit de nieuwste versie op github.com/<wbr>saullocastro/<wbr>kinderspelletjes/<wbr>releases.</p><p><b>iPhone en iPad:</b> open saullocastro.github.io/<wbr>kinderspelletjes in Safari, tik op Deel en kies Zet op beginscherm. Zie je Deel niet, tik dan eerst op •••. Open het één keer met internet, daarna werkt het ook zonder.</p><p><b>Computer:</b> download op dezelfde GitHub-pagina het bestand dat eindigt op <i>.html</i> en open het in een browser.</p><p>Namen, sterren en tekeningen blijven alleen op dit toestel.</p><p>Dit spel is open software. Het gebruikt ook open software en een lettertype van anderen. Hieronder staan alle licenties.</p>` + LICENTIES.map(l => `<details><summary>${esc(l[0])} <small>${esc(l[1])}</small></summary><pre>${esc(l[2])}</pre></details>`).join(''), c);
 }
 const OVER = { name: 'Over dit spel', go: over, say: '', vrij: 1, color: '#24544a' };
 

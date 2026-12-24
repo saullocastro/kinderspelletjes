@@ -341,6 +341,10 @@ h2{font-size:5vmin;font-size:clamp(26px,5vmin,46px);margin-bottom:2.5vh;text-ali
 .vang.kol{flex-direction:column;align-items:center;padding:4px 0}.vang.kol svg{margin-right:0;margin-bottom:calc(var(--p,24px) - var(--z,24px))}.vang.kol svg:last-child{margin-bottom:0}
 .vang.twee{flex-wrap:wrap;gap:4px 0;align-content:flex-start}.vang.twee.omlaag{flex-wrap:wrap-reverse}
 .vang.kol.twee{display:grid;grid-auto-flow:column;grid-template-columns:var(--z,24px) var(--z,24px);gap:0 4px;align-content:start;align-items:start}.vang.kol.twee svg{margin:0}
+/* Een klein scherm op zijn kant: een smallere bovenbalk, of net als staand twee regels als er hoogte genoeg is, zodat Moeilijk altijd op het scherm staat */
+@media (orientation:landscape) and (min-width:480px) and (max-width:640px) and (max-height:480px){.bar{padding:4px 8px}.rb{width:42px;height:42px;padding:9px;margin-left:4px}.cnt{height:40px;font-size:18px;padding:3px 9px 3px 4px}.cnt i{width:24px;height:24px;margin-right:4px}.dif{margin-left:6px;padding:3px}.dif button{padding:9px 7px 5px;font-size:13px}.bar h1{font-size:14px;padding:4px 4px 0}}
+@media (orientation:landscape) and (min-width:480px) and (max-width:560px) and (max-height:360px){.bar{padding:4px 6px;justify-content:space-between}.rb{width:38px;height:38px;padding:8px;margin-left:3px}.bar h1{display:none}.cnt{padding:3px 7px 3px 3px}}
+@media (orientation:landscape) and (max-width:479px),(orientation:landscape) and (max-width:560px) and (min-height:361px),(orientation:landscape) and (max-width:759px) and (min-height:481px){.bar{flex-wrap:wrap;padding-bottom:8px}.bar:not(.vrij):before{content:'';order:7;width:100%;height:0}.bar .herh{order:8;margin:8px 0 0}.dif{order:9;flex:1;margin:8px 0 0 10px}.dif button{flex:1}.bar.vrij .herh{order:0;margin:0 0 0 8px}}
 
 /* donker */
 html.ww-donker body{color:#dfeaec;background:#2e4348}
@@ -3181,21 +3185,22 @@ function louis(api) {
   const neer = e => { slepen.delete(e.pointerId); const [sx, sy] = pos(e, cv.c), [gx, gy] = G_(sx, sy), i = klaar ? -1 : lintBij(gx, gy);
     const opLouis = lou.s !== 'mee' && Math.hypot(gx - lou.x, gy - lou.y) < 1; if (i < 0 || opLouis) tik(e); if (i < 0 || sleepVan(i)) return;
     slepen.set(e.pointerId, { i, sx, sy, gx, gy, was: los[i], ver: false, tik: !opLouis && e }); try { cv.c.setPointerCapture(e.pointerId); } catch (q) { } };
-  const sleept = e => { const q = slepen.get(e.pointerId); if (!q || klaar) return; const [sx, sy] = pos(e, cv.c), [gx, gy] = G_(sx, sy), { i } = q, { a, b } = LINT[i];
+  const sleept = e => { const q = slepen.get(e.pointerId); if (!q || klaar) return; if (!q.ver && los[q.i] !== q.was) return void slepen.delete(e.pointerId); // iemand anders deed dit lint al open of dicht
+    const [sx, sy] = pos(e, cv.c), [gx, gy] = G_(sx, sy), { i } = q, { a, b } = LINT[i];
     if (!q.ver) { if (Math.hypot(sx - q.sx, sy - q.sy) < 10 || sleepVan(i)) return; q.ver = true; }
     let ex = q.was ? gx : b[0] + gx - q.gx, ey = q.was ? gy : b[1] + gy - q.gy; const d = Math.hypot(ex - a[0], ey - a[1]), m = Math.hypot(b[0] - a[0], b[1] - a[1]) + 1; if (d > m) { ex = a[0] + (ex - a[0]) / d * m; ey = a[1] + (ey - a[1]) / d * m; } eind[i] = [ex, ey];
-    if (!q.was && Math.hypot(gx - q.gx, gy - q.gy) > ver()) zet(i, true); };
+    if (!q.was && Math.hypot(gx - q.gx, gy - q.gy) > ver() && zet(i, true)) q.om = true; };
   const op = e => { const q = slepen.get(e.pointerId); if (!q) return; slepen.delete(e.pointerId); if (klaar) return; const [sx, sy] = pos(e, cv.c), { b } = LINT[q.i];
     if (q.ver && los[q.i] && Math.hypot(eind[q.i][0] - b[0], eind[q.i][1] - b[1]) < (q.was ? 1.1 : .8)) zet(q.i, false);
     // een tik die een beetje schuift blijft een tik
-    if (q.tik && e.type === 'pointerup' && los[q.i] === q.was && (!q.ver || Math.hypot(sx - q.sx, sy - q.sy) <= ver() * u)) tik(q.tik); };
+    if (q.tik && !q.om && e.type === 'pointerup' && los[q.i] === q.was && (!q.ver || Math.hypot(sx - q.sx, sy - q.sy) <= ver() * u)) tik(q.tik); };
   const tik = e => { if (klaar || ik.draagt || lou.s === 'mee') { if (lou.s === 'mee' && !klaar) zegT('Louis staat netjes bij jou. Wacht maar rustig.', false); return; } const [sx, sy] = pos(e, cv.c), [gx, gy] = G_(sx, sy); let c = [Math.round(gx), Math.round(gy)];
     if (Math.hypot(gx - lou.x, gy - lou.y) < 1.6) c = cel(lou); if (!vrij(c)) { // naast een ding getikt: de dichtstbijzijnde vloer
       let b = null, bd = 9; for (let y = 0; y < LH; y++) for (let x2 = 0; x2 < LW; x2++) if (vrij([x2, y])) { const d = Math.hypot(x2 - gx, y - gy); if (d < bd) { bd = d; b = [x2, y]; } } c = b; }
     loopNaar(c); tick(); };
   cv.c.addEventListener('pointerdown', neer); cv.c.addEventListener('pointermove', sleept); cv.c.addEventListener('pointerup', op); cv.c.addEventListener('pointercancel', op);
   let pijl = false; // na een pijltje speel je met de toetsen, na Tab bedien je weer de knoppen
-  const key = e => { if (/^Arrow/.test(e.key)) pijl = true; else if (e.key === 'Tab') pijl = false; if ((e.key === 'Enter' || e.key === ' ') && (pijl || e.target === document.body) && !klaar) { let b = -1, bd = 1.6; LINT.forEach((q, i) => q.v.forEach(c => { const d = Math.hypot(c[0] - ik.x, c[1] - ik.y); if (d < bd) { bd = d; b = i; } })); if (b >= 0) zet(b, !los[b]); e.preventDefault(); return; } const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d || ik.draagt || lou.s === 'mee' || klaar) return; const [dx, dy] = rot ? [d[1], d[0]] : d, c = cel(ik); loopNaar([c[0] + dx, c[1] + dy]); e.preventDefault(); };
+  const key = e => { if (st.querySelector('.hulp')) return; if (/^Arrow/.test(e.key)) pijl = true; else if (e.key === 'Tab') pijl = false; if ((e.key === 'Enter' || e.key === ' ') && (pijl || e.target === document.body) && !klaar) { let b = -1, bd = 1.6; LINT.forEach((q, i) => q.v.forEach(c => { const d = Math.hypot(c[0] - ik.x, c[1] - ik.y); if (d < bd) { bd = d; b = i; } })); if (b >= 0) zet(b, !los[b]); e.preventDefault(); return; } const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d || ik.draagt || lou.s === 'mee' || klaar) return; const [dx, dy] = rot ? [d[1], d[0]] : d, c = cel(ik); loopNaar([c[0] + dx, c[1] + dy]); e.preventDefault(); };
   window.addEventListener('keydown', key);
   // stap voor stap over een pad lopen
   const stap = (o, v, dt, louisLoopt) => { if (!o.pad.length) return true; const [tx, ty] = o.pad[0], s = v * (louisLoopt && dicht([tx, ty]) ? .5 : 1) * dt, dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy); if (d <= s) { o.x = tx; o.y = ty; o.pad.shift(); } else { o.x += dx / d * s; o.y += dy / d * s; } o.kant = dx < -.01 ? -1 : dx > .01 ? 1 : o.kant; o.kantY = dy < -.01 ? -1 : dy > .01 ? 1 : o.kantY; return !o.pad.length; };
@@ -3315,14 +3320,17 @@ function schaken(api) {
   // Is er links van het bord genoeg ruimte (een liggende telefoon of tablet), dan staan de stukken daar: bovenaan wat de Wiebel
   // pakte, onderaan wat jij pakte, in één rij die zo nodig over elkaar schuift. Anders erboven en eronder.
   const plaats = () => { const x = b.e.offsetLeft, y = b.e.offsetTop, w = b.e.offsetWidth, h = b.e.offsetHeight, zij = b.naast, kol = b.kolom, n = Math.max(1, vang[0].childNodes.length, vang[1].childNodes.length);
-    const hint = api.stage.querySelector('.hint span'), hh = hint && api.stage.classList.contains('zij') ? hint.offsetHeight : 0;
-    let z, p, L = 1;
+    const mk = vang.map(e => e.childNodes.length), hint = api.stage.querySelector('.hint span'), hh = hint && api.stage.classList.contains('zij') ? hint.offsetHeight : 0;
+    let z, p, L = 1, stapV; // stapV: de afstand tussen de stukken bij q stukken in een rij of kolom
     if (kol) {
       // Een smalle kolom links: niet groter dan een vakje. Schuiven de stukken te ver over elkaar, dan twee kolommen naast elkaar.
       const hoog = h / 2 - 4 - 8, stapK = (m, q) => q > 1 ? Math.min(m, Math.max(3, (hoog - m) / (q - 1))) : m;
       z = Math.max(14, Math.min(30, x - 18, b.s * .9)); p = stapK(z, n);
       // twee kolommen: ook zo klein dat elk stuk voor minstens de helft te zien blijft
       if (n > 1 && p < z * .45) { const q = Math.ceil(n / 2), z2 = Math.max(14, Math.min(z, (x - 22) / 2, hoog / (1 + .55 * (q - 1)))), p2 = stapK(z2, q); if (p2 / z2 > p / z) { z = z2; p = p2; L = 2; } }
+      // Is er links meer ruimte (een groter scherm), dan zoveel kolommen van volle grootte dat er niets over elkaar schuift
+      const past = Math.min(4, Math.floor((x - 18) / (z + 4))); if (z >= 28) while (L < past && p < z) p = stapK(z, Math.ceil(n / ++L));
+      stapV = q => stapK(z, q);
     }
     else {
       // Breedte die er is voor één rij (min de rand van 4 px aan elke kant); de stukken schuiven over elkaar, zodat de rij er altijd in past
@@ -3331,12 +3339,14 @@ function schaken(api) {
       z = maat(n); p = stap(z, n);
       // Naast het bord: worden de stukken klein of schuiven ze ver over elkaar, dan liever twee rijen, als die niet tegen de tekst in het midden komen
       if (zij && n > 1 && (z < 22 || p < z * .65)) { const q = Math.ceil(n / 2), z2 = maat(q), p2 = stap(z2, q); if ((z2 > z || p2 > p) && 2 * z2 + 4 <= (h - hh) / 2 - 6) { z = z2; p = p2; L = 2; } }
+      stapV = q => stap(z, q);
     }
-    vang.forEach((e, k) => { const m = e.childNodes.length, per = Math.ceil(m / L), br = m ? (kol ? (L > 1 && m > 1 ? 2 * z + 4 : z) : z + p * (per - 1) + 8 + (L > 1 ? 1 : 0)) : 0, hoog = m ? (kol ? z + p * (per - 1) + 8 : L * z + (L - 1) * 4) : 0;
+    // per kant: een kant met weinig stukken schuift niet over elkaar omdat de andere kant vol is
+    const alle = L; vang.forEach((e, k) => { const m = mk[k]; let L = 1; while (L < alle && stapV(Math.ceil(m / L)) < z) L++; const per = Math.ceil(m / L), p = stapV(per), br = m ? (kol ? L * z + (L - 1) * 4 : z + p * (per - 1) + 8 + (L > 1 ? 1 : 0)) : 0, hoog = m ? (kol ? z + p * (per - 1) + 8 : L * z + (L - 1) * 4) : 0;
       e.classList.toggle('zij', zij); e.classList.toggle('kol', kol); e.classList.toggle('twee', L > 1); e.classList.toggle('omlaag', L > 1 && k === 1);
       e.style.setProperty('--z', z + 'px'); e.style.setProperty('--p', p + 'px'); e.style.width = br + 'px'; e.style.height = hoog + 'px';
-      // twee kolommen als raster: precies de helft (naar boven afgerond) in de eerste kolom
-      e.style.gridTemplateRows = kol && L > 1 ? (per > 1 ? `repeat(${per - 1}, ${p}px) ${z}px` : `${z}px`) : '';
+      // kolommen als raster: even veel stukken in elke kolom, de laatste kan korter zijn
+      e.style.gridTemplateColumns = kol && L > 1 ? `repeat(${L}, ${z}px)` : ''; e.style.gridTemplateRows = kol && L > 1 ? (per > 1 ? `repeat(${per - 1}, ${p}px) ${z}px` : `${z}px`) : '';
       if (kol) { e.style.left = (x - 10 - br) + 'px'; e.style.top = (k ? y + h - hoog : y) + 'px'; }
       else if (zij) { e.style.left = (x - 12 - br) + 'px'; e.style.top = (k ? y + h - hoog : y) + 'px'; }
       else { e.style.left = (x + (w - br) / 2) + 'px'; e.style.top = (k ? y + h + 6 : y - 30) + 'px'; } }); };
@@ -3450,7 +3460,7 @@ function kruis(api, pl) {
 function over(api) {
   const c = el('div', 'over', '', api.stage), esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const mz = el('div', 'nuspeelt', '', c), toon = () => { const q = muziekNu(); mz.firstChild.textContent = !S.muz ? 'De muziek staat uit.' : q ? `Nu hoor je: ${q[1]} (${q[0]})` : 'Zo begint er een muziekstuk.'; }; el('span', '', '', mz); btn('big', 'Volgend stuk', mz, () => { tick(); if (!S.muz) { S.muz = true; save(); api.knop(); } muziekVolgend(1); muziekAan(); api.later(toon, 900); }); const kijk = () => { toon(); api.later(kijk, 1500); }; kijk();
-  el('div', '', `<h2>Wiebelwoud</h2><p>Gemaakt door <b>Claude</b> (Anthropic) en <b>Lis Isler Castro</b> (eisen en testen), met een bijdrage van <b>Saullo G. P. Castro</b>: conceptualisering, eisen, en de keuze van spellen en muziek.</p><p>De app speelt ${MUZIEK.length} klassieke stukken. De noten komen van het Mutopia Project en van The Fryderyk Chopin Institute (Chopin First Editions, CC BY 4.0).</p><h3>Op een andere tablet of telefoon</h3><p><b>Android:</b> zet het bestand dat eindigt op <i>-Android.apk</i> erop, uit de nieuwste versie op github.com/<wbr>saullocastro/<wbr>kinderspelletjes/<wbr>releases.</p><p><b>iPhone en iPad:</b> open saullocastro.github.io/<wbr>kinderspelletjes in Safari, tik op Deel (op nieuwere toestellen eerst op •••) en kies Zet op beginscherm. Open het één keer met internet, daarna werkt het ook zonder.</p><p><b>Computer:</b> open het bestand dat eindigt op <i>.html</i>, uit dezelfde nieuwste versie, in een browser.</p><p>Namen, sterren en tekeningen blijven alleen op dit toestel.</p><p>Dit spel is open software. Het gebruikt ook open software en een lettertype van anderen. Hieronder staan alle licenties.</p>` + LICENTIES.map(l => `<details><summary>${esc(l[0])} <small>${esc(l[1])}</small></summary><pre>${esc(l[2])}</pre></details>`).join(''), c);
+  el('div', '', `<h2>Wiebelwoud</h2><p>Gemaakt door <b>Claude</b> (Anthropic) en <b>Lis Isler Castro</b> (eisen en testen), met een bijdrage van <b>Saullo G. P. Castro</b>: conceptualisering, eisen, en de keuze van spellen en muziek.</p><p>De app speelt ${MUZIEK.length} klassieke stukken. De noten komen van het Mutopia Project en van The Fryderyk Chopin Institute (Chopin First Editions, CC BY 4.0).</p><h3>Op een andere tablet of telefoon</h3><p><b>Android:</b> zet het bestand dat eindigt op <i>-Android.apk</i> erop, uit de nieuwste versie op github.com/<wbr>saullocastro/<wbr>kinderspelletjes/<wbr>releases.</p><p><b>iPhone en iPad:</b> open saullocastro.github.io/<wbr>kinderspelletjes in Safari, tik op Deel en kies Zet op beginscherm. Zie je Deel niet, tik dan eerst op •••. Open het één keer met internet, daarna werkt het ook zonder.</p><p><b>Computer:</b> download op dezelfde GitHub-pagina het bestand dat eindigt op <i>.html</i> en open het in een browser.</p><p>Namen, sterren en tekeningen blijven alleen op dit toestel.</p><p>Dit spel is open software. Het gebruikt ook open software en een lettertype van anderen. Hieronder staan alle licenties.</p>` + LICENTIES.map(l => `<details><summary>${esc(l[0])} <small>${esc(l[1])}</small></summary><pre>${esc(l[2])}</pre></details>`).join(''), c);
 }
 const OVER = { name: 'Over dit spel', go: over, say: '', vrij: 1, color: '#24544a' };
 
@@ -3471,7 +3481,7 @@ GAMES[4].push(G_('Japanse puzzel', japans, 'Kleur de goede vakjes.', range(25).m
 const RI = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 // Doolhofje tekenen: # heg, . pad, H huis, b bes
 function padTeken(cv, K2, st, im) {
-  const x = cv.x, w = K2[0].length, h = K2.length, s = Math.min((cv.w - 16) / w, (cv.h - 16) / h, 96), ox = (cv.w - s * w) / 2, oy = (cv.h - s * h) / 2; x.fillStyle = '#6cab3f'; x.fillRect(0, 0, cv.w, cv.h);
+  const x = cv.x, w = K2[0].length, h = K2.length, s = Math.min((cv.w - 16) / w, (cv.h - 16) / h, 96), ox = (cv.w - s * w) / 2, oy = (cv.h - s * h) / 2; if (!(s > 0)) return; x.fillStyle = '#6cab3f'; x.fillRect(0, 0, cv.w, cv.h);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const c = K2[j][i], X = ox + i * s, Y = oy + j * s; if (c === '#') { x.fillStyle = '#4c8a2e'; x.beginPath(); x.arc(X + s / 2, Y + s / 2, s * .42, 0, 7); x.fill(); } else { x.fillStyle = (i + j) % 2 ? '#f2dcae' : '#f8e8c6'; x.fillRect(X, Y, s + .5, s + .5); } if (c === 'H' && im.h.complete) x.drawImage(im.h, X + s * .08, Y + s * .08, s * .84, s * .84); if (st.b.has(j * w + i) && im.b.complete) x.drawImage(im.b, X + s * .22, Y + s * .22, s * .56, s * .56); }
   const X = ox + (st.x + .5) * s, Y = oy + (st.y + .5) * s; if (st.d >= 0) { x.save(); x.translate(X, Y); x.rotate(st.d * Math.PI / 2); x.fillStyle = '#c2386b'; x.beginPath(); x.moveTo(s * .62, 0); x.lineTo(s * .36, -s * .2); x.lineTo(s * .36, s * .2); x.fill(); x.restore(); } if (im.w.complete) x.drawImage(im.w, X - s * .36, Y - s * .5 + (st.au ? Math.sin(Date.now() / 30) * 4 : 0), s * .72, s * .86);
 }

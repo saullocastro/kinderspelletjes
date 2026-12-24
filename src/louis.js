@@ -83,21 +83,22 @@ function louis(api) {
   const neer = e => { slepen.delete(e.pointerId); const [sx, sy] = pos(e, cv.c), [gx, gy] = G_(sx, sy), i = klaar ? -1 : lintBij(gx, gy);
     const opLouis = lou.s !== 'mee' && Math.hypot(gx - lou.x, gy - lou.y) < 1; if (i < 0 || opLouis) tik(e); if (i < 0 || sleepVan(i)) return;
     slepen.set(e.pointerId, { i, sx, sy, gx, gy, was: los[i], ver: false, tik: !opLouis && e }); try { cv.c.setPointerCapture(e.pointerId); } catch (q) { } };
-  const sleept = e => { const q = slepen.get(e.pointerId); if (!q || klaar) return; const [sx, sy] = pos(e, cv.c), [gx, gy] = G_(sx, sy), { i } = q, { a, b } = LINT[i];
+  const sleept = e => { const q = slepen.get(e.pointerId); if (!q || klaar) return; if (!q.ver && los[q.i] !== q.was) return void slepen.delete(e.pointerId); // iemand anders deed dit lint al open of dicht
+    const [sx, sy] = pos(e, cv.c), [gx, gy] = G_(sx, sy), { i } = q, { a, b } = LINT[i];
     if (!q.ver) { if (Math.hypot(sx - q.sx, sy - q.sy) < 10 || sleepVan(i)) return; q.ver = true; }
     let ex = q.was ? gx : b[0] + gx - q.gx, ey = q.was ? gy : b[1] + gy - q.gy; const d = Math.hypot(ex - a[0], ey - a[1]), m = Math.hypot(b[0] - a[0], b[1] - a[1]) + 1; if (d > m) { ex = a[0] + (ex - a[0]) / d * m; ey = a[1] + (ey - a[1]) / d * m; } eind[i] = [ex, ey];
-    if (!q.was && Math.hypot(gx - q.gx, gy - q.gy) > ver()) zet(i, true); };
+    if (!q.was && Math.hypot(gx - q.gx, gy - q.gy) > ver() && zet(i, true)) q.om = true; };
   const op = e => { const q = slepen.get(e.pointerId); if (!q) return; slepen.delete(e.pointerId); if (klaar) return; const [sx, sy] = pos(e, cv.c), { b } = LINT[q.i];
     if (q.ver && los[q.i] && Math.hypot(eind[q.i][0] - b[0], eind[q.i][1] - b[1]) < (q.was ? 1.1 : .8)) zet(q.i, false);
     // een tik die een beetje schuift blijft een tik
-    if (q.tik && e.type === 'pointerup' && los[q.i] === q.was && (!q.ver || Math.hypot(sx - q.sx, sy - q.sy) <= ver() * u)) tik(q.tik); };
+    if (q.tik && !q.om && e.type === 'pointerup' && los[q.i] === q.was && (!q.ver || Math.hypot(sx - q.sx, sy - q.sy) <= ver() * u)) tik(q.tik); };
   const tik = e => { if (klaar || ik.draagt || lou.s === 'mee') { if (lou.s === 'mee' && !klaar) zegT('Louis staat netjes bij jou. Wacht maar rustig.', false); return; } const [sx, sy] = pos(e, cv.c), [gx, gy] = G_(sx, sy); let c = [Math.round(gx), Math.round(gy)];
     if (Math.hypot(gx - lou.x, gy - lou.y) < 1.6) c = cel(lou); if (!vrij(c)) { // naast een ding getikt: de dichtstbijzijnde vloer
       let b = null, bd = 9; for (let y = 0; y < LH; y++) for (let x2 = 0; x2 < LW; x2++) if (vrij([x2, y])) { const d = Math.hypot(x2 - gx, y - gy); if (d < bd) { bd = d; b = [x2, y]; } } c = b; }
     loopNaar(c); tick(); };
   cv.c.addEventListener('pointerdown', neer); cv.c.addEventListener('pointermove', sleept); cv.c.addEventListener('pointerup', op); cv.c.addEventListener('pointercancel', op);
   let pijl = false; // na een pijltje speel je met de toetsen, na Tab bedien je weer de knoppen
-  const key = e => { if (/^Arrow/.test(e.key)) pijl = true; else if (e.key === 'Tab') pijl = false; if ((e.key === 'Enter' || e.key === ' ') && (pijl || e.target === document.body) && !klaar) { let b = -1, bd = 1.6; LINT.forEach((q, i) => q.v.forEach(c => { const d = Math.hypot(c[0] - ik.x, c[1] - ik.y); if (d < bd) { bd = d; b = i; } })); if (b >= 0) zet(b, !los[b]); e.preventDefault(); return; } const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d || ik.draagt || lou.s === 'mee' || klaar) return; const [dx, dy] = rot ? [d[1], d[0]] : d, c = cel(ik); loopNaar([c[0] + dx, c[1] + dy]); e.preventDefault(); };
+  const key = e => { if (st.querySelector('.hulp')) return; if (/^Arrow/.test(e.key)) pijl = true; else if (e.key === 'Tab') pijl = false; if ((e.key === 'Enter' || e.key === ' ') && (pijl || e.target === document.body) && !klaar) { let b = -1, bd = 1.6; LINT.forEach((q, i) => q.v.forEach(c => { const d = Math.hypot(c[0] - ik.x, c[1] - ik.y); if (d < bd) { bd = d; b = i; } })); if (b >= 0) zet(b, !los[b]); e.preventDefault(); return; } const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d || ik.draagt || lou.s === 'mee' || klaar) return; const [dx, dy] = rot ? [d[1], d[0]] : d, c = cel(ik); loopNaar([c[0] + dx, c[1] + dy]); e.preventDefault(); };
   window.addEventListener('keydown', key);
   // stap voor stap over een pad lopen
   const stap = (o, v, dt, louisLoopt) => { if (!o.pad.length) return true; const [tx, ty] = o.pad[0], s = v * (louisLoopt && dicht([tx, ty]) ? .5 : 1) * dt, dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy); if (d <= s) { o.x = tx; o.y = ty; o.pad.shift(); } else { o.x += dx / d * s; o.y += dy / d * s; } o.kant = dx < -.01 ? -1 : dx > .01 ? 1 : o.kant; o.kantY = dy < -.01 ? -1 : dy > .01 ? 1 : o.kantY; return !o.pad.length; };

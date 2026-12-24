@@ -29,7 +29,7 @@ GIDS = """Wiebelwoud op een iPhone of iPad / on an iPhone or iPad
 
 Nederlands
 1. Open https://saullocastro.github.io/kinderspelletjes/ in Safari.
-2. Tik op Deel (het vierkantje met het pijltje; op nieuwere iPhones en iPads tik je eerst op •••) en kies Zet op beginscherm.
+2. Tik op Deel (het vierkantje met het pijltje) en kies Zet op beginscherm. Zie je Deel niet, tik dan eerst op •••.
 3. Open Wiebelwoud één keer met internet. Daarna werkt het ook zonder internet.
 Zie je een foutpagina (404), dan staat de website nog niet aan: vraag het aan wie de app beheert.
 Een iPhone of iPad kan dit zip-bestand zelf niet installeren: de map moet eerst op een website staan.
@@ -37,7 +37,7 @@ Wil je hem op een andere website zetten, zet dan alle bestanden uit deze map daa
 
 English
 1. Open https://saullocastro.github.io/kinderspelletjes/ in Safari.
-2. Tap Share (the square with the arrow; on newer iPhones and iPads, tap ••• first) and choose Add to Home Screen.
+2. Tap Share (the square with the arrow) and choose Add to Home Screen. If you don't see Share, tap ••• first.
 3. Open Wiebelwoud once while online. After that it also works offline.
 If you see an error page (404), the website is not switched on yet: ask whoever looks after the app.
 An iPhone or iPad cannot install this zip file itself: the folder has to be on a website first.
@@ -132,7 +132,7 @@ def make(version, commit, out):
 |---|---|
 | `Wiebelwoud-{version}-Android.apk` | Android tablets and phones. Install it over the old version. |
 | `Wiebelwoud-{version}.html` | Computers. Open it in a browser; everything is in this one file. |
-| `Wiebelwoud-{version}-iPhone-web.zip` | iPhone. Open https://saullocastro.github.io/kinderspelletjes/ in Safari and choose Share > Add to Home Screen (on newer iPhones Share is in the ••• menu). The zip is the same web version, for another website. |
+| `Wiebelwoud-{version}-iPhone-web.zip` | iPhone. Open https://saullocastro.github.io/kinderspelletjes/ in Safari and choose Share > Add to Home Screen (if you don't see Share, tap ••• first). The zip is the same web version, for another website. |
 | `Wiebelwoud-{version}-iPad-web.zip` | iPad, in the same way as the iPhone. |
 ''', encoding='utf-8')
     finally:

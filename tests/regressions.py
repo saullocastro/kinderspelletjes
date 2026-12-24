@@ -870,6 +870,25 @@ with sync_playwright() as p:
     page.keyboard.press(' ')
     page.keyboard.press('Enter')
     page.wait_for_timeout(100)
+    n = page.evaluate(K + ".linten.filter(q=>q.open).length")
+    page.locator('.vr').click()
+    page.wait_for_timeout(500)
+    page.evaluate("window.dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true}))")
+    page.evaluate("document.querySelector('.hulp').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))")
+    check('Louis: keys do not move a ribbon behind the help', page.evaluate(K + ".linten.filter(q=>q.open).length") == n)
+    page.locator('.hulp .big').last.click()
+    page.wait_for_timeout(500)
+    # een vinger die rust terwijl een ander het lint opent, en een lint open en dicht in één beweging
+    r = page.evaluate('''async()=>{const wacht=n=>new Promise(r=>setTimeout(r,n));S.lvl=2;S.dif[2]=2;open(MEER[2].find(g=>g.name==='Louis de ontsnapper'));await wacht(500);const st=document.querySelector('.stage'),c=st.querySelector('canvas');
+        st.snel=8;while(!st.kijk().weg||st.kijk().s!=='kijk')await wacht(20);st.snel=1;const b=c.getBoundingClientRect(),pe=(t,x,y,i)=>c.dispatchEvent(new PointerEvent(t,{clientX:b.left+x,clientY:b.top+y,bubbles:true,pointerId:i})),q=st.kijk().linten[4],
+        mx=(q.a[0]+q.b[0])/2,y=q.gesp[1],x=q.gesp[0],v=st.kijk().ik;pe('pointerdown',x,y,1);pe('pointermove',x-80,y,1);const open1=st.kijk().linten[4].open;pe('pointermove',x,y,1);pe('pointerup',x,y,1);await wacht(400);const n=st.kijk(),loopt=Math.hypot(n.ik[0]-v[0],n.ik[1]-v[1])>5,dicht=!n.linten[4].open;
+        pe('pointerdown',mx,y,7);pe('pointerdown',x,y,8);pe('pointermove',x-80,y,8);pe('pointerup',x-80,y,8);for(const d of [12,25])pe('pointermove',mx+d,y,7);pe('pointerup',mx+25,y,7);return [open1,dicht,!loopt,st.kijk().linten[4].open]}''')
+    check('Louis: open and shut in one movement does not walk, and a resting finger does not close a ribbon', r == [True] * 4, str(r))
+    page.evaluate("()=>{S.lvl=0;S.dif[0]=0;open(MEER[0].find(g=>g.name==='Louis de ontsnapper'))}")
+    page.wait_for_timeout(500)
+    page.evaluate("document.querySelector('.stage').snel=0")
+    page.keyboard.press('ArrowDown')
+    page.keyboard.press('Enter')
     check('Louis: Enter and space open and close a ribbon and do not leave the game', page.locator('.stage canvas').count() == 1 and page.evaluate(K + ".linten.filter(q=>q.open).length") == 1)
     check('no page errors in Louis de ontsnapper (2)', not page.errors, str(page.errors))
     check('no page errors in Louis de ontsnapper', not page.errors, str(page.errors))
@@ -1081,7 +1100,7 @@ with sync_playwright() as p:
     page.evaluate("()=>{S.snd=false;S.lvl=3;open(SCHAAK,0)}")
     page.wait_for_timeout(500)
     fout = []
-    for w, h in ((320, 568), (360, 568), (360, 640), (375, 548), (375, 568), (375, 667), (390, 548), (414, 548), (568, 320), (750, 342), (768, 1024)):
+    for w, h in ((320, 568), (360, 568), (360, 640), (375, 548), (375, 568), (375, 667), (390, 548), (414, 548), (568, 320), (750, 342), (768, 1024), (704, 560), (768, 700), (848, 700)):
         page.set_viewport_size({'width': w, 'height': h})
         page.wait_for_timeout(150)
         for k, partij in PARTIJEN.items():
@@ -1089,6 +1108,28 @@ with sync_playwright() as p:
             page.wait_for_timeout(50)
             fout += [f'{w}x{h} {k}: {x}' for x in page.evaluate(VANG)]
     check('Schaken: with 12 to 15 taken pieces a side every piece fits its row, readable and clear of everything, on phones and tablets', not fout, '; '.join(fout[:6]))
+    # 3.12: with room beside the board nothing overlaps, and a side with few pieces never overlaps because of the other side
+    STAP = "(()=>[...document.querySelectorAll('.vang')].map(e=>{const s=[...e.querySelectorAll('svg')].map(q=>q.getBoundingClientRect());return s.every((a,i)=>s.every((b,j)=>j<=i||a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1))}))()"
+    r = {}
+    for w, h, k in ((848, 700, '15'), (768, 700, '15'), (768, 700, 'ongelijk'), (704, 560, 'ongelijk'), (320, 568, 'ongelijk')):
+        page.set_viewport_size({'width': w, 'height': h})
+        page.wait_for_timeout(150)
+        page.evaluate("p=>document.querySelector('.stage').laad(p)", PARTIJEN[k])
+        r[f'{w}x{h} {k}'] = page.evaluate(STAP)
+    check('Schaken: the taken pieces use the room beside the board and do not overlap', all(v[1] and (v[0] or k.endswith('ongelijk')) for k, v in r.items()), str(r))
+    # the measuring itself notices a hidden, covered or wrong piece
+    r = page.evaluate('''vang=>{const meet=eval(vang),uit=[],e=[...document.querySelectorAll('.vang')],q=()=>e[0].querySelectorAll('svg')[1],oud=e[0].innerHTML,doe=(f,w)=>{f();uit.push(meet().includes(w));e[0].innerHTML=oud;e[0].style.opacity=''};
+        uit.push(meet().length===0);doe(()=>{q().style.visibility='hidden'},'hidden0');doe(()=>{e[0].style.opacity=0},'hidden0');doe(()=>{q().outerHTML=stuk('k',true,1)},'wrongpiece0');doe(()=>{q().outerHTML=stuk('r',false,1)},'wrongpiece0');
+        const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99';doe(()=>document.body.appendChild(d),'covered0');d.remove();return uit}''', VANG)
+    check('the check of the taken pieces notices a hidden, covered or wrong piece', all(r), str(r))
+    # 3.12: every button of the top bar stays on the screen on small screens on their side
+    fout = []
+    for w, h in ((480, 320), (533, 320), (560, 320), (560, 400), (561, 320), (568, 320), (600, 320), (640, 360), (641, 360), (667, 375), (600, 500), (700, 500), (759, 500), (760, 500), (320, 568), (360, 640)):
+        page.set_viewport_size({'width': w, 'height': h})
+        fout += page.evaluate('''()=>GAMES.flatMap((L,a)=>L.concat(MEER[a]).filter(G=>{S.lvl=a;open(G);const v=[...document.querySelectorAll('.bar button,.bar .cnt')].map(e=>e.getBoundingClientRect());
+            return v.some((q,i)=>q.left<-.5||q.right>innerWidth+.5||q.width<36||v.some((z,j)=>j>i&&q.left<z.right-1&&z.left<q.right-1&&q.top<z.bottom-1&&z.top<q.bottom-1))}).map(G=>innerWidth+'x'+innerHeight+' '+G.name))''')
+    check('every button of the top bar stays on the screen in every game, also on small screens on their side', not fout, '; '.join(fout[:6]))
+    check('no page errors in the 3.12 checks', not page.errors, str(page.errors))
     page.context.close()
 
 if bad:

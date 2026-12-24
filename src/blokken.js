@@ -2,7 +2,7 @@
 const RI = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 // Doolhofje tekenen: # heg, . pad, H huis, b bes
 function padTeken(cv, K2, st, im) {
-  const x = cv.x, w = K2[0].length, h = K2.length, s = Math.min((cv.w - 16) / w, (cv.h - 16) / h, 96), ox = (cv.w - s * w) / 2, oy = (cv.h - s * h) / 2; x.fillStyle = '#6cab3f'; x.fillRect(0, 0, cv.w, cv.h);
+  const x = cv.x, w = K2[0].length, h = K2.length, s = Math.min((cv.w - 16) / w, (cv.h - 16) / h, 96), ox = (cv.w - s * w) / 2, oy = (cv.h - s * h) / 2; if (!(s > 0)) return; x.fillStyle = '#6cab3f'; x.fillRect(0, 0, cv.w, cv.h);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const c = K2[j][i], X = ox + i * s, Y = oy + j * s; if (c === '#') { x.fillStyle = '#4c8a2e'; x.beginPath(); x.arc(X + s / 2, Y + s / 2, s * .42, 0, 7); x.fill(); } else { x.fillStyle = (i + j) % 2 ? '#f2dcae' : '#f8e8c6'; x.fillRect(X, Y, s + .5, s + .5); } if (c === 'H' && im.h.complete) x.drawImage(im.h, X + s * .08, Y + s * .08, s * .84, s * .84); if (st.b.has(j * w + i) && im.b.complete) x.drawImage(im.b, X + s * .22, Y + s * .22, s * .56, s * .56); }
   const X = ox + (st.x + .5) * s, Y = oy + (st.y + .5) * s; if (st.d >= 0) { x.save(); x.translate(X, Y); x.rotate(st.d * Math.PI / 2); x.fillStyle = '#c2386b'; x.beginPath(); x.moveTo(s * .62, 0); x.lineTo(s * .36, -s * .2); x.lineTo(s * .36, s * .2); x.fill(); x.restore(); } if (im.w.complete) x.drawImage(im.w, X - s * .36, Y - s * .5 + (st.au ? Math.sin(Date.now() / 30) * 4 : 0), s * .72, s * .86);
 }

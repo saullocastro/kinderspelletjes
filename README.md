@@ -93,7 +93,7 @@ The app is built for Android 5.0 and later and asks for no permissions.
 An iPhone or iPad cannot install an APK, and Apple only allows apps from the App Store, which needs a paid developer account. So iPhones and iPads use the web version, which works like an app once it is on the home screen. Every release puts it on <https://saullocastro.github.io/kinderspelletjes/> by itself (GitHub Pages).
 
 1. Open <https://saullocastro.github.io/kinderspelletjes/> in **Safari** (not in another browser: only Safari can add it as an app).
-2. Tap *Share* (the square with the arrow). On newer iPhones and iPads, tap *•••* next to the address bar first.
+2. Tap *Share* (the square with the arrow). If you don't see *Share*, tap *•••* first.
 3. Choose *Add to Home Screen* and tap *Add*. Wiebelwoud now has its own icon and opens full screen, without the Safari bars.
 4. Open it once while online. After that it works offline, also in flight mode.
 
@@ -240,7 +240,7 @@ Pushing a tag by hand also works (`git tag v3.3 && git push origin v3.3`), as lo
 Android accepts an update only if it is signed with the same key as the installed app. There are two ways, and the workflow picks the right one itself:
 
 - **Without secrets:** the workflow builds the app, compares it file by file with `release/Wiebelwoud.apk`, and publishes the signed one only if the contents are the same.
-- **With the secrets `KEYSTORE_BASE64` and `KEYPASS`:** the workflow signs the app itself.
+- **With the secrets `KEYSTORE_BASE64` and `KEYPASS`:** the workflow signs the app itself. This is how it works since version 3.11, so `release/Wiebelwoud.apk` in this repository can be an older version: take the app from the [latest release](https://github.com/saullocastro/kinderspelletjes/releases/latest).
 
 ## Licence and credits
 
