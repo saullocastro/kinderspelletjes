@@ -176,7 +176,7 @@ function home() {
 }
 // Hoe moeilijk een spel begint. Meestal één keuze per leeftijd; een spel met dif0 (zoals Schaken) onthoudt zijn eigen keuze
 // Lange namen mogen op een smalle tegel afbreken, op een plek die klopt
-const AFB = ['Aan|kleden', 'Sticker|boek', 'Geluiden|memory', 'Wiebel|avontuur', 'Gazelle|sprong', 'Kastanje|boom', 'Letter|doolhof', 'Vissen|vijver', 'Letter|regen', 'Leg|puzzel', 'Eikel|golf', 'Spiegel|tekenen', 'Tafel|bubbels', 'Priem|bubbels', 'Letter|woorden', 'Getallen|reeks', 'Hersen|krakers', 'Geheim|schrift', 'Woorden|bos', 'Bessen|robot', 'Bessen|veld', 'Spring|stenen', 'Schuif|puzzel', 'Woord|zoeker', 'Kruis|woordjes', 'Kruis|woord', 'Dag|training', 'Foto|album', 'Kras|plaat', 'Om|draaien', 'ont|snapper', 'ont|houden', 'Hoofd|steden', 'Wiebel|sprong', 'Wiebel|pad', 'Teken|wiebel', 'Noten|race', 'Nacht|race', 'Vuur|vliegjes'];
+const AFB = ['Aan|kleden', 'Sticker|boek', 'Geluiden|memory', 'Wiebel|avontuur', 'Gazelle|sprong', 'Kastanje|boom', 'Letter|doolhof', 'Vissen|vijver', 'Letter|regen', 'Leg|puzzel', 'Eikel|golf', 'Spiegel|tekenen', 'Tafel|bubbels', 'Priem|bubbels', 'Letter|woorden', 'Getallen|reeks', 'Hersen|krakers', 'Geheim|schrift', 'Woorden|bos', 'Bessen|robot', 'Bessen|veld', 'Spring|stenen', 'Schuif|puzzel', 'Woord|zoeker', 'Kruis|woordjes', 'Kruis|woord', 'Bos|krant', 'Dag|training', 'Foto|album', 'Kras|plaat', 'Om|draaien', 'ont|snapper', 'ont|houden', 'Hoofd|steden', 'Wiebel|sprong', 'Wiebel|pad', 'Teken|wiebel', 'Noten|race', 'Nacht|race', 'Vuur|vliegjes'];
 const afbreek = n => { for (const a of AFB) { const w = a.replace('|', ''); if (a.indexOf('|') > 0 && n.indexOf(w) >= 0) return n.replace(w, a.replace('|', '&shy;')); } return n; };
 // De naam in de bovenbalk past altijd: eerst afbreken op een goede plek, dan kleiner, en als het echt niet gaat zonder de sterren.
 // Hij wordt nooit hoger dan de knoppen, zodat het spel zijn hoogte houdt.
@@ -319,7 +319,7 @@ function somRij(L, P) { const l = []; let een = 0; (P || leerWissel('add', SOMMI
 // Hersenkrakers: moeilijke sommen, elke keer een andere soort
 const hersens = api => { const L = api.lvl, P = api.proef; return quiz(api, P ? P.length : 8, q => P ? zwaar(P[q]) : leerTrek('sums', () => zwaar(pick(ZWAAR[L === 5 ? 3 + rnd(2) : L])), m => m.leer[1])); };
 function sommen(api) {
-  const L = api.lvl, P = api.proef; if (L > 2) return hersens(api); const rij = somRij(L, P); api.stage.rij = rij;
+  const L = api.lvl, P = api.proef; if (L > 2) return rekenen(api); const rij = somRij(L, P); api.stage.rij = rij;
   return quiz(api, P ? P.length : 8, q => {
     const [a, b, min] = rij[q], i = `<i>${berry}</i>`; let hulp = false;
     return { a: min ? a - b : a + b, leer: ['add', rij[q].k], html: v => `${a} ${min ? '−' : '+'} ${b} = <em>${v}</em>`, say: `Hoeveel is ${a} ${min ? 'min' : 'plus'} ${b}?`, off: L === 2 ? [-10, -2, -1, 1, 2, 10] : null,

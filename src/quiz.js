@@ -215,7 +215,7 @@ function quiz10(api) {
 
 // ---------- Dagtraining: vijf oefeningen, het niveau past zich aan ----------
 let DT = null;
-const DTN = { 0: ['Memory', 'Tellen', 'Schaduw', 'Legpuzzel', 'Wie hoor je?', 'Wat is er anders?', 'Wat hoort bij elkaar?', 'Pijlenpad'], 1: ['Sommen', 'Woorden', 'Klokkijken', 'Verschillen', 'Zing na', 'Getallen onthouden', 'Letterregen', 'Kruiswoordjes'], 2: ['Winkeltje', 'Tafelbubbels', 'Woordzoeker', 'Wat is er anders?', 'Letterregen', 'Legpuzzel', 'Wiebelpad'], 3: ['Breuken', 'Hoofdsteden', 'Engels', 'Vuurvliegjes', 'Getallen onthouden', 'Wat hoort bij elkaar?', 'Kruiswoord'], 4: ['Hersenkrakers', 'Getallenreeks', 'Geheimschrift', 'Code kraken', 'Wat is er anders?', 'Getallen onthouden', 'Japanse puzzel'] };
+const DTN = { 0: ['Memory', 'Tellen', 'Schaduw', 'Legpuzzel', 'Wie hoor je?', 'Wat is er anders?', 'Wat hoort bij elkaar?', 'Pijlenpad'], 1: ['Sommen', 'Woorden', 'Klokkijken', 'Verschillen', 'Zing na', 'Getallen onthouden', 'Letterregen', 'Kruiswoordjes'], 2: ['Winkeltje', 'Sommen', 'Klokkijken', 'Tafelbubbels', 'Woordzoeker', 'Wat is er anders?', 'Letterregen', 'Legpuzzel', 'Wiebelpad'], 3: ['Breuken', 'Sommen', 'Hoofdsteden', 'Engels', 'Vuurvliegjes', 'Getallen onthouden', 'Wat hoort bij elkaar?', 'Kruiswoord'], 4: ['Hersenkrakers', 'Getallenreeks', 'Geheimschrift', 'Code kraken', 'Wat is er anders?', 'Getallen onthouden', 'Japanse puzzel'] };
 const alleSpellen = a => GAMES[a].concat(MEER[a]);
 // Weet het spel al genoeg van dit kind, dan zijn hoogstens drie van de vijf oefeningen iets dat nog lastig is of al lang niet geoefend is
 function dtKies(a) {

@@ -229,10 +229,11 @@ function diplomas(api) {
 const DIPLOMAS = { name: 'Diploma’s', go: diplomas, say: '', vrij: 1, color: '#2d7d9c' };
 // ---------- Ik kan dit al! ----------
 // Alle stappen die bij de spellen van deze leeftijd horen en nog open zijn. Wie iets al kent, laat het hier zien zonder eerst te oefenen.
+// Op de pagina met alles staan van elk onderwerp de eerste twee stappen: een lange lijst helpt een kind niet
 const kanRij = v0 => [].concat(...Object.keys(LEER).filter(v => (!v0 || v0.indexOf(v) >= 0) && heeftProef(v)).map(v => leerOpen(v).filter(s => leerGraad(v, s) >= 0).map(s => [v, s])));
 function kanAl(api, v0) {
   const c = el('div', 'dipk', '', api.stage), t = 'Kun je iets al heel goed? Laat het zien in een proef. Lukt het op twee verschillende dagen, dan krijg je het diploma.', nu = leerDag(), vol = Object.keys((S.leer || {}).v || {}).filter(k => S.leer.v[k] === nu).length > 2; api.say = t; el('p', 'dipz', t, c); if (vol) el('p', 'dipz', 'Voor vandaag is het genoeg. Morgen mag je weer een proef doen.', c);
-  const g = el('div', 'takr kanr', '', c); kanRij(v0).forEach(q => { const b = stapRij(g, q[0], q[1]); if (isHalf(q[1].id)) tweeKeer(b.children[1], 1); if (proefMag(q[1].id)) knopI('big', 'diploma', 'Doe de proef', b, () => { tick(); open(PROEF(q[1].id)); }); else el('span', 'morgen', ['', 'Morgen weer', 'Over twee dagen weer', 'Over drie dagen weer'][proefOver(q[1].id)], b); });
+  const g = el('div', 'takr kanr', '', c); kanRij(v0).filter((q, i, l) => v0 || isHalf(q[1].id) || l.filter(x => x[0] === q[0]).indexOf(q) < 2).forEach(q => { const b = stapRij(g, q[0], q[1]); if (isHalf(q[1].id)) tweeKeer(b.children[1], 1); if (proefMag(q[1].id)) knopI('big', 'diploma', 'Doe de proef', b, () => { tick(); open(PROEF(q[1].id)); }); else el('span', 'morgen', ['', 'Morgen weer', 'Over twee dagen weer', 'Over drie dagen weer'][proefOver(q[1].id)], b); });
 }
 const KANAL = { name: 'Ik kan dit al!', go: a => kanAl(a), say: '', vrij: 1, color: '#2d7d9c' };
 

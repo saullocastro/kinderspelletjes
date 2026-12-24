@@ -176,7 +176,7 @@ with sync_playwright() as p:
     go(page, 'Wat hoort bij elkaar?', 0, 1)
     page.evaluate("()=>{T.length=0;const c=[...document.querySelectorAll('.krt')];c[0].click();c.find(x=>x!==c[0]&&x.dataset.i===c[0].dataset.i).click()}")
     check('Wat hoort bij elkaar?: a pair gets a sentence', page.evaluate('SAMEN.some(s=>s[2]===T[T.length-1].zeg)') and page.locator('.krt.goed').count() == 2, str(said()))
-    r = page.evaluate("()=>{const G=MEER[0].find(g=>g.name==='Wat hoort bij elkaar?');let f=0;for(let i=0;i<60;i++){open(G,2);const l=[...document.querySelectorAll('.krt b')].map(b=>b.textContent);if(l.length!==6||new Set(l).size!==6||l.includes('c'))f++}return f}")
+    r = page.evaluate("()=>{const G=MEER[0].find(g=>g.name==='Wat hoort bij elkaar?');let f=0;S.snd=false;/* with sound on it takes turns with pairs of pictures (3.15) */for(let i=0;i<60;i++){open(G,2);const l=[...document.querySelectorAll('.krt b')].map(b=>b.textContent);if(l.length!==6||new Set(l).size!==6||l.includes('c'))f++}S.snd=true;return f}")
     check('Wat hoort bij elkaar?: six different first letters, without confusing ones', r == 0, str(r))
     for w, h in ((1180, 800), (390, 760)):
         page.set_viewport_size({'width': w, 'height': h})

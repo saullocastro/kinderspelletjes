@@ -21,7 +21,7 @@ LICENSES = [
     ('OpenTaal', 'woorden van Woordenbos en Letterwoorden, BSD-3-Clause of CC BY 3.0', 'src/licenses/opentaal.txt'),
 ]
 licenses = 'const LICENTIES = ' + json.dumps([[n, k, (B / f).read_text(encoding='utf-8')] for n, k, f in LICENSES], ensure_ascii=False).replace('</', '<\\/') + ';\n'
-SCRIPT = r('art.js') + r('stickers.js') + r('vendor.js') + licenses + r('woorden.js') + r('app.js') + r('leerstof.js') + r('leren.js') + r('muziek-noten.js') + r('muziek.js') + r('naam.js') + r('profiel.js') + r('louis.js') + r('open.js') + r('blokken.js') + r('meer.js') + r('meer2.js') + r('quiz.js') + r('gazellen.js') + r('gazelle.js') + r('avontuur-regels.js') + r('avonturen.js') + r('avontuur.js') + r('uitleg.js') + r('lijst2.js')
+SCRIPT = r('art.js') + r('stickers.js') + r('vendor.js') + licenses + r('woorden.js') + r('app.js') + r('rekenen.js') + r('boskrant.js') + r('leerstof.js') + r('leren.js') + r('muziek-noten.js') + r('muziek.js') + r('naam.js') + r('profiel.js') + r('louis.js') + r('open.js') + r('blokken.js') + r('meer.js') + r('meer2.js') + r('quiz.js') + r('gazellen.js') + r('gazelle.js') + r('avontuur-regels.js') + r('avonturen.js') + r('avontuur.js') + r('uitleg.js') + r('lijst2.js')
 # Zet het donkere scherm al voordat er iets getekend wordt, zodat het niet eerst licht flitst
 # Een eigen keuze wint; anders zegt de Android-app of de browser hoe de tablet staat.
 VROEG = ("<script>try{var d=localStorage.getItem('wiebelwoud-donker');if(d==='1'||(d!=='0'&&(window.Android&&Android.nacht?Android.nacht():"

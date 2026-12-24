@@ -187,7 +187,7 @@ with sync_playwright() as p:
     r = page.evaluate("()=>{const uit=[];STAD.forEach((l,i)=>{const c=i?LANDC[i]:PROVC;if(c.length!==l.length||new Set(c).size!==c.length)uit.push('codes '+i)});Object.keys(LEER).forEach(v=>LEER[v].stap.forEach(s=>s.items.forEach(it=>{const t=LEER[v].lees(it);if(!it||it.length>20||!t||/undefined/.test(t))uit.push(v+' '+it+' '+t);if(v==='wordsen'&&!ENGN[it])uit.push(it)})));if(LANDN.jp[1]!=='Tokio'||LANDN.mg[1]!=='Antananarivo'||LANDN.md[1]!=='Chisinau'||LANDN['nl-li'][1]!=='Maastricht')uit.push('order');return uit}")
     check('every item has a short name and plain words for parents, and country codes fit the list', r == [], str(r))
     r = page.evaluate("()=>[0,1,2,3,4].map(a=>{S.lvl=a;return kanRij().map(q=>q[1].id).filter(i=>/1$/.test(i)).join(' ')})")
-    check('every age has steps that fit its games', all(set(m.split()) <= set(k.split()) for m, k in zip(['', 'readnl1 add1 clock1 money1', 'times1 divide1 money1', 'fraction1 placesnl1 places1 wordsen1', 'sums1 wordsen1'], r)), str(r))
+    check('every age has steps that fit its games', all(set(m.split()) <= set(k.split()) for m, k in zip(['', 'readnl1 add1 clock1 money1', 'times1 divide1 money1 spellnl1', 'fraction1 placesnl1 places1 wordsen1 spellnl11', 'sums1 wordsen1'], r)), str(r))
     # Each game reports what was asked, as a kind that belongs to a step
     r = page.evaluate(r'''()=>{const uit={},G=[['Tellen',0],['Pijlenpad',0],['Woorden',1],['Sommen',1],['Klokkijken',1],['Winkeltje',2],['Tafels',2],['Breuken',3],['Hoofdsteden',3],['Engels',3],['Hersenkrakers',4]];
         for(const v of Object.keys(LEER)){const alle=[].concat(...LEER[v].stap.map(s=>s.items));uit[v]=alle.length}
@@ -236,6 +236,28 @@ with sync_playwright() as p:
     q.wait_for_timeout(1500)
     q.mouse.up()
     check('the page for parents opens only when the button is held', r == ('Diploma’s', 'Voor ouders: houd deze knop even vast') and q.locator('h1').text_content() == 'Voor ouders' and not q.errors, str(r) + str(q.errors))
+    q.context.close()
+
+    # Sommen (8-11) and Boskrant count too, and their proofs work with the same questions
+    q = start(1180, 800)
+    q.evaluate("()=>{S.lvl=2;open(alleSpellen(2).find(g=>g.name==='Boskrant'),0)}")
+    q.wait_for_timeout(900)
+    q.locator('.bkh[data-goed]').click()
+    r = q.evaluate("[Object.keys(S.leer.i.spellnl).length,Object.keys(S.leer.i.spellnl)[0]]")
+    check('Boskrant counts a first right answer under its own word', r[0] == 1 and ':' in r[1], str(r))
+    q.evaluate("()=>{S.leer=undefined;open(alleSpellen(2).find(g=>g.name==='Sommen'),2)}")
+    q.wait_for_timeout(900)
+    q.locator('.ans[data-goed]').click()
+    r = q.evaluate("Object.keys(S.leer.i.add)")
+    check('Sommen up to 1000 counts the kind of sum', len(r) == 1 and '1000:' in r[0] or r == ['keer:splits'], str(r))
+    for i, n in (('spellnl1', 15), ('add6', 10)):
+        q.evaluate("i=>{open(PROEF(i))}", i)
+        q.wait_for_timeout(900)
+        q.locator('.stage .big', has_text='Ik begin').click()
+        q.wait_for_timeout(300)
+        r = q.evaluate("[document.querySelectorAll('.prog i, .prog span').length,document.querySelectorAll('.ans[data-goed]').length,document.querySelectorAll('.ans').length]")
+        check(f'the proof {i} has {n} questions with one right answer', r[0] == n and r[1] == 1 and r[2] > 1, str(r))
+    check('no errors in these games', not q.errors, str(q.errors))
     q.context.close()
 
     # The screens
