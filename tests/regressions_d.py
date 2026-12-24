@@ -244,7 +244,7 @@ with sync_playwright() as p:
     keys.nth(k % 6).click()
     check('Sudoku: a second tap removes the note', cells.nth(row).text_content() == str(k))
     page.evaluate("document.documentElement.classList.add('ww-donker')")
-    check('Sudoku: notes can be read in the chosen cell in the dark', page.evaluate("getComputedStyle(document.querySelector('.sud .sel .klad')).color") == 'rgb(15, 74, 122)')
+    check('Sudoku: notes can be read in the chosen cell in the dark', page.evaluate("getComputedStyle(document.querySelector('.sud .sel .klad')).color") == 'rgb(23, 59, 66)')
     page.evaluate("document.documentElement.classList.remove('ww-donker')")
     pencil.click()
     cells.nth(i).click()
