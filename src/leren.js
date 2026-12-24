@@ -161,12 +161,12 @@ function proef(api, id) {
   });
   const uitslag = () => {
     const r = proefUit(id, goed, stand); if (r === 'nee') return bijna(); rust(700); if (r === 'diploma') return toonDiploma(api, id, 1); tada(); const e = el('div', 'center', '', api.stage), t = goed === n ? 'Je had alles meteen goed!' : `Je had er ${goed} van de ${n} meteen goed.`, u = 'Dit was de eerste keer. Doe de proef op een andere dag nog een keer. Lukt hij weer? Dan is het diploma van jou!';
-    el('div', 'groot', wSvg(S.me.k, Object.assign({}, S.me, { zing: 1 })), e); el('h2', '', 'Wat goed!', e); tweeKeer(e, 1); el('p', 'tip', `${t} ${u}`, e); api.say = `Wat goed! ${t} ${u}`; zeg(api.say); knoppen(e);
+    el('div', 'groot', wSvg(S.me.k, Object.assign({}, S.me, { zing: 1 })), e); el('h2', '', 'Wat goed!', e); tweeKeer(e, 1); el('p', 'tip proefuit', `${t} ${u}`, e); api.say = `Wat goed! ${t} ${u}`; zeg(api.say); knoppen(e);
   };
   const knoppen = e => { const b = el('div', 'acties', '', e), G = leerSpel(v, s); knopI('big', 'lijst', 'Mijn diploma’s', b, () => { tick(); open(DIPLOMAS); }); if (G) knopI('big b2', 'weer', 'Nog even oefenen', b, () => open(G)); };
   const bijna = () => {
-    good(); const e = el('div', 'center', '', api.stage), t = `Je had er ${goed} van de ${n} meteen goed.`, w = mis.filter((x, i) => mis.indexOf(x) === i).slice(0, V.soort ? 3 : 5).map(V.lees).join(V.soort ? '; ' : ', '), u = `Deze oefenen we nog even. ${proefWeer(id)}`;
-    el('div', 'groot', wSvg(S.me.k, S.me), e); el('h2', '', 'Je bent er bijna!', e); el('p', 'tip', t, e); el('p', 'proefrij' + (V.soort ? ' lang' : ''), w, e); el('p', 'tip', u, e); api.say = `Je bent er bijna! ${t} ${u}`; zeg(api.say); knoppen(e);
+    good(); const e = el('div', 'center', '', api.stage), t = `Je had er ${goed} van de ${n} meteen goed.`, w = mis.filter((x, i) => mis.indexOf(x) === i).slice(0, V.soort ? 3 : 5).map(k => V.soort ? V.lees(k) : `<span class="heel">${V.lees(k)}</span>`).join(V.soort ? '; ' : ', '), u = `Deze oefenen we nog even. ${proefWeer(id)}`;
+    el('div', 'groot', wSvg(S.me.k, S.me), e); el('h2', '', 'Je bent er bijna!', e); el('p', 'tip proefuit', t, e); el('p', 'proefrij' + (V.soort ? ' lang' : ''), w, e); el('p', 'tip proefuit', u, e); api.say = `Je bent er bijna! ${t} ${u}`; zeg(api.say); knoppen(e);
   };
   return {};
 }
