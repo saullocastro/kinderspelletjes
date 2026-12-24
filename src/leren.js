@@ -284,10 +284,12 @@ function ouderKnop(c, naam) {
 // Kijk of schrijf even bij een ander kind. Daarna is alles weer van het kind dat speelt.
 function metKind(k, f) { if (k === S.prof.van || !S.prof[k]) return f(); const oud = S, o = S.prof[k]; S = Object.assign({}, S, { leer: undefined, me: undefined }, o, { naam: k.slice(2) }); try { return f(); } finally { if (S.leer) o.leer = S.leer; S = oud; } }
 function ouders(api) {
-  const c = el('div', 'over', '', api.stage), l = [S.prof.van].concat(kinderen(S.prof).filter(k => k !== S.prof.van && (S.namen.indexOf(k.slice(2)) >= 0 || S.prof[k].leer))); let wie = l[0];
+  const c = el('div', 'over', '', api.stage), alle = () => [S.prof.van].concat(kinderen(S.prof).filter(k => k !== S.prof.van && (S.namen.indexOf(k.slice(2)) >= 0 || S.prof[k].leer))); let l = alle(), wie = l[0];
   const toon = () => {
+    // In een ander venster kan een kind intussen weggehaald zijn
+    l = alle(); if (l.indexOf(wie) < 0) wie = l[0];
     c.innerHTML = ''; c.scrollTop = 0; if (l.length > 1) { const r = el('div', 'kindr', '', c); l.forEach(k => { const o = k === S.prof.van ? S : S.prof[k], b = btn('big' + (k === wie ? '' : ' b2'), `<i aria-hidden="true">${wSvg(o.me.k, o.me)}</i><span>${escT(k === S.prof.van ? S.naam : k.slice(2)) || 'Zonder naam'}</span>`, r, () => { tick(); wie = k; toon(); }); b.setAttribute('aria-pressed', k === wie); }); }
-    metKind(wie, () => { el('div', '', ouderTekst(), c); const k = wie, d = el('div', 'oud', '', c); if (S.leer && S.leer.b.helper !== undefined) el('p', '', `De badge Helper is gegeven op ${leerDatum(S.leer.b.helper)}.`, d); else { el('p', '', 'Helpt je kind iemand, bijvoorbeeld een broertje, zusje of vriend? Dat ziet het spel niet, maar jij wel. Met deze badge kun je dat laten merken. Je kind ziet hem na het volgende spel.', d); btn('big b2', 'Geef de badge Helper', d, () => { metKind(k, () => leerBadge('helper')); save(); good(); toon(); }); } });
+    metKind(wie, () => { el('div', '', ouderTekst(), c); const k = wie, d = el('div', 'oud', '', c); if (S.leer && S.leer.b.helper !== undefined) el('p', '', `De badge Helper is gegeven op ${leerDatum(S.leer.b.helper)}.`, d); else { el('p', '', 'Helpt je kind iemand, bijvoorbeeld een broertje, zusje of vriend? Dat ziet het spel niet, maar jij wel. Met deze badge kun je dat laten merken. Je kind ziet hem na het volgende spel.', d); btn('big b2', 'Geef de badge Helper', d, () => { if (alle().indexOf(k) >= 0) metKind(k, () => leerBadge('helper')); save(); good(); toon(); }); } });
     el('div', '', OUDERUIT, c);
   }; toon();
 }
