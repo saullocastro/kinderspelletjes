@@ -358,7 +358,8 @@ with sync_playwright() as p:
 
     # ---------- one child can still get the progress of before ----------
     laad(page, dict(OUD, namen=['Noor', 'Jan', 'Lies']))
-    page.evaluate("wissel('Jan','nieuw');S.ster[0]=7;save();wissel('Noor');S.ster[0]+=5;save()")
+    page.evaluate("wissel('Jan','nieuw');S.ster[0]=7;save();wissel('Noor');S.ster[0]+=5;leer(null,'times','7x8',true);leerWees().d.times1=300;leerBadge('maker');save()")
+    eigen = page.evaluate("JSON.stringify(S.leer)")
     for wie_, ster in (('Jan', 7), ('Lies', 0), ('Noor', 48)):
         page.evaluate("open(OVER)")
         tik(page, 'Alleen voor één kind')
@@ -366,14 +367,36 @@ with sync_playwright() as p:
         tik(page, wie_)
         r = page.evaluate("document.querySelector('.hulpk').textContent")
         check(f'one child back to before: the text says what {wie_} has now', (f'{wie_} heeft nu {ster} sterren' if ster else f'{wie_} heeft nu nog geen sterren') in r, r)
+        if wie_ == 'Noor':
+            check('... and that diplomas stay', 'De diploma’s van Noor blijven gewoon staan.' in r, r)
         voor = page.evaluate("n=>JSON.stringify(Object.entries(alleKinderen(S)).filter(e=>e[0]!==PN(n)).sort())", wie_)
         tik(page, 'Ja, terugzetten')
         page.reload()
         r = page.evaluate("n=>[JSON.stringify(Object.entries(alleKinderen(S)).filter(e=>e[0]!==PN(n)).sort()),S.naam]", wie_)
         check(f'one child back to before: {wie_} has it, the others keep theirs', sterren(page, wie_) == 43 and r == [voor, 'Noor'], str(r)[:300])
+    check('one child back to before: its own diplomas, badges and practice stay', page.evaluate("[JSON.stringify(S.leer),leerHeeft('times1'),['Jan','Lies'].every(n=>!alleKinderen(S)[PN(n)].leer)]") == [eigen, True, True], page.evaluate("JSON.stringify(S.leer)"))
     check('what they had is kept apart', page.evaluate("S.prof.weg.map(q=>q.n+sterren(q.o)+q.r).join()") == 'Noor481,Jan71')
     page.evaluate("open(OVER)")
     check('and shown as what it is', 'Noor, zoals het was voor het terugzetten' in page.evaluate("document.querySelector('.kopie').textContent"))
+
+    # A diploma earned before the first switch belongs to the child that earned it, and is named in the texts
+    laad(page, dict(OUD, namen=['Noor', 'Jan'], leer={'i': {}, 'd': {'times1': 300, 'times2': 301}, 'b': {'grower': 300}, 't': {}, 'p': {}, 'v': {}}))
+    page.evaluate("wissel('Jan','nieuw');S.ster[0]=3;save();open(OVER)")
+    r = page.evaluate("document.querySelector('.kopie').textContent")
+    check('the copy says how many diplomas are in it', 'Noor: 43 sterren en 2 diploma’s' in r, r)
+    r = page.evaluate("[kindVanToen('Jan'),S.naam,sterren(S),S.leer===undefined,Object.keys(S.prof['n:Noor'].leer.d).length]")
+    check('going back to before gives no diplomas of another child', r == [True, 'Jan', 43, True, 2], str(r))
+    page.evaluate("wissel('Noor');haalWeg('Noor');wissel('Noor','nieuw')")
+    r = page.evaluate("[kindVanToen('Noor'),Object.keys(S.leer.d).length]")
+    check('but the child that earned them gets them back', r == [True, 2], str(r))
+    laad(page, dict(OUD, namen=['Noor', 'Jan']))
+    page.evaluate("wissel('Jan','nieuw');leer(null,'times','2x5',true);save()")
+    wie(page)
+    page.evaluate("[...document.querySelectorAll('.wweg')][S.namen.indexOf('Jan')].click()")
+    r = page.evaluate("document.querySelector('.stage').textContent")
+    check('a child that only practised is not taken away with one tap', 'wat geoefend is' in r and 'Weghalen' in r, r)
+    r = page.evaluate("()=>{haalWeg('Jan');const a=S.prof.weg.map(q=>q.n).join();wissel('Noor');open(OUDERS);delete S.prof['n:'];const b=document.querySelectorAll('.kindr button');if(b.length)b[b.length-1].click();return a}")
+    check('and is kept', r == 'Jan' and not page.errors, r + str(page.errors[:2]))
 
     # ---------- a finger that slides off the button takes nobody away ----------
     tel = browser.new_context(locale='nl-NL', viewport={'width': 390, 'height': 760}, has_touch=True, is_mobile=True).new_page()

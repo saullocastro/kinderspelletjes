@@ -11,7 +11,7 @@ const schoon = S => {
   const m = obj(S.me), me = { k: heel(m.k, 0, 4, 0), bg: heel(m.bg, 0, 4, 0) }; [['hat', HAT], ['face', FACE], ['neck', NECK], ['hand', HAND]].forEach(r => { me[r[0]] = typeof m[r[0]] === 'string' && Object.prototype.hasOwnProperty.call(r[1], m[r[0]]) ? m[r[0]] : ''; }); S.me = me;
   const vr = obj(S.vers); S.vers = {}; Object.keys(vr).slice(0, 40).forEach(k => { if (/^[A-Za-z]+\d$/.test(k) && Array.isArray(vr[k])) S.vers[k] = vr[k].filter((v, i) => heel(v, 0, 499, -1) >= 0 && vr[k].indexOf(v) === i); });
   const jp = Array.isArray(S.jap) ? S.jap : []; S.jap = [0, 1, 2].map(i => heel(jp[i], 0, 0xffffff, 0));
-  const dt = obj(S.dt); S.dt = {}; Object.keys(dt).forEach(k => { S.dt[k] = heel(dt[k], 0, 2, 0); }); S.dagen = (Array.isArray(S.dagen) ? S.dagen : []).filter(t => typeof t === 'string'); S.eigen = (Array.isArray(S.eigen) ? S.eigen : []).filter(q => Array.isArray(q) && q.length > 2 && q.every(t => typeof t === 'string')); const av = obj(S.av); S.av = {}; Object.keys(av).forEach(k => { if (/^\d+$/.test(k) && heel(av[k], 1, 8, 0)) S.av[k] = av[k]; }); NAKIJK.forEach(f => f(S)); return S;
+  const dt = obj(S.dt); S.dt = {}; Object.keys(dt).forEach(k => { S.dt[k] = heel(dt[k], 0, 2, 0); }); S.dagen = (Array.isArray(S.dagen) ? S.dagen : []).filter(t => typeof t === 'string'); S.eigen = (Array.isArray(S.eigen) ? S.eigen : []).filter(q => Array.isArray(q) && q.length > 2 && q.every(t => typeof t === 'string')); const av = obj(S.av); S.av = {}; Object.keys(av).forEach(k => { if (/^\d+$/.test(k) && heel(av[k], 1, 8, 0)) S.av[k] = av[k]; }); NAKIJK.forEach(f => f(S)); leerSchoon(S); return S;
 };
 schoon(S);
 // Een spel dat zelf iets bewaart, kijkt het na bij elk kind: nu, en later als er gewisseld wordt
@@ -179,7 +179,7 @@ function home() {
 }
 // Hoe moeilijk een spel begint. Meestal één keuze per leeftijd; een spel met dif0 (zoals Schaken) onthoudt zijn eigen keuze
 // Lange namen mogen op een smalle tegel afbreken, op een plek die klopt
-const AFB = ['Aan|kleden', 'Sticker|boek', 'Geluiden|memory', 'Wiebel|avontuur', 'Gazelle|sprong', 'Kastanje|boom', 'Letter|doolhof', 'Vissen|vijver', 'Letter|regen', 'Leg|puzzel', 'Eikel|golf', 'Spiegel|tekenen', 'Tafel|bubbels', 'Priem|bubbels', 'Letter|woorden', 'Getallen|reeks', 'Hersen|krakers', 'Geheim|schrift', 'Woorden|bos', 'Bessen|robot', 'Bessen|veld', 'Spring|stenen', 'Schuif|puzzel', 'Woord|zoeker', 'Kruis|woordjes', 'Kruis|woord', 'Dag|training', 'Foto|album', 'Kras|plaat', 'Om|draaien', 'ont|snapper', 'ont|houden', 'Hoofd|steden', 'Wiebel|sprong', 'Wiebel|pad', 'Teken|wiebel', 'Noten|race', 'Nacht|race', 'Vuur|vliegjes'];
+const AFB = ['Aan|kleden', 'Sticker|boek', 'Geluiden|memory', 'Wiebel|avontuur', 'Gazelle|sprong', 'Kastanje|boom', 'Letter|doolhof', 'Vissen|vijver', 'Letter|regen', 'Leg|puzzel', 'Eikel|golf', 'Spiegel|tekenen', 'Tafel|bubbels', 'Priem|bubbels', 'Letter|woorden', 'Getallen|reeks', 'Hersen|krakers', 'Geheim|schrift', 'Woorden|bos', 'Bessen|robot', 'Bessen|veld', 'Spring|stenen', 'Schuif|puzzel', 'Woord|zoeker', 'Kruis|woordjes', 'Kruis|woord', 'Bos|krant', 'Dag|training', 'Foto|album', 'Kras|plaat', 'Om|draaien', 'ont|snapper', 'ont|houden', 'Hoofd|steden', 'Wiebel|sprong', 'Wiebel|pad', 'Teken|wiebel', 'Noten|race', 'Nacht|race', 'Vuur|vliegjes'];
 const afbreek = n => { for (const a of AFB) { const w = a.replace('|', ''); if (a.indexOf('|') > 0 && n.indexOf(w) >= 0) return n.replace(w, a.replace('|', '&shy;')); } return n; };
 // De naam in de bovenbalk past altijd: eerst afbreken op een goede plek, dan kleiner, en als het echt niet gaat zonder de sterren.
 // Hij wordt nooit hoger dan de knoppen, zodat het spel zijn hoogte houdt.
@@ -192,6 +192,8 @@ function pasTitel() {
 function zetMoeite(G, age, v) { if (G.dif0) S.gd[G.name + '|' + age] = v; else S.dif[age] = v; }
 function moeite(G, age) { const k = G.name + '|' + age; return G.dif0 ? (S.gd[k] !== undefined ? S.gd[k] : G.dif0[age] !== undefined ? G.dif0[age] : S.dif[age]) : S.dif[age]; }
 function open(G, dtd) {
+  // Een spel krijgt zijn kleur op het beginscherm. Wie er vanaf de diploma's heen gaat, was misschien nog niet op die bladzijde.
+  if (!G.color) { const i = Math.max(GAMES[S.lvl].indexOf(G), MEER[S.lvl].indexOf(G)), c = KL[i < 0 ? 1 : i % KL.length]; G.color = c[0]; G.dark = c[1]; }
   stop(); wakker(true); donkerZet(); const my = tok, age = S.lvl, d = G.vrij ? 0 : dtd !== undefined ? dtd : moeite(G, age); document.body.style.background = G.color; app.innerHTML = '';
   const bar = el('div', 'bar' + (G.dark ? ' donker' : '') + (G.vrij ? ' vrij' : ''), '', app); bar.style.background = G.color;
   btn('rb', IC.home, bar, home, 'Naar het begin');
@@ -212,15 +214,15 @@ function open(G, dtd) {
       const a = Math.floor(S.ster[age] / PER); S.ster[age] += n; save(); const z = Math.floor(S.ster[age] / PER);
       bar.querySelector('.cnt span').textContent = S.ster[age]; pasTitel();
       // api.duo = 'Rood wint!': met z'n tweeën gespeeld, de zin zegt wie er wint. Dan geen naam en geen Moeilijker!
-      const duo = api.duo, txt = duo || lof(n, age, api.tegen), slot = [duo ? 'Goed gespeeld, allebei!' : '', api.slot ? persoonlijk(api.slot) : ''].filter(Boolean).join(' '), NS = stikkers(age)[a], nw = z > a && !!NS;
-      const w = el('div', 'win', '', stage);
-      if (slot || nw) w.className += ' vol'; if (n) for (let i = 0; i < 14; i++) { const l = el('div', 'lf', pSvg('blad'), w); l.style.left = rnd(100) + '%'; l.style.animationDelay = (-Math.random() * 3.4) + 's'; }
+      const lr = leerNa(api), duo = api.duo, txt = duo || lof(n, age, api.tegen), slot = [duo ? 'Goed gespeeld, allebei!' : '', api.slot ? persoonlijk(api.slot) : ''].filter(Boolean).join(' '), NS = stikkers(age)[a], nw = z > a && !!NS;
+      const w0 = el('div', 'win', '', stage), w = el('div', 'wk', '', w0);
+      if (slot || nw || lr) w0.className += ' vol'; if (n) for (let i = 0; i < 14; i++) { const l = el('div', 'lf', pSvg('blad')); w0.insertBefore(l, w); l.style.left = rnd(100) + '%'; l.style.animationDelay = (-Math.random() * 3.4) + 's'; }
       el('div', 'dn', wSvg(S.me.k, Object.assign({}, S.me, n ? { zing: 1 } : {})), w); el('h2', '', txt, w); if (slot) el('p', 'slot', slot, w);
       if (n) el('div', 'st', [0, 1, 2].map(i => `<i class="${i < n ? '' : 'nt'}" style="animation-delay:${.2 + i * .2}s">${IC.star}</i>`).join(''), w);
-      if (nw) el('div', 'new', `<span>Nieuwe sticker: ${NS}!</span><i>${stSvg(NS)}</i>`, w);
+      if (nw) el('div', 'new', `<span>Nieuwe sticker: ${NS}!</span><i>${stSvg(NS)}</i>`, w); if (lr) el('div', 'new lr', `<span>${lr.t}</span><i>${lr.svg}</i>`, w);
       if (DT) dtKlaar(n);
-      const b = el('div', 'bt', '', w); if (DT) DT.i < DT.l.length ? knopI('big', 'verder', 'Volgende oefening', b, dtVolg) : knopI('big', 'klaar', 'Bekijk je resultaat', b, dtVolg); else { if (G.lijst) { if (G.na && G.na.t) knopI('big b3', G.na.i || 'verder', G.na.t, b, G.na.f); if (G.weer && G.weer.t) knopI('big', 'weer', G.weer.t, b, G.weer.f); } else if (n > 1 && d < 2 && !duo) knopI('big b3', 'trap', 'Moeilijker!', b, () => { zetMoeite(G, age, d + 1); save(); open(G); }); knopI('big', G.lijst ? 'lijst' : 'weer', G.lijst || 'Nog een keer', b, () => open(G)); knopI('big b2', 'huis', 'Ander spel', b, home); }
-      zeg([txt, slot, nw ? 'Je hebt een nieuwe sticker!' : ''].filter(Boolean).join(' '));
+      const b = el('div', 'bt', '', w); if (DT) DT.i < DT.l.length ? knopI('big', 'verder', 'Volgende oefening', b, dtVolg) : knopI('big', 'klaar', 'Bekijk je resultaat', b, dtVolg); else { if (G.lijst) { if (G.na && G.na.t) knopI('big b3', G.na.i || 'verder', G.na.t, b, G.na.f); if (G.weer && G.weer.t) knopI('big', 'weer', G.weer.t, b, G.weer.f); } else if (lr && lr.f) knopI('big b3', lr.i, lr.knop, b, lr.f); else if (n > 1 && d < 2 && !duo) knopI('big b3', 'trap', 'Moeilijker!', b, () => { zetMoeite(G, age, d + 1); save(); open(G); }); knopI('big', G.lijst ? 'lijst' : 'weer', G.lijst || 'Nog een keer', b, () => open(G)); knopI('big b2', 'huis', 'Ander spel', b, home); }
+      zeg([txt, slot, nw ? 'Je hebt een nieuwe sticker!' : '', lr ? lr.zeg : ''].filter(Boolean).join(' '));
     }
   };
   cur = G.go(api) || {};
@@ -270,38 +272,42 @@ function memory(api) {
   size(); return { size };
 }
 
+// Antwoorden zoals 3700 m staan op één regel, met ruimte tot de rand. Past er één niet, dan worden ze allemaal even groot kleiner.
+function knopPas(r) {
+  if (!r) return; const l = [...r.children]; r.classList.add('regel'); l.forEach(b => { b.style.fontSize = ''; }); const m = document.createRange();
+  const f = Math.min(1, ...l.map(b => { m.selectNodeContents(b); const w = m.getBoundingClientRect().width; return w ? Math.min(b.clientWidth - 32, b.clientWidth * .82) / w : 1; })); if (f < 1) { const z = Math.floor(parseFloat(getComputedStyle(l[0]).fontSize) * f); l.forEach(b => { b.style.fontSize = z + 'px'; }); }
+}
 function quiz(api, total, make) {
-  let q = 0, miss = 0, sm; const c = el('div', 'center', '', api.stage), pas = () => { sm.style.fontSize = ''; const b = api.stage.clientWidth - 20, w = sm.scrollWidth; if (w > b) sm.style.fontSize = Math.floor(parseFloat(getComputedStyle(sm).fontSize) * b / w) + 'px'; };
+  let q = 0, miss = 0, sm, ar; const c = el('div', 'center', '', api.stage), pas = () => { knopPas(ar); sm.style.fontSize = ''; const b = api.stage.clientWidth - 20, w = sm.scrollWidth; if (w > b) sm.style.fontSize = Math.floor(parseFloat(getComputedStyle(sm).fontSize) * b / w) + 'px'; };
   const next = () => {
     if (q === total) return api.win(miss === 0 ? 3 : miss < 4 ? 2 : 1);
     const m = make(q); c.innerHTML = '';
     el('div', 'prog', Array.from({ length: total }, (_, i) => `<i class="${i < q ? 'on' : ''}"></i>`).join(''), c);
     sm = el('div', 'sum' + (m.html('?').length > 26 ? ' lang' : ''), m.html('?'), c); pas(); if (m.vis) el('div', 'berries', m.vis, c);
-    const r = el('div', 'ansr', '', c), na = m.les ? el('p', 'tip', '', c) : null; let done = false;
-    const opts = new Set([m.a]); let guard = 0;
+    const r = ar = el('div', 'ansr', '', c), na = m.les ? el('p', 'tip', '', c) : null; let done = false;
+    const opts = new Set([m.a]), zeker = leerEen(api, m); let guard = 0;
     while (opts.size < 4) { const v = guard++ < 40 ? m.a + pick(m.off || [-3, -2, -1, 1, 2, 3]) : m.a + opts.size + guard - 40; if (v >= (m.min || 0)) opts.add(v); }
-    shuf([...opts]).forEach(v => { const b = btn('ans', v, r, () => { if (done || b.classList.contains('no')) return; if (v === m.a) { done = true; b.classList.add('yes'); sm.innerHTML = m.html(v); pas(); good(); const les = m.les || m.goed; if (na) na.textContent = m.les; if (les) zeg(les); q++; api.later(next, na ? 2600 : m.goed ? 1300 : 900); } else { miss++; b.classList.add('no'); bad(); if (typeof m.fout === 'function') m.fout(c, r); else if (m.fout) wenk(api, m.fout); } }); });
-    if (m.na) m.na(c);
+    shuf([...opts]).forEach(v => { const b = btn('ans', v, r, () => { if (done || b.classList.contains('no')) return; zeker(v === m.a); if (v === m.a) { done = true; b.classList.add('yes'); sm.innerHTML = m.html(v); pas(); good(); const les = m.les || m.goed; if (na) na.textContent = m.les; if (les) zeg(les); q++; api.later(next, na ? 2600 : m.goed ? 1300 : 900); } else { miss++; b.classList.add('no'); bad(); if (typeof m.fout === 'function') m.fout(c, r); else if (m.fout) wenk(api, m.fout); } }); if (v === m.a) b.dataset.goed = 1; });
+    if (m.na) m.na(c); knopPas(r);
     if (m.say) { api.say = m.say; if (q) zeg(m.say); else { api.say = (/Reken/.test(api.G.say || '') ? api.G.say + ' ' : '') + m.say; } }
   };
   next(); return { size: pas };
 }
 const berry = svg(C(50, 56, 34, '#c2386b') + C(39, 45, 8, '#ff8fb3') + P('M50 26 Q34 22 34 8 Q50 8 50 26Z', '#6cab3f') + P('M50 26 Q66 22 66 8 Q50 8 50 26Z', '#4c8a2e'), 100, 100);
 const sm = (t, a, say, off) => ({ a, html: v => `${t} = <em>${v}</em>`, say: `Hoeveel is ${say}?`, off });
-function zwaar(L) {
-  const k = rnd(L === 3 ? 4 : 6), far = [-100, -20, -10, 10, 20, 100], near = [-10, -5, -2, -1, 1, 2, 5, 10];
-  if (L === 3) {
-    if (k === 0) { const a = 110 + rnd(640), b = 25 + rnd(240); return sm(`${a} + ${b}`, a + b, `${a} plus ${b}`, far); }
-    if (k === 1) { const a = 300 + rnd(700), b = 25 + rnd(260); return sm(`${a} − ${b}`, a - b, `${a} min ${b}`, far); }
-    if (k === 2) { const a = 12 + rnd(38), b = 3 + rnd(7); return sm(`${a} × ${b}`, a * b, `${a} keer ${b}`, [-10, 10, -b, b, 20, -2]); }
-    const b = 3 + rnd(7), a = 11 + rnd(20); return sm(`${a * b} : ${b}`, a, `${a * b} gedeeld door ${b}`, near);
-  }
-  if (k === 0) { const a = 10 + rnd(60), b = 3 + rnd(9), c = 4 + rnd(9), w = (a + b) * c; return { a: a + b * c, html: v => `${a} + ${b} × ${c} = <em>${v}</em>`, say: `Hoeveel is ${a} plus ${b} keer ${c}?`, off: [w - a - b * c, -10, 10, -c, c, b] }; }
-  if (k === 1) { const p = pick([5, 10, 20, 25, 50, 75]), b = 20 * (2 + rnd(24)); return sm(`${p}% van ${b}`, p * b / 100, `${p} procent van ${b}`, near); }
-  if (k === 2) { const a = 11 + rnd(10); return sm(`${a}²`, a * a, `${a} in het kwadraat`, [-20, -10, 10, 20, a, -a]); }
-  if (k === 3) { const a = 12 + rnd(28), b = 11 + rnd(15); return sm(`${a} × ${b}`, a * b, `${a} keer ${b}`, [-20, -10, 10, 20, a, -a]); }
-  if (k === 4) { const a = 4 + rnd(9), b = 4 + rnd(16), c = 3 + rnd(8); return sm(`(${a} + ${b}) × ${c}`, (a + b) * c, `${a} plus ${b}, en dat samen keer ${c}`, [-10, 10, -c, c, a + b * c - (a + b) * c]); }
-  const x = 3 + rnd(25), m = 2 + rnd(6), c = 2 + rnd(30); return { a: x, html: v => `${m} × <em>${v}</em> + ${c} = ${m * x + c}`, say: `${m} keer welk getal, plus ${c}, is ${m * x + c}?`, off: [-3, -2, -1, 1, 2, 3, 5] };
+const ZWAAR = { 3: ['add3', 'sub3', 'mult', 'divi'], 4: ['order', 'perc', 'square', 'mult2', 'brack', 'equa'] };
+function zwaar(k) {
+  const far = [-100, -20, -10, 10, 20, 100], near = [-10, -5, -2, -1, 1, 2, 5, 10], leer = ['sums', k], met = m => Object.assign(m, { leer });
+  if (k === 'add3') { const a = 110 + rnd(640), b = 25 + rnd(240); return met(sm(`${a} + ${b}`, a + b, `${a} plus ${b}`, far)); }
+  if (k === 'sub3') { const a = 300 + rnd(700), b = 25 + rnd(260); return met(sm(`${a} − ${b}`, a - b, `${a} min ${b}`, far)); }
+  if (k === 'mult') { const a = 12 + rnd(38), b = 3 + rnd(7); return met(sm(`${a} × ${b}`, a * b, `${a} keer ${b}`, [-10, 10, -b, b, 20, -2])); }
+  if (k === 'divi') { const b = 3 + rnd(7), a = 11 + rnd(20); return met(sm(`${a * b} : ${b}`, a, `${a * b} gedeeld door ${b}`, near)); }
+  if (k === 'order') { const a = 10 + rnd(60), b = 3 + rnd(9), c = 4 + rnd(9), w = (a + b) * c; return { leer, a: a + b * c, html: v => `${a} + ${b} × ${c} = <em>${v}</em>`, say: `Hoeveel is ${a} plus ${b} keer ${c}?`, off: [w - a - b * c, -10, 10, -c, c, b] }; }
+  if (k === 'perc') { const p = pick([5, 10, 20, 25, 50, 75]), b = 20 * (2 + rnd(24)); return met(sm(`${p}% van ${b}`, p * b / 100, `${p} procent van ${b}`, near)); }
+  if (k === 'square') { const a = 11 + rnd(10); return met(sm(`${a}²`, a * a, `${a} in het kwadraat`, [-20, -10, 10, 20, a, -a])); }
+  if (k === 'mult2') { const a = 12 + rnd(28), b = 11 + rnd(15); return met(sm(`${a} × ${b}`, a * b, `${a} keer ${b}`, [-20, -10, 10, 20, a, -a])); }
+  if (k === 'brack') { const a = 4 + rnd(9), b = 4 + rnd(16), c = 3 + rnd(8); return met(sm(`(${a} + ${b}) × ${c}`, (a + b) * c, `${a} plus ${b}, en dat samen keer ${c}`, [-10, 10, -c, c, a + b * c - (a + b) * c])); }
+  const x = 3 + rnd(25), m = 2 + rnd(6), c = 2 + rnd(30); return { leer, a: x, html: v => `${m} × <em>${v}</em> + ${c} = ${m * x + c}`, say: `${m} keer welk getal, plus ${c}, is ${m * x + c}?`, off: [-3, -2, -1, 1, 2, 3, 5] };
 }
 // Een rekenrek: rijen van tien met een kier na vijf. Eerst het ene getal, dan het andere; bij min zijn de weggehaalde bessen open rondjes
 function rekenrek(a, b, min) {
@@ -319,31 +325,37 @@ const SOM = {
   over2: () => { const u = 3 + rnd(7); return [10 * (1 + rnd(4)) + u, 10 * (1 + rnd(4)) + 11 - u + rnd(u - 1), false]; }, terug2: () => { const u = 1 + rnd(8), t = 4 + rnd(6); return [10 * t + u, 10 * (1 + rnd(t - 2)) + u + 1 + rnd(9 - u), true]; }
 }, SOMMIX = ['plus plus plus plus plus min min min', 'over10 over10 terug10 terug10 dubbel plus20 plus20 min20', 'tien tienMin erbij eraf over terug over2 terug2'];
 // Hoogstens een som met 1, en geen som twee keer
-function somRij(L) { const l = []; let een = 0; SOMMIX[L].split(' ').forEach(k => { let s; do s = SOM[k](); while ((een && (s[0] === 1 || s[1] === 1)) || l.some(o => o.join() === s.join())); if (s[0] === 1 || s[1] === 1) een++; l.push(s); }); return shuf(l); }
+function somRij(L, P) { const l = []; let een = 0; (P || leerWissel('add', SOMMIX[L].split(' '), 1)).forEach(k => { let s; do s = SOM[k](); while ((een && (s[0] === 1 || s[1] === 1)) || l.some(o => o.join() === s.join())); if (s[0] === 1 || s[1] === 1) een++; s.k = k; l.push(s); }); return P ? l : shuf(l); }
+// Hersenkrakers: moeilijke sommen, elke keer een andere soort
+const hersens = api => { const L = api.lvl, P = api.proef; return quiz(api, P ? P.length : 8, q => P ? zwaar(P[q]) : leerTrek('sums', () => zwaar(pick(ZWAAR[L === 5 ? 3 + rnd(2) : L])), m => m.leer[1])); };
 function sommen(api) {
-  const L = api.lvl, rij = L > 2 ? null : somRij(L); if (rij) api.stage.rij = rij;
-  return quiz(api, 8, q => {
-    if (L > 2) return zwaar(L === 5 ? 3 + rnd(2) : L);
+  const L = api.lvl, P = api.proef; if (L > 2) return rekenen(api); const rij = somRij(L, P); api.stage.rij = rij;
+  return quiz(api, P ? P.length : 8, q => {
     const [a, b, min] = rij[q], i = `<i>${berry}</i>`; let hulp = false;
-    return { a: min ? a - b : a + b, html: v => `${a} ${min ? '−' : '+'} ${b} = <em>${v}</em>`, say: `Hoeveel is ${a} ${min ? 'min' : 'plus'} ${b}?`, off: L === 2 ? [-10, -2, -1, 1, 2, 10] : null,
+    return { a: min ? a - b : a + b, leer: ['add', rij[q].k], html: v => `${a} ${min ? '−' : '+'} ${b} = <em>${v}</em>`, say: `Hoeveel is ${a} ${min ? 'min' : 'plus'} ${b}?`, off: L === 2 ? [-10, -2, -1, 1, 2, 10] : null,
       vis: L === 0 ? (min ? Array.from({ length: a }, (_, k) => k < a - b ? i : `<i class="weg">${berry}</i>`).join('') : i.repeat(a) + '<b>+</b>' + i.repeat(b)) : '',
       fout: (c, r) => { if (hulp) return; hulp = true; const oud = c.querySelector('.berries'); if (oud) oud.remove(); const h = el('div', 'rrek', rekenrek(a, b, min)); c.insertBefore(h, r); zeg(min ? 'Bijna! Tel de bessen die overblijven.' : 'Bijna! Tel de bessen maar.'); } };
   });
 }
 function tafels(api) {
-  const hi = 0;
   const c = el('div', 'center', '', api.stage); el('h2', '', 'Welke tafel wil je oefenen?', c); const p = el('div', 'pick', '', c);
   const start = t => {
-    tick(); rust(); c.remove(); const order = api.lvl ? shuf([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    // Een tafel op volgorde blijft op volgorde. Anders kiest leren.js: lastige sommen komen vaker terug.
+    tick(); rust(); c.remove(); const L = api.lvl, l = range(10).map(i => leerPaar(i + 1, t)), rij = !t ? leerKies('times', leerTafel([2, 5, 10, 1, 3, 4, 6, 7, 8, 9]), 10) : L ? leerWissel('times', l) : l, deel = (k, n) => L > 1 && lastigIt('divide', k + 'x' + n); api.stage.rij = rij;
+    // Een deelsom die nog lastig is, komt ook terug: hoogstens twee, op de plek van een keersom die niet lastig is
+    if (!t && L > 1 && S.leer && S.leer.i.divide) shuf(Object.keys(S.leer.i.divide).filter(it => lastigIt('divide', it))).slice(0, 2).forEach((it, i) => { const p = leerPaar(...it.split('x').map(Number)), j = 2 + i * 4 + rnd(3); if (rij.indexOf(p) < 0 && !lastigIt('times', rij[j])) rij[j] = p; });
     quiz(api, 10, q => {
-      const n = t || hi + 1 + rnd(10), k = order[q];
-      if (api.lvl > 2 && rnd(2)) return sm(`${k * n} : ${n}`, k, `${k * n} gedeeld door ${n}`);
-      if (api.lvl > 1 && rnd(2)) return { a: k, html: v => `<em>${v}</em> × ${n} = ${k * n}`, say: `Hoeveel keer ${n} is samen ${k * n}?` };
-      return { a: k * n, html: v => `${k} × ${n} = <em>${v}</em>`, say: `Hoeveel is ${k} keer ${n}?`, off: [-n, n, -1, 1, 2 * n, -2] };
+      const p = rij[q].split('x').map(Number), w = t ? p[1] === t : deel(p[0], p[1]) ? 1 : deel(p[1], p[0]) ? 0 : rnd(2), n = w ? p[1] : p[0], k = w ? p[0] : p[1], moet = deel(k, n), las = !moet && lastigIt('times', rij[q]), les = v => ({ leer: [v, v === 'divide' ? k + 'x' + n : rij[q]], rij: L || !t ? [rij, q, 'times'] : null });
+      if (L > 2 && !las && rnd(2)) return Object.assign(sm(`${k * n} : ${n}`, k, `${k * n} gedeeld door ${n}`), les('divide'));
+      if (L > 1 && !las && (moet || rnd(2))) return Object.assign({ a: k, html: v => `<em>${v}</em> × ${n} = ${k * n}`, say: `Hoeveel keer ${n} is samen ${k * n}?` }, les('divide'));
+      return Object.assign({ a: k * n, html: v => `${k} × ${n} = <em>${v}</em>`, say: `Hoeveel is ${k} keer ${n}?`, off: [-n, n, -1, 1, 2 * n, -2] }, les('times'));
     }); zeg(api.say);
   };
-  for (let t = hi + 1; t <= hi + 10; t++) btn('ans', t, p, () => start(t), 'Tafel van ' + t);
+  // Een blaadje bij elke tafel die het kind helemaal kent
+  for (let t = 1; t <= 10; t++) { const ken = range(10).every(i => kentIt('times', leerPaar(i + 1, t))); btn('ans' + (ken ? ' ken' : ''), t + (ken ? `<i aria-hidden="true">${IC.leaf}</i>` : ''), p, () => start(t), 'Tafel van ' + t + (ken ? ', die ken je' : '')); }
   btn('ans wide', 'Alles door elkaar', p, () => start(0));
+  const open2 = leerOpen('times').concat(leerOpen('divide')), nu = open2.find(s => (leerStand(s.id).klaar || halfWeg(s.id)) && proefMag(s.id)), b = open2.length && el('div', 'acties', '', c);
+  if (nu) knopI('big', 'diploma', 'Doe de diplomaproef', b, () => { tick(); open(PROEF(nu.id)); }); else if (b) knopI('big b2', 'diploma', 'Ik kan dit al!', b, () => { tick(); open(Object.assign({}, KANAL, { go: a => kanAl(a, ['times', 'divide']) })); });
 }
 
 // Een plaat maken van een achtergrond van het stickerboek: op vaste plekken steeds andere figuren, en meestal een Wiebel (x, y, schaal)
@@ -397,15 +409,15 @@ const leesPl = w => 'kip koe wolk spook'.split(' ').indexOf(w) < 0 ? stSvg(w) : 
 // Klanken van twee of drie letters op een blokje, zoals kinderen in groep 3 ze leren
 const klanken = w => w.match(/aai|ooi|oei|aa|ee|oo|uu|ie|oe|eu|ui|ij|ei|ou|au|ch|ng|./g), KLANKX = 'a e i o aa ee oo oe ui ie k l m n p r s t'.split(' ');
 function woorden(api) {
-  const hard = api.lvl > 2, list = shuf(hard ? CLUE[api.lvl - 3] : LEESW[api.lvl]).slice(0, 5); let q = 0, miss = 0; const c = el('div', 'center', '', api.stage);
+  const hard = api.lvl > 2, list = api.proef || (hard ? shuf(CLUE[api.lvl - 3]).slice(0, 5) : leerKies('readnl', LEESW[api.lvl], 5)); api.stage.rij = list; let q = 0, miss = 0; const c = el('div', 'center', '', api.stage);
   const next = () => {
     if (q === list.length) return api.win(miss < 2 ? 3 : miss < 7 ? 2 : 1);
-    const w = hard ? list[q][0] : list[q], clue = hard && list[q][1], ls = api.lvl ? split(w) : klanken(w); let k = 0, mis = 0; c.innerHTML = ''; api.say = clue ? 'Welk woord is dit? ' + clue : 'Maak het woord: ' + w;
+    const w = hard ? list[q][0] : list[q], clue = hard && list[q][1], ls = api.lvl ? split(w) : klanken(w), zeker = leerEen(api, { leer: hard ? null : ['readnl', w], rij: [list, q] }); let k = 0, mis = 0; c.innerHTML = ''; api.say = clue ? 'Welk woord is dit? ' + clue : 'Maak het woord: ' + w;
     el('div', 'prog', list.map((_, i) => `<i class="${i < q ? 'on' : ''}"></i>`).join(''), c); clue ? el('h2', 'clue', clue, c) : btn('pict', leesPl(w), c, () => zeg(w), 'Zeg het woord');
     const s = el('div', 'slots', ls.map(() => '<div></div>').join(''), c), p = el('div', 'lets', '', c); if (ls.length > 8) { s.className += ' klein'; p.className += ' klein'; }
     const extra = shuf((api.lvl ? [...'aeoklmnprst'] : KLANKX).filter(x => ls.indexOf(x) < 0)).slice(0, api.lvl ? [1, 2, 2, 3, 4][api.lvl] : Math.max(1, 4 - ls.length));
     let mix; do mix = shuf(ls.concat(extra)); while (mix.join('').indexOf(w) >= 0);
-    mix.forEach(l => { const b = btn('', l.length > 1 ? `<span>${l}</span>` : l, p, () => { if (k >= ls.length) return; if (l === ls[k]) { s.children[k].innerHTML = b.innerHTML; s.children[k].className = 'v'; b.className = 'weg'; k++; mis = 0; tick(); if (k === ls.length) { good(); zeg(w); q++; api.later(next, 1500); } } else { miss++; bad(); if (++mis === 2 && !clue) zeg(w); b.className = ''; void b.offsetWidth; b.className = 'no'; } }); });
+    mix.forEach(l => { const b = btn('', l.length > 1 ? `<span>${l}</span>` : l, p, () => { if (k >= ls.length) return; if (l === ls[k]) { s.children[k].innerHTML = b.innerHTML; s.children[k].className = 'v'; b.className = 'weg'; k++; mis = 0; tick(); if (k === ls.length) { zeker(true); good(); zeg(w); q++; api.later(next, 1500); } } else { miss++; zeker(false); bad(); if (++mis === 2 && !clue) zeg(w); b.className = ''; void b.offsetWidth; b.className = 'no'; } }); });
     if (q) zeg(clue || w);
   };
   next();
@@ -527,8 +539,10 @@ const VORM = f => [C(50, 50, 38, f), P(starPath(50, 54, 46, 22), f), R(14, 14, 7
 const VORMN = ['rondjes', 'sterren', 'vierkanten', 'driehoeken', 'harten'], VERWAR = [3, -1, 4, 0, 2];
 const prime = n => { if (n < 2) return false; for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; };
 function som(v) { const k = rnd(4), d = [2, 3, 4, 6].filter(x => v % x === 0); if (k === 0 && d.length) { const a = pick(d); return `${a}×${v / a}`; } if (k === 1) { const a = 2 + rnd(4); return `${v * a}:${a}`; } if (k === 2) { const a = 3 + rnd(25); return `${v + a}−${a}`; } const a = 1 + rnd(v - 1); return `${a}+${v - a}`; }
+// Een tafel om te prikken: vaak een tafel waar nog lastige sommen in zitten
+const leerT = l => { const n = t => range(10).filter(i => lastigIt('times', leerPaar(i + 1, t))).length, m = Math.max(...l.map(n)); return m > 1 && rnd(3) ? pick(l.filter(t => n(t) === m)) : pick(l); };
 function bubbels(api) {
-  const cv = canvas(api), x = cv.x, L = api.lvl, goal = [15, 12, 12, 12, 15, 12][L]; let n = 0, miss = 0, wait = 0, done = false, B = [], bits = [], want = rnd(5), wv = 1 + rnd(4); const KV = L === 1 || L === 5; const T = L === 3 ? pick([12, 16, 18, 20, 24, 30, 36]) : pick([[2, 5, 10], [3, 4, 6], [6, 7, 8, 9]][api.d]);
+  const cv = canvas(api), x = cv.x, L = api.lvl, goal = [15, 12, 12, 12, 15, 12][L]; let n = 0, miss = 0, wait = 0, done = false, B = [], bits = [], want = rnd(5), wv = 1 + rnd(4); const KV = L === 1 || L === 5; const T = L === 3 ? pick([12, 16, 18, 20, 24, 30, 36]) : leerT([[2, 5, 10], [3, 4, 6], [6, 7, 8, 9]][api.d]);
   const VS = KV ? vormen('#fff').map(sprite) : [], opdracht = () => L === 5 ? `Prik alleen de ${BC[want][0]} ${VORMN[wv]}!` : `Prik alleen de ${BC[want][0]} bubbels!`;
   // Geen rondjes, want een bubbel is zelf al rond.
   const anders = () => pick([1, 2, 3, 4].filter(v => v !== wv));
@@ -576,21 +590,32 @@ const INK = ['#e6483d', '#f7a13d', '#ffd24a', '#b9dc7e', '#4c8a2e', '#4a9fbe', '
 // ---------- Een tekening bewaren als vectorbestand (SVG) ----------
 const PIJL = k => svg(line('M50 12 V58 M30 40 L50 60 L70 40 M16 62 V86 H84 V62', 10, k), 100, 100);
 const getal = n => +n.toFixed(1), pad = p => 'M' + p.map(a => getal(a[0]) + ' ' + getal(a[1])).join('L') + (p.length === 1 ? 'h.1' : '');
+// Tekent een SVG op een canvas. Geeft '' als dat op dit toestel niet lukt.
+function alsPng(s, m, f) {
+  let al = false; const klaar = u => { if (!al) { al = true; f(/^data:image\/png;base64,.{5000}/.test(u) ? u : ''); } }, i = new Image();
+  i.onload = () => { try { const c = document.createElement('canvas'); c.width = m[0]; c.height = m[1]; const x = c.getContext('2d'); x.drawImage(i, 0, 0, m[0], m[1]); klaar(c.toDataURL('image/png')); } catch (e) { klaar(''); } }; i.onerror = () => klaar(''); setTimeout(() => klaar(''), 4000);
+  i.src = uri(s.replace(/ width="\d+" height="\d+"/, ` width="${m[0]}" height="${m[1]}"`));
+}
 function meld(api, t) { const oud = api.stage.querySelector('.melding'); if (oud) oud.remove(); const m = el('div', 'melding', t, api.stage); m.setAttribute('role', 'status'); zeg(t); api.later(() => m.remove(), 5000); }
 // maak() geeft de hele SVG als tekst, of niets als er nog geen tekening is
-function bewaren(api, maak) {
+// dip = [breed, hoog]: een diploma. Dat wordt een PNG, want die kan elk fotoboek laten zien; lukt dat niet, dan blijft het een SVG.
+function bewaren(api, maak, dip) {
+  const w = dip ? 'diploma' : 'tekening';
   let laatst = '', bezig = 0;
   return () => {
     if (bezig && Date.now() - bezig < 2000) return; const s = maak(); if (!s) { bad(); return meld(api, 'Maak eerst een tekening.'); }
-    if (s === laatst) { tick(); return meld(api, 'Deze tekening is al bewaard.'); }
-    bezig = Date.now(); const t = '<?xml version="1.0" encoding="UTF-8"?>\n' + s, n = x => ('0' + x).slice(-2), d = new Date(), naam = `${S.naam ? S.naam.normalize('NFD').replace(/[^A-Za-z]+/g, '').toLowerCase() || 'tekening' : 'tekening'}-${d.getFullYear()}-${n(d.getMonth() + 1)}-${n(d.getDate())}-${n(d.getHours())}${n(d.getMinutes())}${n(d.getSeconds())}.svg`;
-    const klaar = (ok, tekst) => { bezig = 0; if (!api.ok()) return; if (ok) { laatst = s; good(); } else bad(); meld(api, tekst); }, mis = () => klaar(false, 'Het bewaren is niet gelukt.');
-    window.bewaard = r => r === 'map' ? klaar(true, 'Bewaard! Je tekening staat bij Downloads, in de map Wiebelwoud.') : r === 'ok' ? klaar(true, 'Je tekening is bewaard!') : r === 'nee' ? klaar(false, 'Je tekening is niet bewaard.') : mis();
-    if (window.Android) { try { Android.bewaar(naam, t); } catch (e) { mis(); } return; }
-    const los = () => { try { const u = URL.createObjectURL(new Blob([t], { type: 'image/svg+xml' })), a = el('a', '', '', document.body); a.href = u; a.download = naam; a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); good(); meld(api, 'Je tekening staat bij je downloads.'); } catch (e) { mis(); } };
+    if (s === laatst) { tick(); return meld(api, dip ? 'Dit diploma is al bewaard.' : 'Deze tekening is al bewaard.'); }
+    bezig = Date.now(); const svgt = '<?xml version="1.0" encoding="UTF-8"?>\n' + s, n = x => ('0' + x).slice(-2), d = new Date(), naam = `${S.naam ? S.naam.normalize('NFD').replace(/[^A-Za-z]+/g, '').toLowerCase() || w : w}-${d.getFullYear()}-${n(d.getMonth() + 1)}-${n(d.getDate())}-${n(d.getHours())}${n(d.getMinutes())}${n(d.getSeconds())}`;
+    const klaar = (ok, tekst) => { bezig = 0; if (!api.ok()) return; if (ok) { laatst = s; good(); if (!dip) leerBadge('maker'); } else bad(); meld(api, tekst); }, mis = () => klaar(false, 'Het bewaren is niet gelukt.');
+    window.bewaard = r => r === 'map' ? klaar(true, dip ? 'Bewaard! Je diploma staat bij Downloads, in de map Wiebelwoud.' : 'Bewaard! Je tekening staat bij Downloads, in de map Wiebelwoud.') : r === 'ok' ? klaar(true, dip ? 'Je diploma is bewaard!' : 'Je tekening is bewaard!') : r === 'nee' ? klaar(false, dip ? 'Je diploma is niet bewaard.' : 'Je tekening is niet bewaard.') : mis();
+    const weg = png => {
+      if (window.Android) { try { if (png && Android.bewaarPlaatje) Android.bewaarPlaatje(naam + '.png', png.split(',')[1]); else Android.bewaar(naam + '.svg', svgt); } catch (e) { mis(); } return; }
+      const t = png ? Uint8Array.from(atob(png.split(',')[1]), q => q.charCodeAt(0)) : svgt, type = png ? 'image/png' : 'image/svg+xml', best = naam + (png ? '.png' : '.svg');
+      const los = () => { try { const u = URL.createObjectURL(new Blob([t], { type })), a = el('a', '', '', document.body); a.href = u; a.download = best; a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); good(); if (!dip) leerBadge('maker'); meld(api, dip ? 'Je diploma staat bij je downloads.' : 'Je tekening staat bij je downloads.'); } catch (e) { mis(); } };
     // Op een iPad of telefoon kiest het kind (of een ouder) zelf waar de tekening heen gaat
-    try { const f = new File([t], naam, { type: 'image/svg+xml' }); if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) return void navigator.share({ files: [f] }).then(() => bewaard('ok'), e => e && e.name === 'AbortError' ? bewaard('nee') : los()); } catch (e) { }
-    los();
+    try { const f = new File([t], best, { type }); if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) return void navigator.share({ files: [f] }).then(() => bewaard('ok'), e => e && e.name === 'AbortError' ? bewaard('nee') : los()); } catch (e) { }
+      los();
+    }; dip ? alsPng(s, dip, weg) : weg('');
   };
 }
 function kleur(api, sym) {
@@ -641,8 +666,8 @@ function kies(api, total, make) {
   let q = 0, miss = 0; const c = el('div', 'center', '', api.stage);
   const next = () => {
     if (q === total) return api.win(starsFor(miss, 0, 3)); const m = make(q); c.innerHTML = prog(q, total); el('div', 'vraag', m.q, c);
-    const r = el('div', 'ansr ' + (m.cls || 'txt'), '', c); let done = false;
-    shuf(m.o.map((h, i) => [h, i])).forEach(p => { const b = btn('ans', p[0], r, () => { if (done || b.classList.contains('no')) return; if (p[1] === 0) { done = true; b.classList.add('yes'); good(); if (m.goed) zeg(m.goed); q++; api.later(next, m.goed ? 1300 : 900); } else { miss++; b.classList.add('no'); bad(); if (m.fout) wenk(api, m.fout); } }); if (p[1] === 0) b.dataset.goed = 1; });
+    const r = el('div', 'ansr ' + (m.cls || 'txt'), '', c), zeker = leerEen(api, m); let done = false;
+    shuf(m.o.map((h, i) => [h, i])).forEach(p => { const b = btn('ans', p[0], r, () => { if (done || b.classList.contains('no')) return; zeker(p[1] === 0); if (p[1] === 0) { done = true; b.classList.add('yes'); good(); if (m.goed) zeg(m.goed); q++; api.later(next, m.goed ? 1300 : 900); } else { miss++; b.classList.add('no'); bad(); if (m.fout) wenk(api, m.fout); } }); if (p[1] === 0) b.dataset.goed = 1; });
     if (m.say) { api.say = m.say; if (q) zeg(m.say); } if (m.na) m.na(c);
   }; next();
 }
@@ -669,10 +694,10 @@ function schaduw(api) {
   const n = [3, 4, 6][api.d], al = {}; kies(api, 6, q => { const l = api.d === 2 ? LIJKT[q % LIJKT.length] : PLAAT, s = shuf(l).slice(0, n), i = s.findIndex(p => !al[p]); [s[0], s[i]] = [s[i], s[0]]; al[s[0]] = 1; const om = api.d > 0 && rnd(2); return { cls: 'plaat' + (n === 4 ? ' vier' : ''), q: `<div class="groot${om ? '' : ' zwart'}">${stSvg(s[0])}</div>`, o: s.map(p => `<div class="${om ? 'zwart' : ''}">${stSvg(p)}</div>`), goed: s[0], fout: om ? 'Kijk goed naar de vorm van het plaatje.' : 'Kijk goed naar de vorm van de schaduw.', say: om ? 'Welke schaduw hoort bij dit plaatje?' : 'Welk plaatje hoort bij deze schaduw?' }; });
 }
 function tellen(api) {
-  const top = [5, 10, 20][api.d]; let last = 0, last0 = 0;
+  const top = [5, 10, 20][api.d]; let last0 = 0; const rij = leerKies('count', leerTot(top), 6); api.stage.rij = rij;
   // Tik op een plaatje: het krijgt een getal en de stem telt hardop mee
   const telMee = c => { let n = 0; [...c.querySelectorAll('.tel i')].forEach(e => e.addEventListener('click', () => { if (!e.dataset.n) { e.dataset.n = ++n; el('u', '', n, e); } e.classList.add('nu'); api.later(() => e.classList.remove('nu'), 260); tick(); zeg(e.dataset.n); })); };
-  quiz(api, 6, () => { let a; do a = 1 + rnd(top); while (a === last); last = a; const p = pick(['appel', 'ster', 'vis', 'bloem', 'vlinder', 'ballon', 'peer', 'aardbei', 'kat', 'auto', 'eikel', 'schildpad', 'raket', 'cadeau']); return { a, min: 1, goed: String(a), fout: 'Tik de plaatjes een voor een aan. Dan tellen we samen.', html: v => `<em>${v}</em>`, say: last0 ? 'Hoeveel zie je er?' : (last0 = 1, 'Hoeveel zie je er? Tik op de plaatjes, dan tellen we samen.'), na: telMee, vis: `<div class="tel${top > 10 ? ' veel' : ''}">${`<i>${stSvg(p)}</i>`.repeat(a)}</div>` }; });
+  quiz(api, 6, q => { const a = +rij[q], p = pick(['appel', 'ster', 'vis', 'bloem', 'vlinder', 'ballon', 'peer', 'aardbei', 'kat', 'auto', 'eikel', 'schildpad', 'raket', 'cadeau']); return { a, leer: ['count', rij[q]], rij: [rij, q], min: 1, goed: String(a), fout: 'Tik de plaatjes een voor een aan. Dan tellen we samen.', html: v => `<em>${v}</em>`, say: last0 ? 'Hoeveel zie je er?' : (last0 = 1, 'Hoeveel zie je er? Tik op de plaatjes, dan tellen we samen.'), na: telMee, vis: `<div class="tel${top > 10 ? ' veel' : ''}">${`<i>${stSvg(p)}</i>`.repeat(a)}</div>` }; });
 }
 const SOORT = [['eten', ['appel', 'peer', 'wortel', 'ijs', 'banaan', 'kaas', 'pizza', 'taart'], 'appel'], ['dieren', ['vis', 'slak', 'vlinder', 'kat', 'hond', 'koe', 'olifant', 'eend'], 'vis'], ['kleren', ['sok', 'pet', 'laars', 'klomp'], 'sok'], ['om mee te reizen', ['bus', 'boot', 'auto', 'trein', 'helikopter', 'vliegtuig'], 'bus']];
 // Op Moeilijk wisselt halverwege de regel: eerst telt alleen de kleur, daarna alleen de vorm. De manden laten zien wat telt.
@@ -737,21 +762,21 @@ function draaiKlok(par, min, stap) {
 }
 // lees: welke tijd is het, digi: welke digitale klok past erbij, zet: zet zelf de wijzers goed
 function klok(api) {
-  const L = api.lvl, stap = [30, 15, 5, 5][L], ms = [[0, 30], [0, 15, 30, 45], [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55], [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]][L], c = el('div', 'center', '', api.stage), rij = ['lees'].concat(shuf(['lees lees lees lees zet zet zet', 'lees lees digi digi zet zet zet', 'lees lees digi digi zet zet zet', 'digi digi digi digi zet zet zet'][L].split(' '))); let q = 0, miss = 0, dek = null;
+  const P = api.proef, N = P ? P.length : 8, L = api.lvl, stap = [30, 15, 5, 5][L], ms = [[0, 30], [0, 15, 30, 45], [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55], [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]][L], c = el('div', 'center', '', api.stage), rij = P ? P.map(it => klokW[it.slice(-1)]) : ['lees'].concat(shuf(['lees lees lees lees zet zet zet', 'lees lees digi digi zet zet zet', 'lees lees digi digi zet zet zet', 'digi digi digi digi zet zet zet'][L].split(' '))); let q = 0, miss = 0, dek = null;
   const klaar = t => { good(); zeg(`Ja, ${t}!`); q++; api.later(next, S.snd ? 1900 : 1000); }, digit = t => `<span class="dig">${t}</span>`;
   const next = () => {
-    dek = null; api.stage.zet = null; if (q === 8) return api.win(starsFor(miss, 0, 3));
-    const w = rij[q], h = L === 3 ? 7 + rnd(16) : 1 + rnd(12), m = pick(ms), kort = tijdTekst(h, m), dag = tijdTekst(h, m, 'dag'), d24 = tijdTekst(h, m, 'digi24'); let mis = 0; c.innerHTML = prog(q, 8);
+    dek = null; api.stage.zet = null; if (q === N) return api.win(starsFor(miss, 0, 3));
+    const w = rij[q], h = L === 3 ? 7 + rnd(16) : 1 + rnd(12), m = P ? pick(ms.filter(m => klokIt(L, m, w) === P[q])) : leerTrek('clock', () => pick(ms), m => klokIt(L, m, w)), zeker = leerEen(api, { leer: ['clock', klokIt(L, m, w)] }), kort = tijdTekst(h, m), dag = tijdTekst(h, m, 'dag'), d24 = tijdTekst(h, m, 'digi24'); let mis = 0; c.innerHTML = prog(q, N);
     if (w === 'zet') {
       const wat = L === 3 ? d24 : kort; el('div', 'vraag', `<h2>Zet de klok op <em>${wat}</em></h2>`, c); api.say = `Zet de klok op ${wat}.`; const doel = h % 12 * 60 + m; let af = false, s0; do s0 = rnd(12) * 60; while (s0 === doel - m);
       const k = dek = draaiKlok(c, s0, stap); api.stage.zet = () => [doel, k.min, stap];
-      btn('big', 'Klaar!', c, () => { if (af) return; if (k.min === doel) { af = true; dek = null; k.e.classList.add('goed'); return klaar(kort); } miss++; mis++; bad(); if (mis > 1) { k.spook = doel; k.teken(); } zeg(k.min % 60 !== m ? 'Bijna! Kijk nog eens naar de grote wijzer.' : 'Bijna! Kijk nog eens naar de kleine wijzer.'); });
+      btn('big', 'Klaar!', c, () => { if (af) return; zeker(k.min === doel); if (k.min === doel) { af = true; dek = null; k.e.classList.add('goed'); return klaar(kort); } miss++; mis++; bad(); if (mis > 1) { k.spook = doel; k.teken(); } zeg(k.min % 60 !== m ? 'Bijna! Kijk nog eens naar de grote wijzer.' : 'Bijna! Kijk nog eens naar de kleine wijzer.'); });
     } else {
       // Naast het goede antwoord staat altijd dezelfde tijd een uur ernaast: dat is de fout die kinderen het meest maken
       const digi = w === 'digi', T = (a, b) => tijdTekst(a, b, digi ? (L === 3 ? 'digi24' : 'digi') : ''), uur = v => L === 3 ? (h + v + 24) % 24 : (h + v + 11) % 12 + 1, o = [T(h, m)], bij = t => { if (o.length < 4 && o.indexOf(t) < 0) o.push(t); }; bij(T(uur(rnd(2) ? 1 : -1), m)); if (digi && L === 3) bij(T(uur(12), m)); while (o.length < 4) bij(T(uur(pick([0, 1, -1])), pick(ms)));
       el('div', 'vraag', L < 3 ? `<div class="klokk">${klokje(h, m)}</div>` : digi ? `<h2><em>${dag}</em></h2>` : `<div class="digk">${digit(d24)}</div>`, c); api.say = !digi ? 'Hoe laat is het?' : L === 3 ? `Het is ${dag}. Welke digitale klok hoort daarbij?` : 'Welke digitale klok is even laat?';
       const r = el('div', 'ansr txt' + (digi ? ' digs' : ''), '', c); let af = false;
-      shuf(o.map((t, i) => [t, i])).forEach(p => { const b = btn('ans', digi ? digit(p[0]) : p[0], r, () => { if (af || b.classList.contains('no')) return; if (!p[1]) { af = true; b.classList.add('yes'); klaar(kort); } else { miss++; b.classList.add('no'); bad(); if (!mis++) zeg(L < 3 ? 'Kijk eerst naar de grote wijzer.' : digi ? 'Kijk goed of het ochtend, middag of avond is.' : 'Kijk eerst naar de minuten.'); } }); if (!p[1]) b.dataset.goed = 1; });
+      shuf(o.map((t, i) => [t, i])).forEach(p => { const b = btn('ans', digi ? digit(p[0]) : p[0], r, () => { if (af || b.classList.contains('no')) return; zeker(!p[1]); if (!p[1]) { af = true; b.classList.add('yes'); klaar(kort); } else { miss++; b.classList.add('no'); bad(); if (!mis++) zeg(L < 3 ? 'Kijk eerst naar de grote wijzer.' : digi ? 'Kijk goed of het ochtend, middag of avond is.' : 'Kijk eerst naar de minuten.'); } }); if (!p[1]) b.dataset.goed = 1; });
     }
     if (q) zeg(api.say);
   };
@@ -826,19 +851,19 @@ const WNIV = [
   { st: 100, max: 900, r: ['een', 'lijst', 'een', 'lijst', 'lijst'], n: 2, dicht: 1, g: [100, 200, 500, 1000] }
 ];
 function winkel(api) {
-  const N = WNIV[api.lvl], heel = N.st === 100, c = el('div', 'center win2', '', api.stage), E2 = v => euro(v, heel); let q = 0, miss = 0;
+  const P = api.proef, V5 = P ? P.length : 5, N = WNIV[api.lvl], heel = N.st === 100, c = el('div', 'center win2', '', api.stage), E2 = v => euro(v, heel); let q = 0, miss = 0;
   const grens = w => { const [a, b] = WPRIJS[w]; return [Math.max(heel ? 200 : a, a), Math.min(b, N.max)]; }, waar = Object.keys(WPRIJS).filter(w => { const g = grens(w); return g[0] <= g[1]; }), prijsVan = w => { const [a, b] = grens(w), k = Math.ceil(a / N.st), z = Math.floor(b / N.st); return (k + rnd(z - k + 1)) * N.st; };
   // Prijzen op een rij: samen niet boven de grens, zodat het in de bak past
   const lijst = (n, tot) => { let l; do l = shuf(waar).slice(0, n).map(w => ({ w, p: prijsVan(w) })); while (l.reduce((t, x) => t + x.p, 0) > tot); return l; }, som = l => l.reduce((t, x) => t + x.p, 0);
   // Het beursje: vijf dingen in ronde dubbeltjes. Drie ervan kosten samen precies wat je hebt; niet de drie goedkoopste of de drie duurste
   const beurs = () => { let l, t, S3; do { l = lijst(5, 9900).map(x => ({ w: x.w, p: Math.round(x.p / 10) * 10 })); S3 = []; range(5).forEach(i => range(i).forEach(j => range(j).forEach(k => S3.push(l[i].p + l[j].p + l[k].p)))); S3.sort((x, y) => x - y); t = S3[2 + rnd(6)]; } while (t > 2000 || t === S3[0] || t === S3[9]); return { l, b: t }; };
   const next = () => {
-    if (q === 5) return api.win(starsFor(miss, 0, 3)); const m = N.r[q]; let leg = [], vast = false, zie = !N.dicht; c.innerHTML = prog(q, 5); delete c.dataset.doel; delete c.dataset.beurs;
+    if (q === V5) return api.win(starsFor(miss, 0, 3)); const m = P ? geldM[P[q]] : N.r[q], zeker = leerEen(api, { leer: ['money', geldIt(N, m)] }); let leg = [], vast = false, zie = !N.dicht; c.innerHTML = prog(q, V5); delete c.dataset.doel; delete c.dataset.beurs;
     const kaart = x => `<i>${pSvg(x.w)}</i><b>${E2(x.p)}</b>`; let doel, uitleg, tb;
     if (m === 'een') { const x = lijst(1, 1900)[0]; doel = x.p; uitleg = 'Leg het geld op de toonbank.'; api.say = 'Betaal precies genoeg.'; tb = el('div', 'toonbank', `<i>${pSvg(x.w)}</i><div><b>${E2(x.p)}</b><span></span></div>`, c); }
     else if (m === 'wissel') { let x = lijst(1, 1900)[0]; const bet = x.p < 500 ? 500 : x.p < 1000 ? 1000 : 2000; doel = bet - x.p; uitleg = `De klant betaalt met ${euroK(bet)}. Hoeveel geef jij terug?`; api.say = uitleg; tb = el('div', 'toonbank', `<i>${pSvg(x.w)}</i><div><b>${E2(x.p)}</b><span></span></div>`, c); }
     else { const b = m === 'kies' ? beurs() : null, l = b ? b.l : lijst(N.n, 2000); doel = b ? b.b : som(l); uitleg = b ? `Je hebt ${euroK(b.b)}. Kies drie dingen die samen precies zoveel kosten.` : N.n === 2 ? 'Dit staat op je lijstje. Betaal de twee dingen samen.' : 'Dit staat op je lijstje. Betaal de drie dingen samen.'; api.say = uitleg; tb = el('div', 'toonbank meer' + (b ? ' rek' : ''), '', c); const w = el('div', 'wl', '', tb); l.forEach(x => { if (!b) return el('div', '', kaart(x), w); const k = btn('', kaart(x), w, () => { if (vast) return; const i = leg.indexOf(x); if (i >= 0) leg.splice(i, 1); else if (leg.length === 3) { bad(); return zeglet('Je hebt al drie dingen. Leg er eerst een terug.'); } else leg.push(x); tick(); k.classList.toggle('on', i < 0); k.setAttribute('aria-pressed', i < 0); zegt(uitleg); }, x.w + ' ' + euro(x.p)); k.dataset.p = x.p; k.setAttribute('aria-pressed', false); }); el('span', '', '', tb); if (b) c.dataset.beurs = b.b; }
-    const mld = tb.querySelector('span'), zegt = t => { mld.textContent = t; mld.className = ''; }, zeglet = t => { mld.textContent = t; mld.className = 'let'; zeg(t); }, mis = (t, e) => { miss++; bad(); e.classList.remove('schud'); void e.offsetWidth; e.classList.add('schud'); zeglet(t); }, ja = t => { vast = true; good(); mld.textContent = t; mld.className = 'goed'; zeg(t); q++; api.later(next, 1500); }; mld.setAttribute('role', 'status'); zegt(uitleg); if (q) zeg(api.say);
+    const mld = tb.querySelector('span'), zegt = t => { mld.textContent = t; mld.className = ''; }, zeglet = t => { mld.textContent = t; mld.className = 'let'; zeg(t); }, mis = (t, e) => { miss++; zeker(false); bad(); e.classList.remove('schud'); void e.offsetWidth; e.classList.add('schud'); zeglet(t); }, ja = t => { vast = true; zeker(true); good(); mld.textContent = t; mld.className = 'goed'; zeg(t); q++; api.later(next, 1500); }; mld.setAttribute('role', 'status'); zegt(uitleg); if (q) zeg(api.say);
     if (m === 'kies') { btn('big', 'Klaar!', c, () => { if (vast) return; if (leg.length < 3) { bad(); return zeglet('Kies nog iets. Je hebt drie dingen nodig.'); } const t = som(leg); if (t !== doel) return mis(t > doel ? `Te veel. Samen kost dat ${euroK(t)}. Je hebt ${euroK(doel)}.` : `Te weinig. Samen kost dat ${euroK(t)}. Je hebt ${euroK(doel)}.`, tb); ja('Precies goed!'); }); return; }
     const bak = el('div', 'bak', '', c), knop = el('div', 'munten', '', c); c.dataset.doel = doel;
     const draw = () => { bak.innerHTML = ''; leg.forEach((v, i) => btn('', geld(v), bak, () => { if (vast) return; leg.splice(i, 1); tick(); zie = !N.dicht; zegt(uitleg); draw(); }, 'haal ' + euro(v) + ' weg')); el('b', '', zie ? E2(leg.reduce((a, b) => a + b, 0)) : leg.length ? 'Samen: ?' : '', bak); };
@@ -881,13 +906,15 @@ const taart = (a, b) => { let s = ''; for (let i = 0; i < b; i++) { const p = k 
 function breuken(api) {
   const d = api.d, echt = () => { const b = 2 + rnd(7), a = 1 + rnd(b - 1); return [a, b]; }, klein = f => { const g = ggd(f[0], f[1]); return [f[0] / g, f[1] / g]; };
   const fout = (f, n, mk) => { const o = [f]; let g = 0; while (o.length < n && g++ < 500) { const e = mk(); if (e[0] > 0 && o.every(x => x[0] * e[1] !== e[0] * x[1])) o.push(e); } return o; }, H = o => o.map(f => f[1] === 1 ? String(f[0]) : br(f[0], f[1]));
-  kies(api, 8, q => {
-    if (d === 0) { const f = echt(); return { q: `<div class="groot">${taart(f[0], f[1])}</div>`, o: H(fout(f, 4, echt)), cls: 'br4', say: 'Welk deel is gekleurd?' }; }
-    if (d === 1 && q % 2) { const o = fout(echt(), 4, echt).sort((a, b) => b[0] / b[1] - a[0] / a[1]); return { q: '<h2>Welke breuk is het grootst?</h2>', o: H(o), cls: 'br4', say: 'Welke breuk is het grootst?' }; }
-    if (d === 1) { const f = klein(echt()), k = 2 + rnd(4); return { q: `<h2>Vereenvoudig de breuk</h2><div class="sum">${br(f[0] * k, f[1] * k)} = <em>?</em></div>`, o: H(fout(f, 4, echt)), cls: 'br4', say: 'Welke breuk is even groot, maar met kleinere getallen?' }; }
-    if (q % 3 === 0) { const f = pick([[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 10], [3, 10], [7, 10], [1, 20], [3, 20], [9, 20]]), p = f[0] * 100 / f[1], o = [p]; while (o.length < 4) { const v = pick([5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 65, 70, 75, 80, 85]); if (o.indexOf(v) < 0) o.push(v); } return { q: `<div class="sum">${br(f[0], f[1])} = <em>?</em></div>`, o: o.map(v => v + '%'), say: 'Hoeveel procent is dat?' }; }
-    const b = pick([2, 3, 4, 5]), k = pick([2, 3]), a = 1 + rnd(b - 1), e = 1 + rnd(b * k - 1), s = klein([a * k + e, b * k]); return { q: `<div class="sum">${br(a, b)} + ${br(e, b * k)} = <em>?</em></div>`, o: H(fout(s, 4, () => klein([Math.max(1, s[0] + rnd(7) - 3), pick([s[1], b * k, b + b * k])]))), cls: 'br4', say: 'Tel de breuken op.' };
-  });
+  const P = api.proef, vraag = q => {
+    if (d === 0) { const f = echt(); return { leer: ['fraction', 'part' + f[1]], q: `<div class="groot">${taart(f[0], f[1])}</div>`, o: H(fout(f, 4, echt)), cls: 'br4', say: 'Welk deel is gekleurd?' }; }
+    if (d === 1 && q % 2) { const o = fout(echt(), 4, echt).sort((a, b) => b[0] / b[1] - a[0] / a[1]); return { leer: ['fraction', 'comp'], q: '<h2>Welke breuk is het grootst?</h2>', o: H(o), cls: 'br4', say: 'Welke breuk is het grootst?' }; }
+    if (d === 1) { const f = klein(echt()), k = 2 + rnd(4); return { leer: ['fraction', 'simp' + k], q: `<h2>Vereenvoudig de breuk</h2><div class="sum">${br(f[0] * k, f[1] * k)} = <em>?</em></div>`, o: H(fout(f, 4, echt)), cls: 'br4', say: 'Welke breuk is even groot, maar met kleinere getallen?' }; }
+    if (q % 3 === 0) { const f = pick([[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 10], [3, 10], [7, 10], [1, 20], [3, 20], [9, 20]]), p = f[0] * 100 / f[1], o = [p]; while (o.length < 4) { const v = pick([5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 65, 70, 75, 80, 85]); if (o.indexOf(v) < 0) o.push(v); } return { leer: ['fraction', 'perc' + (f[1] === 4 ? 2 : f[1])], q: `<div class="sum">${br(f[0], f[1])} = <em>?</em></div>`, o: o.map(v => v + '%'), say: 'Hoeveel procent is dat?' }; }
+    const b = pick([2, 3, 4, 5]), k = pick([2, 3]), a = 1 + rnd(b - 1), e = 1 + rnd(b * k - 1), s = klein([a * k + e, b * k]); return { leer: ['fraction', 'add' + k], q: `<div class="sum">${br(a, b)} + ${br(e, b * k)} = <em>?</em></div>`, o: H(fout(s, 4, () => klein([Math.max(1, s[0] + rnd(7) - 3), pick([s[1], b * k, b + b * k])]))), cls: 'br4', say: 'Tel de breuken op.' };
+  };
+  // In een proef liggen de soorten vast; anders komt een soort die nog lastig is wat vaker
+  kies(api, P ? P.length : 8, q => { if (!P) return leerTrek('fraction', () => vraag(q), m => m.leer[1]); let m, g = 0; do m = vraag(g++); while (m.leer[1] !== P[q]); return m; });
 }
 const STAD = [[['Friesland', 'Leeuwarden'], ['Drenthe', 'Assen'], ['Overijssel', 'Zwolle'], ['Flevoland', 'Lelystad'], ['Gelderland', 'Arnhem'], ['Noord-Holland', 'Haarlem'], ['Zuid-Holland', 'Den Haag'], ['Zeeland', 'Middelburg'], ['Noord-Brabant', "'s-Hertogenbosch"], ['Limburg', 'Maastricht']],
   [['Frankrijk', 'Parijs'], ['Duitsland', 'Berlijn'], ['België', 'Brussel'], ['Spanje', 'Madrid'], ['Italië', 'Rome'], ['Portugal', 'Lissabon'], ['Oostenrijk', 'Wenen'], ['Polen', 'Warschau'], ['Denemarken', 'Kopenhagen'], ['Zweden', 'Stockholm'], ['Noorwegen', 'Oslo'], ['Finland', 'Helsinki'], ['Griekenland', 'Athene'], ['Ierland', 'Dublin'], ['Hongarije', 'Boedapest'], ['Tsjechië', 'Praag'], ['Kroatië', 'Zagreb'], ['IJsland', 'Reykjavik'],
@@ -898,12 +925,13 @@ const STAD = [[['Friesland', 'Leeuwarden'], ['Drenthe', 'Assen'], ['Overijssel',
 const PLAATS = [['Eindhoven', 'Noord-Brabant'], ['Tilburg', 'Noord-Brabant'], ['Breda', 'Noord-Brabant'], ['Nijmegen', 'Gelderland'], ['Apeldoorn', 'Gelderland'], ['Wageningen', 'Gelderland'], ['Enschede', 'Overijssel'], ['Deventer', 'Overijssel'], ['Kampen', 'Overijssel'], ['Rotterdam', 'Zuid-Holland'], ['Leiden', 'Zuid-Holland'], ['Delft', 'Zuid-Holland'], ['Dordrecht', 'Zuid-Holland'], ['Gouda', 'Zuid-Holland'], ['Amsterdam', 'Noord-Holland'], ['Alkmaar', 'Noord-Holland'], ['Den Helder', 'Noord-Holland'], ['Hilversum', 'Noord-Holland'], ['Almere', 'Flevoland'], ['Urk', 'Flevoland'], ['Vlissingen', 'Zeeland'], ['Terneuzen', 'Zeeland'], ['Goes', 'Zeeland'], ['Venlo', 'Limburg'], ['Roermond', 'Limburg'], ['Heerlen', 'Limburg'], ['Sneek', 'Friesland'], ['Harlingen', 'Friesland'], ['Drachten', 'Friesland'], ['Emmen', 'Drenthe'], ['Hoogeveen', 'Drenthe'], ['Meppel', 'Drenthe'], ['Amersfoort', 'Utrecht'], ['Zeist', 'Utrecht'], ['Nieuwegein', 'Utrecht'], ['Delfzijl', 'Groningen'], ['Winschoten', 'Groningen'], ['Stadskanaal', 'Groningen']];
 // Vier antwoorden: het goede, soms een valkuil (p[2]), en andere uit de lijst van dezelfde soort (werkwoorden bij werkwoorden)
 const werkw = x => /^to /.test(x[0]) || /^to /.test(x[1]);
-function paren(api, lijst, vraag) { const L = vers(vraag.naam + api.d, lijst, 8); kies(api, 8, q => { const p = L[q], om = vraag.om && rnd(2) ? 1 : 0, goed = p[1 - om], o = [goed]; if (p[2]) o.push(p[2]); shuf(lijst.filter(x => x !== p && werkw(x) === werkw(p))).forEach(x => { if (o.length < 4 && o.indexOf(x[1 - om]) < 0) o.push(x[1 - om]); }); return { q: vraag.h(p, om), o, say: vraag.s(p, om) }; }); }
+// v = de vaardigheid, id(p) = het onderdeel. leerKies zorgt dat er steeds iets nieuws komt, en dat wat lastig is terugkomt
+function paren(api, lijst, vraag) { const P = api.proef, van = {}; lijst.forEach(p => { van[vraag.id(p)] = p; }); const L = P || leerKies(vraag.v, lijst.map(vraag.id), 8); kies(api, L.length, q => { const p = van[L[q]], om = vraag.om && rnd(2) ? 1 : 0, goed = p[1 - om], o = [goed]; if (p[2]) o.push(p[2]); shuf(lijst.filter(x => x !== p && werkw(x) === werkw(p))).forEach(x => { if (o.length < 4 && o.indexOf(x[1 - om]) < 0) o.push(x[1 - om]); }); return { q: vraag.h(p, om), o, leer: [vraag.v, L[q]], rij: [L, q], say: vraag.s(p, om) }; }); }
 function provincies(api) {
-  const L = shuf(vers('Provincies0', STAD[0], 4).concat(vers('Plaatsen0', PLAATS, 4).map(p => [p[0], p[1], 1]))), P = STAD[0].map(p => p[0]).concat('Groningen', 'Utrecht');
-  kies(api, 8, q => { const p = L[q]; return p[2] ? { q: `<h2>In welke provincie ligt <em>${p[0]}</em>?</h2>`, o: [p[1]].concat(shuf(P.filter(x => x !== p[1])).slice(0, 3)), say: `In welke provincie ligt ${p[0]}?` } : { q: `<h2>Wat is de hoofdstad van <em>${p[0]}</em>?</h2>`, o: [p[1]].concat(shuf(STAD[0].filter(x => x[0] !== p[0])).slice(0, 3).map(x => x[1])), say: `Wat is de hoofdstad van ${p[0]}?` }; });
+  const L = api.proef || shuf(leerKies('placesnl', PROVC.concat(PROV2), 4).concat(leerKies('placesnl', PLAATS.map(p => 'nl:' + p[0]), 4))), P = STAD[0].map(p => p[0]).concat('Groningen', 'Utrecht');
+  kies(api, L.length, q => { const p = LANDN[L[q]], leer = ['placesnl', L[q]]; return L[q][2] === ':' ? { leer, q: `<h2>In welke provincie ligt <em>${p[0]}</em>?</h2>`, o: [p[1]].concat(shuf(P.filter(x => x !== p[1])).slice(0, 3)), say: `In welke provincie ligt ${p[0]}?` } : { leer, q: `<h2>Wat is de hoofdstad van ${p[0] === p[1] ? 'de provincie ' : ''}<em>${p[0]}</em>?</h2>`, o: [p[1]].concat(shuf(STAD[0].filter(x => x[0] !== p[0])).slice(0, 3).map(x => x[1])), say: `Wat is de hoofdstad van ${p[0] === p[1] ? 'de provincie ' : ''}${p[0]}?` }; });
 }
-const steden = api => api.d === 0 ? provincies(api) : paren(api, STAD[api.d], { naam: 'Hoofdsteden', om: api.d === 2, h: (p, om) => `<h2>${om ? `<em>${p[1]}</em> is de hoofdstad van…` : `Wat is de hoofdstad van <em>${p[0]}</em>?`}</h2>`, s: (p, om) => om ? `${p[1]} is de hoofdstad van welk land?` : `Wat is de hoofdstad van ${p[0]}?` });
+const steden = api => api.d === 0 ? provincies(api) : paren(api, STAD[api.d], { v: 'places', id: p => LANDC[api.d][STAD[api.d].indexOf(p)], om: api.d === 2, h: (p, om) => `<h2>${om ? `<em>${p[1]}</em> is de hoofdstad van…` : `Wat is de hoofdstad van <em>${p[0]}</em>?`}</h2>`, s: (p, om) => om ? `${p[1]} is de hoofdstad van welk land?` : `Wat is de hoofdstad van ${p[0]}?` });
 const ENG = { vis: 'fish', zon: 'sun', bal: 'ball', ijs: 'ice cream', sok: 'sock', pet: 'cap', maan: 'moon', ster: 'star', boom: 'tree', huis: 'house', boot: 'boat', slak: 'snail', blad: 'leaf', peer: 'pear', appel: 'apple', bloem: 'flower', vlinder: 'butterfly', paddenstoel: 'mushroom', ballon: 'balloon', regenboog: 'rainbow', wortel: 'carrot' };
 // Meer plaatjes voor Engels, uit de stickers
 const ENGP = { kat: 'cat', hond: 'dog', konijn: 'rabbit', muis: 'mouse', egel: 'hedgehog', uil: 'owl', kikker: 'frog', olifant: 'elephant', giraf: 'giraffe', leeuw: 'lion', beer: 'bear', vos: 'fox', koe: 'cow', varken: 'pig', schaap: 'sheep', kip: 'chicken', eend: 'duck', paard: 'horse', aap: 'monkey', krab: 'crab', walvis: 'whale', bij: 'bee', spin: 'spider', aardbei: 'strawberry', kersen: 'cherries', citroen: 'lemon', druiven: 'grapes', watermeloen: 'watermelon', ananas: 'pineapple', taart: 'cake', kaas: 'cheese', ei: 'egg', auto: 'car', trein: 'train', raket: 'rocket', fiets: 'bike', paraplu: 'umbrella', sleutel: 'key', boek: 'book', potlood: 'pencil', cadeau: 'present', klok: 'clock', kroon: 'crown', diamant: 'diamond', laars: 'boot', molen: 'windmill', kasteel: 'castle', sneeuwpop: 'snowman', spook: 'ghost', draak: 'dragon', eenhoorn: 'unicorn', planeet: 'planet', schelp: 'shell', eikel: 'acorn', wolk: 'cloud', trommel: 'drum' };
@@ -912,7 +940,7 @@ const ENG2 = [[['keuken', 'kitchen'], ['spiegel', 'mirror'], ['brug', 'bridge'],
     ['vork', 'fork'], ['mes', 'knife'], ['raam', 'window'], ['dak', 'roof'], ['muur', 'wall'], ['zolder', 'attic'], ['tuin', 'garden'], ['deken', 'blanket'], ['handdoek', 'towel'], ['ziekenhuis', 'hospital'], ['bibliotheek', 'library'], ['vliegveld', 'airport'], ['eiland', 'island'], ['bos', 'forest'], ['rivier', 'river'], ['strand', 'beach'], ['berg', 'mountain'], ['donder', 'thunder'], ['schaar', 'scissors'], ['huiswerk', 'homework'], ['geheim', 'secret'], ['schouder', 'shoulder'], ['elleboog', 'elbow'], ['tong', 'tongue'], ['moe', 'tired'], ['boos', 'angry'], ['trots', 'proud'], ['verlegen', 'shy'], ['lui', 'lazy'], ['leeg', 'empty'], ['goedkoop', 'cheap'], ['lelijk', 'ugly'], ['moeilijk', 'difficult'], ['vroeg', 'early'], ['altijd', 'always'], ['nooit', 'never'], ['soms', 'sometimes'], ['kiezen', 'to choose'], ['fluisteren', 'to whisper'], ['lachen', 'to laugh'], ['huilen', 'to cry'], ['vallen', 'to fall'], ['vangen', 'to catch'], ['gooien', 'to throw']],
   [['eventually', 'uiteindelijk', 'eventueel'], ['actually', 'eigenlijk', 'actueel'], ['brave', 'dapper', 'braaf'], ['smart', 'slim'], ['rare', 'zeldzaam', 'raar'], ['novel', 'roman', 'novelle'], ['fabric', 'stof', 'fabriek'], ['receipt', 'kassabon', 'recept'], ['warehouse', 'magazijn', 'warenhuis'], ['roof', 'dak', 'roof'], ['trap', 'val', 'trap'], ['chef', 'kok', 'baas'], ['pet', 'huisdier', 'pet'], ['beer', 'bier', 'beer'], ['boot', 'laars', 'boot'], ['wet', 'nat', 'wet'], ['mug', 'beker', 'mug'], ['fast', 'snel'], ['gift', 'cadeau', 'gif'], ['hose', 'tuinslang', 'hoes'], ['brand', 'merk', 'brand'], ['dove', 'duif', 'doof'], ['art', 'kunst', 'arts'], ['map', 'landkaart', 'map'],
     ['to remember', 'onthouden'], ['neighbourhood', 'buurt'], ['environment', 'milieu'], ['knowledge', 'kennis'], ['to achieve', 'bereiken'], ['although', 'hoewel'], ['reliable', 'betrouwbaar'], ['disappointed', 'teleurgesteld'], ['advantage', 'voordeel'], ['suddenly', 'plotseling'], ['opinion', 'mening'], ['purpose', 'doel'], ['to avoid', 'vermijden'], ['curious', 'nieuwsgierig'], ['to discover', 'ontdekken'], ['to improve', 'verbeteren'], ['to believe', 'geloven'], ['to hesitate', 'aarzelen'], ['to convince', 'overtuigen'], ['to compare', 'vergelijken'], ['journey', 'reis'], ['courage', 'moed'], ['freedom', 'vrijheid'], ['proof', 'bewijs'], ['harvest', 'oogst'], ['healthy', 'gezond'], ['jealous', 'jaloers'], ['lonely', 'eenzaam'], ['necessary', 'noodzakelijk'], ['probably', 'waarschijnlijk'], ['recently', 'onlangs'], ['perhaps', 'misschien'], ['however', 'echter'], ['ancient', 'eeuwenoud']]];
-const engels = api => api.d === 0 ? paren(api, Object.keys(ENG).map(k => [k, ENG[k]]).concat(Object.keys(ENGP).map(k => [k, ENGP[k]])), { naam: 'Engels', h: p => `<div class="groot">${stSvg(p[0])}</div>`, s: () => 'Hoe heet dit in het Engels?' }) : paren(api, ENG2[api.d - 1], { naam: 'Engels', h: p => api.d === 1 ? `<h2>Wat is <em>${p[0]}</em> in het Engels?</h2>` : `<h2>Wat betekent <em>${p[0]}</em>?</h2>`, s: p => api.d === 1 ? `Wat is ${p[0]} in het Engels?` : 'Wat betekent dit Engelse woord?' });
+const engels = api => api.d === 0 ? paren(api, Object.keys(ENG).map(k => [k, ENG[k]]).concat(Object.keys(ENGP).map(k => [k, ENGP[k]])), { v: 'wordsen', id: p => p[1], h: p => `<div class="groot">${stSvg(p[0])}</div>`, s: () => 'Hoe heet dit in het Engels?' }) : paren(api, ENG2[api.d - 1], { v: 'wordsen', id: p => p[2 - api.d], h: p => api.d === 1 ? `<h2>Wat is <em>${p[0]}</em> in het Engels?</h2>` : `<h2>Wat betekent <em>${p[0]}</em>?</h2>`, s: p => api.d === 1 ? `Wat is ${p[0]} in het Engels?` : 'Wat betekent dit Engelse woord?' });
 const ABC = [...'abcdefghijklmnopqrstuvwxyz'];
 function toetsen(par, fn) { const t = el('div', 'toets', '', par); ABC.forEach(l => { const b = btn('', l, t, () => fn(l, b)); b.dataset.l = l; }); return t; }
 function raad(api) {
@@ -1066,7 +1094,7 @@ const GAMES = [
     G_('Omdraaien', omdraai, 'Draai de bessen van de Wiebel om.', vak(4, () => '#4c8a2e') + [[1, 1, 0], [2, 1, 1], [1, 2, 1], [2, 2, 0], [0, 1, 0], [3, 1, 0]].map(a => C(18.5 + a[0] * 21, 18.5 + a[1] * 21, 8, a[2] ? '#ffd24a' : '#e6483d')).join('')),
     G_('Geheimschrift', geheim, 'Ontcijfer het geheime bericht.', R(8, 18, 84, 64, '#fff1d0', 6) + tx('d e f', 50, 46, 24, '#c2386b') + line('M50 51 V59', 4) + tx('a b c', 50, 76, 24, K)),
     G_('Getallenreeks', reeks, 'Welk getal komt hierna?', C(18, 62, 14, '#ffd24a') + C(44, 46, 15, '#ffd24a') + C(76, 28, 19, '#fff') + tx('2', 18, 69, 20, K) + tx('4', 44, 54, 21, K) + tx('?', 76, 39, 30, '#c2386b') + line('M14 88 H86', 5, '#8bc34a')),
-    G_('Hersenkrakers', sommen, 'Reken het uit.', R(8, 12, 84, 76, '#24544a', 10) + tx('20%', 50, 48, 28, '#ffe08f') + tx('12²', 50, 78, 28, '#fff'), [3, 5, 4]),
+    G_('Hersenkrakers', hersens, 'Reken het uit.', R(8, 12, 84, 76, '#24544a', 10) + tx('20%', 50, 48, 28, '#ffe08f') + tx('12²', 50, 78, 28, '#fff'), [3, 5, 4]),
     G_('Donker doolhof', a => doolhof(a, 1), 'Zoek je weg in het donker. Schuif met je vinger.', R(6, 8, 88, 84, '#1c2350', 10) + C(40, 56, 27, '#e9f4c4') + line('M24 50 H40 V68 M50 40 V58', 6, '#3a6e22') + C(80, 22, 6, '#ffd24a'), [2, 3, 4]),
     G_('Priembubbels', a => bubbels(a), 'Prik alleen de priemgetallen!', C(32, 58, 27, '#e6483d') + C(72, 36, 22, '#5da339') + C(72, 80, 15, '#ffc928') + tx('7', 32, 70, 32) + tx('13', 72, 45, 23) + tx('2', 72, 87, 19, K), [4, 4, 4])
   ]

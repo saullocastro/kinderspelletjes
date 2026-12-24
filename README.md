@@ -4,7 +4,8 @@
 
 Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for children aged 4 to 12 and up. It has no ads and no tracking, and it needs no internet once it is installed.
 
-- 5 age groups with their own games, 75 games in total
+- 5 age groups with their own games, 76 games in total
+- Learning games remember per child what goes well, bring back what is hard, and lead to diplomas and badges; parents get a calm overview. Nothing leaves the device
 - An explanation in every game, behind the *?* button
 - Daily training that adapts to the child, and a quiz with questions made by the family
 - 3 difficulty levels in every game (*Makkelijk*, *Gewoon* and *Moeilijk*), except the free ones such as the photo album
@@ -57,6 +58,7 @@ Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for childre
   <tr>
     <td width="33%" valign="top"><img src="manual/img/louis.png" alt="Louis de ontsnapper: catch little Louis in the airport queue, 4-9 years"><br><sub>Louis de ontsnapper: catch little Louis in the airport queue, 4-9 years</sub></td>
     <td width="33%" valign="top"><img src="manual/img/donker.png" alt="The dark screen, 6-7 years"><br><sub>The dark screen, 6-7 years</sub></td>
+    <td width="33%" valign="top"><img src="manual/img/diploma.png" alt="A diploma for what a child really knows"><br><sub>A diploma for what a child really knows</sub></td>
   </tr>
 </table>
 
@@ -134,7 +136,7 @@ Most photo apps cannot show SVG files. A browser can open them, and so can drawi
 
 ## Manuals
 
-- [All 75 games and their levels](manual/SPELLEN.md), in Dutch
+- [All 76 games and their levels](manual/SPELLEN.md), in Dutch
 - [All music and where the notes come from](manual/MUZIEK.md), in Dutch
 - [Childsplay compared with Wiebelwoud](manual/CHILDSPLAY.md): what each part of the Python program does, and where its functions are
 
@@ -157,6 +159,8 @@ The app sends nothing anywhere, and the Android app opts out of Google backup. W
 | `src/uitleg.js` | The explanation of every game |
 | `src/louis.js` | *Louis de ontsnapper*: the airport hall, the queue and little Louis who runs away |
 | `src/naam.js` | *Wie ben jij?*: the names of the children and how the games use them |
+| `src/leren.js`, `src/leerstof.js` | What each child knows and practises, diplomas, badges and the overview for parents; the subjects and their steps |
+| `src/boskrant.js`, `src/rekenen.js` | The spelling game Boskrant with its words and rules; the sums for ages 8 to 11 |
 | `src/profiel.js` | Separate progress for each child: switching, renaming, taking away and putting back a copy |
 | `src/muziek.js`, `src/muziek-noten.js` | The music player and its piano sound, and the notes of all pieces, made by `tools/make_muziek.py` from sheet music read by `tools/lees_lilypond.py` and `tools/lees_kern.py` |
 | `src/lijst2.js` | Which game belongs to which age on the second page |
@@ -224,7 +228,7 @@ To run them yourself:
 pip install playwright
 playwright install chromium
 python3 tests/offline.py
-python3 tests/regressions.py        # and regressions_shared.py, _age4.py, _age6.py, _age8.py, _age10.py and _children.py
+python3 tests/regressions.py        # and regressions_shared.py, _age4.py, _age6.py, _age8.py, _age10.py, _children.py, _learning.py and _spelling.py
 python3 tests/puzzles.py
 node tests/avontuur.mjs
 python3 tests/play_games.py 0    # 0 to 4, from 4-5 years up to 12+
