@@ -277,6 +277,23 @@ with sync_playwright() as p:
     q.evaluate(ANTW, 0)
     r = q.evaluate("()=>{home();return [S.leer.o,S.leer.v.times1,proefOver('times1')]}")
     check('... until it cannot be passed any more', r == [None, 400, 3], str(r))
+    # A child that was ready stays ready, also after mistakes and a pause: eight of ten is enough
+    for pauze in (False, True):
+        q.evaluate("()=>{S.leer=undefined;zet('times',leerTafel([2,5,10]),3,15);home();open(PROEF('times1'))}")
+        klaar = q.evaluate("leerStand('times1').klaar")
+        q.evaluate(BEGIN, 'Ik begin')
+        for k in range(10):
+            if pauze and k == 2:
+                q.evaluate("()=>{home();S.leer=leerSchoon({leer:JSON.parse(localStorage.wiebelwoud1).leer}).leer;open(PROEF('times1'))}")
+                q.wait_for_timeout(300)
+                q.evaluate(BEGIN, 'Ik ga verder')
+            if k < 2:
+                q.evaluate(ANTW, 0)
+            q.evaluate(ANTW, 1)
+            q.wait_for_timeout(1050)
+        q.wait_for_timeout(400)
+        r = q.evaluate("[S.leer.d.times1,S.leer.o,document.querySelectorAll('.dipg').length]")
+        check('eight of ten gives a ready child the diploma' + (', also with a pause after two mistakes' if pauze else ''), klaar and r == [400, None, 1], str([klaar, r]))
     r = q.evaluate("()=>{S.leer=undefined;const L=leerWees(),o=id=>[400,'1'].concat(leerStap(id).s.items.slice(0,10));L.o={times1:o('times1'),divide1:o('divide1')};L.v={times2:400};const a=[proefOver('times1'),proefOver('divide1'),proefOver('times3')];NUDAG=401;const b=[proefOver('times1'),!!proefOpen('times1')];NUDAG=400;return a.concat(b)}")
     check('at most three proofs a day, also when they were left; the next day starts fresh', r == [0, 0, 1, 0, False], str(r))
     r = q.evaluate("""()=>{const f=[];for(const v in LEER)for(const s of LEER[v].stap){if(!heeftProef(v))continue;const n=LEER[v].n||10;S.leer=undefined;const l=proefVragen(s.id);leerWees().o={[s.id]:[400,'1'.repeat(n-2)].concat(l)};open(PROEF(s.id));

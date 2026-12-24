@@ -379,6 +379,25 @@ with sync_playwright() as p:
     page.evaluate("open(OVER)")
     check('and shown as what it is', 'Noor, zoals het was voor het terugzetten' in page.evaluate("document.querySelector('.kopie').textContent"))
 
+    # A diploma earned before the first switch belongs to the child that earned it, and is named in the texts
+    laad(page, dict(OUD, namen=['Noor', 'Jan'], leer={'i': {}, 'd': {'times1': 300, 'times2': 301}, 'b': {'grower': 300}, 't': {}, 'p': {}, 'v': {}}))
+    page.evaluate("wissel('Jan','nieuw');S.ster[0]=3;save();open(OVER)")
+    r = page.evaluate("document.querySelector('.kopie').textContent")
+    check('the copy says how many diplomas are in it', 'Noor: 43 sterren en 2 diploma’s' in r, r)
+    r = page.evaluate("[kindVanToen('Jan'),S.naam,sterren(S),S.leer===undefined,Object.keys(S.prof['n:Noor'].leer.d).length]")
+    check('going back to before gives no diplomas of another child', r == [True, 'Jan', 43, True, 2], str(r))
+    page.evaluate("wissel('Noor');haalWeg('Noor');wissel('Noor','nieuw')")
+    r = page.evaluate("[kindVanToen('Noor'),Object.keys(S.leer.d).length]")
+    check('but the child that earned them gets them back', r == [True, 2], str(r))
+    laad(page, dict(OUD, namen=['Noor', 'Jan']))
+    page.evaluate("wissel('Jan','nieuw');leer(null,'times','2x5',true);save()")
+    wie(page)
+    page.evaluate("[...document.querySelectorAll('.wweg')][S.namen.indexOf('Jan')].click()")
+    r = page.evaluate("document.querySelector('.stage').textContent")
+    check('a child that only practised is not taken away with one tap', 'wat geoefend is' in r and 'Weghalen' in r, r)
+    r = page.evaluate("()=>{haalWeg('Jan');const a=S.prof.weg.map(q=>q.n).join();wissel('Noor');open(OUDERS);delete S.prof['n:'];const b=document.querySelectorAll('.kindr button');if(b.length)b[b.length-1].click();return a}")
+    check('and is kept', r == 'Jan' and not page.errors, r + str(page.errors[:2]))
+
     # ---------- a finger that slides off the button takes nobody away ----------
     tel = browser.new_context(locale='nl-NL', viewport={'width': 390, 'height': 760}, has_touch=True, is_mobile=True).new_page()
     tel.goto(URL)

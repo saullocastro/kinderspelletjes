@@ -465,7 +465,7 @@ const krantTip = v => {
   if (v.soort === 'tt') return v.b === 'stam' ? 'Zet een vorm van lopen op deze plek. Is het loopt? Dan hoort er een t achter. Eindigt de stam al op een t? Dan komt er geen bij.' : 'Zet een vorm van lopen op deze plek. Is het loop of loopt?';
   if (v.soort === 's') return /eau$/.test(v.a) ? 'Haal de s weg. Dan eindigt het woord op -eau. Die drie letters zijn samen één klank, dus je leest het altijd goed.' : 'Haal de s weg. Is de laatste letter een a, i, o, u of y?';
   if (v.soort === 'vt') return stam ? `Haal -en van ${v.a} af. Eindigt de stam al op een t of een d? Dan komt daar nog -te of -de achter.` : `Haal -en van ${v.a} af. Zit de laatste klank in ’t kofschip? Dat zijn t, k, f, s, ch en p.`;
-  return { auou: 'Dit is een woord om te onthouden. Hoe heb je het vaker gezien?', dt: 'Maak het woord langer. Welke letter hoor je dan?', ol: 'Zeg het woord langzaam, in stukjes. Klinkt de klinker lang of kort? En eindigt het stukje op die klinker?',
+  return { auou: 'Dit is een woord om te onthouden. Hoe heb je het vaker gezien?', dt: 'Maak het woord langer. Welke letter hoor je dan?', ol: 'Zeg het woord langzaam, in stukjes. Klinkt de klinker lang? En eindigt het stukje op die klinker? Klinkt hij kort, dan komen er twee medeklinkers.',
     fv: 'Een Nederlands woord eindigt nooit op een v. Midden in een woord kan hij wel staan. Hoor je een f of een v?', sz: 'Een Nederlands woord eindigt bijna nooit op een z. Midden in een woord kan hij wel staan. Hoor je een s of een z?', vd: 'Denk aan gisteren: hoe klinkt het woord dan? Hoor je -de of -te?' }[v.soort];
 };
 // De regel, na een fout: één korte zin met dit woord als voorbeeld

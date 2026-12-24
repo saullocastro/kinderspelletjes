@@ -18,7 +18,7 @@ function leerSchoon(o) {
   if (isO(L.i)) Object.keys(L.i).filter(k => id.test(k) && isO(L.i[k])).slice(0, 30).forEach(k => { const r = {}; Object.keys(L.i[k]).forEach(q => { if (n < 1500 && q.length > 0 && q.length < 31 && !/["\\<>&]/.test(q) && q !== '__proto__' && heel(L.i[k][q], 16777215) && (L.i[k][q] & 127) > 1) { r[q] = L.i[k][q]; n++; } }); if (Object.keys(r).length) uit.i[k] = r; });
   if (Array.isArray(L.s)) uit.s = L.s.filter((q, i) => typeof q === 'string' && q.length > 0 && q.length < 31 && L.s.indexOf(q) === i).slice(0, 8);
   [['d', 16383], ['b', 16383], ['t', 10], ['p', 16383], ['v', 16383]].forEach(w => { if (isO(L[w[0]])) Object.keys(L[w[0]]).filter(k => id.test(k) && heel(L[w[0]][k], w[1])).slice(0, 120).forEach(k => { uit[w[0]][k] = L[w[0]][k]; }); });
-  if (isO(L.o)) Object.keys(L.o).slice(0, 5).forEach(k => { const w = L.o[k]; if (id.test(k) && Array.isArray(w) && w.length > 2 && w.length < 23 && heel(w[0], 16383) && /^[01]{0,20}$/.test(w[1]) && w[1].length <= w.length - 2 && w.slice(2).every(q => typeof q === 'string' && q.length > 0 && q.length < 31 && !/["\\<>&]/.test(q))) (uit.o = uit.o || {})[k] = w.slice(); });
+  if (isO(L.o)) Object.keys(L.o).slice(0, 5).forEach(k => { const w = L.o[k]; if (id.test(k) && Array.isArray(w) && w.length > 2 && w.length < 23 && heel(w[0], 16383) && /^k?[01]{0,20}$/.test(w[1]) && w[1].replace('k', '').length <= w.length - 2 && w.slice(2).every(q => typeof q === 'string' && q.length > 0 && q.length < 31 && !/["\\<>&]/.test(q))) (uit.o = uit.o || {})[k] = w.slice(); });
   if (Object.keys(uit).some(k => Object.keys(uit[k]).length)) o.leer = uit; else delete o.leer; return o;
 }
 let leerDag = () => { const d = new Date(); return Math.max(0, Math.min(16383, Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) - 20454)); };
@@ -152,15 +152,17 @@ const biedAan = (s, V, t, z) => ({ t, zeg: z, svg: lintje(V.kl, V.beeld()), knop
 // of zodra het kind genoeg heeft geoefend. Zo wordt niemand moe van een proef die niet lukt, en helpt gokken niet.
 // proefOver: over hoeveel dagen mag het weer? 0 = nu
 // Weggaan is niet hetzelfde als niet lukken: zolang de proef nog kan lukken, gaat het kind er later op de dag mee verder, met dezelfde vragen.
-const proefOpen = id => { const w = S.leer && S.leer.o && S.leer.o[id], { s, V } = leerStap(id); return w && w[0] === leerDag() && w.length - 2 === (V.n || 10) && w.slice(2).every(q => s.items.indexOf(q) >= 0) ? { l: w.slice(2), a: w[1] } : null; };
+const proefOpen = id => { const w = S.leer && S.leer.o && S.leer.o[id], { s, V } = leerStap(id); return w && w[0] === leerDag() && w.length - 2 === (V.n || 10) && w.slice(2).every(q => s.items.indexOf(q) >= 0) ? { l: w.slice(2), a: w[1].replace('k', ''), k: w[1][0] === 'k' } : null; };
 // Hoeveel proeven kwamen er vandaag al aan de beurt, op deze na?
 const proefVol = id => { const L = S.leer, nu = leerDag(); return !!L && Object.keys(L.v).filter(k => L.v[k] === nu).concat(Object.keys(L.o || {}).filter(k => L.o[k][0] === nu)).filter((k, i, l) => k !== id && l.indexOf(k) === i).length > 2; };
 const proefOver = id => { const L = S.leer, nu = leerDag(); if (!L || proefOpen(id)) return 0; const v = L.v[id] > nu ? undefined : L.v[id], d = v === undefined ? 0 : v + (L.p[id] === v || leerStand(id).klaar ? 1 : 3) - nu; return Math.max(0, Math.min(3, d), proefVol(id) ? 1 : 0); };
 const proefMag = id => !proefOver(id), proefWeer = id => ['Je mag de proef nu doen.', 'Morgen mag je de proef weer doen.', 'Over twee dagen mag je de proef weer doen.', 'Over drie dagen mag je de proef weer doen.'][proefOver(id)];
-const proefEis = id => { const { V, s } = leerStap(id), n = V.n || 10; return n < 10 || s.items.length < 4 || !leerStand(id).klaar ? n - 1 : n - 2; };
+// Was het kind klaar voor de proef toen het begon (k in o), dan blijft dat zo als het later verdergaat, ook na een fout.
+const proefKlaar = id => leerStand(id).klaar || (proefOpen(id) || {}).k === true;
+const proefEis = id => { const { V, s } = leerStap(id), n = V.n || 10; return n < 10 || s.items.length < 4 || !proefKlaar(id) ? n - 1 : n - 2; };
 // Is de proef al één keer gelukt, op een andere dag?
 const halfWeg = id => !!S.leer && S.leer.p[id] !== undefined && S.leer.p[id] !== leerDag();
-const proefStand = id => ({ klaar: leerStand(id).klaar, half: halfWeg(id), eis: proefEis(id) });
+const proefStand = id => ({ klaar: proefKlaar(id), half: halfWeg(id), eis: proefEis(id) });
 const proefTelt = id => { const L = leerWees(); L.v[id] = leerDag(); if (L.o) { delete L.o[id]; if (!Object.keys(L.o).length) delete L.o; } save(); };
 // Wat levert de proef op? stand = hoe het was voordat de proef begon
 function proefUit(id, goed, stand) {
@@ -185,7 +187,7 @@ function proef(api, id) {
   const telt = () => { geteld = true; proefTelt(id); };
   knopI('big', 'start', al ? 'Ik ga verder' : 'Ik begin', c, () => {
     tick(); rust(); c.remove(); const alle = al ? al.l : proefVragen(id), l = alle.slice(n - nog); let a = al ? al.a : '';
-    const bewaar = () => { const L = leerWees(), nu = leerDag(); L.o = L.o || {}; Object.keys(L.o).forEach(k => { if (L.o[k][0] !== nu) delete L.o[k]; }); L.o[id] = [nu, a].concat(alle); save(); };
+    const bewaar = () => { const L = leerWees(), nu = leerDag(); L.o = L.o || {}; Object.keys(L.o).forEach(k => { if (L.o[k][0] !== nu) delete L.o[k]; }); L.o[id] = [nu, (klaar ? 'k' : '') + a].concat(alle); save(); };
     [...a].forEach((x, i) => { if (x === '1') goed++; else mis.push(alle[i]); }); bewaar();
     const a2 = Object.assign({}, api, { G: { say: '', name: '' }, proef: l, leerm: (it, ok) => { if (ok) goed++; else mis.push(it); a += ok ? 1 : 0; if (mis.length > n - stand.eis) telt(); else if (!geteld) bewaar(); }, win: () => { telt(); leerNa(a2); if (klaarM.end) klaarM.end(); klaarM = {}; api.stage.innerHTML = ''; uitslag(); } });
     if (s.lvl !== undefined) a2.lvl = a2.d = s.lvl;
@@ -282,10 +284,12 @@ function ouderKnop(c, naam) {
 // Kijk of schrijf even bij een ander kind. Daarna is alles weer van het kind dat speelt.
 function metKind(k, f) { if (k === S.prof.van || !S.prof[k]) return f(); const oud = S, o = S.prof[k]; S = Object.assign({}, S, { leer: undefined, me: undefined }, o, { naam: k.slice(2) }); try { return f(); } finally { if (S.leer) o.leer = S.leer; S = oud; } }
 function ouders(api) {
-  const c = el('div', 'over', '', api.stage), l = [S.prof.van].concat(kinderen(S.prof).filter(k => k !== S.prof.van && (S.namen.indexOf(k.slice(2)) >= 0 || S.prof[k].leer))); let wie = l[0];
+  const c = el('div', 'over', '', api.stage), alle = () => [S.prof.van].concat(kinderen(S.prof).filter(k => k !== S.prof.van && (S.namen.indexOf(k.slice(2)) >= 0 || S.prof[k].leer))); let l = alle(), wie = l[0];
   const toon = () => {
+    // In een ander venster kan een kind intussen weggehaald zijn
+    l = alle(); if (l.indexOf(wie) < 0) wie = l[0];
     c.innerHTML = ''; c.scrollTop = 0; if (l.length > 1) { const r = el('div', 'kindr', '', c); l.forEach(k => { const o = k === S.prof.van ? S : S.prof[k], b = btn('big' + (k === wie ? '' : ' b2'), `<i aria-hidden="true">${wSvg(o.me.k, o.me)}</i><span>${escT(k === S.prof.van ? S.naam : k.slice(2)) || 'Zonder naam'}</span>`, r, () => { tick(); wie = k; toon(); }); b.setAttribute('aria-pressed', k === wie); }); }
-    metKind(wie, () => { el('div', '', ouderTekst(), c); const k = wie, d = el('div', 'oud', '', c); if (S.leer && S.leer.b.helper !== undefined) el('p', '', `De badge Helper is gegeven op ${leerDatum(S.leer.b.helper)}.`, d); else { el('p', '', 'Helpt je kind iemand, bijvoorbeeld een broertje, zusje of vriend? Dat ziet het spel niet, maar jij wel. Met deze badge kun je dat laten merken. Je kind ziet hem na het volgende spel.', d); btn('big b2', 'Geef de badge Helper', d, () => { metKind(k, () => leerBadge('helper')); save(); good(); toon(); }); } });
+    metKind(wie, () => { el('div', '', ouderTekst(), c); const k = wie, d = el('div', 'oud', '', c); if (S.leer && S.leer.b.helper !== undefined) el('p', '', `De badge Helper is gegeven op ${leerDatum(S.leer.b.helper)}.`, d); else { el('p', '', 'Helpt je kind iemand, bijvoorbeeld een broertje, zusje of vriend? Dat ziet het spel niet, maar jij wel. Met deze badge kun je dat laten merken. Je kind ziet hem na het volgende spel.', d); btn('big b2', 'Geef de badge Helper', d, () => { if (alle().indexOf(k) >= 0) metKind(k, () => leerBadge('helper')); save(); good(); toon(); }); } });
     el('div', '', OUDERUIT, c);
   }; toon();
 }

@@ -13,7 +13,9 @@ Diplomas, badges and deeper learning games:
 - New game, *Boskrant*, for ages 8 to 11: put the letters back that the rain washed out of the forest newspaper. Six levels with the Dutch spelling rules, each explained after a mistake
 - Sommen for ages 8 to 11: sums up to 1000, estimating, money, measures, decimals, order of operations and percentages, with a number line or a hint after a mistake
 - Wat hoort bij elkaar?: at the hardest level of 4-5 also find words that start with the same sound
+- Hoofdsteden asks all 12 provinces
 - Woordzoeker: every hidden word appears only once
+- Diplomas and practice belong to one child: they are never copied to another, and the texts about copies say how many diplomas are in them
 
 ## 3.14 (2026-12-24)
 
