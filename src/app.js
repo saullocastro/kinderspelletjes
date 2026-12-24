@@ -470,7 +470,7 @@ function zingna(api) {
 const BGS = ['#d9f2c7', '#bfe8ee', '#ffd9e6', '#ffe6a8', '#cfc8ee'];
 const INK = ['#e6483d', '#f7a13d', '#ffd24a', '#b9dc7e', '#4c8a2e', '#4a9fbe', '#37367d', '#9a4f9c', '#ff9cc0', '#8a5a35', '#f3c9a5', '#ffffff', '#9aa5a8', '#173b42'];
 // ---------- Een tekening bewaren als vectorbestand (SVG) ----------
-const PIJL = () => svg(line('M50 12 V58 M30 40 L50 60 L70 40 M16 62 V86 H84 V62', 10), 100, 100);
+const PIJL = k => svg(line('M50 12 V58 M30 40 L50 60 L70 40 M16 62 V86 H84 V62', 10, k), 100, 100);
 const getal = n => +n.toFixed(1), pad = p => 'M' + p.map(a => getal(a[0]) + ' ' + getal(a[1])).join('L') + (p.length === 1 ? 'h.1' : '');
 function meld(api, t) { const oud = api.stage.querySelector('.melding'); if (oud) oud.remove(); const m = el('div', 'melding', t, api.stage); m.setAttribute('role', 'status'); zeg(t); api.later(() => m.remove(), 5000); }
 // maak() geeft de hele SVG als tekst, of niets als er nog geen tekening is
