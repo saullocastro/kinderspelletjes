@@ -62,7 +62,18 @@ function krantRegelNl(B, soort, r) {
 
 // The shared steps from src/inhoud.js: the same code for the app, the checker and this proof
 export const { INHOUD, INHEEL, inhoudSamen, inhoudTijd, inhoudGeld, inhoudGeldZeg, inhoudKrant } = new Function(src('inhoud.js') + ';return {INHOUD,INHEEL,inhoudSamen,inhoudTijd,inhoudGeld,inhoudGeldZeg,inhoudKrant}')();
-export const laad = f => new Function('INHOUD', src(f))(INHOUD);
+// The language files; INHOUD_MAP=/path/to/src/ takes them from another folder
+export const laad = f => new Function('INHOUD', fs.readFileSync(path.join(process.env.INHOUD_MAP && fs.existsSync(path.join(process.env.INHOUD_MAP, f)) ? process.env.INHOUD_MAP : path.join(ROOT, 'src'), f), 'utf8'))(INHOUD);
+export function talenBron() { ['inhoud_en.js', 'inhoud_engb.js', 'inhoud_pt.js'].forEach(laad); const us = INHOUD['en-US'], gb = INHOUD['en-GB']; return { 'nl-NL': nederlands(), 'en-US': us, 'en-GB': us && gb ? inhoudSamen(us, gb) : gb, 'pt-BR': INHOUD['pt-BR'] }; }
+export const kaal = w => w.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+// Word lists, packed: a digit says how many letters are the same as in the word before
+export const pak = l => { let v = ''; return l.map(w => { let n = 0; while (n < 9 && n < v.length && w[n] === v[n]) n++; v = w; return n + w.slice(n); }).join(''); };
+export const uitpak = t => { let v = ''; return (t.match(/\d[a-zà-ÿ]*/g) || []).map(x => v = v.slice(0, +x[0]) + x.slice(1)); };
+// All ordinary words in the content of a language: names of pictures, answers and the words of the spelling game
+export function inhoudWoorden(T) {
+  const r = [], doe = t => String(t || '').split(/[\s\/]+/).forEach(w => { if (/^[a-zà-ÿ]{3,9}$/.test(w)) r.push(w); }); ['plaat', 'kleding'].forEach(k => Object.values(T[k] || {}).forEach(doe)); [T.zoek, T.tegen, (T.maak || []).join(' ')].forEach(doe); [].concat((T.raad || {})[1] || [], (T.raad || {})[2] || [], T.kruis || []).forEach(x => doe(x[0])); (T.post || []).forEach(doe);
+  Object.values(T.soort || {}).forEach(s => doe(s.w)); if (T.krant) T.krant.niveau.forEach(n => Object.keys(n).forEach(s => n[s].split('\n').forEach(l => { const v = inhoudKrant(s, T.krant.soort[s], l); if (v) doe(v.zin.replace(/[.,:;!?“”]/g, '').replace(/^\S+/, w => w.toLowerCase())); }))); return [...new Set(r)].sort();
+}
 
 let NL;
 const net = t => t.replace(/'/g, '’');       // the Dutch quiz has straight apostrophes
