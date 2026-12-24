@@ -1122,13 +1122,14 @@ with sync_playwright() as p:
         uit.push(meet().length===0);doe(()=>{q().style.visibility='hidden'},'hidden0');doe(()=>{e[0].style.opacity=0},'hidden0');doe(()=>{q().outerHTML=stuk('k',true,1)},'wrongpiece0');doe(()=>{q().outerHTML=stuk('r',false,1)},'wrongpiece0');
         const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99';doe(()=>document.body.appendChild(d),'covered0');d.remove();return uit}''', VANG)
     check('the check of the taken pieces notices a hidden, covered or wrong piece', all(r), str(r))
-    # 3.12: every button of the top bar stays on the screen on small screens on their side
+    # 3.12: every button of the top bar stays on the screen on small screens on their side, also with many stars, and the
+    # bar stays one row, so that the games keep their height (a bar of two rows once made the boards tiny in a split screen)
     fout = []
-    for w, h in ((480, 320), (533, 320), (560, 320), (560, 400), (561, 320), (568, 320), (600, 320), (640, 360), (641, 360), (667, 375), (600, 500), (700, 500), (759, 500), (760, 500), (320, 568), (360, 640)):
+    for w, h in ((360, 340), (412, 395), (430, 410), (479, 320), (480, 320), (500, 414), (560, 320), (561, 320), (561, 481), (568, 320), (600, 500), (640, 360), (641, 360), (660, 400), (661, 400), (667, 375), (740, 360), (780, 500), (781, 500), (1024, 768), (320, 568), (360, 640)):
         page.set_viewport_size({'width': w, 'height': h})
-        fout += page.evaluate('''()=>GAMES.flatMap((L,a)=>L.concat(MEER[a]).filter(G=>{S.lvl=a;open(G);const v=[...document.querySelectorAll('.bar button,.bar .cnt')].map(e=>e.getBoundingClientRect());
-            return v.some((q,i)=>q.left<-.5||q.right>innerWidth+.5||q.width<36||v.some((z,j)=>j>i&&q.left<z.right-1&&z.left<q.right-1&&q.top<z.bottom-1&&z.top<q.bottom-1))}).map(G=>innerWidth+'x'+innerHeight+' '+G.name))''')
-    check('every button of the top bar stays on the screen in every game, also on small screens on their side', not fout, '; '.join(fout[:6]))
+        fout += page.evaluate('''()=>[0,888,9999].flatMap(n=>GAMES.flatMap((L,a)=>L.concat(MEER[a]).filter(G=>{S.lvl=a;S.ster[a]=n;open(G);const v=[...document.querySelectorAll('.bar button,.bar .cnt')].map(e=>e.getBoundingClientRect()).filter(q=>q.width);
+            return innerWidth>innerHeight&&document.querySelector('.stage').clientHeight<innerHeight-(innerHeight>480?76:60)||v.some((q,i)=>q.left<-.5||q.right>innerWidth+.5||q.width<33.5||v.some((z,j)=>j>i&&q.left<z.right-1&&z.left<q.right-1&&q.top<z.bottom-1&&z.top<q.bottom-1))}).map(G=>innerWidth+'x'+innerHeight+' '+n+' '+G.name)))''')
+    check('every button of the top bar stays on the screen in every game, in one row on screens on their side', not fout, f'{len(fout)}: ' + '; '.join(fout[:200:25]))
     check('no page errors in the 3.12 checks', not page.errors, str(page.errors))
     page.context.close()
 

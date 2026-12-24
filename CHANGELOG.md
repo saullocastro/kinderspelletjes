@@ -6,7 +6,7 @@
 - Small phones on their side and small windows: the difficulty buttons no longer run off the right edge
 - Louis de ontsnapper: a finger that rests on a ribbon no longer closes it again after someone else opened it, opening and closing a ribbon in one movement no longer sends you walking, and with a keyboard the ribbons stay still while the help is open
 - Clearer install texts for iPhone, iPad and computer
-- The app for Android is now signed on GitHub when a version is released, with the same key as before
+- Since 3.11 the Android app is signed on GitHub when a version is released, with the same key as before
 
 ## 3.11 (2026-12-24)
 
