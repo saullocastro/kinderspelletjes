@@ -26,11 +26,17 @@ export function engels(dir) {
 }
 // Portuguese: every entry of the dictionary with all its endings. The forms stay with the entry, so that "word*" is exact
 export function portugees(dir, icf) {
-  const regel = {}, zeldzaam = {}, uit = new Set(), vorm = new Map(); lees(icf).split('\n').forEach(l => { const i = l.lastIndexOf(','); if (i > 0) zeldzaam[l.slice(0, i)] = +l.slice(i + 1); });
-  lees(path.join(dir, 'index.aff')).split('\n').forEach(l => { const p = l.trim().split(/\s+/); if (p[0] === 'SFX' && p.length >= 5) (regel[p[1]] = regel[p[1]] || []).push([p[2] === '0' ? '' : p[2], p[3].split('/')[0].replace(/^0$/, ''), p[4] === '.' ? null : new RegExp('(?:' + p[4] + ')$')]); });
+  const regel = {}, voor = {}, zeldzaam = {}, uit = new Set(), vorm = new Map(); lees(icf).split('\n').forEach(l => { const i = l.lastIndexOf(','); if (i > 0) zeldzaam[l.slice(0, i)] = +l.slice(i + 1); });
+  lees(path.join(dir, 'index.aff')).split('\n').forEach(l => { const p = l.trim().split(/\s+/); if (p[0] === 'PFX' && p.length >= 5) (voor[p[1]] = voor[p[1]] || []).push([p[3].split('/')[0], new RegExp('^(?:' + p[4] + ')')]); if (p[0] === 'SFX' && p.length >= 5) (regel[p[1]] = regel[p[1]] || []).push([p[2] === '0' ? '' : p[2], p[3].split('/')[0].replace(/^0$/, ''), p[4] === '.' ? null : new RegExp('(?:' + p[4] + ')$')]); });
   lees(path.join(dir, 'index.dic')).split('\n').slice(1).forEach(l => { const [w, f] = l.trim().split('\t')[0].split('/'); if (!/^[a-zà-ÿ]{2,13}$/.test(w)) return; const r = [w]; [...(f || '')].forEach(k => (regel[k] || []).forEach(([af, bij, als]) => { if (w.endsWith(af) && (!als || als.test(w))) { const x = w.slice(0, w.length - af.length) + bij; if (past(x)) r.push(x); } })); vorm.set(w, (vorm.get(w) || []).concat(r));
-    const z = zeldzaam[w] === undefined ? 99 : zeldzaam[w], doe = /[aeiou]r$/.test(w); r.forEach(x => { const y = zeldzaam[x] === undefined ? 99 : zeldzaam[x]; if (past(x) && (y <= 15 || !doe && y === 99 && z <= 13)) uit.add(x); }); });
+    // Words with a beginning (re-lação, a-cesso, in-útil): the rules make many that nobody uses, so only those that are in the frequency list
+    [...(f || '')].forEach(k => (voor[k] || []).forEach(([v, als]) => { const q = r.filter(x => als.test(x)).map(x => v + x).filter(past); if (!q.length) return; vorm.set(v + w, (vorm.get(v + w) || []).concat(q)); q.forEach(x => { if (zeldzaam[x] <= 15) uit.add(x); }); }));
+    const z = zeldzaam[w] === undefined ? 99 : zeldzaam[w], buig = z <= 13 ? buigPt(w) : []; r.forEach(x => { const y = zeldzaam[x] === undefined ? 99 : zeldzaam[x]; if (past(x) && (y <= 15 || y === 99 && buig.indexOf(kaal(x)) >= 0)) uit.add(x); }); });
   return { uit: { 'pt-BR': uit }, vormen: w => vorm.get(w) || [w] };
+}
+// Plural and feminine of a noun or adjective, without accents: the frequency list misses many of them (feio has a number, feia has none)
+export function buigPt(w) {
+  const k = kaal(w), s = k.slice(0, -1), r = [k + 's']; if (/o$/.test(k)) r.push(s + 'a', s + 'as', s + 'os'); if (/ao$/.test(k)) r.push(k.slice(0, -2) + 'oes', k.slice(0, -2) + 'aes', k.slice(0, -2) + 'a', k.slice(0, -2) + 'as'); if (/l$/.test(k)) r.push(s + 'is', k.slice(0, -2) + 'is', k.slice(0, -2) + 'eis'); if (/m$/.test(k)) r.push(s + 'ns'); if (/[rzs]$/.test(k)) r.push(k + 'es'); if (/(or|es)$/.test(k)) r.push(k + 'a', k + 'as'); return r;
 }
 // What is left after the two lists, with the words of the content files
 export function kies(woorden, vormen, weg, bij, eigen, basis) {
