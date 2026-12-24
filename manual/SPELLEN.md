@@ -135,7 +135,7 @@ De wind heeft de lampionnen van het feest weggeblazen. Zoek ze in vijf werelden.
 - **Leeftijd:** 4-5, 6-7, 8-9 jaar
 - **Je oefent:** reageren en plannen
 
-Jullie staan op het vliegveld in de rij om de koffer af te geven. Kleine Louis rent steeds weg: naar de ijsjes, de duiven of de bagageband. Tik op Louis om erheen te lopen en hem te vangen; daarna loop je vanzelf terug naar jullie plek. Ben je te lang weg, dan gaat er iemand voor jullie. Louis kruipt onder de linten door, jij stapt er langzaam overheen.
+Jullie staan op het vliegveld in de rij om de koffer af te geven. Kleine Louis rent steeds weg: naar de ijsjes, de duiven of de bagageband. Tik op Louis om erheen te lopen en hem te vangen; daarna loop je vanzelf terug naar jullie plek. Ben je te lang weg, dan gaat er iemand voor jullie. Louis kruipt onder de linten door, maar jij kunt er niet door. Sleep de gele gesp opzij om een lint open te doen, en sleep hem terug naar het paaltje om het dicht te doen. Onder een dicht lint gaat Louis langzamer dan door een open lint. Omlopen kan ook, maar dat duurt langer.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
