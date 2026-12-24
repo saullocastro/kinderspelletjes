@@ -5,6 +5,7 @@
 Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for children aged 4 to 12 and up. It has no ads and no tracking, and it needs no internet once it is installed.
 
 - 5 age groups with their own games, 76 games in total
+- Learning games remember per child what goes well, bring back what is hard, and lead to diplomas and badges; parents get a calm overview. Nothing leaves the device
 - An explanation in every game, behind the *?* button
 - Daily training that adapts to the child, and a quiz with questions made by the family
 - 3 difficulty levels in every game (*Makkelijk*, *Gewoon* and *Moeilijk*), except the free ones such as the photo album
@@ -157,6 +158,8 @@ The app sends nothing anywhere, and the Android app opts out of Google backup. W
 | `src/uitleg.js` | The explanation of every game |
 | `src/louis.js` | *Louis de ontsnapper*: the airport hall, the queue and little Louis who runs away |
 | `src/naam.js` | *Wie ben jij?*: the names of the children and how the games use them |
+| `src/leren.js`, `src/leerstof.js` | What each child knows and practises, diplomas, badges and the overview for parents; the subjects and their steps |
+| `src/boskrant.js`, `src/rekenen.js` | The spelling game Boskrant with its words and rules; the sums for ages 8 to 11 |
 | `src/profiel.js` | Separate progress for each child: switching, renaming, taking away and putting back a copy |
 | `src/muziek.js`, `src/muziek-noten.js` | The music player and its piano sound, and the notes of all pieces, made by `tools/make_muziek.py` from sheet music read by `tools/lees_lilypond.py` and `tools/lees_kern.py` |
 | `src/lijst2.js` | Which game belongs to which age on the second page |

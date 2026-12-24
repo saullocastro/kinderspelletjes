@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.15 (2026-12-24)
+
+Diplomas, badges and deeper learning games:
+
+- Diplomas for what a child really knows, in 15 subjects such as the tables, telling the time, sums, money, fractions, spelling, English and topography. A short proof without a clock leads to a diploma with the child's name, the date and their own Wiebel. Guessing does not help, and a diploma never goes away
+- *Ik kan dit al!*: whoever knows something already can show it at once, on two different days
+- Nine badges, for example for keeping going, a good question and playing together
+- Learning games ask more often what a child still finds hard, and Dagtraining does too
+- *Voor ouders*: per child what goes well and what to practise together. Hold the button to open it. Everything stays on the device
+- A diploma can be saved as a picture
+- New game, *Boskrant*, for ages 8 to 11: put the letters back that the rain washed out of the forest newspaper. Six levels with the Dutch spelling rules, each explained after a mistake
+- Sommen for ages 8 to 11: sums up to 1000, estimating, money, measures, decimals, order of operations and percentages, with a number line or a hint after a mistake
+- Wat hoort bij elkaar?: at the hardest level of 4-5 also find words that start with the same sound
+- Woordzoeker: every hidden word appears only once
+
 ## 3.14 (2026-12-24)
 
 Separate progress for each child:
