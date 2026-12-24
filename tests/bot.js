@@ -60,7 +60,7 @@ window.BOT=()=>{ const q=s=>[...document.querySelectorAll(s)],$=s=>document.quer
  if(n==='Japanse puzzel'){ const c=q('.jap button'),i=c.findIndex((e,k)=>st.sol[k]&&!e.classList.contains('vol')); if(i>=0)c[i].click(); return }
  if(n==='Kruiswoord'||n==='Kruiswoordjes'){ const l=st.volgende(); if(l)$(`.kb [data-l="${l}"]`).click(); return }
  if(n==='Woordenbos'){ const al=q('.onder2 span').map(x=>x.textContent),w=st.goed.find(x=>!al.includes(x)); if(q('.prog i:not(.on)').length===0)return; [...w].forEach(l=>{const b=q('.lets button:not(.weg)').find(x=>x.dataset.l===l); if(!b)wrong('letter '+l+' ontbreekt voor '+w); else b.click()}); q('.acties .big').pop().click(); return }
- if(n==='Omdraaien'){ const m=q('.omd .mag'); if(m.length)m[rnd(m.length)].click(); return }
+ if(n==='Omdraaien'){ if(menu(window.GD===1?'samen':'wiebel'))return; const m=q('.omd .mag'); if(m.length)m[rnd(m.length)].click(); return }
 };
 setInterval(window.BOT,110);
 window.H=[];new MutationObserver(m=>m.forEach(x=>{const c=x.target,p=c.parentNode;if(p&&p.classList&&p.classList.contains('choir')&&c.className.includes('zing')&&!String(x.oldValue).includes('zing')&&!window.ME)H.push([...p.children].indexOf(c))})).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});
