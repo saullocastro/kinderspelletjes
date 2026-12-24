@@ -11,7 +11,7 @@ Bijna elk spel heeft drie niveaus: makkelijk, gewoon en moeilijk. Een paar hebbe
 - **4-5 jaar:** Memory, Tellen, Schaduw, Bubbels, Puzzel, Opruimen, Kiekeboe, Kleuren, Pijlenpad, Wiebelavontuur, Louis de ontsnapper, Legpuzzel, Wie hoor je?, Vissenvijver, Krasplaat, Geluidenmemory, Wat hoort bij elkaar?, Wat is er anders?, Letterregen, Doolhof, Zing na, Boter-kaas-en-eieren, Fotoalbum, Dagtraining
 - **6-7 jaar:** Sommen, Woorden, Klokkijken, Doolhof, Verschillen, Notenrace, Zing na, Namaken, Mancala, Kruiswoordjes, Memory, Pijlenpad, Dammen, Winkeltje, Schuifpuzzel, Gazellesprong, Wiebelavontuur, Louis de ontsnapper, Letterregen, Letterdoolhof, Boter-kaas-en-eieren, Eikelgolf, Getallen onthouden, Bessenveld, Wie hoor je?, Kaartjes, Spiegeltekenen, Fotoalbum, Dagtraining
 - **8-9 jaar:** Tafels, Winkeltje, Schuifpuzzel, Hongerige rups, Woordzoeker, Tafelbubbels, Wiebelsprong, Spiegeltekenen, Dammen, Springstenen, Wiebelpad, Klokkijken, Mancala, Kaartjes, Getallen onthouden, Gazellesprong, Wiebelavontuur, Louis de ontsnapper, Schaken, Kastanjeboom, Letterregen, Quiz, Legpuzzel, Letterdoolhof, Eikelgolf, Wat is er anders?, Vissenvijver, Zing na, Fotoalbum, Dagtraining
-- **10-11 jaar:** Breuken, Hoofdsteden, Raad het woord, Vier bessen, Vuurvliegjes, Engels, Bijenveld, Nachtrace, Schaken, Kruiswoord, Tekenwiebel, Sudoku, Japanse puzzel, Dammen, Springstenen, Gazellesprong, Wiebelavontuur, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Bessenveld, Geluidenmemory, Wat hoort bij elkaar?, Letterregen, Kaartjes, Eikelgolf, Schuifpuzzel, Wiebelpad, Fotoalbum, Dagtraining
+- **10-11 jaar:** Breuken, Hoofdsteden, Raad het woord, Vier bessen, Vuurvliegjes, Engels, Bijenveld, Nachtrace, Schaken, Kruiswoord, Tekenwiebel, Sudoku, Japanse puzzel, Dammen, Springstenen, Gazellesprong, Wiebelavontuur, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Bessenveld, Geluidenmemory, Wat hoort bij elkaar?, Letterregen, Kaartjes, Schuifpuzzel, Wiebelpad, Fotoalbum, Dagtraining
 - **12+ jaar:** Sudoku, Code kraken, Omdraaien, Geheimschrift, Getallenreeks, Hersenkrakers, Donker doolhof, Priembubbels, Woordenbos, Japanse puzzel, Bessenrobot, Bijenveld, Engels, Gazellesprong, Wiebelavontuur, Schaken, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Wat is er anders?, Kastanjeboom, Eikelgolf, Letterdoolhof, Fotoalbum, Dagtraining
 
 ## De spellen
@@ -362,7 +362,7 @@ Maak dezelfde Wiebel als het voorbeeld en tik op Klaar.
 - **Leeftijd:** 6-7, 8-9 jaar
 - **Je oefent:** vooruitdenken en tellen
 
-Kies een kuiltje aan jouw kant. De bessen gaan een voor een verder. Wie aan het eind de meeste bessen in de pot heeft, wint. Eindig je in jouw eigen pot, dan mag je nog een keer. Ligt er meer dan één bes in het kuiltje, dan blijft de eerste liggen. Eindig je alleen in een leeg kuiltje van jezelf, dan pak je ook de bessen aan de overkant. Maak je een kuiltje van de Wiebel even, dan zijn die bessen voor jou. Is een kant leeg, dan krijgt die speler de rest. Met z’n tweeën speelt de een met rood en de ander met groen.
+Kies een kuiltje aan jouw kant. De bessen gaan een voor een verder. Wie aan het eind de meeste bessen in de pot heeft, wint. Eindig je in jouw eigen pot, dan mag je nog een keer. Ligt er meer dan één bes in het kuiltje, dan blijft de eerste liggen. Komt je laatste bes in een leeg kuiltje van jezelf, dan pak je ook de bessen aan de overkant. Maak je een kuiltje van de Wiebel even, dan zijn die bessen voor jou. Is een kant leeg, dan krijgt die speler de rest. Met z’n tweeën speelt de een met rood en de ander met groen.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -385,7 +385,7 @@ Tik op een woord en schrijf wat je op het plaatje ziet. Op een kruispunt wissel 
 - **Leeftijd:** 6-7, 8-9, 10-11 jaar
 - **Je oefent:** vooruitdenken
 
-Jij speelt met rood. Tik op een steen en dan op een vakje met een stip. Stenen gaan schuin vooruit. Spring over een groene steen om hem te slaan. Kun je slaan, dan moet dat. Aan de overkant krijg je een dam, die ook achteruit mag. Met Zet terug probeer je iets anders. Je kunt ook met z’n tweeën spelen: rood begint. Dit zijn de Engelse regels op 64 vakken.
+Jij speelt met rood. Tik op een steen en dan op een vakje met een stip. Stenen gaan schuin vooruit. Spring over een groene steen om hem te slaan. Kun je slaan, dan moet dat. Aan de overkant krijg je een dam, die ook achteruit mag. Met Zet terug probeer je iets anders. Je kunt ook met z’n tweeën spelen: rood begint. Dit zijn de Engelse regels op 64 vakken: een steen slaat alleen vooruit en een dam gaat één vakje per keer.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -447,7 +447,7 @@ Kijk naar het plaatje. Loop met je vinger door het doolhof en pak de letters van
 
 ### Eikelgolf
 
-- **Leeftijd:** 6-7, 8-9, 10-11, 12+ jaar
+- **Leeftijd:** 6-7, 8-9, 12+ jaar
 - **Je oefent:** richten
 
 Trek naar achteren en laat los. Hoe verder je trekt, hoe harder de eikel gaat. Speel drie banen met zo weinig mogelijk slagen.
@@ -456,7 +456,6 @@ Trek naar achteren en laat los. Hoe verder je trekt, hoe harder de eikel gaat. S
 |---|---|---|---|
 | 6-7 | 1 eikel | 1 eikel en 2 bomen | 2 eikels en 2 bomen |
 | 8-9 | 2 eikels en 2 bomen | 2 eikels, 4 bomen en een vijver | 3 eikels, 4 bomen en een vijver |
-| 10-11 | 2 eikels en 2 bomen | 2 eikels, 4 bomen en een vijver | 3 eikels, 6 bomen en een vijver |
 | 12+ | 2 eikels, 4 bomen en een vijver | 3 eikels, 4 bomen en een vijver | 3 eikels, 6 bomen en een vijver |
 
 ### Getallen onthouden
@@ -594,7 +593,7 @@ Sleep blokken onder het roze startblok en tik op Start. De Wiebel doet precies w
 - **Leeftijd:** 8-9, 10-11, 12+ jaar
 - **Je oefent:** vooruitdenken
 
-Zet de koning van de Wiebel vast: hij wordt aangevallen en kan nergens meer heen. Dat heet schaakmat. Jij speelt met wit. Tik op een stuk en dan op een stip. De toren gaat recht. De loper gaat schuin. De dame gaat recht en schuin. De koning gaat één stap. Het paard springt twee recht en een opzij, ook over andere stukken heen. De pion gaat één stap vooruit, vanaf zijn eerste plek ook twee, en slaat schuin. Aan de overkant wordt hij een dame. Staat je koning schaak, dan moet je hem eerst redden. Met Leer de stukken oefen je elk stuk apart. Op Makkelijk krijgt een stuk van jou een rode rand als de Wiebel het zomaar kan pakken. Geslagen stukken staan bij het bord. Met Zet terug probeer je iets anders. En passant is een bijzondere zet: gaat een pion twee stappen vooruit en komt hij naast een pion van de ander, dan mag die hem meteen schuin slaan, alsof hij maar één stap zette.
+Zet de koning van de Wiebel vast: hij wordt aangevallen en kan nergens meer heen. Dat heet schaakmat. Jij speelt met wit. Tik op een stuk en dan op een stip. De toren gaat recht. De loper gaat schuin. De dame gaat recht en schuin. De koning gaat één stap. Het paard springt twee recht en een opzij, ook over andere stukken heen. De pion gaat één stap vooruit, vanaf zijn eerste plek ook twee, en slaat schuin. Aan de overkant wordt hij een dame. Staat je koning schaak, dan moet je hem eerst redden. Met Leer de stukken oefen je elk stuk apart. Op Makkelijk krijgt een stuk van jou een rode rand als de Wiebel het zomaar kan pakken. Geslagen stukken staan bij het bord. Met Zet terug probeer je iets anders. En passant is een bijzondere zet: gaat een pion twee stappen vooruit en komt hij naast een pion van de ander, dan mag die hem meteen schuin slaan, alsof hij maar één stap zette. Rokeren is er ook een: één keer mag de koning twee stappen naar een toren toe, en de toren springt eroverheen. Dat kan alleen als ze allebei nog niet verzet zijn, er niets tussen staat en de koning niet schaak staat.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -768,7 +767,7 @@ De getallen vertellen hoeveel vakjes naast elkaar gekleurd zijn. Met de knop ond
 - **Leeftijd:** 10-11, 12+ jaar
 - **Je oefent:** woordenschat
 
-Bedenk woorden die met de letter beginnen. Ze moeten 3 tot en met 7 letters lang zijn. Na een paar letters zie je het begin van een paar woorden, behalve op de twee moeilijkste niveaus.
+Bedenk woorden die met de letter beginnen. Ze moeten 3 tot en met 7 letters lang zijn. Na een paar letters zie je het begin van een paar woorden, behalve op Moeilijk bij 12+.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
