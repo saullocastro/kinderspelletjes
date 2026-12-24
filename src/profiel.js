@@ -22,7 +22,7 @@ function profNa() {
   if (p.van === PN(S.naam)) delete p[p.van]; S.prof = p;
   const naam = n => typeof n === 'string' && n.length <= NMAX && GOEDN.test(n);
   p.oud = (Array.isArray(o.oud) ? o.oud : []).filter((n, i, l) => naam(n) && !p[PN(n)] && p.van !== PN(n) && l.indexOf(n) === i).slice(0, 20);
-  p.weg = (Array.isArray(o.weg) ? o.weg : []).filter(q => isObj(q) && naam(q.n) && isObj(q.o)).slice(0, WEGN).map(q => ({ n: q.n, t: Number.isFinite(q.t) ? q.t : 0, o: pakEigen(schoon(Object.assign({}, q.o))) }));
+  p.weg = (Array.isArray(o.weg) ? o.weg : []).filter(q => isObj(q) && naam(q.n) && isObj(q.o)).slice(0, WEGN).map(q => Object.assign({ n: q.n, t: Number.isFinite(q.t) ? q.t : 0, o: pakEigen(schoon(Object.assign({}, q.o))) }, q.r ? { r: 1 } : {}));
   p.af = (Array.isArray(o.af) ? o.af : []).filter(k => typeof k === 'string' && k.slice(0, 2) === 'n:' && !p[k] && p.van !== k).slice(-20);
   p.rev = {}; kinderen(p).concat(p.van).forEach(k => { const v = isObj(o.rev) ? o.rev[k] : 0; p.rev[k] = Number.isInteger(v) && v > 0 && v < 1e9 ? v : 0; });
   kinderen(p).concat(PN(S.naam)).forEach(k => { const n = k.slice(2); if (n && n.length <= NMAX && GOEDN.test(n) && !S.namen.includes(n)) S.namen.push(n); });
@@ -135,6 +135,13 @@ function terugKind(i) {
   for (let l = 0; vol(n) && l < 25; l++) n = e.n.slice(0, NMAX - 2).replace(/[ '-]+$/, '') + ' ' + String.fromCharCode(66 + l);
   prof.af = zonder(prof.af, PN(n)); prof.oud = zonder(prof.oud, n); const namen = S.namen.includes(n) ? S.namen : S.namen.concat(n); let nw; if (prof.van === PN(n)) nw = metEigen(e.o, prof, n); else { prof[PN(n)] = kopie(e.o); nw = Object.assign({}, S, { prof }); } nw.namen = namen; return wordt(nw, null, 0, prof.weg.length) ? n : '';
 }
+// Eén kind krijgt de stand van toen iedereen nog samen speelde, bijvoorbeeld als het per ongeluk opnieuw begon. Wat het nu heeft, komt bij de bewaarde kinderen (r).
+function kindVanToen(n) {
+  samen(); const v = leesStand(KVOOR); if (!v) return false; const k = PN(n), nu = S.prof.van === k, mijn = nu ? pakEigen(S) : S.prof[k], prof = Object.assign({}, S.prof), o = pakEigen(schoon(Object.assign({}, v))), min = mijn && !isLeeg(mijn) ? 1 : 0;
+  // Diploma's en wat het kind heeft geoefend, zijn van het kind zelf en blijven: die waren er toen nog niet
+  if (mijn && mijn.leer) o.leer = o.leer ? leerSamen(o.leer, mijn.leer) : kopie(mijn.leer);
+  if (min) prof.weg = [{ n, t: Date.now(), o: mijn, r: 1 }].concat(prof.weg).slice(0, WEGN); prof.oud = zonder(prof.oud, n); let nw; if (nu) nw = metEigen(o, prof, n); else { prof[k] = o; nw = Object.assign({}, S, { prof }); telBij(nw, k); } nw.namen = S.namen; return wordt(nw, null, 0, min);
+}
 function hernoem(n, naar) {
   if (n === naar) return true; samen(); const prof = Object.assign({}, S.prof), nw = Object.assign({}, S, { prof, namen: S.namen.map(q => q === n ? naar : q) }); prof.oud = prof.oud.map(q => q === n ? naar : q); prof.af = zonder(prof.af, PN(naar));
   if (prof.van === PN(n)) { prof.van = PN(naar); nw.naam = naar; prof.af = prof.af.concat(PN(n)); } else if (prof[PN(n)]) { prof[PN(naar)] = prof[PN(n)]; delete prof[PN(n)]; prof.af = prof.af.concat(PN(n)); } return wordt(nw);
@@ -161,7 +168,7 @@ function kopieen(api, c, voor) {
   const d = el('div', 'kopie', `<h3>Voor volwassenen: terugzetten</h3>`); c.insertBefore(d, voor || null);
   const vraag = (t, p, nee, ja, f) => { rust(); const h = el('div', 'hulp', '', api.stage), k = el('div', 'hulpk', `<h2>${t}</h2><p>${p}</p>`, h), a = el('div', 'acties', '', k); btn('big', nee, a, () => { rust(); tick(); h.remove(); }); btn('big weg2', ja, a, () => { rust(700); tick(); h.remove(); f(); }); };
   W.forEach((e, i) => {
-    const dag = new Date(e.t); el('p', '', `<b>${e.n} is weggehaald</b><br>${sterTekst(e.o)}${e.t ? `, weggehaald op ${dag.getDate()}-${dag.getMonth() + 1}-${dag.getFullYear()}` : ''}`, d);
+    const dag = new Date(e.t); el('p', '', `<b>${e.r ? `${e.n}, zoals het was voor het terugzetten` : `${e.n} is weggehaald`}</b><br>${sterTekst(e.o)}${e.t ? `, ${e.r ? 'bewaard' : 'weggehaald'} op ${dag.getDate()}-${dag.getMonth() + 1}-${dag.getFullYear()}` : ''}`, d);
     btn('big b2', `${e.n} terugzetten`, d, () => vraag(`${e.n} terugzetten?`, `Dan staat ${e.n} weer bij de namen, met ${sterTekst(e.o)}, de stickers en het stickerboek. Van de andere kinderen verandert niets.`, 'Nee', 'Ja, terugzetten', () => { const n = terugKind(S.prof.weg.findIndex(q => q.t === e.t && q.n === e.n)); if (!n) { bad(); return meld(api, VOLK); } good(); rust(); d.remove(); kopieen(api, c, voor); meld(api, n === e.n ? `${n} staat weer bij de namen.` : `${n} staat weer bij de namen. Er was al een ander kind dat ${e.n} heet.`); }));
   });
   if (W.length) el('p', 'klein', 'De app bewaart de laatste twee kinderen die zijn weggehaald, zolang er plaats is.', d);
@@ -169,13 +176,20 @@ function kopieen(api, c, voor) {
     el('p', '', `<b>${titel}</b><br>${watErin(o)}`, d); btn('big b2', 'Deze kopie terugzetten', d, () => vraag('Deze kopie terugzetten?', `Dan zie je weer: ${watErin(o)}. Zoals het nu is, wordt eerst apart bewaard, zodat je het hier weer kunt terughalen.`, 'Nee', 'Verder', () =>
       vraag('Weet je het zeker?', `Nu staat er: ${watErin(S)}. Dat gaat van het scherm en wordt als kopie bewaard.` + (na && k !== KNA ? ` De vorige apart bewaarde kopie (${watErin(na)}) verdwijnt daardoor.` : ''), 'Nee, laat alles zo', 'Ja, terugzetten', () => { if (zetTerug(k)) { good(); rust(); home(); } else { bad(); meld(api, 'Het terugzetten is niet gelukt, want de opslag is vol. Er is niets veranderd.'); } })));
   };
-  if (v) rij('Zoals het was voordat elk kind zijn eigen voortgang kreeg', v, KVOOR); if (na) rij('Zoals het was voordat er een kopie werd teruggezet', na, KNA);
+  if (v) rij('Zoals het was voordat elk kind zijn eigen voortgang kreeg', v, KVOOR);
+  if (v && S.namen.length) btn('big b2', 'Alleen voor één kind', d, () => {
+    rust(); tick(); const h = el('div', 'hulp', '', api.stage), k = el('div', 'hulpk', `<h2>Voor welk kind?</h2><p>Dat kind gaat verder met alles van toen iedereen nog samen speelde: ${sterTekst(pakEigen(schoon(Object.assign({}, v))))}. Van de andere kinderen verandert niets.</p>`, h), a = el('div', 'acties', '', k);
+    S.namen.forEach(n => btn('big b2', n, a, () => { h.remove(); const p = S.prof.van === PN(n) ? S : S.prof[PN(n)], w = p && !isLeeg(p); vraag(`${n} zoals toen?`, w ? `${n} heeft nu ${sterTekst(p)}. Dat wordt hier apart bewaard, zodat je het weer kunt terughalen.${p.leer && Object.keys(p.leer.d).length ? ` De diploma’s van ${n} blijven gewoon staan.` : ''}${W.length >= WEGN ? ` ${W[WEGN - 1].n} (${sterTekst(W[WEGN - 1].o)}) verdwijnt dan uit deze lijst.` : ''}` : `${n} heeft nu nog geen sterren of stickers.`, 'Nee', 'Ja, terugzetten', () => { if (!kindVanToen(n)) { bad(); return meld(api, VOLK); } good(); rust(); d.remove(); kopieen(api, c, voor); meld(api, `${n} gaat verder met alles van toen.`); }); }));
+    btn('big', 'Terug', a, () => { rust(); tick(); h.remove(); });
+  }); if (na) rij('Zoals het was voordat er een kopie werd teruggezet', na, KNA);
 }
 // Een knop die je twee tellen vasthoudt. Kort tikken doet niets, behalve zeggen wat je moet doen.
 function houdKnop(cls, t, par, f) {
   let klok = 0; const b = btn(cls + ' houd', `<span>${t}</span>`, par, () => { if (!b.classList.contains('vast')) zeg('Houd de knop twee tellen vast.'); }), los = () => { clearTimeout(klok); klok = 0; b.classList.remove('vast'); };
   const begin = () => { if (klok) return; tick(); b.classList.add('vast'); klok = setTimeout(() => { klok = 0; if (b.isConnected !== false && document.body.contains(b)) f(); }, 2000); };
   b.addEventListener('pointerdown', e => { if (!e.button) begin(); }); ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(q => b.addEventListener(q, los));
+  // Op een aanraakscherm komt er geen pointerleave als je vinger van de knop schuift
+  b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) los(); });
   b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) begin(); } }); b.addEventListener('keyup', los); return b;
 }
 // De gegevens zijn niet te lezen, maar er is nog een kopie: zeg waar die staat

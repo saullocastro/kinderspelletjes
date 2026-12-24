@@ -63,10 +63,10 @@ with sync_playwright() as p:
     q.context.close()
 
     # What comes back
-    r = page.evaluate("""()=>{const all=leerTafel([2,5,10,1,3,4,6,7,8,9]);let las=0,rust=0,naast=0,dubbel=0,begin=0;for(let i=0;i<200;i++){S.leer=undefined;NUDAG=400;zet('times',all,3,15,399);zet('times',['7x8','6x9'],0,0b1100);
+    r = page.evaluate("""()=>{const all=leerTafel([2,5,10,1,3,4,6,7,8,9]);let las=0,rust=0,naast=0,dubbel=0,begin=0;for(let i=0;i<200;i++){S.leer=undefined;NUDAG=400;zet('times',all,3,15,397);zet('times',['7x8','6x9'],0,0b1100,397);
         const l=leerKies('times',all,10);las+=l.includes('7x8');rust+=l.includes('2x3');if(new Set(l).size!==10)dubbel++;if(['7x8','6x9'].includes(l[0]))begin++;for(let j=1;j<10;j++)if(['7x8','6x9'].includes(l[j])&&['7x8','6x9'].includes(l[j-1]))naast++}return [las,rust<80,naast,dubbel,begin]}""")
     check('a hard sum comes back every time, never first and never next to another', r == [200, True, 0, 0, 0], str(r))
-    r = page.evaluate("()=>{const all=leerTafel([2,5,10,1,3,4,6,7,8,9]);S.leer=undefined;zet('times',all,0,0b1100);let m=0;for(let i=0;i<30;i++){S.leer.i.times={};zet('times',all.slice(0,30),3,15);zet('times',all.slice(30),0,0b1100);m=Math.max(m,leerKies('times',all,10).filter(x=>leerMoeilijk(leerVan('times',x))).length)}return m}")
+    r = page.evaluate("()=>{const all=leerTafel([2,5,10,1,3,4,6,7,8,9]);S.leer=undefined;zet('times',all,0,0b1100);let m=0;for(let i=0;i<30;i++){S.leer.i.times={};zet('times',all.slice(0,30),3,15);zet('times',all.slice(30),0,0b1100,397);m=Math.max(m,leerKies('times',all,10).filter(x=>leerMoeilijk(leerVan('times',x))).length)}return m}")
     check('at most a third of the sums is hard, also when much is hard', r == 3, str(r))
     r = page.evaluate("()=>{S.leer=undefined;const l=leerKies('count',leerTot(5),6);return [l.length,new Set(l).size,l.every((x,i)=>!i||x!==l[i-1])]}")
     check('with few items one comes twice, not in a row', r == [6, 5, True], str(r))
@@ -173,6 +173,9 @@ with sync_playwright() as p:
     check('... nine of ten is the first of two times', c.startswith('Wat goed!') and 'eerste keer' in c and c.endswith('false'), c)
     check('... and the second time is on another day', d == 'Morgen mag je de proef weer doen.', d)
     check('... which gives the diploma', 'Mijn' not in e and q.evaluate("leerHeeft('times1')&&S.leer.d.times1===504&&S.leer.p.times1===undefined&&document.querySelectorAll('.dipg svg').length===1"), e)
+    q.evaluate("S.leer=undefined")
+    e0, e4, e5 = proef(q, 700, 10), proef(q, 710, 6), proef(q, 720, 5)
+    check('a low score gets a kind word and no number', all(e.startswith('Goed geprobeerd!|') and 'van de 10' not in e for e in (e0, e4)) and e5.startswith('Je bent er bijna!|'), str((e0, e4, e5)))
     r = q.evaluate("()=>{S.leer=undefined;NUDAG=600;['times1','times2','times3'].forEach(s=>proefUit(s,2,proefStand(s)));return [proefMag('divide1'),proefWeer('divide1'),(NUDAG++,proefMag('divide1')),proefMag('times1')]}")
     check('at most three proofs a day', r == [False, 'Morgen mag je de proef weer doen.', True, False], str(r))
     r = q.evaluate("()=>{S.leer=undefined;zet('add',['plus','min'],4,127);const a=proefStand('add1');S.leer=undefined;zet('times',leerTafel([2,5,10]),2,7);const b=proefStand('times1');return [a.klaar,a.eis,b.klaar,b.eis]}")
@@ -238,8 +241,104 @@ with sync_playwright() as p:
     check('the page for parents opens only when the button is held', r == ('Diploma’s', 'Voor ouders: houd deze knop even vast') and q.locator('h1').text_content() == 'Voor ouders' and not q.errors, str(r) + str(q.errors))
     q.context.close()
 
+    # Dividing: the step, the proof, the words for parents and the game all mean the same sum
+    r = page.evaluate("()=>{const d=s=>LEER.divide.stap.find(x=>x.id===s).items,q=d('divide1').map(i=>[i,deelSom(i),LEER.divide.lees(i)]);return [q.length,q.every(x=>/ : (2|5|10) = /.test(x[1].html(0))&&x[1].html(0).indexOf(x[2])===0&&String(x[1].a)===x[0].split('x')[0]),d('divide2').length,d('divide2').every(i=>/ : [346789]$/.test(LEER.divide.lees(i)))]}")
+    check('dividing by 2, 5 and 10 only divides by 2, 5 and 10', r == [30, True, 60, True], str(r))
+    r = page.evaluate("""()=>{S.lvl=2;const G=Object.assign({},alleSpellen(2).find(g=>g.name==='Tafels'),{L:[3,3,3]}),uit=[];let hard=0;for(let i=0;i<40;i++){S.leer=undefined;leerWees().i.divide={'7x5':leerIn({d:leerDag()-1,k:0,h:2})};open(G,2);
+      [...document.querySelectorAll('.stage .pick button')].find(b=>b.textContent==='Alles door elkaar').click();if(document.querySelector('.stage').rij.indexOf('5x7')>=0)hard++;
+      const t=document.querySelector('.stage .sum').textContent;document.querySelector('.ans[data-goed]').click();const g=S.leer.i.divide,k=Object.keys(g).find(x=>x!=='7x5');if(k&&!S.leer.i.times){const a=k.split('x').map(Number),n=t.match(/\\d+/g).map(Number);if(n.indexOf(a[1])<0||n.indexOf(a[0]*a[1])<0)uit.push(k+' '+t)}}return [uit,hard]}""")
+    check('Tafels counts a division as it was asked, and a hard one comes back', r[0] == [] and r[1] == 40, str(r))
+    r = page.evaluate("()=>[LEER.placesnl.stap[0].items.length,new Set(LEER.placesnl.stap[0].items.map(i=>LANDN[i][0])).size,LEER.count.lees('1'),LEER.count.lees('4'),LEER.coding.lees('1-4')]")
+    check('all twelve provinces, and plain words for counting and puzzles', r[:4] == [12, 12, '1 ding tellen', '4 dingen tellen'] and r[4].startswith('puzzel 4 van “'), str(r))
+    r = page.evaluate("()=>['money','route','coding','times'].map(v=>{S.leer=undefined;const it=LEER[v].stap[0].items[0];leerWees().i[v]={[it]:leerIn({d:leerDag(),k:0,h:2})};const t=ouderTekst();return [/Goed om samen/.test(t),/vanzelf vaker/.test(t)].join()})")
+    check('parents only read that something comes back where the game does that', r == ['true,false'] * 3 + ['true,true'], str(r))
+
+    r = page.evaluate("()=>{S.lvl=3;S.blad=0;const uit=[];MEER[3].concat(GAMES[3]).forEach(g=>{delete g.color;if(g.go===sommen||g.go===engels){open(g);uit.push(!!document.querySelector('.bar').style.background)}});return uit}")
+    check('a game opened from the diplomas has its colour', len(r) > 1 and all(r), str(r))
+    # Leaving a proof is not failing: the same questions go on later that day, as long as the proof can still be passed
+    q = start(1180, 800)
+    BEGIN = "k=>{const b=[...document.querySelectorAll('.pscherm .big')].find(x=>x.textContent===k);b.click()}"
+    ANTW = "g=>{const l=[...document.querySelectorAll('.ans')];(g?l.find(x=>x.dataset.goed):l.find(x=>!x.dataset.goed)).click()}"
+    q.evaluate("()=>{S.naam='Noor';S.lvl=2;open(PROEF('times1'))}")
+    q.evaluate(BEGIN, 'Ik begin')
+    vragen = q.evaluate("S.leer.o.times1.slice(2)")
+    for g in (1, 0, 1):
+        q.evaluate(ANTW, g)
+        if not g:
+            q.evaluate(ANTW, 1)
+        q.wait_for_timeout(1050)
+    r = q.evaluate("()=>{home();const L=JSON.parse(localStorage.wiebelwoud1).leer;return [L.o.times1[1],L.v.times1===undefined,proefOver('times1'),leerSchoon({leer:L}).leer.o.times1.length]}")
+    check('leaving a proof with one mistake costs nothing', r == ['101', True, 0, 12], str(r))
+    q.evaluate("open(PROEF('times1'))")
+    t = q.locator('.stage .tip').text_content()
+    q.evaluate(BEGIN, 'Ik ga verder')
+    r = q.evaluate("[S.leer.o.times1.slice(2),document.querySelectorAll('.prog i').length,document.querySelector('.sum').textContent.match(/\\d+/g).slice(0,2)]")
+    check('... and the same proof goes on with the next question', t.startswith('Je was al begonnen. Er komen nog 7 vragen.') and r[0] == vragen and r[1] == 7 and sorted(r[2]) == sorted(vragen[3].split('x')), t + str(r))
+    q.evaluate(ANTW, 0)
+    r = q.evaluate("()=>{home();return [S.leer.o,S.leer.v.times1,proefOver('times1')]}")
+    check('... until it cannot be passed any more', r == [None, 400, 3], str(r))
+    r = q.evaluate("()=>{S.leer=undefined;const L=leerWees(),o=id=>[400,'1'].concat(leerStap(id).s.items.slice(0,10));L.o={times1:o('times1'),divide1:o('divide1')};L.v={times2:400};const a=[proefOver('times1'),proefOver('divide1'),proefOver('times3')];NUDAG=401;const b=[proefOver('times1'),!!proefOpen('times1')];NUDAG=400;return a.concat(b)}")
+    check('at most three proofs a day, also when they were left; the next day starts fresh', r == [0, 0, 1, 0, False], str(r))
+    r = q.evaluate("""()=>{const f=[];for(const v in LEER)for(const s of LEER[v].stap){if(!heeftProef(v))continue;const n=LEER[v].n||10;S.leer=undefined;const l=proefVragen(s.id);leerWees().o={[s.id]:[400,'1'.repeat(n-2)].concat(l)};open(PROEF(s.id));
+      let api;const w=leerNa;try{const b=[...document.querySelectorAll('.pscherm .big')].find(x=>x.textContent==='Ik ga verder');if(!b){f.push(s.id+' no button');continue}b.click();const p=document.querySelectorAll('.stage .prog i').length;if(p!==2||document.querySelector('.pscherm'))f.push(s.id+' '+p)}catch(e){f.push(s.id+' '+e.message)}}home();return f}""")
+    check('every proof can go on halfway', r == [], str(r[:8]))
+    r = q.evaluate("[{times1:[400,'12','2x2']},{times1:[400,'','<b>']},{times1:'x'},{'X!':[400,'','2x2']},[1],{times1:[400,'111','2x2']}].map(o=>leerSchoon({leer:{o}}).leer===undefined)")
+    check('a damaged half proof is left out', r == [True] * 6, str(r))
+
+    # The clock was years ahead and is right again: such dates block nothing and are not shown
+    r = q.evaluate("()=>{S.leer=undefined;NUDAG=1500;const L=leerWees();proefTelt('times1');L.d.times2=1500;leer(null,'times','7x8',false);NUDAG=400;const a=[proefOver('times1'),leerDatum(L.d.times2)===leerDatum(400),leerSamen({v:{x1:1500},i:{times:{a:leerIn({d:1500,k:1,h:3})}}},{v:{x1:399},i:{times:{a:leerIn({d:399,k:2,h:7})}}})];leer(null,'times','7x8',true);return [a[0],a[1],a[2].v.x1,leerUit(a[2].i.times.a).d,leerVan('times','7x8').d]}")
+    check('a clock that was ahead blocks no proof and no answer', r == [0, True, 399, 399, 400], str(r))
+
+    # A child for whom everything stays hard still gets other questions: at most a third again, nothing three games in a row
+    r = q.evaluate("""()=>{const uit=[];[['times',leerTafel([2,5,10,1,3,4,6,7,8,9]),10],['readnl',LEESW[0],5],['spellnl',krantVragen(0).map(v=>v.id),12],['wordsen',LEER.wordsen.stap[0].items,8]].forEach(([v,l,n])=>[0,1,9].forEach(per=>{S.leer=undefined;NUDAG=400;for(const k in GEHAD)delete GEHAD[k];let a=[],b=[],weer=0,drie=0,max=0,las=0;
+      for(let g=0;g<40;g++){if(per===1||per===9)NUDAG++;if(per===9)for(const k in GEHAD)delete GEHAD[k];const s=leerKies(v,l,n),api={};s.forEach(it=>leer(api,v,it,false));const w=s.filter(it=>a.indexOf(it)>=0);max=Math.max(max,w.length);drie+=w.filter(it=>b.indexOf(it)>=0).length;if(w.length)las++;b=a;a=s}uit.push([v,per,max<=Math.floor(n/3),drie,las>9])}));NUDAG=400;return uit.filter(x=>!x[2]||x[3]||!x[4]&&x[1]!==9)}""")
+    check('who keeps finding it hard gets at most a third of the last game again, never three times in a row', r == [], str(r))
+    r = q.evaluate("()=>{let m=0,d=0,a=[],b=[];S.leer=undefined;for(const k in GEHAD)delete GEHAD[k];const l=LEER.wordsen.stap[0].items.concat(LEER.wordsen.stap[1].items).map(w=>[w]);l.forEach(x=>leer(null,'wordsen',x[0],false));for(let g=0;g<40;g++){const s=leerVoor(l,x=>['wordsen',x[0]],8).map(x=>x[0]),w=s.filter(x=>a.indexOf(x)>=0);m=Math.max(m,w.length);d+=w.filter(x=>b.indexOf(x)>=0).length;b=a;a=s}return [l.length,m,d]}")
+    check('the same for the cards', r[1] <= 2 and r[2] == 0, str(r))
+
+    # Text and buttons on low and small screens
+    OVER_ELKAAR = """()=>{const e=document.querySelector('.pscherm')||document.querySelector('.wk'),k=[...e.children].filter(x=>x.offsetHeight&&x.className!=='dn').map(x=>[x.className||x.tagName,x.getBoundingClientRect()]),f=[];
+      k.forEach((a,i)=>k.slice(i+1).forEach(b=>{if(a[1].right>b[1].left+1&&b[1].right>a[1].left+1&&a[1].bottom>b[1].top+2&&b[1].bottom>a[1].top+2)f.push(a[0]+' / '+b[0])}));if(e.scrollWidth>e.clientWidth)f.push('wide');e.scrollTop=9999;const z=[...e.querySelectorAll('.big')].pop().getBoundingClientRect();if(z.bottom>innerHeight+1)f.push('button below the screen');return f}"""
+    for w, h in ((740, 360), (568, 320), (320, 568)):
+        q = start(w, h)
+        q.evaluate("()=>{S.lvl=2;S.naam='Maximiliaantje';open(PROEF('times3'))}")
+        r = [q.evaluate(OVER_ELKAAR)]
+        for fout in (1, 4):
+            q.evaluate("m=>{S.leer=undefined;open(PROEF('times3'));const Q=quiz;quiz=(a,n,mk)=>{for(let i=0;i<n;i++)a.leerm(mk(i).leer[1],i>=m);a.win();return {}};document.querySelector('.pscherm .big').click();quiz=Q}", fout)
+            r.append(q.evaluate(OVER_ELKAAR))
+        q.evaluate("()=>{const G=alleSpellen(2).find(g=>g.name==='Klokkijken'),o=G.go;let A;G.go=a=>{A=a;return o(a)};S.ster[2]=9;open(G,2);G.go=o;A.slot='Je had 7 van de 8 vragen meteen goed.';leerWees().b={brave:1,comeback:1};NIEUWB=[{b:'comeback',wie:S.naam,uit:'Kwart voor was eerst lastig, en nu ken je hem!'}];A.win(3)}")
+        r.append(q.evaluate(OVER_ELKAAR))
+        check(f'{w}x{h}: proof, results and end screen: nothing lies over anything else', r == [[]] * 4 and q.locator('.win .lr').count() == 1, str(r))
+        r = q.evaluate("""()=>[0,1,2,3,4].reduce((f,a)=>{S.leer=undefined;S.lvl=a;open(KANAL);document.querySelectorAll('.tak').forEach(t=>{const o=document.createRange();o.selectNodeContents(t.querySelector('b'));const x=o.getBoundingClientRect(),z=t.querySelector('.big').getBoundingClientRect();if(x.bottom>z.top+1&&x.right>z.left-4)f.push(t.textContent)});return f},[])""")
+        check(f'{w}x{h}: the names of the steps stay clear of the buttons', r == [], str(r))
+    for w, h in ((1180, 800), (568, 320), (320, 568)):
+        q = start(w, h)
+        q.evaluate("document.fonts.ready")
+        r = q.evaluate("""()=>{const f=[],R=rkVraag;S.lvl=3;const G=alleSpellen(3).find(g=>g.name==='Sommen');for(const k in RK)for(let t=0;t<3;t++){rkVraag=()=>R(k);open(G,1);rkVraag=R;document.querySelectorAll('.ansr .ans').forEach(e=>{const o=document.createRange();o.selectNodeContents(e);const z=o.getBoundingClientRect(),y=e.getBoundingClientRect();if(z.width>y.width-15||z.height>y.height)f.push([k,e.textContent,z.width,y.width])})}return f.slice(0,5)}""")
+        check(f'{w}x{h}: Sommen: every answer has room in its button', r == [], str(r))
+
+    # Over dit spel leads to the page for parents too, also only when the button is held
+    q = start(1180, 800)
+    q.evaluate("open(OVER)")
+    b = q.locator('.ouders')
+    b.click()
+    r = [q.locator('h1').text_content()]
+    m = b.bounding_box()
+    q.mouse.move(m['x'] + 20, m['y'] + 20)
+    q.mouse.down()
+    q.mouse.move(m['x'] + 20, m['y'] + m['height'] + 90)
+    q.wait_for_timeout(1500)
+    r.append(q.locator('h1').text_content())
+    q.mouse.up()
+    b.hover()
+    q.mouse.down()
+    q.wait_for_timeout(1500)
+    q.mouse.up()
+    r.append(q.locator('h1').text_content())
+    check('Voor ouders opens from Over dit spel only when held, and sliding off cancels', r == ['Over dit spel', 'Over dit spel', 'Voor ouders'], str(r))
+
     # Two windows open: what is earned in either of them stays
-    r = page.evaluate("""()=>{const A={i:{times:{'2x3':leerIn({d:400,k:2,h:7}),'2x4':leerIn({d:401,k:1,h:3})}},d:{times1:400},b:{brave:399},t:{times1:10},p:{},v:{times1:400},s:['Tafels']},
+    r = page.evaluate("""()=>{NUDAG=402;const A={i:{times:{'2x3':leerIn({d:400,k:2,h:7}),'2x4':leerIn({d:401,k:1,h:3})}},d:{times1:400},b:{brave:399},t:{times1:10},p:{},v:{times1:400},s:['Tafels']},
       B={i:{times:{'2x3':leerIn({d:402,k:1,h:14})},count:{'3':leerIn({d:402,k:1,h:3})}},d:{},b:{maker:402},t:{times1:6,count1:2},p:{times1:399,add1:402},v:{add1:402},s:['Tellen','Tafels']},r=leerSamen(A,B);
       return [r.i.times['2x3']===B.i.times['2x3'],r.i.times['2x4']===A.i.times['2x4'],Object.keys(r.i).length,r.d.times1,r.p.times1===undefined&&r.p.add1,Object.keys(r.b).sort().join(),r.t.times1,r.s.join(),isLeeg({leer:r}),isLeeg({})]}""")
     check('two windows: the newest answers and everything earned stay', r == [True, True, 2, 400, 402, 'brave,maker', 10, 'Tafels,Tellen', False, True], str(r))

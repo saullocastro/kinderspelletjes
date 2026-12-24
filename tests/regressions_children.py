@@ -356,6 +356,51 @@ with sync_playwright() as p:
     page.evaluate("wissel('Jan','nieuw');localStorage.removeItem(KVOOR)")
     check('without a readable copy the app still works', page.evaluate("[aanbod('Lies'),wissel('Lies','nieuw')]") == [None, True])
 
+    # ---------- one child can still get the progress of before ----------
+    laad(page, dict(OUD, namen=['Noor', 'Jan', 'Lies']))
+    page.evaluate("wissel('Jan','nieuw');S.ster[0]=7;save();wissel('Noor');S.ster[0]+=5;leer(null,'times','7x8',true);leerWees().d.times1=300;leerBadge('maker');save()")
+    eigen = page.evaluate("JSON.stringify(S.leer)")
+    for wie_, ster in (('Jan', 7), ('Lies', 0), ('Noor', 48)):
+        page.evaluate("open(OVER)")
+        tik(page, 'Alleen voor één kind')
+        page.wait_for_timeout(400)
+        tik(page, wie_)
+        r = page.evaluate("document.querySelector('.hulpk').textContent")
+        check(f'one child back to before: the text says what {wie_} has now', (f'{wie_} heeft nu {ster} sterren' if ster else f'{wie_} heeft nu nog geen sterren') in r, r)
+        if wie_ == 'Noor':
+            check('... and that diplomas stay', 'De diploma’s van Noor blijven gewoon staan.' in r, r)
+        voor = page.evaluate("n=>JSON.stringify(Object.entries(alleKinderen(S)).filter(e=>e[0]!==PN(n)).sort())", wie_)
+        tik(page, 'Ja, terugzetten')
+        page.reload()
+        r = page.evaluate("n=>[JSON.stringify(Object.entries(alleKinderen(S)).filter(e=>e[0]!==PN(n)).sort()),S.naam]", wie_)
+        check(f'one child back to before: {wie_} has it, the others keep theirs', sterren(page, wie_) == 43 and r == [voor, 'Noor'], str(r)[:300])
+    check('one child back to before: its own diplomas, badges and practice stay', page.evaluate("[JSON.stringify(S.leer),leerHeeft('times1'),['Jan','Lies'].every(n=>!alleKinderen(S)[PN(n)].leer)]") == [eigen, True, True], page.evaluate("JSON.stringify(S.leer)"))
+    check('what they had is kept apart', page.evaluate("S.prof.weg.map(q=>q.n+sterren(q.o)+q.r).join()") == 'Noor481,Jan71')
+    page.evaluate("open(OVER)")
+    check('and shown as what it is', 'Noor, zoals het was voor het terugzetten' in page.evaluate("document.querySelector('.kopie').textContent"))
+
+    # ---------- a finger that slides off the button takes nobody away ----------
+    tel = browser.new_context(locale='nl-NL', viewport={'width': 390, 'height': 760}, has_touch=True, is_mobile=True).new_page()
+    tel.goto(URL)
+    laad(tel, dict(OUD, namen=['Noor'], snd=False))
+    cdp = tel.context.new_cdp_session(tel)
+    for schuif in (True, False):
+        wie(tel)
+        tel.evaluate("document.querySelector('.wweg').click()")
+        tik(tel, 'Weghalen')
+        tel.wait_for_timeout(800)
+        b = tel.locator('.houd').bounding_box()
+        x, y = b['x'] + b['width'] / 2, b['y'] + b['height'] / 2
+        cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
+        if schuif:
+            for k in range(1, 6):
+                cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x, 'y': y - 40 * k}]})
+        tel.wait_for_timeout(2300)
+        cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+        tel.wait_for_timeout(300)
+        check('sliding off the button takes nobody away' if schuif else 'keeping the finger on it does', tel.evaluate("S.naam") == ('Noor' if schuif else ''))
+    tel.context.close()
+
     # ---------- a child taken away can come back ----------
     laad(page, dict(OUD, namen=['Noor']))
     wie(page)

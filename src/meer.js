@@ -127,7 +127,7 @@ function kaartjes(api) {
     Tegenstellingen: () => TG.map(t => rnd(2) ? t : [t[1], t[0]]).map(t => [`<b>${t[0]}</b><small>Wat is het tegenovergestelde?</small>`, `<b>${t[1]}</b>`, `Wat is het tegenovergestelde van ${t[0]}?`, t[1]]),
     // De stem spreekt Nederlands, dus het Engelse woord leest zij niet voor
     Engels: () => Object.keys(ENGK).map(w => [leesPl(w) + `<b>${w}</b>`, `<b>${ENGK[w]}</b>`, `Wat is ${w} in het Engels?`, '', ['wordsen', ENGK[w]]]),
-    Tafels: () => { const r = []; [[2, 5, 10, 3, 4], [2, 3, 4, 5, 6, 7, 8, 9], [6, 7, 8, 9]][d].forEach(b => range(9).forEach(a => { a += 2; r.push([`<b>${a} × ${b}</b>`, `<b>${a * b}</b>`, `Hoeveel is ${a} keer ${b}?`, String(a * b), ['times', leerPaar(a, b)]]); if (d === 2) r.push([`<b>${a * b} : ${b}</b>`, `<b>${a}</b>`, `Hoeveel is ${a * b} gedeeld door ${b}?`, String(a), ['divide', leerPaar(a, b)]]); })); return r; },
+    Tafels: () => { const r = []; [[2, 5, 10, 3, 4], [2, 3, 4, 5, 6, 7, 8, 9], [6, 7, 8, 9]][d].forEach(b => range(9).forEach(a => { a += 2; r.push([`<b>${a} × ${b}</b>`, `<b>${a * b}</b>`, `Hoeveel is ${a} keer ${b}?`, String(a * b), ['times', leerPaar(a, b)]]); if (d === 2) r.push([`<b>${a * b} : ${b}</b>`, `<b>${a}</b>`, `Hoeveel is ${a * b} gedeeld door ${b}?`, String(a), ['divide', a + 'x' + b]]); })); return r; },
     Hoofdsteden: () => STAD[d].map((s, i) => [`<b>${s[0]}</b><small>Wat is de hoofdstad?</small>`, `<b>${s[1]}</b>`, `Wat is de hoofdstad van ${s[0]}?`, s[1], d ? ['places', LANDC[d][i]] : ['placesnl', PROVC[i]]])
   };
   api.say = 'Welke kaartjes kies je?';

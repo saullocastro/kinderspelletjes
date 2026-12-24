@@ -68,6 +68,19 @@ with sync_playwright() as p:
     kof = {'t': 'te', 'k': 'te', 'f': 'te', 's': 'te', 'p': 'te'}
     check('Boskrant: some rules by hand', {v['id']: v['goed'] for v in allv if v['id'] in ('d-t:hond', 'lang-kort:bomen', 'tt:vind jij')} and all(v['goed'] in ('d', 't') for v in allv if v['soort'] == 'dt'))
 
+    # Follow the tip like a child would: it has to end at the right block for every sentence that shows it
+    r = page.evaluate(r"""()=>{const f=[],fout=(v,w)=>f.push(v.id+': '+w+' | '+krantTip(v));for(let L=0;L<6;L++)krantVragen(L).forEach(v=>{const t=krantTip(v),w=v.woord,g=v.goed;let a;
+      if(v.soort==='eiij'){const e=w.match(/(heid|teit|lijk|erij)$/);if(!!e!==/laatste stukje/.test(t))fout(v,'suffix');if(e&&e[1].indexOf(g)<0)fout(v,e[1])}
+      else if(v.soort==='dt'){a=v.a.match(/([dt])(en|e|er|eren|erig)$/);if(!/langer/.test(t)||!a||a[1]!==g)fout(v,v.a)}
+      else if(v.soort==='ol'){const open=/^[aeiou]/.test(v.na)&&g.length===2,kort=g.length===3&&g[1]===g[2],lang=g.length===3&&g[0]===g[1]&&!/^[aeiou]/.test(v.na);if(open+kort+lang!==1||!/eindigt het stukje op die klinker/.test(t))fout(v,'piece')}
+      else if(v.soort==='fv'||v.soort==='sz'){if(!(t.indexOf('Hoor je een '+v.soort[0]+' of een '+v.soort[1])>0)||(g!==v.soort[0]&&g!==v.soort[1]))fout(v,'sound')}
+      else if(v.soort==='tt'){const st={ik:'',inv:'',hij:'t',jij:'t',zus:'t',vol:'t',stam:'t'}[v.b],i=v.a.replace(/en$/,''),vol=v.b==='stam';if(st===undefined||/al op een t/.test(t)!==vol||vol!==/t$/.test(i))fout(v,'stem');else if(!vol&&g!==(/d$/.test(i)?'d'+st:st))fout(v,'lopen');else if(vol&&g!=='t')fout(v,'extra t')}
+      else if(v.soort==='s'){a=/-eau/.test(t)?'s':/[aiouy]$/.test(v.a)?'’s':'s';if(a!==g||/eau$/.test(v.a)!==/-eau/.test(t))fout(v,a)}
+      else if(v.soort==='vt'){const s=v.a.replace(/en$/,''),d=/[td]$/.test(s);a=d?(/t$/.test(s)?'tte':'dde'):/(t|k|f|s|ch|p)$/.test(s)?'te':'de';if(a!==g||/De?indigt|Eindigt de stam/.test(t)!==d)fout(v,a)}
+      else if(v.soort==='vd'){if(!v.a.endsWith(g+'e')||!/gisteren/.test(t))fout(v,v.a)}
+      else if(v.soort!=='auou')fout(v,'no check for this kind')});return f}""")
+    check('Boskrant: who follows the tip of Uil finds the right letters, in every sentence', not r, r[:5])
+
     # ---------- Boskrant: playing ----------
     page.evaluate("SP('Boskrant',boskrant,2,1)")
     page.wait_for_timeout(300)
@@ -89,6 +102,12 @@ with sync_playwright() as p:
         page.evaluate('GOED()')
         page.wait_for_timeout(400)
     check('Boskrant: the newspaper can be finished; one mistake gives two stars', page.evaluate("Q('.win .st i:not(.nt)').length") == 2 and '11 woorden' in page.evaluate("Q('.win .slot')[0].textContent"))
+
+    # All wrong: one page more, not six
+    r = page.evaluate("""async()=>{S.lvl=2;const w=window.setTimeout.bind(window),D=Date.now.bind(Date),t0=D();Date.now=()=>t0+(D()-t0)*30;window.setTimeout=(f,m,...a)=>w(f,(m||0)/30,...a);open(alleSpellen(2).find(g=>g.name==='Boskrant'),0);const st=document.querySelector('.stage');let n=0;
+      for(let i=0;i<4000&&!st.querySelector('.win');i++){const k=st.querySelector('.bkd');if(k)k.click();else{const f=[...st.querySelectorAll('.bkh')].find(b=>!b.dataset.goed&&!b.classList.contains('no')),g=st.querySelector('.bkh[data-goed]');if(g){const x=st.krant().nu;if(!x.geteld){x.geteld=1;n++}if(f)f.click();g.click()}}await new Promise(j=>w(j,8))}
+      const uit=[n,st.krant().rij.length,!!st.querySelector('.win')];window.setTimeout=w;Date.now=D;return uit}""")
+    check('Boskrant: who has everything wrong gets one page more', r == [16, 16, True], str(r))
 
     # The link with the learning system: one call per question, only for the first answer
     page.evaluate("window.MELD=[];window.leer=(a,v,i,g)=>MELD.push([v,i,g]);SP('Boskrant',boskrant,2,0)")
