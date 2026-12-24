@@ -26,7 +26,7 @@ New in the games:
 
 Ages:
 
-- 24 times a game is now also offered at a neighbouring age, such as Doolhof at 4-5, Dammen and Winkeltje at 6-7, Klokkijken at 8-9, Sudoku at 10-11 and Engels at 12+. No age lost a game
+- 23 times a game is now also offered at a neighbouring age, such as Doolhof at 4-5, Dammen and Winkeltje at 6-7, Klokkijken at 8-9, Sudoku at 10-11 and Engels at 12+. No age lost a game
 - Memory at 4-5 grows in smaller steps: 3, 4 and 6 pairs
 
 For children who cannot read yet:
