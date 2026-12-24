@@ -78,7 +78,9 @@ with sync_playwright() as p:
 
     page = start()
     for name, age in (('Hongerige rups', 2), ('Letterregen', 0), ('Wiebelsprong', 2), ('Notenrace', 1)):
-        go(page, name, age, 2, 1500)
+        go(page, name, age, 2, 1200)
+        page.mouse.click(500, 500)   # Hongerige rups and Wiebelsprong wait for the first tap (3.13)
+        page.wait_for_timeout(300)
         page.evaluate("hulp(GAMES[S.lvl].concat(MEER[S.lvl]).find(g=>g.name===document.querySelector('.bar h1').textContent),()=>{})")
         see = "JSON.stringify((document.querySelector('.stage').kijk||(()=>0))())"
         page.wait_for_timeout(200)
@@ -158,7 +160,7 @@ with sync_playwright() as p:
     go(page, 'Wiebelpad', 2, 2)
     page.evaluate("(()=>{const w=BLK.default.getMainWorkspace();bouw(w,w.getTopBlocks()[0],'t(r)')})()")
     page.locator('.wknop .big').first.click()
-    page.wait_for_function("document.querySelector('.wtip').textContent.includes('stopt nooit')", timeout=8_000)
+    page.wait_for_function("document.querySelector('.wtip').textContent.includes('nooit thuis')", timeout=8_000)
     check('endless turning is noticed', True)
     page.context.close()
     for w, h in ((390, 760), (600, 960), (760, 390), (960, 540), (1280, 800)):
