@@ -55,14 +55,14 @@ window.BOT=()=>{ const q=s=>[...document.querySelectorAll(s)],$=s=>document.quer
  if(n==='Wiebelavontuur'){ const k=q('.avw button:not(.dicht)'); if(k.length){ k[window.GD%k.length].click(); return } if(st.film&&!st.gespeeld){ const f=AVFILM[st.nr+'-'+window.GD]; if(!f)return wrong('geen oplossing'); st.gespeeld=1; st.film([].concat(...[...f.matchAll(/([a-z])(\d+)/g)].map(m=>Array(+m[2]).fill(m[1].charCodeAt(0)-97)))); st.snel=6; } return }
  if(n==='Gazellesprong'){ const k=q('.gzk button'); if(k.length){ if(k[0].innerHTML)k[window.GD*7].click(); return } const v=st.volg&&st.volg(); if(v){ v[0].click(); if(v[1].classList.contains('mag'))v[1].click(); else wrong('zet kan niet') } return }
  if(n==='Dammen'){ const m=q('.dam .kan'); if(m.length){ m[rnd(m.length)].click(); const t=q('.dam .mag'); if(!t.length)wrong('geen zet'); else t[rnd(t.length)].click(); } return }
- if(n==='Mancala'){ const k=st.kan(); if(k.length)$('.manc .k'+k[rnd(k.length)]).click(); return }
+ if(n==='Mancala'){ if(menu('wiebel'))return; const k=st.kan(); if(k.length)$('.manc .k'+k[rnd(k.length)]).click(); return }
  if(n==='Pijlenpad'){ const k=st.kort(); if(!k||q('.route button').length)return; k.forEach(d=>$(`.pknop [data-d="${d}"]`).click()); $('.pknop .big').click(); return }
  if(['Wiebelpad','Tekenwiebel','Bessenrobot'].includes(n)){ if(st.los)st.los(); else wrong('geen Blockly'); return }
  if(n==='Springstenen'){ if(st.antw){ const m=st.antw.shift(); if(m){m[0].click();m[1].click()} } else { const k=q('.spring .kan'); if(k.length){ k[rnd(k.length)].click(); $('.spring .mag').click(); } else { const b=q('.onder .wis')[2]; if(b.style.display!=='none')b.click(); } } return }
  if(n==='Japanse puzzel'){ const c=q('.jap button'),i=c.findIndex((e,k)=>st.sol[k]&&!e.classList.contains('vol')); if(i>=0)c[i].click(); return }
  if(n==='Kruiswoord'||n==='Kruiswoordjes'){ const l=st.volgende(); if(l)$(`.kb [data-l="${l}"]`).click(); return }
  if(n==='Woordenbos'){ const al=q('.onder2 span').map(x=>x.textContent),w=st.goed.find(x=>!al.includes(x)); if(q('.prog i:not(.on)').length===0)return; [...w].forEach(l=>{const b=q('.lets button:not(.weg)').find(x=>x.dataset.l===l); if(!b)wrong('letter '+l+' ontbreekt voor '+w); else b.click()}); q('.acties .big').pop().click(); return }
- if(n==='Omdraaien'){ const m=q('.omd .mag'); if(m.length)m[rnd(m.length)].click(); return }
+ if(n==='Omdraaien'){ if(menu(window.GD===1?'samen':'wiebel'))return; const m=q('.omd .mag'); if(m.length)m[rnd(m.length)].click(); return }
 };
 setInterval(window.BOT,110);
 window.H=[];new MutationObserver(m=>m.forEach(x=>{const c=x.target,p=c.parentNode;if(p&&p.classList&&p.classList.contains('choir')&&c.className.includes('zing')&&!String(x.oldValue).includes('zing')&&!window.ME)H.push([...p.children].indexOf(c))})).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});

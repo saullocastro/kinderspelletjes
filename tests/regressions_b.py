@@ -155,6 +155,7 @@ with sync_playwright() as p:
 
     # --- Mancala, Bessenveld, Zing na, Doolhof
     go(page, 'Mancala', 1, 0)
+    page.locator('.keuze .ans').first.click()
     check('Mancala: each pot shows whose it is', page.locator('.manc .pot u svg').count() == 2)
     for age, goal in ((1, '5'), (3, '11')):
         go(page, 'Bessenveld', age, 0)
@@ -184,11 +185,37 @@ with sync_playwright() as p:
     go(page, 'Nachtrace', 3, 0)
     check('Nachtrace keeps its berries', page.evaluate("document.querySelector('.hint').textContent") == 'Bessen: 0')
 
+    # --- Two children on one tablet: the end screen says who won, and it is always one star
+    SNEL = "(()=>{const D=Date.now,n=D(),s=window.setTimeout.bind(window);window.ECHT=s;Date.now=()=>n+(D()-n)*20;window.setTimeout=(f,ms)=>s(f,(ms||0)/20)})()"
+    page = start(saved={'naam': 'Noor', 'namen': ['Noor']})
+    page.evaluate(SNEL)
+    SPEEL = """([knop,wit])=>new Promise(ja=>{const st=document.querySelector('.stage'),beurt=new Set(),fout=[],voor=S.ster[1];let n=0;document.querySelectorAll('.keuze .ans')[knop].click();
+        const t=()=>{const w=document.querySelector('.win');if(w||n++>3000)return ja({kop:w&&w.querySelector('h2').textContent,ster:S.ster[1]-voor,beurt:[...beurt].sort().join(),fout,stand:st.querySelector('.hint').textContent,moeilijker:/Moeilijker/.test(st.textContent)});
+        const h=st.querySelector('.hint').textContent;if(st.kan){const k=st.kan();if(k.length){if(knop){const r=/^Rood/.test(h);beurt.add(r?'Rood':'Groen');if(k.some(i=>r?i>5:i<7))fout.push(k)}st.querySelector('.manc .k'+k[k.length-1]).click()}}
+        else if(st.kijk){st.kijk().b.y=wit?-.4:1.4}else{const o=[0,3,1,4,2][n-2];if(o!==undefined)document.querySelectorAll('.bke button')[o].click()}ECHT(t,30)};ECHT(t,30)})"""
+    go(page, 'Mancala', 1, 1)
+    r = page.evaluate(SPEEL, [1, True])
+    check('Mancala for two: red and green both get turns, one star, and the end screen says who won', r['beurt'] == 'Groen,Rood' and not r['fout'] and r['ster'] == 1 and r['kop'] in ('Rood wint!', 'Groen wint!', 'Gelijkspel!') and not r['moeilijker'], str(r))
+    go(page, 'Mancala', 1, 2)
+    r = page.evaluate(SPEEL, [0, True])
+    a, b = map(int, re.findall(r'\d+', r['stand']))
+    check('Mancala against the Wiebel: a lost game says that the Wiebel wins', r['ster'] == (3 if a > b else 2 if a == b else 0) and (a >= b or r['kop'].startswith('Deze keer wint de Wiebel')) and 'Rood' not in r['kop'], str(r))
+    go(page, 'Boter-kaas-en-eieren', 1, 0)
+    r = page.evaluate(SPEEL, [1, True])
+    check('Boter-kaas for two: one star and the winner', r['ster'] == 1 and r['kop'] == 'Kruisje wint!', str(r))
+    for wit, kop in ((True, 'Rood wint!'), (False, 'Groen wint!')):
+        go(page, 'Bessenveld', 1, 0)
+        r = page.evaluate(SPEEL, [2, wit])
+        check(f'Bessenveld for two: one star, {kop}', r['ster'] == 1 and r['kop'] == kop, str(r))
+    check('no errors with two players', not page.errors, str(page.errors))
+
     # --- Layout on small screens
     for w, h in ((390, 760), (740, 360), (1180, 800)):
         page = start(w, h)
         for name, level in (('Woorden', 0), ('Woorden', 2), ('Klokkijken', 2), ('Sommen', 2), ('Mancala', 0), ('Boter-kaas-en-eieren', 2)):
             go(page, name, 1, level, wait=120)
+            if name == 'Mancala':
+                page.locator('.keuze .ans').last.click()
             if name == 'Sommen':
                 page.evaluate("(()=>{const [a,b,m]=document.querySelector('.stage').rij[0];[...document.querySelectorAll('.ans')].find(x=>+x.textContent!==(m?a-b:a+b)).click()})()")
             r = page.evaluate("""()=>{const s=document.querySelector('.stage').getBoundingClientRect();return [...document.querySelectorAll('.stage button,.stage .rek,.stage .klokk,.stage .slots div')].filter(e=>{const b=e.getBoundingClientRect();return b.width&&(b.left<s.left-1||b.right>s.right+1||b.top<s.top-1||b.bottom>s.bottom+1)}).length}""")

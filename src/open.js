@@ -96,18 +96,23 @@ function dammen(api) {
 
 // Mancala: spelregels door mancala.js.
 function mancala(api) {
-  const d = api.d, g = new OSS.CommonMancalaGame('w', 'ik', 'wiebel'), e = el('div', 'manc', '', api.stage), zet = pil(api, ''); let bezig = false, klaar = false;
+  menuK(api, 'Hoe wil je spelen?', [['Tegen de Wiebel', () => mancaspel(api, false), 'wiebel'], ['Met z’n tweeën', () => mancaspel(api, true), 'samen']]);
+}
+function mancaspel(api, samen) {
+  const d = api.d, g = new OSS.CommonMancalaGame('w', 'ik', 'wiebel'), e = el('div', 'manc' + (samen ? ' duo' : ''), '', api.stage), zet = pil(api, ''); let bezig = false, klaar = false;
   const stand = () => g.board.getStoneArray(), bes = n => `<svg viewBox="${50 - (14 + 9 * Math.sqrt(Math.max(3, Math.min(n, 24))))} ${50 - (14 + 9 * Math.sqrt(Math.max(3, Math.min(n, 24))))} ${2 * (14 + 9 * Math.sqrt(Math.max(3, Math.min(n, 24))))} ${2 * (14 + 9 * Math.sqrt(Math.max(3, Math.min(n, 24))))}">` + range(Math.min(n, 24)).map(i => { const r = 9 * Math.sqrt(i), a = i * 2.4; return `<circle cx="${(50 + r * Math.cos(a)).toFixed(1)}" cy="${(50 + r * Math.sin(a)).toFixed(1)}" r="8" fill="${['#e6483d', '#ffc928', '#f0704f'][i % 3]}" stroke="#5b3a29" stroke-width="1.5"/>`; }).join('') + '</svg>';
-  const kuil = range(14).map(i => { const k = btn('k' + i + (i === 6 || i === 13 ? ' pot' : ''), '', e, () => tik(i), i === 6 ? 'jouw pot' : i === 13 ? 'pot van de Wiebel' : 'kuiltje'); return k; });
-  const draw = (s, nu) => kuil.forEach((k, i) => { if (k.n !== s[i]) { k.n = s[i]; k.innerHTML = (i === 6 || i === 13 ? `<u>${i === 6 ? wSvg(S.me.k, S.me) : wSvg((S.me.k + 1) % 5, {})}</u>` : '') + `<i>${bes(s[i])}</i><b>${s[i]}</b>`; } k.classList.toggle('nu', i === nu); k.classList.toggle('kan', !bezig && !klaar && i < 6 && s[i] > 0); });
-  const beurt = () => { const ik = g.isTurnPlayer1(); bezig = !ik; zet(ik ? 'Jij bent aan de beurt. Kies een kuiltje' : 'De Wiebel denkt na…'); draw(stand()); if (!ik) api.later(denk, 600); };
-  const speel = i => { const s = stand(), n = s[i], st = n === 1 ? i + 1 : i; bezig = true; s[i] = 0; draw(s, i); let k = 0; const stap = () => { if (k < n) { const j = (st + k) % 14; s[j]++; k++; draw(s, j); note(420 + k * 18, 0, .06, 'sine', .14); api.later(stap, 150); } else { g.moveByPlayerPit(i < 6 ? 'ik' : 'wiebel', i < 6 ? i : i - 7); draw(stand()); if (g.state === 'ended') { klaar = true; const t = stand(), v = t[6] - t[13]; draw(t); zet(`Jij: ${t[6]} &nbsp; Wiebel: ${t[13]}`); api.later(() => api.win(v > 0 ? 3 : v === 0 ? 2 : 0), 1500); } else api.later(beurt, 250); } }; api.later(stap, 200); };
-  const tik = i => { if (bezig || klaar) return; if (i > 5 || !stand()[i]) return bad(); speel(i); };
+  const kuil = range(14).map(i => { const k = btn('k' + i + (i === 6 || i === 13 ? ' pot' : ''), '', e, () => tik(i), samen && i === 6 ? 'rode pot' : samen && i === 13 ? 'groene pot' : i === 6 ? 'jouw pot' : i === 13 ? 'pot van de Wiebel' : 'kuiltje'); return k; });
+  // 0 tot en met 5 is de onderste rij, 7 tot en met 12 de bovenste; met z'n tweeën is de kleur van de beurt aan zet
+  const mag = i => samen && !g.isTurnPlayer1() ? i > 6 && i < 13 : i < 6;
+  const draw = (s, nu) => kuil.forEach((k, i) => { if (k.n !== s[i]) { k.n = s[i]; k.innerHTML = (!samen && (i === 6 || i === 13) ? `<u>${i === 6 ? wSvg(S.me.k, S.me) : wSvg((S.me.k + 1) % 5, {})}</u>` : '') + `<i>${bes(s[i])}</i><b>${s[i]}</b>`; } k.classList.toggle('nu', i === nu); k.classList.toggle('kan', !bezig && !klaar && mag(i) && s[i] > 0); });
+  const beurt = () => { const ik = g.isTurnPlayer1(); bezig = !ik && !samen; zet(samen ? (ik ? 'Rood is aan de beurt' : 'Groen is aan de beurt') : ik ? 'Jij bent aan de beurt. Kies een kuiltje' : 'De Wiebel denkt na…'); draw(stand()); if (bezig) api.later(denk, 600); };
+  const speel = i => { const s = stand(), n = s[i], st = n === 1 ? i + 1 : i; bezig = true; s[i] = 0; draw(s, i); let k = 0; const stap = () => { if (k < n) { const j = (st + k) % 14; s[j]++; k++; draw(s, j); note(420 + k * 18, 0, .06, 'sine', .14); api.later(stap, 150); } else { g.moveByPlayerPit(i < 6 ? 'ik' : 'wiebel', i < 6 ? i : i - 7); draw(stand()); if (g.state === 'ended') { klaar = true; const t = stand(), v = t[6] - t[13]; draw(t); zet(samen ? `Rood: ${t[6]} &nbsp; Groen: ${t[13]}` : `Jij: ${t[6]} &nbsp; Wiebel: ${t[13]}`); if (samen) api.duo = v > 0 ? 'Rood wint!' : v < 0 ? 'Groen wint!' : 'Gelijkspel!'; else api.tegen = 1; api.later(() => api.win(samen ? 1 : v > 0 ? 3 : v === 0 ? 2 : 0), 1500); } else api.later(beurt, 250); } }; api.later(stap, 200); };
+  const tik = i => { if (bezig || klaar) return; if (!mag(i) || !stand()[i]) return bad(); speel(i); };
   const na = (s, i, wb) => { const h = new OSS.CommonMancalaGame('w', 'ik', 'wiebel'); h.board.pits.forEach((p, k) => { p.stoneCount = s[k]; }); h.turnPlayerId = wb ? 'wiebel' : 'ik'; h.moveByPlayerPit(h.turnPlayerId, i); return h; };
   const zoek = (s, wb, n, al, be) => { const t = range(6).filter(i => s[wb ? 7 + i : i] > 0); if (!n || !t.length) return s[13] - s[6]; let r = wb ? -99 : 99; for (const i of t) { const h = na(s, i, wb), v = zoek(h.board.getStoneArray(), h.isTurnPlayer2(), h.state === 'ended' ? 0 : n - 1, al, be); if (wb) { r = Math.max(r, v); al = Math.max(al, r); } else { r = Math.min(r, v); be = Math.min(be, r); } if (al >= be) break; } return r; };
   const denk = () => { const s = stand(), z = shuf(range(6).filter(i => s[7 + i] > 0)); let i = z[0]; if (d === 2 || rnd([2, 4][d])) { let t = -999; z.forEach(k => { const h = na(s, k, true), v = zoek(h.board.getStoneArray(), h.isTurnPlayer2(), h.state === 'ended' ? 0 : [0, 1, 4][d], -999, 999); if (v > t) { t = v; i = k; } }); } speel(7 + i); };
-  api.stage.kan = () => !bezig && !klaar ? range(6).filter(i => stand()[i] > 0) : []; beurt();
-  api.say = 'Kies een kuiltje. De bessen gaan een voor een verder. Eindig je in jouw eigen pot, dan mag je nog een keer! Wie de meeste bessen heeft, wint.'; api.kort = 'Kies een kuiltje.';
+  api.stage.kan = () => !bezig && !klaar ? range(13).filter(i => mag(i) && stand()[i] > 0) : [];
+  api.say = 'Kies een kuiltje. De bessen gaan een voor een verder. Eindig je in jouw eigen pot, dan mag je nog een keer! Wie de meeste bessen heeft, wint.'; api.kort = 'Kies een kuiltje.'; zeg(api.say); beurt();
 }
 
 // Woordenbos: woorden van OpenTaal.
