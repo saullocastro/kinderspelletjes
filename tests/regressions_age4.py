@@ -1,4 +1,4 @@
-"""Checks of the games for looking, listening and thinking (4-5 years and up). Usage: python3 tests/regressions_a.py"""
+"""Checks of the games for looking, listening and thinking (4-5 years and up). Usage: python3 tests/regressions_age4.py"""
 import json
 import pathlib
 import sys
@@ -47,7 +47,9 @@ with sync_playwright() as p:
     for name, age in (('Schaduw', 0), ('Wie hoor je?', 0), ('Wie hoor je?', 1)):
         go(page, name, age, 1)
         check(f'{name} ({age}): no brown bar behind the answers', page.evaluate(bg, '.ansr.vier') == 'rgba(0, 0, 0, 0)')
-    go(page, 'Vier bessen', 3)
+    go(page, 'Vier bessen', 3, wait=600)
+    page.locator('.keuze .ans[data-k=wiebel]').click()
+    page.wait_for_timeout(100)
     check('Vier bessen keeps its brown board', page.evaluate(bg, '.bord.vier') == 'rgb(138, 90, 53)')
 
     # Every sound can be heard on a small loudspeaker: enough of it lies above 300 Hz

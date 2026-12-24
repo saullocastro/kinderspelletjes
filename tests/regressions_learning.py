@@ -1,4 +1,4 @@
-"""Checks of learning: first answers, what comes back, diplomas, badges and the page for parents. Usage: python3 tests/regressions_l.py"""
+"""Checks of learning: first answers, what comes back, diplomas, badges and the page for parents. Usage: python3 tests/regressions_learning.py"""
 import json
 import pathlib
 import sys

@@ -44,6 +44,22 @@ jobs:
       - name: Check that earlier bugs stay fixed
         run: python tests/regressions.py
 
+  newer:
+    name: Checks of the newer games
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install the test browser
+        run: |
+          pip install playwright==1.63.0
+          playwright install --with-deps chromium
+      - name: Shared screens and the games of every age group
+        run: for f in shared age4 age6 age8 age10; do echo "== $f"; python tests/regressions_$f.py || exit 1; done
+
   games:
     name: Play games (${{ matrix.name }})
     runs-on: ubuntu-24.04

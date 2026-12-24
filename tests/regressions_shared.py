@@ -1,4 +1,4 @@
-"""Checks of the 3.13 changes to the shared screens, Louis, Gazellesprong and Omdraaien. Usage: python3 tests/regressions_e.py"""
+"""Checks of the 3.13 changes to the shared screens, Louis, Gazellesprong and Omdraaien. Usage: python3 tests/regressions_shared.py"""
 import json
 import pathlib
 import sys
@@ -114,8 +114,10 @@ with sync_playwright() as p:
         r = page.evaluate("[...document.querySelectorAll('.wkb button,.acties button')].every(b=>{const q=b.getBoundingClientRect();return q.left>=0&&q.right<=innerWidth&&q.bottom<=innerHeight&&q.width>=24})")
         page.get_by_text('Klaar', exact=True).click()
         page.wait_for_timeout(400)
+        page.locator('.mee').click()    # since 3.14 a new name first chooses: go on, or start again
+        page.wait_for_timeout(400)
         check(f'ã and õ are on the keyboard and every key fits ({w}x{h})', r and page.evaluate("S.naam") == 'Joãõ', page.evaluate("S.naam"))
-        page.evaluate("S.naam='Noor';S.namen=['Noor']")
+        page.evaluate("haalWeg('Joãõ');wissel('Noor')")
 
     # ---------- Dagtraining ----------
     page.evaluate("()=>{S.dagen=[];S.lvl=0;home();dtStart();DT.i=4;const G=DT.l[4],o=G.go;G.go=q=>{window.API=q;return o(q)};dtOpen();G.go=o;API.win(3)}")
