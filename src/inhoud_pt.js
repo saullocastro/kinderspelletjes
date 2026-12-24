@@ -1,0 +1,14 @@
+// Brazilian Portuguese. The shape of every part is explained in tools/INHOUD.md; check with: node tools/taalcheck.mjs pt-BR
+INHOUD['pt-BR'] = {
+  reken: { plus: 'mais', min: 'menos', keer: 'vezes', deel: 'dividido por', deelteken: '÷', komma: ',', duizend: '.', procent: 'por cento' },
+  klok: { t: { 0: '{u} horas', 5: '{u} e 5', 10: '{u} e 10', 15: '{u} e 15', 20: '{u} e 20', 25: '{u} e 25', 30: '{u} e meia', 35: '25 para as {n}', 40: '20 para as {n}', 45: '15 para as {n}', 50: '10 para as {n}', 55: '5 para as {n}' }, een: { 0: '1 hora', 35: '25 para a 1', 40: '20 para a 1', 45: '15 para a 1', 50: '10 para a 1', 55: '5 para a 1' },
+    dag: [[0, '{t} da madrugada'], [6, '{t} da manhã'], [12, '{t} da tarde'], [18, '{t} da noite']], digi: '{u}:{mm}', digidag: '{HH}:{mm}', ap: [] },
+  geld: { teken: 'R$', voor: true, spatie: true, heel: ['real', 'reais'], cent: ['centavo', 'centavos'], en: 'e',
+    stuk: { 5: ['munt', '5', '#c98350', '#dfa27a'], 10: ['munt', '10', '#e0b84e', '#f2d27c'], 25: ['munt', '25', '#e0b84e', '#f2d27c'], 50: ['munt', '50', '#aeb4b8', '#d9dde0'], 100: ['munt', '1', '#e0b84e', '#d9dde0'], 200: ['biljet', '2', '#9db8dc'], 500: ['biljet', '5', '#c3a5cf'], 1000: ['biljet', '10', '#e9a096'], 2000: ['biljet', '20', '#f0d27c'] }, betaal: [500, 1000, 2000],
+    prijs: { appel: [100, 300], peer: [100, 350], wortel: [50, 200], ijs: [300, 900], ballon: [200, 500], bloem: [400, 1000], bal: [800, 1800], sok: [500, 1500], pet: [1000, 1800], boot: [1200, 1800] },
+    niveau: [{ st: 100, max: 1800, g: [100, 200, 500, 1000] }, { st: 10, max: 1500, g: [10, 50, 100, 200, 500, 1000] }, { st: 5, max: 1800, g: [5, 10, 25, 50, 100, 200, 500, 1000] }, { st: 100, max: 500, g: [100, 200, 500] }, { st: 100, max: 1000, g: [100, 200, 500, 1000] }, { st: 100, max: 900, g: [100, 200, 500, 1000] }] },
+  maat: { tien: [['m', 'cm', 100, ['metro', 'metros'], ['centímetro', 'centímetros']], ['km', 'm', 1000, ['quilômetro', 'quilômetros'], ['metro', 'metros']], ['kg', 'g', 1000, ['quilo', 'quilos'], ['grama', 'gramas']], ['l', 'ml', 1000, ['litro', 'litros'], ['mililitro', 'mililitros']]], stap: [] },
+  // vorm: [words with the article, 0 = masculine, 1 = feminine]; bubbel: [masculine, feminine]
+  kleur: { bubbel: [['vermelhos', 'vermelhas'], ['amarelos', 'amarelas'], ['azuis', 'azuis'], ['verdes', 'verdes'], ['roxos', 'roxas']], blok: ['vermelho', 'azul', 'verde', 'roxo', 'laranja'], vorm: [['as bolhas', 1], ['os círculos', 0], ['as estrelas', 1], ['os quadrados', 0], ['os triângulos', 0], ['os corações', 0]], alleen: 'Estoure só {v} {k}!', nu: 'Agora {v} {k}!', kort: 'Estoure {v} {k}' },
+  letters: { vul: 'aaaaaaaaeeeeeeeooooooossssrrrriiiinnnndddmmmuuuttccllppvgqbfhjzx', erbij: 'aeiolmnprstcdb', klank: 'a e i o u ão nh lh ch rr ss b c d l m n p r s t', groep: 'ão ãe õe nh lh ch rr ss qu gu', een: '', zelfde: 'c/q c/k', jong: 'aeiomptl', cadeau: 'ae' }
+};
