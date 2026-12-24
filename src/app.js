@@ -61,8 +61,14 @@ const IC = {
   noot: uit => svg(line('M34 74 V24 L78 16 V64', 8, '#fff') + E(24, 76, 13, 10, '#fff') + E(68, 66, 13, 10, '#fff') + (uit ? line('M10 10 L92 92', 16, '#173b42') + line('M10 10 L92 92', 9, '#ff6b5e') : ''), 100, 100),
   mute: svg(P('M12 38 H32 L56 16 V84 L32 62 H12Z', '#fff') + line('M70 38 L92 62 M92 38 L70 62', 9, '#fff'), 100, 100),
   star: svg(P(starPath(50, 54, 46, 21), '#ffd24a'), 100, 100),
-  leaf: pSvg('blad')
+  leaf: pSvg('blad'),
+  // Voor op een knop met tekst; ze nemen de kleur van de tekst over
+  trap: ic('M10 86 H34 V62 H58 V38 H82 V12', 'currentColor'), weer: svg(line('M80 36 A34 34 0 1 0 84 56', 10, 'currentColor') + P('M92 14 L88 48 L60 32Z', 'currentColor'), 100, 100), huis: ic('M12 50 L50 16 L88 50 M26 44 V84 H74 V44', 'currentColor'), verder: ic('M12 50 H84 M56 20 L86 50 L56 80', 'currentColor'),
+  lijst: svg([[12, 12], [54, 12], [12, 54], [54, 54]].map(q => R(q[0], q[1], 34, 34, 'currentColor', 8)).join(''), 100, 100), klaar: svg(P(starPath(50, 54, 46, 21), 'currentColor'), 100, 100), kruis: ic('M24 24 L76 76 M76 24 L24 76', 'currentColor'),
+  lees: svg(P('M12 38 H32 L56 16 V84 L32 62 H12Z', 'currentColor') + line('M70 36 Q80 50 70 64 M82 24 Q98 50 82 76', 8, 'currentColor'), 100, 100), blad: svg(P('M88 10 Q92 86 34 88 L12 94 L16 70 Q14 12 88 10Z', 'currentColor'), 100, 100)
 };
+// Een knop met een plaatje naast de tekst, voor wie nog niet leest
+const knopI = (cls, ic, t, par, f) => btn(cls + ' ki', `<i aria-hidden="true">${IC[ic]}</i><span>${t}</span>`, par, f);
 
 // Twee knoppen: de luidspreker is voor geluiden en praten, het muzieknootje alleen voor muziek
 function geluidKnoppen(par, cls, weer) {
@@ -102,7 +108,7 @@ function donkerKnop(par) {
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', nachtVeranderd); } catch (e) { }
 
 // ---------- Schermen ----------
-let cur = null, tok = 0;
+let cur = null, tok = 0, ZEGD = ''; // ZEGD: bij 4 tot en met 7 jaar hoor je welke moeilijkheid je koos
 let PAUZE = false, RUST = 0;
 // Een dubbele tik op een knop mag niet ook nog iets op het volgende scherm doen
 ['click', 'pointerdown'].forEach(t => document.addEventListener(t, e => { if (e.isTrusted && Date.now() < RUST) { e.stopPropagation(); e.preventDefault(); } }, true));
@@ -149,13 +155,21 @@ function home() {
   AGE.forEach((l, i) => { const b = btn(i === S.lvl ? 'on' : '', `<b>${l.n}</b>jaar`, lv, () => { S.lvl = i; S.blad = 0; save(); tick(); home(); app.querySelector('.grid').classList.add('nieuw'); zeg('Spelletjes voor ' + AGE[i].zeg); }, l.n + ' jaar'); b.setAttribute('aria-pressed', i === S.lvl); });
   DT = null; const B2 = S.blad === 1, L = B2 ? MEER[S.lvl].concat(STK, TERUG) : GAMES[S.lvl].concat(VERDER), g = el('div', 'grid' + (L.length > 15 ? ' meer veel vol' : L.length > 12 ? ' meer veel' : L.length > 9 ? ' meer' : ''), '', h);
   const kn = el('div', 'hkn', '', h); h.insertBefore(kn, h.firstChild); btn('info', 'i', kn, () => { tick(); open(OVER); }, 'Over dit spel'); geluidKnoppen(kn, 'info', () => zeg(groet())); donkerKnop(kn);
-  L.forEach((G, i) => { const c = G === STK ? ['#24544a'] : G === VERDER || G === TERUG ? (donkerAan() ? ['#2c4247'] : ['#fff6e0', 1]) : KL[i], b = btn('tile' + (c[1] ? ' dark' : ''), `<i aria-hidden="true">${svg(G.icon, 100, 100)}</i>${afbreek(G.name)}`, g, () => { tick(); if (G.blad !== undefined) { S.blad = G.blad; save(); home(); app.querySelector('.grid').classList.add('nieuw'); } else open(G); }); b.style.background = c[0]; b.style.animationDelay = i * .04 + 's'; G.color = c[0]; G.dark = c[1]; });
+  L.forEach((G, i) => { const c = G === STK ? ['#2450c8'] : G === VERDER || G === TERUG ? (donkerAan() ? ['#2c4247'] : ['#fff6e0', 1]) : KL[i % KL.length], b = btn('tile' + (c[1] ? ' dark' : ''), `<i aria-hidden="true">${svg(G.icon, 100, 100)}</i>${afbreek(G.name)}`, g, () => { tick(); if (G.blad !== undefined) { S.blad = G.blad; save(); home(); app.querySelector('.grid').classList.add('nieuw'); } else open(G); }); b.style.background = c[0]; b.style.animationDelay = i * .04 + 's'; G.color = c[0]; G.dark = c[1]; });
   if (TOETS) { const f = app.querySelector('.lv .on'); if (f) f.focus({ preventScroll: true }); }
 }
 // Hoe moeilijk een spel begint. Meestal één keuze per leeftijd; een spel met dif0 (zoals Schaken) onthoudt zijn eigen keuze
 // Lange namen mogen op een smalle tegel afbreken, op een plek die klopt
-const AFB = ['Geluiden|memory', 'Wiebel|avontuur', 'Gazelle|sprong', 'Kastanje|boom', 'Letter|doolhof', 'Vissen|vijver', 'Letter|regen', 'Leg|puzzel', 'Eikel|golf', 'Spiegel|tekenen', 'Tafel|bubbels', 'Priem|bubbels', 'Letter|woorden', 'Getallen|reeks', 'Hersen|krakers', 'Geheim|schrift', 'Woorden|bos', 'Bessen|robot', 'Bessen|veld', 'Spring|stenen', 'Schuif|puzzel', 'Woord|zoeker', 'Kruis|woordjes', 'Kruis|woord', 'Dag|training', 'Foto|album', 'Kras|plaat', 'Om|draaien', 'ont|snapper', 'ont|houden', 'Hoofd|steden', 'Wiebel|sprong', 'Wiebel|pad', 'Teken|wiebel', 'Noten|race', 'Nacht|race', 'Vuur|vliegjes'];
+const AFB = ['Aan|kleden', 'Sticker|boek', 'Geluiden|memory', 'Wiebel|avontuur', 'Gazelle|sprong', 'Kastanje|boom', 'Letter|doolhof', 'Vissen|vijver', 'Letter|regen', 'Leg|puzzel', 'Eikel|golf', 'Spiegel|tekenen', 'Tafel|bubbels', 'Priem|bubbels', 'Letter|woorden', 'Getallen|reeks', 'Hersen|krakers', 'Geheim|schrift', 'Woorden|bos', 'Bessen|robot', 'Bessen|veld', 'Spring|stenen', 'Schuif|puzzel', 'Woord|zoeker', 'Kruis|woordjes', 'Kruis|woord', 'Dag|training', 'Foto|album', 'Kras|plaat', 'Om|draaien', 'ont|snapper', 'ont|houden', 'Hoofd|steden', 'Wiebel|sprong', 'Wiebel|pad', 'Teken|wiebel', 'Noten|race', 'Nacht|race', 'Vuur|vliegjes'];
 const afbreek = n => { for (const a of AFB) { const w = a.replace('|', ''); if (a.indexOf('|') > 0 && n.indexOf(w) >= 0) return n.replace(w, a.replace('|', '&shy;')); } return n; };
+// De naam in de bovenbalk past altijd: eerst afbreken op een goede plek, dan kleiner, en als het echt niet gaat zonder de sterren.
+// Hij wordt nooit hoger dan de knoppen, zodat het spel zijn hoogte houdt.
+function pasTitel() {
+  const bar = app.querySelector('.bar'), h = bar && bar.querySelector('h1'), c = bar && bar.querySelector('.cnt'); if (!h) return; const naam = h.textContent; h.removeAttribute('style'); h.textContent = naam; c.style.display = ''; if (!h.offsetWidth) return;
+  const af = afbreek(naam).replace('&shy;', '<i class="kst"></i><br>'), past = () => h.scrollWidth <= h.clientWidth && h.scrollHeight <= Math.min(h.clientHeight + 1, hoog), hoog = bar.querySelector('.rb').offsetHeight, s0 = parseFloat(getComputedStyle(h).fontSize); if (past()) return;
+  h.style.whiteSpace = 'normal'; h.style.lineHeight = 1.05;
+  for (let k = 0; k < 3; k++) { for (let s = s0; s > (k < 2 ? 11.9 : 9.5); s -= s > 20 ? 2 : 1) { h.style.fontSize = s + 'px'; for (const t of af === naam ? [naam] : [naam, af]) { h.innerHTML = t; if (past()) return; } } if (!k) c.style.display = 'none'; }
+}
 function zetMoeite(G, age, v) { if (G.dif0) S.gd[G.name + '|' + age] = v; else S.dif[age] = v; }
 function moeite(G, age) { const k = G.name + '|' + age; return G.dif0 ? (S.gd[k] !== undefined ? S.gd[k] : G.dif0[age] !== undefined ? G.dif0[age] : S.dif[age]) : S.dif[age]; }
 function open(G, dtd) {
@@ -168,7 +182,7 @@ function open(G, dtd) {
   const mute = geluidKnoppen(bar, 'rb', () => zeg(api.kort || api.say)); // geluid weer aan: kort zeggen wat de bedoeling is
   if (UITLEG[G.name]) btn('rb vr', '?', bar, () => hulp(G, () => api.geluid()), 'Uitleg');
   if (DT) el('div', 'dif dtb', `<span>Oefening ${DT.i + 1} van ${DT.l.length}</span>`, bar);
-  else if (!G.vrij) { const dr = el('div', 'dif', '', bar); DIF.forEach((t, i) => { const b = btn(i === d ? 'on' : '', t, dr, () => { zetMoeite(G, age, i); save(); tick(); if (cur && cur.graad) cur.graad(); open(G); }); b.setAttribute('aria-pressed', i === d); }); }
+  else if (!G.vrij) { const dr = el('div', 'dif' + (age < 2 ? ' bl' : ''), '', bar); DIF.forEach((t, i) => { const b = btn(i === d ? 'on' : '', (age < 2 ? `<i aria-hidden="true">${range(i + 1).map(() => IC.blad).join('')}</i>` : '') + t, dr, () => { if (age < 2) ZEGD = t + '. '; zetMoeite(G, age, i); save(); tick(); if (cur && cur.graad) cur.graad(); open(G); }); b.setAttribute('aria-pressed', i === d); }); }
   const stage = el('div', 'stage', '', app);
   const api = {
     G, say: G.say, d, age, lvl: G.L ? G.L[d] : d, stage, ok: () => my === tok, geluid: () => { if (!S.snd) { SND0 = false; S.snd = true; mute(); } },
@@ -178,24 +192,26 @@ function open(G, dtd) {
       if (my !== tok || stage.querySelector('.win')) return; rust(800); if (n) tada(); else { note(392, 0, .2); note(330, .18, .3); }
       const a = Math.floor(S.ster[age] / PER); S.ster[age] += n; save(); const z = Math.floor(S.ster[age] / PER);
       bar.querySelector('.cnt span').textContent = S.ster[age];
-      const txt = n ? metJouw(pick(['Goed gedaan!', 'Knap hoor!', 'Super gespeeld!', 'Wat goed!'])) : S.naam ? pick([`Bijna, ${S.naam}! Probeer het nog eens`, `Jammer, ${S.naam}! Nog een keer?`]) : pick(['Bijna! Probeer het nog eens', 'Jammer! Nog een keer?']), NS = stikkers(age)[a], nw = z > a && !!NS;
+      // api.duo = 'Rood wint!': met z'n tweeën gespeeld, de zin zegt wie er wint. Dan geen naam en geen Moeilijker!
+      const duo = api.duo, txt = duo || lof(n, age, api.tegen), slot = [duo ? 'Goed gespeeld, allebei!' : '', api.slot ? persoonlijk(api.slot) : ''].filter(Boolean).join(' '), NS = stikkers(age)[a], nw = z > a && !!NS;
       const w = el('div', 'win', '', stage);
-      if (api.slot || nw) w.className += ' vol'; if (n) for (let i = 0; i < 14; i++) { const l = el('div', 'lf', pSvg('blad'), w); l.style.left = rnd(100) + '%'; l.style.animationDelay = (-Math.random() * 3.4) + 's'; }
-      el('div', 'dn', wSvg(S.me.k, Object.assign({}, S.me, n ? { zing: 1 } : {})), w); el('h2', '', txt, w); if (api.slot) el('p', 'slot', persoonlijk(api.slot), w);
+      if (slot || nw) w.className += ' vol'; if (n) for (let i = 0; i < 14; i++) { const l = el('div', 'lf', pSvg('blad'), w); l.style.left = rnd(100) + '%'; l.style.animationDelay = (-Math.random() * 3.4) + 's'; }
+      el('div', 'dn', wSvg(S.me.k, Object.assign({}, S.me, n ? { zing: 1 } : {})), w); el('h2', '', txt, w); if (slot) el('p', 'slot', slot, w);
       if (n) el('div', 'st', [0, 1, 2].map(i => `<i class="${i < n ? '' : 'nt'}" style="animation-delay:${.2 + i * .2}s">${IC.star}</i>`).join(''), w);
-      if (nw) el('div', 'new', `Nieuwe sticker${S.naam ? ' voor ' + S.naam : ''}: ${NS}<i>${stSvg(NS)}</i>`, w);
+      if (nw) el('div', 'new', `<span>Nieuwe sticker: ${NS}!</span><i>${stSvg(NS)}</i>`, w);
       if (DT) dtKlaar(n);
-      const b = el('div', 'bt', '', w); if (DT) btn('big', DT.i < DT.l.length ? 'Volgende oefening' : 'Bekijk je resultaat', b, dtVolg); else { if (G.lijst) { if (G.na && G.na.t) btn('big b3', G.na.t, b, G.na.f); if (G.weer && G.weer.t) btn('big', G.weer.t, b, G.weer.f); } else if (n > 1 && d < 2) btn('big b3', 'Moeilijker!', b, () => { zetMoeite(G, age, d + 1); save(); open(G); }); btn('big', G.lijst || 'Nog een keer', b, () => open(G)); btn('big b2', 'Ander spel', b, home); }
-      zeg(txt + (nw ? ' Je hebt een nieuwe sticker!' : ''));
+      const b = el('div', 'bt', '', w); if (DT) DT.i < DT.l.length ? knopI('big', 'verder', 'Volgende oefening', b, dtVolg) : knopI('big', 'klaar', 'Bekijk je resultaat', b, dtVolg); else { if (G.lijst) { if (G.na && G.na.t) knopI('big b3', G.na.i || 'verder', G.na.t, b, G.na.f); if (G.weer && G.weer.t) knopI('big', 'weer', G.weer.t, b, G.weer.f); } else if (n > 1 && d < 2 && !duo) knopI('big b3', 'trap', 'Moeilijker!', b, () => { zetMoeite(G, age, d + 1); save(); open(G); }); knopI('big', G.lijst ? 'lijst' : 'weer', G.lijst || 'Nog een keer', b, () => open(G)); knopI('big b2', 'huis', 'Ander spel', b, home); }
+      zeg([txt, slot, nw ? 'Je hebt een nieuwe sticker!' : ''].filter(Boolean).join(' '));
     }
   };
   cur = G.go(api) || {};
   if (G.vrij && !api.say) bar.querySelector('.herh').style.display = 'none';
   if (TOETS) { const f = bar.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
-  zeg(G === WIE ? api.say : metNaam(api.say));
+  pasTitel();
+  const z = ZEGD; ZEGD = ''; zeg(G === WIE ? api.say : z ? z + (api.say || '') : metNaam(api.say));
 }
 window.terug = () => { if (cur && cur.terug && cur.terug()) return true; if (cur) { home(); return true; } return false; };
-window.addEventListener('resize', () => { if (cur && cur.size) cur.size(); });
+window.addEventListener('resize', () => { pasTitel(); if (cur && cur.size) cur.size(); });
 document.addEventListener('contextmenu', e => e.preventDefault());
 
 // Grootste vakjes zoeken die passen
@@ -723,13 +739,17 @@ function code(api) {
   btn('big', 'Kijk na', rij2, () => { if (klaar || nu.length < len) return bad(); const a = nu.filter((v, i) => v === geheim[i]).length, s = K2.reduce((t, _, k) => t + Math.min(nu.filter(v => v === k).length, geheim.filter(v => v === k).length), 0) - a; rs[n].lastChild.innerHTML = '<u style="background:#6cab3f"></u>'.repeat(a) + '<u style="background:#f2b134"></u>'.repeat(s); n++; nu = []; if (a === len) { klaar = true; good(); return api.later(() => api.win(starsFor(n, 5, 7)), 900); } if (n === max) { klaar = true; bad(); kn.innerHTML = geheim.map(v => `<button>${pSvg(K2[v])}</button>`).join(''); return api.later(() => api.win(0), 2600); } note(440, 0, .1); draw(); });
 }
 function omdraai(api) {
-  const d = api.d, n = d ? 8 : 6, b = bord(api, n, n, { top: 60, max: 90, cls: 'omd' }), zet = pil(api, ''), g = Array(n * n).fill(0), h = n / 2; g[(h - 1) * n + h - 1] = g[h * n + h] = 2; g[(h - 1) * n + h] = g[h * n + h - 1] = 1; let klaar = false, beurt = 1; const DR = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  let B2; const go = samen => { B2 = omdraaiBord(api, samen); zeg(api.say); };
+  menuK(api, 'Hoe wil je spelen?', [['Tegen de Wiebel', () => go(false), 'wiebel'], ['Met z’n tweeën', () => go(true), 'samen']]); api.say = 'Hoe wil je spelen? Tegen de Wiebel of met z’n tweeën?'; return { size: () => B2 && B2.size() };
+}
+function omdraaiBord(api, samen) {
+  const d = api.d, n = d ? 8 : 6, b = bord(api, n, n, { top: 60, max: 90, cls: samen ? 'omd duo' : 'omd' }), zet = pil(api, ''), g = Array(n * n).fill(0), h = n / 2; g[(h - 1) * n + h - 1] = g[h * n + h] = 2; g[(h - 1) * n + h] = g[h * n + h - 1] = 1; let klaar = false, beurt = 1; const DR = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
   const pak = (g, i, p) => { if (g[i]) return []; let uit = []; DR.forEach(v => { let x = i % n + v[0], y = Math.floor(i / n) + v[1]; const l = []; while (x >= 0 && y >= 0 && x < n && y < n && g[y * n + x] === 3 - p) { l.push(y * n + x); x += v[0]; y += v[1]; } if (l.length && x >= 0 && y >= 0 && x < n && y < n && g[y * n + x] === p) uit = uit.concat(l); }); return uit; }, mag = (g, p) => range(n * n).filter(i => pak(g, i, p).length), na = (g, i, p) => { const q = g.slice(); pak(g, i, p).forEach(k => q[k] = p); q[i] = p; return q; };
   const W = i => { const x = Math.min(i % n, n - 1 - i % n), y = Math.min(Math.floor(i / n), n - 1 - Math.floor(i / n)); return x + y === 0 ? 60 : x + y === 1 ? -12 : x === 1 && y === 1 ? -20 : x === 0 || y === 0 ? 6 : 1; }, WW = range(n * n).map(W), sc = g => g.reduce((s, v, i) => s + (v === 2 ? WW[i] : v === 1 ? -WW[i] : 0), 0) + 2 * (mag(g, 2).length - mag(g, 1).length);
   const mm = (g, dp, p, al, be) => { const z = mag(g, p); if (!dp || !z.length) return sc(g); let t = p === 2 ? -1e9 : 1e9; for (const i of z) { const v = mm(na(g, i, p), dp - 1, 3 - p, al, be); if (p === 2) { t = Math.max(t, v); al = Math.max(al, v); } else { t = Math.min(t, v); be = Math.min(be, v); } if (al >= be) break; } return t; };
-  const cel = range(n * n).map(i => btn('', '<i></i>', b.e, () => speel(i), 'vakje')), draw = () => { const z = beurt === 1 && !klaar ? mag(g, 1) : []; cel.forEach((e, i) => { e.className = (g[i] ? 'p' + g[i] : '') + (z.indexOf(i) >= 0 ? ' mag' : ''); }); const a = g.filter(v => v === 1).length, w = g.filter(v => v === 2).length; zet(`Jij (rood): ${a} &nbsp; Wiebel (geel): ${w}`); return a - w; };
-  const doe = (i, p) => { na(g, i, p).forEach((v, k) => g[k] = v); note(p === 1 ? 520 : 390, 0, .1); verder(3 - p); }, verder = p => { const over = !mag(g, p).length; if (over) p = 3 - p; if (!mag(g, p).length) { klaar = true; const v = draw(); return api.later(() => api.win(v > 0 ? 3 : v === 0 ? 2 : 0), 1200); } beurt = p; draw(); if (over) { const t = p === 2 ? 'Jij kunt niet. De Wiebel mag nog een keer.' : 'De Wiebel kan niet. Jij mag nog een keer!'; zet(t); zeg(t); } if (p === 2) api.later(denk, over ? 2200 : 650); };
-  const denk = () => { const z = mag(g, 2); let i; if (d === 0) i = rnd(2) ? pick(z) : z.slice().sort((a, b) => pak(g, b, 2).length - pak(g, a, 2).length)[0]; else { const s = z.map(k => [mm(na(g, k, 2), d === 1 ? 0 : 3, 1, -1e9, 1e9), k]), t = Math.max(...s.map(a => a[0])); i = pick(s.filter(a => a[0] === t))[1]; } doe(i, 2); }, speel = i => { if (beurt !== 1 || klaar) return; if (!pak(g, i, 1).length) return bad(); doe(i, 1); }; draw(); api.say = 'Sluit gele bessen in tussen twee rode, dan draaien ze om. Wie heeft aan het eind de meeste?'; return b;
+  const cel = range(n * n).map(i => btn('', '<i></i>', b.e, () => speel(i), 'vakje')), draw = () => { const z = (samen || beurt === 1) && !klaar ? mag(g, beurt) : []; b.e.classList.toggle('geel', samen && beurt === 2); cel.forEach((e, i) => { e.className = (g[i] ? 'p' + g[i] : '') + (z.indexOf(i) >= 0 ? ' mag' : ''); }); const a = g.filter(v => v === 1).length, w = g.filter(v => v === 2).length; zet(samen ? `Rood: ${a} &nbsp; Geel: ${w}` + (klaar ? '' : beurt === 1 ? ' &nbsp; Rood&nbsp;is&nbsp;aan&nbsp;de&nbsp;beurt' : ' &nbsp; Geel&nbsp;is&nbsp;aan&nbsp;de&nbsp;beurt') : `Jij (rood): ${a} &nbsp; Wiebel (geel): ${w}`); return a - w; };
+  const doe = (i, p) => { na(g, i, p).forEach((v, k) => g[k] = v); note(p === 1 ? 520 : 390, 0, .1); verder(3 - p); }, verder = p => { const over = !mag(g, p).length; if (over) p = 3 - p; if (!mag(g, p).length) { klaar = true; const v = draw(); if (samen) { api.duo = v > 0 ? 'Rood wint!' : v < 0 ? 'Geel wint!' : 'Gelijkspel!'; return api.later(() => api.win(v ? 3 : 2), 1200); } api.tegen = 1; return api.later(() => api.win(v > 0 ? 3 : v === 0 ? 2 : 0), 1200); } beurt = p; draw(); if (over) { const t = samen ? (p === 2 ? 'Rood kan niet. Geel mag nog een keer.' : 'Geel kan niet. Rood mag nog een keer.') : p === 2 ? 'Jij kunt niet. De Wiebel mag nog een keer.' : 'De Wiebel kan niet. Jij mag nog een keer!'; zet(t); zeg(t); } if (p === 2 && !samen) api.later(denk, over ? 2200 : 650); };
+  const denk = () => { const z = mag(g, 2); let i; if (d === 0) i = rnd(2) ? pick(z) : z.slice().sort((a, b) => pak(g, b, 2).length - pak(g, a, 2).length)[0]; else { const s = z.map(k => [mm(na(g, k, 2), d === 1 ? 0 : 3, 1, -1e9, 1e9), k]), t = Math.max(...s.map(a => a[0])); i = pick(s.filter(a => a[0] === t))[1]; } doe(i, 2); }, speel = i => { if (!samen && beurt !== 1 || klaar) return; if (!pak(g, i, beurt).length) return bad(); doe(i, beurt); }; draw(); api.say = samen ? 'Rood begint. Sluit bessen van de ander in, dan draaien ze om. Wie heeft aan het eind de meeste?' : 'Sluit gele bessen in tussen twee rode, dan draaien ze om. Wie heeft aan het eind de meeste?'; return b;
 }
 function geheim(api) {
   const d = api.d, L = shuf(CLUE[0].concat(CLUE[1]).map(x => x[0]).filter(w => w.length < [8, 10, 14][d])); let q = 0, miss = 0; const c = el('div', 'center', '', api.stage); api.say = ['Zoek elke geheime letter op in de tabel. Wat staat er?', 'Elke letter is een paar plekken opgeschoven in het alfabet. Wat staat er?', 'De sleutel is zoek! Je kent alleen de eerste letter. Wat staat er?'][d];
@@ -746,7 +766,7 @@ function reeks(api) {
 }
 
 // ---------- Elke leeftijd zijn eigen spellen ----------
-const KL = [['#c2386b'], ['#2d7d9c'], ['#f2b134', 1], ['#4b4a9c'], ['#3f7d2c'], ['#c4472b'], ['#8bc34a', 1], ['#9a4f9c'], ['#ff9cc0', 1], ['#8a5a35'], ['#7dcbe3', 1], ['#b5446e'], ['#a24f3c'], ['#24807a']];
+const KL = [['#c2386b'], ['#2d7d9c'], ['#f2b134', 1], ['#4b4a9c'], ['#3f7d2c'], ['#c4472b'], ['#8bc34a', 1], ['#9a4f9c'], ['#ff9cc0', 1], ['#8a5a35'], ['#7dcbe3', 1], ['#b5446e'], ['#a24f3c'], ['#24807a'], ['#7a5cc0'], ['#6a7420'], ['#a8487e'], ['#3568a8']];
 const G_ = (name, go, say, icon, L) => ({ name, go, say, icon, L });
 const mini = (p, x, y, s) => at(PIC[p], x, y, s);
 const vak = (n, f) => { let t = ''; for (let i = 0; i < n * n; i++) { const w = 84 / n; t += R(+(8 + i % n * w + 1.5).toFixed(1), +(8 + Math.floor(i / n) * w + 1.5).toFixed(1), +(w - 3).toFixed(1), +(w - 3).toFixed(1), f(i), 4); } return t; };
