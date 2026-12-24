@@ -8,6 +8,29 @@ function metNaam(t) { const n = S.naam; if (!n || !t) return t; if (begroet !== 
 // 'Jij bent aan de beurt' wordt 'Noor is aan de beurt'
 function persoonlijk(t) { const n = S.naam; return !n || /^(jij|ik|je|u)$/i.test(n) || typeof t !== 'string' ? t : t.replace(/\bJij bent\b/, n + ' is').replace(/\. Jij bent aan de beurt/, '. ' + n + ' is aan de beurt').replace(/\bJij wint\b/, n + ' wint').replace(/\bJij hebt gewonnen\b/, n + ' heeft gewonnen').replace(/^Jij(:| \(rood\)| \d)/, n + '$1').replace(/<br>Jij /, '<br>' + n + ' ').replace('Jij mag nog een keer', n + ' mag nog een keer').replace('Jij kunt niet', n + ' kan niet').replace(/^Jij deed (\d+) zetten/, n + ' deed $1 zetten'); }
 const metJouw = t => S.naam ? t.replace(/!$/, '') + `, ${S.naam}!` : t;
+// Wat je hoort en leest na een spel: per leeftijd (klein, of groot vanaf 10 jaar) en per aantal sterren.
+// Steeds een hele zin zonder naam en een hele zin met naam. 'tegen' is verloren van de Wiebel.
+const LOF = {
+  klein: {
+    3: [['Helemaal goed!', 'Helemaal goed, {n}!'], ['Wauw, drie sterren!', 'Wauw {n}, drie sterren!'], ['Dat kun jij goed!', 'Dat kun jij goed, {n}!'], ['Super gespeeld!', 'Super gespeeld, {n}!']],
+    2: [['Goed gedaan!', 'Goed gedaan, {n}!'], ['Dat gaat al heel goed!', 'Dat gaat al heel goed, {n}!'], ['Twee sterren, wat goed!', 'Twee sterren, wat goed, {n}!']],
+    1: [['Het is je gelukt!', 'Het is je gelukt, {n}!'], ['Goed volgehouden!', 'Goed volgehouden, {n}!'], ['Je gaf niet op!', 'Je gaf niet op, {n}!']],
+    0: [['Bijna! Probeer het nog eens.', 'Bijna, {n}! Probeer het nog eens.'], ['Dat was een lastige. Nog een keer?', 'Dat was een lastige, {n}. Nog een keer?']],
+    tegen: [['Deze keer wint de Wiebel. Nog een keer?', 'Deze keer wint de Wiebel, {n}. Nog een keer?']]
+  },
+  groot: {
+    3: [['Sterk gespeeld!', 'Sterk gespeeld, {n}!'], ['Dat was niet makkelijk!', 'Dat was niet makkelijk, {n}!'], ['Drie sterren, netjes!', 'Drie sterren, netjes, {n}!']],
+    2: [['Netjes gedaan!', 'Netjes gedaan, {n}!'], ['Goed gespeeld!', 'Goed gespeeld, {n}!']],
+    1: [['Gehaald!', 'Gehaald, {n}!'], ['Lastig, maar het lukte!', 'Lastig, {n}, maar het lukte!']],
+    0: [['Net niet. Nog een poging?', 'Net niet, {n}. Nog een poging?'], ['Deze was pittig. Nog een poging?', 'Deze was pittig, {n}. Nog een poging?']],
+    tegen: [['Deze keer wint de Wiebel. Nog een potje?', 'Deze keer wint de Wiebel, {n}. Nog een potje?']]
+  }
+};
+let LOF0 = '';
+function lof(n, age, tegen) {
+  const l = LOF[age < 3 ? 'klein' : 'groot'], r = !n && tegen ? l.tegen : l[Math.max(0, Math.min(3, n))], q = pick(r.length > 1 ? r.filter(z => z[0] !== LOF0) : r);
+  LOF0 = q[0]; return S.naam ? q[1].replace('{n}', () => S.naam) : q[0];
+}
 const groet = () => S.naam ? `Hoi ${S.naam}!` : 'Hoe heet jij?';
 function wie(api) {
   const c = el('div', 'center wie', '', api.stage); let n = '';

@@ -178,15 +178,16 @@ function open(G, dtd) {
       if (my !== tok || stage.querySelector('.win')) return; rust(800); if (n) tada(); else { note(392, 0, .2); note(330, .18, .3); }
       const a = Math.floor(S.ster[age] / PER); S.ster[age] += n; save(); const z = Math.floor(S.ster[age] / PER);
       bar.querySelector('.cnt span').textContent = S.ster[age];
-      const txt = n ? metJouw(pick(['Goed gedaan!', 'Knap hoor!', 'Super gespeeld!', 'Wat goed!'])) : S.naam ? pick([`Bijna, ${S.naam}! Probeer het nog eens`, `Jammer, ${S.naam}! Nog een keer?`]) : pick(['Bijna! Probeer het nog eens', 'Jammer! Nog een keer?']), NS = stikkers(age)[a], nw = z > a && !!NS;
+      // api.duo = 'Rood wint!': met z'n tweeën gespeeld, de zin zegt wie er wint. Dan geen naam en geen Moeilijker!
+      const duo = api.duo, txt = duo || lof(n, age, api.tegen), slot = [duo ? 'Goed gespeeld, allebei!' : '', api.slot ? persoonlijk(api.slot) : ''].filter(Boolean).join(' '), NS = stikkers(age)[a], nw = z > a && !!NS;
       const w = el('div', 'win', '', stage);
-      if (api.slot || nw) w.className += ' vol'; if (n) for (let i = 0; i < 14; i++) { const l = el('div', 'lf', pSvg('blad'), w); l.style.left = rnd(100) + '%'; l.style.animationDelay = (-Math.random() * 3.4) + 's'; }
-      el('div', 'dn', wSvg(S.me.k, Object.assign({}, S.me, n ? { zing: 1 } : {})), w); el('h2', '', txt, w); if (api.slot) el('p', 'slot', persoonlijk(api.slot), w);
+      if (slot || nw) w.className += ' vol'; if (n) for (let i = 0; i < 14; i++) { const l = el('div', 'lf', pSvg('blad'), w); l.style.left = rnd(100) + '%'; l.style.animationDelay = (-Math.random() * 3.4) + 's'; }
+      el('div', 'dn', wSvg(S.me.k, Object.assign({}, S.me, n ? { zing: 1 } : {})), w); el('h2', '', txt, w); if (slot) el('p', 'slot', slot, w);
       if (n) el('div', 'st', [0, 1, 2].map(i => `<i class="${i < n ? '' : 'nt'}" style="animation-delay:${.2 + i * .2}s">${IC.star}</i>`).join(''), w);
-      if (nw) el('div', 'new', `Nieuwe sticker${S.naam ? ' voor ' + S.naam : ''}: ${NS}<i>${stSvg(NS)}</i>`, w);
+      if (nw) el('div', 'new', `<span>Nieuwe sticker: ${NS}!</span><i>${stSvg(NS)}</i>`, w);
       if (DT) dtKlaar(n);
-      const b = el('div', 'bt', '', w); if (DT) btn('big', DT.i < DT.l.length ? 'Volgende oefening' : 'Bekijk je resultaat', b, dtVolg); else { if (G.lijst) { if (G.na && G.na.t) btn('big b3', G.na.t, b, G.na.f); if (G.weer && G.weer.t) btn('big', G.weer.t, b, G.weer.f); } else if (n > 1 && d < 2) btn('big b3', 'Moeilijker!', b, () => { zetMoeite(G, age, d + 1); save(); open(G); }); btn('big', G.lijst || 'Nog een keer', b, () => open(G)); btn('big b2', 'Ander spel', b, home); }
-      zeg(txt + (nw ? ' Je hebt een nieuwe sticker!' : ''));
+      const b = el('div', 'bt', '', w); if (DT) btn('big', DT.i < DT.l.length ? 'Volgende oefening' : 'Bekijk je resultaat', b, dtVolg); else { if (G.lijst) { if (G.na && G.na.t) btn('big b3', G.na.t, b, G.na.f); if (G.weer && G.weer.t) btn('big', G.weer.t, b, G.weer.f); } else if (n > 1 && d < 2 && !duo) btn('big b3', 'Moeilijker!', b, () => { zetMoeite(G, age, d + 1); save(); open(G); }); btn('big', G.lijst || 'Nog een keer', b, () => open(G)); btn('big b2', 'Ander spel', b, home); }
+      zeg([txt, slot, nw ? 'Je hebt een nieuwe sticker!' : ''].filter(Boolean).join(' '));
     }
   };
   cur = G.go(api) || {};
