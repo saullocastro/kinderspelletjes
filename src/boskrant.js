@@ -122,7 +122,7 @@ In grote p[ann]en pruttelt de soep.
 Duizendpoot hangt honderd s[okk]en aan de lijn.
 Het hotel heeft zachte b[edd]en van mos.
 De soep van Das is l[ekk]er heet.
-Varken wint de wedstrijd m[odd]er gooien.
+Varken rolt graag door de m[odd]er.
 Het wordt een z[onn]ige dag.
 De jongleur vangt alle b[all]en weer op.
 Beer zet twaalf p[ott]en honing in de kast.
@@ -130,7 +130,7 @@ De toren heeft wel honderd tr[app]en.
 Bij de k[ass]a staat een lange rij.
 Na de draaimolen ziet Vlinder alles d[ubb]el.
 Natte honden sch[udd]en zich droog.
-Twee eenden r[edd]en een muis uit het water.
+Twee eenden r[edd]en een muis van de kat.
 De peren zijn dit jaar extra s[app]ig.
 Ekster vertelt een gr[app]ig verhaal.
 De sl[akk]en beginnen vandaag aan hun reis.
@@ -301,7 +301,7 @@ De pauw kijkt naar zijn eigen schoonh[ei]d.
 Er is een mogelijkh[ei]d dat het gaat sneeuwen.
 Het feest brengt vrolijkh[ei]d in het bos.
 De honing is van goede kwalit[ei]t.
-De leukste activit[ei]t is blaadjes springen.
+De leukste activit[ei]t is in de blaadjes springen.
 Zonder elektricit[ei]t is het gezellig donker.
 Aan de universit[ei]t leren uilen over muizen.
 Een vrol[ij]k lied klinkt over het meer.
@@ -458,11 +458,16 @@ const BKV = []; // pas uitrekenen als iemand het spel opent
 const krantVragen = L => BKV[L] || (BKV[L] = [].concat(...Object.keys(BK[L]).map(s => BK[L][s].split('\n').map(r => krantVraag(s, r)))));
 
 const krantHoofd = t => t[0].toUpperCase() + t.slice(1);
-// De tip van Uil, vóór het antwoord: hoe pak je dit aan?
-const krantTip = v => v.soort === 'eiij' ? (/(heid|teit|lijk|erij)$/.test(v.woord) ? 'Kijk naar het laatste stukje van het woord. Dat schrijf je altijd op dezelfde manier.' : 'Dit is een woord om te onthouden. Hoe heb je het vaker gezien?') : {
-  auou: 'Dit is een woord om te onthouden. Hoe heb je het vaker gezien?', dt: 'Maak het woord langer. Welke letter hoor je dan?', ol: 'Zeg het woord langzaam, in stukjes. Klinkt de klinker lang of kort?',
-  fv: 'Een woord eindigt nooit op een v. Midden in een woord kan hij wel staan.', sz: 'Een Nederlands woord eindigt bijna nooit op een z. Midden in een woord kan hij wel staan.', tt: 'Zet een vorm van lopen op deze plek. Is het loop of loopt?', s: 'Haal de s weg. Is de laatste letter een a, i, o, u of y?',
-  vt: `Haal -en van ${v.a} af. Zit de laatste letter in ’t kofschip? Dat zijn t, k, f, s, ch en p.`, vd: `Denk aan gisteren: hoe klinkt het woord dan? Hoor je -de of -te?` }[v.soort];
+// De tip van Uil, vóór het antwoord: hoe pak je dit aan? Wie de tip volgt, moet bij elke zin goed uitkomen (dat kijkt de test na).
+const krantTip = v => {
+  const w = v.woord, stam = v.goed.length > 2;
+  if (v.soort === 'eiij') return /(heid|teit|lijk|erij)$/.test(w) ? 'Kijk naar het laatste stukje van het woord. Dat schrijf je altijd op dezelfde manier.' : 'Dit is een woord om te onthouden. Hoe heb je het vaker gezien?';
+  if (v.soort === 'tt') return v.b === 'stam' ? 'Zet een vorm van lopen op deze plek. Is het loopt? Dan hoort er een t achter. Eindigt de stam al op een t? Dan komt er geen bij.' : 'Zet een vorm van lopen op deze plek. Is het loop of loopt?';
+  if (v.soort === 's') return /eau$/.test(v.a) ? 'Haal de s weg. Dan eindigt het woord op -eau. Die drie letters zijn samen één klank, dus je leest het altijd goed.' : 'Haal de s weg. Is de laatste letter een a, i, o, u of y?';
+  if (v.soort === 'vt') return stam ? `Haal -en van ${v.a} af. Eindigt de stam al op een t of een d? Dan komt daar nog -te of -de achter.` : `Haal -en van ${v.a} af. Zit de laatste klank in ’t kofschip? Dat zijn t, k, f, s, ch en p.`;
+  return { auou: 'Dit is een woord om te onthouden. Hoe heb je het vaker gezien?', dt: 'Maak het woord langer. Welke letter hoor je dan?', ol: 'Zeg het woord langzaam, in stukjes. Klinkt de klinker lang of kort? En eindigt het stukje op die klinker?',
+    fv: 'Een Nederlands woord eindigt nooit op een v. Midden in een woord kan hij wel staan. Hoor je een f of een v?', sz: 'Een Nederlands woord eindigt bijna nooit op een z. Midden in een woord kan hij wel staan. Hoor je een s of een z?', vd: 'Denk aan gisteren: hoe klinkt het woord dan? Hoor je -de of -te?' }[v.soort];
+};
 // De regel, na een fout: één korte zin met dit woord als voorbeeld
 function krantRegel(v) {
   const W = krantHoofd(v.woord), g = v.goed, w = v.woord;

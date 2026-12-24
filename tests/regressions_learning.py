@@ -173,6 +173,9 @@ with sync_playwright() as p:
     check('... nine of ten is the first of two times', c.startswith('Wat goed!') and 'eerste keer' in c and c.endswith('false'), c)
     check('... and the second time is on another day', d == 'Morgen mag je de proef weer doen.', d)
     check('... which gives the diploma', 'Mijn' not in e and q.evaluate("leerHeeft('times1')&&S.leer.d.times1===504&&S.leer.p.times1===undefined&&document.querySelectorAll('.dipg svg').length===1"), e)
+    q.evaluate("S.leer=undefined")
+    e0, e4, e5 = proef(q, 700, 10), proef(q, 710, 6), proef(q, 720, 5)
+    check('a low score gets a kind word and no number', all(e.startswith('Goed geprobeerd!|') and 'van de 10' not in e for e in (e0, e4)) and e5.startswith('Je bent er bijna!|'), str((e0, e4, e5)))
     r = q.evaluate("()=>{S.leer=undefined;NUDAG=600;['times1','times2','times3'].forEach(s=>proefUit(s,2,proefStand(s)));return [proefMag('divide1'),proefWeer('divide1'),(NUDAG++,proefMag('divide1')),proefMag('times1')]}")
     check('at most three proofs a day', r == [False, 'Morgen mag je de proef weer doen.', True, False], str(r))
     r = q.evaluate("()=>{S.leer=undefined;zet('add',['plus','min'],4,127);const a=proefStand('add1');S.leer=undefined;zet('times',leerTafel([2,5,10]),2,7);const b=proefStand('times1');return [a.klaar,a.eis,b.klaar,b.eis]}")
@@ -238,6 +241,20 @@ with sync_playwright() as p:
     check('the page for parents opens only when the button is held', r == ('Diploma’s', 'Voor ouders: houd deze knop even vast') and q.locator('h1').text_content() == 'Voor ouders' and not q.errors, str(r) + str(q.errors))
     q.context.close()
 
+    # Dividing: the step, the proof, the words for parents and the game all mean the same sum
+    r = page.evaluate("()=>{const d=s=>LEER.divide.stap.find(x=>x.id===s).items,q=d('divide1').map(i=>[i,deelSom(i),LEER.divide.lees(i)]);return [q.length,q.every(x=>/ : (2|5|10) = /.test(x[1].html(0))&&x[1].html(0).indexOf(x[2])===0&&String(x[1].a)===x[0].split('x')[0]),d('divide2').length,d('divide2').every(i=>/ : [346789]$/.test(LEER.divide.lees(i)))]}")
+    check('dividing by 2, 5 and 10 only divides by 2, 5 and 10', r == [30, True, 60, True], str(r))
+    r = page.evaluate("""()=>{S.lvl=2;const G=Object.assign({},alleSpellen(2).find(g=>g.name==='Tafels'),{L:[3,3,3]}),uit=[];let hard=0;for(let i=0;i<40;i++){S.leer=undefined;leerWees().i.divide={'7x5':leerIn({d:leerDag()-1,k:0,h:2})};open(G,2);
+      [...document.querySelectorAll('.stage .pick button')].find(b=>b.textContent==='Alles door elkaar').click();if(document.querySelector('.stage').rij.indexOf('5x7')>=0)hard++;
+      const t=document.querySelector('.stage .sum').textContent;document.querySelector('.ans[data-goed]').click();const g=S.leer.i.divide,k=Object.keys(g).find(x=>x!=='7x5');if(k&&!S.leer.i.times){const a=k.split('x').map(Number),n=t.match(/\\d+/g).map(Number);if(n.indexOf(a[1])<0||n.indexOf(a[0]*a[1])<0)uit.push(k+' '+t)}}return [uit,hard]}""")
+    check('Tafels counts a division as it was asked, and a hard one comes back', r[0] == [] and r[1] == 40, str(r))
+    r = page.evaluate("()=>[LEER.placesnl.stap[0].items.length,new Set(LEER.placesnl.stap[0].items.map(i=>LANDN[i][0])).size,LEER.count.lees('1'),LEER.count.lees('4'),LEER.coding.lees('1-4')]")
+    check('all twelve provinces, and plain words for counting and puzzles', r[:4] == [12, 12, '1 ding tellen', '4 dingen tellen'] and r[4].startswith('puzzel 4 van “'), str(r))
+    r = page.evaluate("()=>['money','route','coding','times'].map(v=>{S.leer=undefined;const it=LEER[v].stap[0].items[0];leerWees().i[v]={[it]:leerIn({d:leerDag(),k:0,h:2})};const t=ouderTekst();return [/Goed om samen/.test(t),/vanzelf vaker/.test(t)].join()})")
+    check('parents only read that something comes back where the game does that', r == ['true,false'] * 3 + ['true,true'], str(r))
+
+    r = page.evaluate("()=>{S.lvl=3;S.blad=0;const uit=[];MEER[3].concat(GAMES[3]).forEach(g=>{delete g.color;if(g.go===sommen||g.go===engels){open(g);uit.push(!!document.querySelector('.bar').style.background)}});return uit}")
+    check('a game opened from the diplomas has its colour', len(r) > 1 and all(r), str(r))
     # Two windows open: what is earned in either of them stays
     r = page.evaluate("""()=>{const A={i:{times:{'2x3':leerIn({d:400,k:2,h:7}),'2x4':leerIn({d:401,k:1,h:3})}},d:{times1:400},b:{brave:399},t:{times1:10},p:{},v:{times1:400},s:['Tafels']},
       B={i:{times:{'2x3':leerIn({d:402,k:1,h:14})},count:{'3':leerIn({d:402,k:1,h:3})}},d:{},b:{maker:402},t:{times1:6,count1:2},p:{times1:399,add1:402},v:{add1:402},s:['Tellen','Tafels']},r=leerSamen(A,B);

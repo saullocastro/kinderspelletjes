@@ -192,6 +192,8 @@ function pasTitel() {
 function zetMoeite(G, age, v) { if (G.dif0) S.gd[G.name + '|' + age] = v; else S.dif[age] = v; }
 function moeite(G, age) { const k = G.name + '|' + age; return G.dif0 ? (S.gd[k] !== undefined ? S.gd[k] : G.dif0[age] !== undefined ? G.dif0[age] : S.dif[age]) : S.dif[age]; }
 function open(G, dtd) {
+  // Een spel krijgt zijn kleur op het beginscherm. Wie er vanaf de diploma's heen gaat, was misschien nog niet op die bladzijde.
+  if (!G.color) { const i = Math.max(GAMES[S.lvl].indexOf(G), MEER[S.lvl].indexOf(G)), c = KL[i < 0 ? 1 : i % KL.length]; G.color = c[0]; G.dark = c[1]; }
   stop(); wakker(true); donkerZet(); const my = tok, age = S.lvl, d = G.vrij ? 0 : dtd !== undefined ? dtd : moeite(G, age); document.body.style.background = G.color; app.innerHTML = '';
   const bar = el('div', 'bar' + (G.dark ? ' donker' : '') + (G.vrij ? ' vrij' : ''), '', app); bar.style.background = G.color;
   btn('rb', IC.home, bar, home, 'Naar het begin');
@@ -334,11 +336,13 @@ function tafels(api) {
   const c = el('div', 'center', '', api.stage); el('h2', '', 'Welke tafel wil je oefenen?', c); const p = el('div', 'pick', '', c);
   const start = t => {
     // Een tafel op volgorde blijft op volgorde. Anders kiest leren.js: lastige sommen komen vaker terug.
-    tick(); rust(); c.remove(); const L = api.lvl, l = range(10).map(i => leerPaar(i + 1, t)), rij = !t ? leerKies('times', leerTafel([2, 5, 10, 1, 3, 4, 6, 7, 8, 9]), 10) : L ? leerWissel('times', l) : l; api.stage.rij = rij;
+    tick(); rust(); c.remove(); const L = api.lvl, l = range(10).map(i => leerPaar(i + 1, t)), rij = !t ? leerKies('times', leerTafel([2, 5, 10, 1, 3, 4, 6, 7, 8, 9]), 10) : L ? leerWissel('times', l) : l, deel = (k, n) => L > 1 && lastigIt('divide', k + 'x' + n); api.stage.rij = rij;
+    // Een deelsom die nog lastig is, komt ook terug: hoogstens twee, op de plek van een keersom die niet lastig is
+    if (!t && L > 1 && S.leer && S.leer.i.divide) shuf(Object.keys(S.leer.i.divide).filter(it => lastigIt('divide', it))).slice(0, 2).forEach((it, i) => { const p = leerPaar(...it.split('x').map(Number)), j = 2 + i * 4 + rnd(3); if (rij.indexOf(p) < 0 && !lastigIt('times', rij[j])) rij[j] = p; });
     quiz(api, 10, q => {
-      const p = rij[q].split('x').map(Number), w = t ? p[1] === t : rnd(2), n = w ? p[1] : p[0], k = w ? p[0] : p[1], las = lastigIt('times', rij[q]), les = v => ({ leer: [v, rij[q]], rij: L || !t ? [rij, q] : null });
+      const p = rij[q].split('x').map(Number), w = t ? p[1] === t : deel(p[0], p[1]) ? 1 : deel(p[1], p[0]) ? 0 : rnd(2), n = w ? p[1] : p[0], k = w ? p[0] : p[1], moet = deel(k, n), las = !moet && lastigIt('times', rij[q]), les = v => ({ leer: [v, v === 'divide' ? k + 'x' + n : rij[q]], rij: L || !t ? [rij, q, 'times'] : null });
       if (L > 2 && !las && rnd(2)) return Object.assign(sm(`${k * n} : ${n}`, k, `${k * n} gedeeld door ${n}`), les('divide'));
-      if (L > 1 && !las && rnd(2)) return Object.assign({ a: k, html: v => `<em>${v}</em> × ${n} = ${k * n}`, say: `Hoeveel keer ${n} is samen ${k * n}?` }, les('divide'));
+      if (L > 1 && !las && (moet || rnd(2))) return Object.assign({ a: k, html: v => `<em>${v}</em> × ${n} = ${k * n}`, say: `Hoeveel keer ${n} is samen ${k * n}?` }, les('divide'));
       return Object.assign({ a: k * n, html: v => `${k} × ${n} = <em>${v}</em>`, say: `Hoeveel is ${k} keer ${n}?`, off: [-n, n, -1, 1, 2 * n, -2] }, les('times'));
     }); zeg(api.say);
   };
@@ -919,7 +923,7 @@ const werkw = x => /^to /.test(x[0]) || /^to /.test(x[1]);
 // v = de vaardigheid, id(p) = het onderdeel. leerKies zorgt dat er steeds iets nieuws komt, en dat wat lastig is terugkomt
 function paren(api, lijst, vraag) { const P = api.proef, van = {}; lijst.forEach(p => { van[vraag.id(p)] = p; }); const L = P || leerKies(vraag.v, lijst.map(vraag.id), 8); kies(api, L.length, q => { const p = van[L[q]], om = vraag.om && rnd(2) ? 1 : 0, goed = p[1 - om], o = [goed]; if (p[2]) o.push(p[2]); shuf(lijst.filter(x => x !== p && werkw(x) === werkw(p))).forEach(x => { if (o.length < 4 && o.indexOf(x[1 - om]) < 0) o.push(x[1 - om]); }); return { q: vraag.h(p, om), o, leer: [vraag.v, L[q]], rij: [L, q], say: vraag.s(p, om) }; }); }
 function provincies(api) {
-  const L = api.proef || shuf(leerKies('placesnl', PROVC, 4).concat(leerKies('placesnl', PLAATS.map(p => 'nl:' + p[0]), 4))), P = STAD[0].map(p => p[0]).concat('Groningen', 'Utrecht');
+  const L = api.proef || shuf(leerKies('placesnl', PROVC.concat(PROV2), 4).concat(leerKies('placesnl', PLAATS.map(p => 'nl:' + p[0]), 4))), P = STAD[0].map(p => p[0]).concat('Groningen', 'Utrecht');
   kies(api, L.length, q => { const p = LANDN[L[q]], leer = ['placesnl', L[q]]; return L[q][2] === ':' ? { leer, q: `<h2>In welke provincie ligt <em>${p[0]}</em>?</h2>`, o: [p[1]].concat(shuf(P.filter(x => x !== p[1])).slice(0, 3)), say: `In welke provincie ligt ${p[0]}?` } : { leer, q: `<h2>Wat is de hoofdstad van <em>${p[0]}</em>?</h2>`, o: [p[1]].concat(shuf(STAD[0].filter(x => x[0] !== p[0])).slice(0, 3).map(x => x[1])), say: `Wat is de hoofdstad van ${p[0]}?` }; });
 }
 const steden = api => api.d === 0 ? provincies(api) : paren(api, STAD[api.d], { v: 'places', id: p => LANDC[api.d][STAD[api.d].indexOf(p)], om: api.d === 2, h: (p, om) => `<h2>${om ? `<em>${p[1]}</em> is de hoofdstad van…` : `Wat is de hoofdstad van <em>${p[0]}</em>?`}</h2>`, s: (p, om) => om ? `${p[1]} is de hoofdstad van welk land?` : `Wat is de hoofdstad van ${p[0]}?` });

@@ -56,8 +56,8 @@ function leer(api, v, it, goed) {
 let NIEUWB = [];
 function leerBadge(b, uit) { const L = leerWees(); if (L.b[b] !== undefined) return false; L.b[b] = leerDag(); NIEUWB.push({ b, wie: S.naam, uit: uit || BADGE[b].uit }); return true; }
 // Voor quiz(), kies() en andere spellen: meldt alleen het eerste antwoord op een vraag met leer: [vaardigheid, onderdeel].
-// Met rij: [vragen, nummer] komt een fout later in hetzelfde spel nog eens terug.
-function leerEen(api, m) { let al = !m.leer; return ok => { if (al) return; al = true; leer(api, m.leer[0], m.leer[1], ok); if (api.leerm) api.leerm(m.leer[1], ok); if (!ok && m.rij && !api.proef) leerTerug(m.leer[0], m.rij[0], m.rij[1]); }; }
+// Met rij: [vragen, nummer] komt een fout later in hetzelfde spel nog eens terug. Horen die vragen bij een andere vaardigheid, dan staat die erachter.
+function leerEen(api, m) { let al = !m.leer; return ok => { if (al) return; al = true; leer(api, m.leer[0], m.leer[1], ok); if (api.leerm) api.leerm(m.leer[1], ok); if (!ok && m.rij && !api.proef) leerTerug(m.rij[2] || m.leer[0], m.rij[0], m.rij[1]); }; }
 // Hoe ver is een stap? ken = aantal dat het kind kent, klaar = het mag de proef doen (of krijgt het diploma)
 function leerStand(id) {
   const { s, V, v } = leerStap(id), l = s.items.map(it => leerVan(v, it)), n = l.length, gezien = l.filter(Boolean), ken = l.filter(o => leerKent(v, o)).length, vol = ken >= Math.ceil(n * .9);
@@ -170,8 +170,8 @@ function proef(api, id) {
   };
   const knoppen = e => { const b = el('div', 'acties', '', e), G = leerSpel(v, s); knopI('big', 'lijst', 'Mijn diploma’s', b, () => { tick(); open(DIPLOMAS); }); if (G) knopI('big b2', 'weer', 'Nog even oefenen', b, () => open(G)); };
   const bijna = () => {
-    good(); const e = el('div', 'center', '', api.stage), t = `Je had er ${goed} van de ${n} meteen goed.`, w = mis.filter((x, i) => mis.indexOf(x) === i).slice(0, V.soort ? 3 : 5).map(k => V.soort ? V.lees(k) : `<span class="heel">${V.lees(k)}</span>`).join(V.soort ? '; ' : ', '), u = `Deze oefenen we nog even. ${proefWeer(id)}`;
-    el('div', 'groot', wSvg(S.me.k, S.me), e); el('h2', '', 'Je bent er bijna!', e); el('p', 'tip proefuit', t, e); el('p', 'proefrij' + (V.soort ? ' lang' : ''), w, e); el('p', 'tip proefuit', u, e); api.say = `Je bent er bijna! ${t} ${u}`; zeg(api.say); knoppen(e);
+    good(); const e = el('div', 'center', '', api.stage), laag = goed * 2 < n, kop = laag ? 'Goed geprobeerd!' : 'Je bent er bijna!', t = laag ? 'Dit is nog lastig, en dat geeft niets.' : `Je had er ${goed} van de ${n} meteen goed.`, w = mis.filter((x, i) => mis.indexOf(x) === i).slice(0, V.soort ? 3 : 5).map(k => V.soort ? V.lees(k) : `<span class="heel">${V.lees(k)}</span>`).join(V.soort ? '; ' : ', '), u = `Deze oefenen we nog even. ${proefWeer(id)}`;
+    el('div', 'groot', wSvg(S.me.k, S.me), e); el('h2', '', kop, e); el('p', 'tip proefuit', t, e); el('p', 'proefrij' + (V.soort ? ' lang' : ''), w, e); el('p', 'tip proefuit', u, e); api.say = `${kop} ${t} ${u}`; zeg(api.say); knoppen(e);
   };
   return {};
 }
@@ -268,7 +268,7 @@ function ouderTekst() {
     if (!L || !L.i[v]) continue; iets = true; const V = LEER[v], open2 = leerOpen(v), s = leerNu(v), af = V.stap.filter(q => leerHeeft(q.id)), laatst = Math.max(...Object.keys(L.i[v]).map(k => leerUit(L.i[v][k]).d)), geleden = nu - laatst; t += `<div class="oud"><h3>${V.naam}</h3>`;
     if (af.length) t += `<p><b>Diploma:</b> ${af.map(q => `${klein1(q.t)} (${leerDatum(L.d[q.id])})`).join('; ')}.</p>`;
     if (s) { const st = leerStand(s.id), heel = V.ken && st.ken > 1 ? V.ken.replace('{n}', st.n).replace('{k}', st.ken) : V.ken && !st.ken ? 'Dit is net begonnen.' : ''; t += `<p><b>Nu aan het leren:</b> ${klein1(s.t)}. ${heel}</p>`; if (isHalf(s.id)) t += '<p>De diplomaproef is al één keer gelukt.</p>'; } else if (!open2.length) t += '<p>Alle stappen zijn gehaald.</p>';
-    const las = Object.keys(L.i[v]).filter(k => lastigIt(v, k) && !kentIt(v, k) && V.lees(k)).sort((a, b) => leerVan(v, a).k - leerVan(v, b).k).slice(0, V.soort ? 3 : 5); t += las.length ? `<p><b>Goed om samen te oefenen:</b> ${las.map(k => V.soort ? V.lees(k) : `<span class="heel">${V.lees(k)}</span>`).join(V.soort ? '; ' : ', ')}. In het spel ${las.length > 1 ? 'komen deze' : 'komt dit'} vanzelf vaker terug.</p>` : '<p>Er is op dit moment niets dat steeds misgaat.</p>';
+    const lang = V.soort || V.vast, las = Object.keys(L.i[v]).filter(k => lastigIt(v, k) && !kentIt(v, k) && V.lees(k)).sort((a, b) => leerVan(v, a).k - leerVan(v, b).k).slice(0, lang ? 3 : 5); t += las.length ? `<p><b>Goed om samen te oefenen:</b> ${las.map(k => lang ? V.lees(k) : `<span class="heel">${V.lees(k)}</span>`).join(lang ? '; ' : ', ')}.${V.vast ? '' : ` In het spel ${las.length > 1 ? 'komen deze' : 'komt dit'} vanzelf vaker terug.`}</p>` : '<p>Er is op dit moment niets dat steeds misgaat.</p>';
     t += `<p class="klein">${geleden <= 0 ? 'Vandaag geoefend.' : geleden === 1 ? 'Gisteren voor het laatst geoefend.' : `${geleden} dagen geleden voor het laatst geoefend.`}</p></div>`;
   }
   return t + (iets ? '' : '<p>Er is nog niets te zien. Na een paar leerspelletjes staat hier wat al goed gaat en wat nog lastig is.</p>');
