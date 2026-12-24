@@ -24,6 +24,11 @@ const leerUit = v => ({ d: v >> 10, k: v >> 7 & 7, h: v & 127 }), leerIn = o => 
 const leerVan = (v, it) => { const q = S.leer && S.leer.i[v], w = q && Object.prototype.hasOwnProperty.call(q, it) ? q[it] : 0; return w ? leerUit(w) : null; };
 // De laatste antwoorden, nieuwste eerst: [1, 1, 0]
 const leerRij = o => { const r = []; for (let h = o.h; h > 1; h >>= 1) r.push(h & 1); return r; };
+// Twee vensters bewaarden allebei iets van hetzelfde kind: van elk onderdeel telt het nieuwste antwoord, en wat verdiend is blijft
+function leerSamen(w, z) {
+  const O = v => v || {}, bij = (a, b, f) => { const r = Object.assign({}, O(a)); Object.keys(O(b)).forEach(k => { r[k] = r[k] === undefined ? b[k] : f(r[k], b[k]); }); return r; }, r = { i: bij(w.i, z.i, (a, b) => bij(a, b, Math.max)), d: bij(w.d, z.d, Math.min), b: bij(w.b, z.b, Math.min), t: bij(w.t, z.t, Math.max), p: bij(w.p, z.p, Math.min), v: bij(w.v, z.v, Math.max) };
+  Object.keys(r.p).forEach(k => { if (r.d[k] !== undefined) delete r.p[k]; }); if (w.s || z.s) r.s = (w.s || []).concat((z.s || []).filter(n => (w.s || []).indexOf(n) < 0)).slice(0, 8); return leerSchoon({ leer: r }).leer;
+}
 // Kent het kind dit? Een feit (7 x 8): op genoeg verschillende dagen goed, de laatste keer goed, en hoogstens één fout bij de laatste vier.
 // Ging het kort geleden vaker mis, dan is er één dag meer nodig: zo telt geluk met raden niet mee.
 // Een soort vraag (kwart voor): op genoeg dagen goed, en bij de laatste zes hoogstens één fout.

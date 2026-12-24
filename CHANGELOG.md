@@ -6,11 +6,12 @@ Separate progress for each child:
 
 - Every name has its own Wiebel, age, difficulty, stars, stickers, sticker book, adventure, solved puzzles and chess lessons. Playing without a name has its own progress too
 - The start screen shows who is playing, with the Wiebels of the other children next to the name
-- The child whose name is selected keeps everything. Another name is asked once, with pictures and aloud: go on with a copy of everything, or start again. Nothing of the other child disappears
+- The child whose name is selected keeps everything. Every other name is asked once, with pictures and aloud: go on or start again. A child whose name was already there goes on with the progress from when everyone shared it, also weeks later. A name added later gets a copy of the child who is playing. Nothing of the other children disappears
 - Photos and your own quiz questions stay shared by the family. Sound, music and the dark screen stay the same for everyone on the tablet
-- A name can be changed. Taking a name away also takes away the progress of that child, so the app now asks twice
+- A name can be changed. Taking a name away also takes away the progress of that child, so the app asks first, and then a button must be held for two seconds. An adult can put back the last two children that were taken away, under *Over dit spel*, as long as there is room
 - Before the change the app keeps a full copy. An adult can put it back under *Over dit spel*; the present state is kept first
-- If the storage is full, switching changes nothing and the app says so
+- If the storage is full, switching changes nothing and the app says so. If the progress cannot be read any more, the app says that there is a copy
+- In a browser, two windows can be open at the same time without wiping each other's children
 
 ## 3.13 (2026-12-24)
 

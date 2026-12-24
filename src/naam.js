@@ -1,7 +1,7 @@
 // ---------- Hoe heet je? ----------
 // De naam staat alleen in het geheugen van dit apparaat. Meer kinderen kunnen hun naam bewaren en wisselen.
-const NMAX = 14, NVOL = 6, GOEDN = /^[A-Za-zÀ-ÖØ-öø-ÿŒœŸ](?:[A-Za-zÀ-ÖØ-öø-ÿŒœŸ]|[' -](?=[A-Za-zÀ-ÖØ-öø-ÿŒœŸ]))*$/, groot1 = l => l === 'ß' ? l : l.toUpperCase();
-function namenNa() { const ok = n => typeof n === 'string' && n.length <= NMAX && GOEDN.test(n); const net = n => typeof n === 'string' ? n.trim().replace(/\s+/g, ' ') : n; S.namen = [...new Set((Array.isArray(S.namen) ? S.namen : []).map(net).filter(ok))].slice(0, NVOL); S.naam = ok(net(S.naam)) ? net(S.naam) : ''; if (S.naam && !S.namen.includes(S.naam)) S.namen = [S.naam].concat(S.namen).slice(0, NVOL); }
+const NMAX = 14, NVOL = 6, WEGN = 2, /* zoveel weggehaalde kinderen bewaren we */ GOEDN = /^[A-Za-zÀ-ÖØ-öø-ÿŒœŸ](?:[A-Za-zÀ-ÖØ-öø-ÿŒœŸ]|[' -](?=[A-Za-zÀ-ÖØ-öø-ÿŒœŸ]))*$/, groot1 = l => l === 'ß' ? l : l.toUpperCase();
+function namenNa() { const ok = n => typeof n === 'string' && n.length <= NMAX && GOEDN.test(n); const net = n => typeof n === 'string' ? n.trim().replace(/\s+/g, ' ') : n; S.namen = [...new Set((Array.isArray(S.namen) ? S.namen : []).map(net).filter(ok))].slice(0, NVOL + WEGN); S.naam = ok(net(S.naam)) ? net(S.naam) : ''; if (S.naam && !S.namen.includes(S.naam)) S.namen = [S.naam].concat(S.namen).slice(0, NVOL + WEGN); }
 namenNa();
 let begroet = ''; // wie al 'Hoi' heeft gehoord
 // Eerste keer 'Hoi Noor!', daarna af en toe de naam in de zin: 'Noor, hoeveel zie je er?'
@@ -38,41 +38,41 @@ function wie(api) {
   const zegt = t => { api.say = t; zeg(t); };
   const los = () => { if (key) { window.removeEventListener('keydown', key); key = null; } c.innerHTML = ''; c.classList.remove('vraagt'); };
   const kiezen = () => {
-    los(); c.classList.add('vraagt'); el('h2', '', 'Wie speelt er nu?', c); const l = el('div', 'wnamen', '', c);
+    samen(); los(); c.classList.add('vraagt'); el('h2', '', 'Wie speelt er nu?', c); const l = el('div', 'wnamen', '', c);
     S.namen.forEach(q => { const r = el('div', 'wrij', '', l), b = btn('big' + (q === S.naam ? ' b3' : ''), `<i aria-hidden="true">${poppetje(q)}</i><span>${q}</span>`, r, () => ga(q)); b.setAttribute('aria-pressed', q === S.naam); btn('wweg', svg(line('M24 24 L76 76 M76 24 L24 76', 13, 'currentColor'), 100, 100), r, () => { rust(); tick(); weg(q); }, q + ' weghalen of de naam veranderen'); });
     const o = el('div', 'acties', '', c); if (S.namen.length < NVOL) btn('big b2', 'Nieuwe naam', o, () => { rust(); tick(); n = ''; schrijf(); }); if (S.naam) btn('big b2', 'Zonder naam', o, () => ga('')); zegt('Wie speelt er nu? Tik op je naam.');
   };
-  // Naar een ander kind. Wie nog geen eigen spullen heeft, kiest eerst: verdergaan met alles van nu, of opnieuw beginnen.
+  // Naar een ander kind. Wie nog geen eigen spullen heeft, kiest eerst: verdergaan, of opnieuw beginnen.
   const ga = (q, nieuw, hoe) => {
-    if (!hoe && !S.prof[PN(q)] && PN(q) !== S.prof.van && !eersteNaam() && !moetKiezen(q)) { hoe = 'nieuw'; }
-    if (!hoe && moetKiezen(q)) { rust(); tick(); return hoeBeginnen(q); }
+    samen(); if (!hoe && nieuwNaam(q)) { if (aanbod(q)) { rust(); tick(); return hoeBeginnen(q); } hoe = 'nieuw'; }
     if (!wissel(q, hoe)) { bad(); return meld(api, VOLK); }
     begroet = q; q ? nieuw ? tada() : good() : tick(); rust(); home(); if (hoe === 'nieuw' || q) zeg([q ? `Hoi ${q}!` : '', q && nieuw ? 'Wat fijn dat je er bent.' : '', hoe === 'nieuw' ? 'Kies hoe oud je bent.' : ''].filter(Boolean).join(' '));
   };
   const ZELF = "Diploma's en badges haalt ieder kind zelf.";
   const hoeBeginnen = q => {
-    los(); c.classList.add('vraagt'); const wie0 = S.naam, veilig = wie0 ? `Van ${wie0} verdwijnt niets.` : 'Er verdwijnt niets.';
+    const a = aanbod(q), wie0 = S.naam, veilig = a.toen ? 'Van de andere kinderen verdwijnt niets.' : wie0 ? `Van ${wie0} verdwijnt niets.` : 'Er verdwijnt niets.'; los(); c.classList.add('vraagt');
     el('h2', '', q ? `Hoi ${q}! Hoe wil je beginnen?` : 'Hoe wil je beginnen?', c); const k = el('div', 'hoebeg', '', c);
-    btn('big mee', `<i aria-hidden="true">${wSvg(S.me.k, S.me)}<em>${IC.star}</em></i><b>Verdergaan</b><span>${wie0 ? `Je krijgt een kopie van alles van ${wie0}.` : 'Je houdt alle sterren en stickers van nu.'}</span>`, k, () => ga(q, 1, 'mee'));
+    btn('big mee', `<i aria-hidden="true">${wSvg(a.o.me.k, a.o.me)}<em>${IC.star}</em></i><b>Verdergaan</b><span>${a.toen ? `Je krijgt de ${sterTekst(a.o)} en de stickers van toen iedereen nog samen speelde.` : wie0 ? `Je krijgt een kopie van alles van ${wie0}.` : 'Je houdt alle sterren en stickers van nu.'}</span>`, k, () => ga(q, 1, 'mee'));
     btn('big b2 nul', `<i aria-hidden="true">${IC.blad}</i><b>Opnieuw beginnen</b><span>Je begint zonder sterren en stickers.</span>`, k, () => { rust(700); tick(); opnieuw(q, veilig); });
     el('p', 'tip', `${veilig} ${ZELF}`, c); btn('big b2', 'Terug', el('div', 'acties', '', c), () => { rust(); tick(); kiezen(); });
-    zegt(`${q ? `Hoi ${q}! ` : ''}Hoe wil je beginnen? Tik op de Wiebel met de ster om verder te gaan met alles van nu. Tik op het blaadje om helemaal opnieuw te beginnen. ${veilig} ${ZELF}`);
+    zegt(`${q ? `Hoi ${q}! ` : ''}Hoe wil je beginnen? ${a.toen ? 'Tik op de Wiebel met de ster om verder te gaan met de sterren en stickers van toen iedereen nog samen speelde.' : 'Tik op de Wiebel met de ster om verder te gaan met alles van nu.'} Tik op het blaadje om helemaal opnieuw te beginnen. ${veilig} ${ZELF}`);
   };
   const opnieuw = (q, veilig) => {
     los(); c.classList.add('vraagt'); el('h2', '', 'Helemaal opnieuw beginnen?', c); el('p', 'tip', `Je begint dan met een nieuwe Wiebel, zonder sterren en stickers. ${veilig}`, c); const o = el('div', 'acties', '', c);
     knopI('big', 'kruis', 'Nee, terug', o, () => { rust(); tick(); hoeBeginnen(q); }); knopI('big b2', 'blad', 'Ja, opnieuw beginnen', o, () => ga(q, 1, 'nieuw'));
     zegt(`Wil je helemaal opnieuw beginnen, zonder sterren en stickers? ${veilig} Tik op het blaadje als je dat wilt. Tik op het kruis om terug te gaan.`);
   };
-  // Een naam weghalen: twee vragen, want alles van dat kind gaat mee weg
+  // Een naam weghalen: eerst een vraag, daarna een knop die je twee tellen vasthoudt. Een klein kind dat overal op tikt, haalt zo niemand weg.
   const weg = q => {
-    const nu = PN(q) === S.prof.van, van = nu ? S : S.prof[PN(q)], ster = van ? sterren(van) : 0; los(); c.classList.add('vraagt'); el('h2', '', `${q} weghalen?`, c);
-    const t = !van ? `${q} heeft nog geen eigen sterren of stickers. Alleen de naam gaat weg.` : `Dan gaat alles van ${q} weg: de Wiebel, ${ster === 1 ? '1 ster' : `${ster} sterren`}, de stickers, het stickerboek, de diploma's en het avontuur. De foto's en de eigen vragen blijven, en van de andere kinderen verdwijnt niets.`;
-    el('p', 'tip', t, c); el('p', 'tip', 'Is de naam verkeerd getypt? Verander dan de naam. Dan blijft alles bewaard.', c); const o = el('div', 'acties', '', c);
+    samen(); const v = PN(q) === S.prof.van ? S : S.prof[PN(q)], van = v && !isLeeg(v) ? v : null, W = S.prof.weg; los(); c.classList.add('vraagt'); el('h2', '', `${q} weghalen?`, c);
+    const t = !van ? v ? `${q} heeft nog geen sterren of stickers. Alleen de naam en de Wiebel gaan weg.` : `${q} heeft nog geen eigen sterren of stickers. Alleen de naam gaat weg.` : `Dan gaat alles van ${q} van het scherm: de Wiebel, ${sterTekst(van)}, de stickers, het stickerboek, de diploma's en het avontuur. Een volwassene kan ${q} later terugzetten. De foto's en de eigen vragen blijven, en van de andere kinderen verdwijnt niets.`;
+    el('p', 'tip', t, c); el('p', 'tip', 'Is de naam verkeerd getypt? Verander dan de naam. Dan blijft alles staan.', c); const o = el('div', 'acties', '', c);
     const doe = () => { if (!haalWeg(q)) { bad(); return meld(api, VOLK); } rust(); tick(); S.namen.length ? kiezen() : schrijf(); };
     btn('big', 'Nee', o, () => { rust(); tick(); kiezen(); }); btn('big b2', 'Naam veranderen', o, () => { rust(); tick(); n = q; schrijf(q); });
     btn('big weg2', van ? 'Weghalen' : 'Ja', o, () => {
-      if (!van) return doe(); rust(700); tick(); los(); c.classList.add('vraagt'); el('h2', '', 'Weet je het heel zeker?', c); const z = `Alles van ${q} is dan voorgoed weg. Vraag het eerst aan een volwassene.`; el('p', 'tip', z, c);
-      const a = el('div', 'acties', '', c); btn('big', 'Nee, bewaren', a, () => { rust(); tick(); kiezen(); }); btn('big weg2', 'Ja, voorgoed weghalen', a, doe); zegt(`Weet je het heel zeker? ${z}`);
+      if (!van) return doe(); rust(700); tick(); los(); c.classList.add('vraagt'); el('h2', '', 'Vraag het aan een volwassene', c);
+      const z = `${q} staat daarna bij Over dit spel. Daar kan een volwassene ${q} terugzetten. De app bewaart de laatste twee kinderen die zijn weggehaald.` + (W.length >= WEGN ? ` Daarom verdwijnt ${W[W.length - 1].n} (${sterTekst(W[W.length - 1].o)}) daar dan voorgoed.` : ''); el('p', 'tip', z, c);
+      const a = el('div', 'acties', '', c); btn('big', 'Nee, laat staan', a, () => { rust(); tick(); kiezen(); }); houdKnop('big weg2', 'Houd vast om weg te halen', a, doe); zegt(`Vraag het aan een volwassene. ${z} Houd de rode knop twee tellen vast om ${q} weg te halen.`);
     }); zegt(`${q} weghalen? ${t}`);
   };
   let key = null; const schrijf = oud => {

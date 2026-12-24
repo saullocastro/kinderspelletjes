@@ -238,6 +238,12 @@ with sync_playwright() as p:
     check('the page for parents opens only when the button is held', r == ('Diploma’s', 'Voor ouders: houd deze knop even vast') and q.locator('h1').text_content() == 'Voor ouders' and not q.errors, str(r) + str(q.errors))
     q.context.close()
 
+    # Two windows open: what is earned in either of them stays
+    r = page.evaluate("""()=>{const A={i:{times:{'2x3':leerIn({d:400,k:2,h:7}),'2x4':leerIn({d:401,k:1,h:3})}},d:{times1:400},b:{brave:399},t:{times1:10},p:{},v:{times1:400},s:['Tafels']},
+      B={i:{times:{'2x3':leerIn({d:402,k:1,h:14})},count:{'3':leerIn({d:402,k:1,h:3})}},d:{},b:{maker:402},t:{times1:6,count1:2},p:{times1:399,add1:402},v:{add1:402},s:['Tellen','Tafels']},r=leerSamen(A,B);
+      return [r.i.times['2x3']===B.i.times['2x3'],r.i.times['2x4']===A.i.times['2x4'],Object.keys(r.i).length,r.d.times1,r.p.times1===undefined&&r.p.add1,Object.keys(r.b).sort().join(),r.t.times1,r.s.join(),isLeeg({leer:r}),isLeeg({})]}""")
+    check('two windows: the newest answers and everything earned stay', r == [True, True, 2, 400, 402, 'brave,maker', 10, 'Tafels,Tellen', False, True], str(r))
+
     # Sommen (8-11) and Boskrant count too, and their proofs work with the same questions
     q = start(1180, 800)
     q.evaluate("()=>{S.lvl=2;open(alleSpellen(2).find(g=>g.name==='Boskrant'),0)}")
