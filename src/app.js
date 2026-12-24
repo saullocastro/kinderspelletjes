@@ -362,9 +362,10 @@ function doolhof(api, donker) {
 function race(api, nacht) {
   const cv = canvas(api), x = cv.x, me = sprite(wSvg(S.me.k, S.me)), sp = { bes: sprite(berry), boom: sprite(pSvg('boom')), pad: sprite(pSvg('paddenstoel')), bloem: sprite(pSvg('bloem')) };
   const hint = el('div', 'hint', '<span>Bessen: 0</span>', api.stage).firstChild;
-  const len = 46, base = [.42, .58, .78, .92, 1.05][api.lvl]; let lane = 1, lx = 1, y = 0, v = .2, got = 0, slow = 0, fin = false; const it = [];
+  const len = 46, base = [.42, .58, .78, .92, 1.05][api.lvl] * (nacht ? .82 : 1), laag = .5 + .06 * (4 - api.lvl); let lamp = .9, lane = 1, lx = 1, y = 0, v = .2, got = 0, slow = 0, fin = false; const it = [];
   for (let d = 2.2; d < len - 1.5; d += [1, .85, .72, .85, .8][api.lvl]) { const l = rnd(3), b = Math.random() < [.3, .42, .5, .7, .8][api.lvl]; it.push({ d, l, b }); if (b && api.lvl > 2 && rnd(2)) { const f = 1 + rnd(2); it.push({ d, l: (l + f) % 3, b: true }, { d, l: (l + 3 - f) % 3, b: false }); } else if (b || rnd(3) === 0) it.push({ d, l: (l + 1 + rnd(2)) % 3, b: false }); }
-  const total = it.filter(i => !i.b).length;
+  if (nacht) for (let d = 5; d < len - 3; d += 5) { const v = rnd(3), dd = d + .4; if (!it.some(i => i.l === v && Math.abs(i.d - dd) < .3)) it.push({ d: dd, l: v, v: 1 }); }
+  const total = it.filter(i => !i.b && !i.v).length;
   const move = l => { l = Math.max(0, Math.min(2, l)); if (l !== lane) { lane = l; tick(); } };
   const road = () => { const w = Math.min(cv.w * .84, cv.h * .95); return [(cv.w - w) / 2, w]; };
   let drag = false; const set = e => { const [rx, w] = road(); move(Math.floor((pos(e, cv.c)[0] - rx) / (w / 3))); };
@@ -381,9 +382,18 @@ function race(api, nacht) {
     const fy = Y(len); if (fy > -80) for (let i = 0; i < 12; i++) for (let j = 0; j < 2; j++) { x.fillStyle = (i + j) % 2 ? K : '#fff'; x.fillRect(rx + i * w / 12, fy + j * w / 12, w / 12 + 1, w / 12); }
     it.forEach(i => {
       const Q = Y(i.d), X = rx + lw * (i.l + .5); if (i.x || Q < -100 || Q > H + 100) return;
-      if (i.b) { x.fillStyle = nacht ? '#262b5c' : '#7a5433'; x.beginPath(); x.ellipse(X, Q, lw * .38, lw * .2, 0, 0, 7); x.fill(); x.fillStyle = nacht ? '#4a508c' : '#a3754a'; x.beginPath(); x.ellipse(X - lw * .08, Q - lw * .04, lw * .18, lw * .06, 0, 0, 7); x.fill(); }
+      if (i.v) return; if (i.b) { x.fillStyle = nacht ? '#262b5c' : '#7a5433'; x.beginPath(); x.ellipse(X, Q, lw * .38, lw * .2, 0, 0, 7); x.fill(); x.fillStyle = nacht ? '#4a508c' : '#a3754a'; x.beginPath(); x.ellipse(X - lw * .08, Q - lw * .04, lw * .18, lw * .06, 0, 0, 7); x.fill(); }
       else if (sp.bes.complete) { const b = sz * .6; x.drawImage(sp.bes, X - b / 2, Q - b / 2 + Math.sin(t * 5 + i.d) * 4, b, b); }
-      if (Math.abs(Q - py) < H * .06 && Math.abs(i.l - lx) < .5) { i.x = !i.b; if (!i.b) { got++; hint.textContent = 'Bessen: ' + got; note(700 + got % 8 * 50, 0, .1); } else if (!i.h) { i.h = 1; slow = .9; note(130, 0, .3, 'sawtooth', .12); } }
+    });
+    // De koplamp: alles buiten de bundel is donker. Vuurvliegjes geven zelf licht en maken de bundel langer
+    if (nacht && !fin) {
+      lamp = Math.max(laag, lamp - dt * .025); const mx = rx + lw * (lx + .5), top = py - (py + 20) * lamp; x.fillStyle = 'rgba(12,16,44,.62)';
+      [1, .86, .72].forEach(f => { const b = lw * (.5 + .9 * lamp) * f, y2 = py - (py - top) * f; x.beginPath(); x.rect(0, 0, cv.w, H); x.moveTo(mx - lw * .5 * f, py); x.lineTo(mx - b, y2 + b * .4); x.quadraticCurveTo(mx, y2 - b * .4, mx + b, y2 + b * .4); x.lineTo(mx + lw * .5 * f, py); x.quadraticCurveTo(mx, py + sz * 1.3 * f, mx - lw * .5 * f, py); x.closePath(); x.fill('evenodd'); });
+    }
+    it.forEach(i => {
+      const Q = Y(i.d), X = rx + lw * (i.l + .5); if (i.x || Q < -100 || Q > H + 100) return;
+      if (i.v) { const g = 1 + Math.sin(t * 6 + i.d) * .12; x.fillStyle = 'rgba(255,226,120,.22)'; x.beginPath(); x.arc(X, Q, lw * .3 * g, 0, 7); x.fill(); x.fillStyle = 'rgba(255,226,120,.45)'; x.beginPath(); x.arc(X, Q, lw * .17 * g, 0, 7); x.fill(); x.fillStyle = '#fff3b8'; x.beginPath(); x.arc(X, Q, lw * .08, 0, 7); x.fill(); }
+      if (Math.abs(Q - py) < H * .06 && Math.abs(i.l - lx) < .5) { if (i.v) { i.x = 1; lamp = Math.min(1, lamp + .25); note(980, 0, .18); return; } if (i.b && !i.h) lamp = Math.max(laag, lamp - .15); i.x = !i.b; if (!i.b) { got++; hint.textContent = 'Bessen: ' + got; note(700 + got % 8 * 50, 0, .1); } else if (!i.h) { i.h = 1; slow = .9; note(130, 0, .3, 'sawtooth', .12); } }
     });
     // notendop-karretje
     x.save(); x.translate(rx + lw * (lx + .5), py); x.rotate((lane - lx) * .25 + (slow ? Math.sin(t * 40) * .08 : Math.sin(t * 12) * .015));
@@ -759,13 +769,32 @@ function omdraai(api) {
   const doe = (i, p) => { na(g, i, p).forEach((v, k) => g[k] = v); note(p === 1 ? 520 : 390, 0, .1); verder(3 - p); }, verder = p => { const over = !mag(g, p).length; if (over) p = 3 - p; if (!mag(g, p).length) { klaar = true; const v = draw(); return api.later(() => api.win(v > 0 ? 3 : v === 0 ? 2 : 0), 1200); } beurt = p; draw(); if (over) { const t = p === 2 ? 'Jij kunt niet. De Wiebel mag nog een keer.' : 'De Wiebel kan niet. Jij mag nog een keer!'; zet(t); zeg(t); } if (p === 2) api.later(denk, over ? 2200 : 650); };
   const denk = () => { const z = mag(g, 2); let i; if (d === 0) i = rnd(2) ? pick(z) : z.slice().sort((a, b) => pak(g, b, 2).length - pak(g, a, 2).length)[0]; else { const s = z.map(k => [mm(na(g, k, 2), d === 1 ? 0 : 3, 1, -1e9, 1e9), k]), t = Math.max(...s.map(a => a[0])); i = pick(s.filter(a => a[0] === t))[1]; } laatst = i; doe(i, 2); }, speel = i => { if (beurt !== 1 || klaar) return; if (!pak(g, i, 1).length) return bad(); laatst = -1; doe(i, 1); }; draw(); api.say = 'Sluit gele bessen in tussen twee rode, dan draaien ze om. Wie heeft aan het eind de meeste?'; return b;
 }
+const POST = ['zoek onder de derde boom', 'de sleutel ligt in de schuur', 'vertrouw de kat niet', 'kom om acht uur naar de molen', 'de schat is niet meer hier', 'volg de rode lantaarn', 'de uil weet het antwoord', 'praat met niemand', 'tel de ramen van het kasteel', 'het wachtwoord is honing', 'klop driemaal en wacht', 'de brug is niet veilig', 'lees de brief in het donker', 'verstop de kaart in je laars', 'de spion draagt een hoed', 'wacht tot de maan opkomt', 'neem de trap naar beneden', 'het was de tuinman niet', 'onze boot vertrekt bij eb', 'gooi dit briefje in de sloot', 'er is een geheime gang', 'kijk onder het schilderij', 'ik hoor iemand op de trap', 'de klok loopt een uur voor'];
+// Eerst losse woorden, dan geheime post: met de tabel, met een draaischijf, of met een alfabet dat helemaal door elkaar zit
 function geheim(api) {
-  const d = api.d, L = vers('Geheim' + d, CLUE[0].concat(CLUE[1]).map(x => x[0]).filter(w => w.length < [8, 10, 14][d]), 4); let q = 0, miss = 0; const c = el('div', 'center', '', api.stage); api.say = ['Zoek elke geheime letter op in de tabel. Wat staat er?', 'Elke letter is een paar plekken opgeschoven in het alfabet. Wat staat er?', 'De sleutel is zoek! Je kent alleen de eerste letter. Wat staat er?'][d];
-  const next = () => {
-    if (q === 4) return api.win(starsFor(miss, 2, 8)); const w = L[q], k = d ? 1 + rnd(d === 1 ? 5 : 12) : 1 + rnd(8), ci = l => ABC[(ABC.indexOf(l) + k) % 26], ls = [...w]; let i = 0; c.innerHTML = prog(q, 4); c.dataset.w = w; el('div', 'slots klein gh', ls.map(l => `<div>${ci(l)}</div>`).join(''), c); const s = el('div', 'slots klein', ls.map(() => '<div></div>').join(''), c);
-    if (d === 0) el('div', 'tabel', ABC.map(l => `<span><b>${ci(l)}</b>${l}</span>`).join(''), c); else el('h2', 'clue', d === 1 ? `Sleutel: elke letter is ${k} ${k === 1 ? 'plek' : 'plekken'} vooruit geschoven` : 'Sleutel onbekend. De eerste letter krijg je cadeau!', c);
-    const zet = l => { s.children[i].textContent = l; s.children[i].className = 'v'; i++; }; if (d === 2) zet(ls[0]); const t = toetsen(c, (l, b) => { if (i >= ls.length) return; if (l === ls[i]) { zet(l); tick(); if (i === ls.length) { good(); zeg(w); q++; api.later(next, 1300); } } else { miss++; bad(); b.classList.remove('schud'); void b.offsetWidth; b.classList.add('schud'); } });
-  }; next();
+  const d = api.d, L = vers('Geheim' + d, CLUE[0].concat(CLUE[1]).map(x => x[0]).filter(w => w.length < [8, 10, 14][d]), 3), M = vers('Post' + d, POST, 2), rondes = [['w', 'w', 'b'], ['w', 'w', 's', 's'], ['w', 'w', 'b']][d]; let q = 0, miss = 0; const c = el('div', 'center', '', api.stage); api.say = ['Zoek elke geheime letter op in de tabel. Wat staat er?', 'Elke letter is een paar plekken opgeschoven in het alfabet. Wat staat er?', 'De sleutel is zoek! Je kent alleen de eerste letter. Wat staat er?'][d];
+  const mis = b => { miss++; bad(); if (b) { b.classList.remove('schud'); void b.offsetWidth; b.classList.add('schud'); } }, tabel = ci => el('div', 'tabel', ABC.map(l => `<span><b>${ci(l)}</b>${l}</span>`).join(''), c), klaar = t => { good(); zeg(t); q++; api.later(next, t.length > 16 ? 2600 : 1300); }, vakken = t => { const r = el('div', 'post', '', c), v = []; t.split(' ').forEach(w => { const e = el('div', '', '', r); [...w].forEach(l => v.push([l, el('span', '', '<b></b><i></i>', e)])); }); return v; };
+  const woord = () => {
+    const w = L[q], k = d ? 1 + rnd(d === 1 ? 5 : 12) : 1 + rnd(8), ci = l => ABC[(ABC.indexOf(l) + k) % 26], ls = [...w]; let i = 0; el('div', 'slots klein gh', ls.map(l => `<div>${ci(l)}</div>`).join(''), c); const s = el('div', 'slots klein', ls.map(() => '<div></div>').join(''), c);
+    if (d === 0) tabel(ci); else el('h2', 'clue', d === 1 ? `Sleutel: elke letter is ${k} ${k === 1 ? 'plek' : 'plekken'} vooruit geschoven` : 'Sleutel onbekend. De eerste letter krijg je cadeau!', c);
+    const zet = l => { s.children[i].textContent = l; s.children[i].className = 'v'; i++; }; if (d === 2) zet(ls[0]); toetsen(c, (l, b) => { if (i >= ls.length) return; if (l === ls[i]) { zet(l); tick(); if (i === ls.length) klaar(w); } else mis(b); }); api.stage.hulp = () => i < ls.length ? ls[i] : '';
+  };
+  // Een heel bericht: dezelfde geheime letter is overal dezelfde letter
+  const bericht = () => {
+    const t = M[0], k = 1 + rnd(8), hus = d === 2 ? shuf([...ABC]) : null; if (hus) hus.forEach((l, i) => { if (l === ABC[i]) { const j = (i + 1) % 26; hus[i] = hus[j]; hus[j] = l; } }); const ci = l => hus ? hus[ABC.indexOf(l)] : ABC[(ABC.indexOf(l) + k) % 26];
+    el('h2', 'clue', d ? 'Geheime post! Nu zit het alfabet door elkaar.' : 'Geheime post! Wat staat er?', c); const v = vakken(t), weet = new Set(); let nu = 0;
+    v.forEach((x, i) => { x[1].firstChild.textContent = ci(x[0]); x[1].onclick = () => { if (!weet.has(x[0])) { nu = i; tick(); teken(); } }; });
+    const teken = () => { v.forEach(x => { x[1].lastChild.textContent = weet.has(x[0]) ? x[0] : ''; x[1].className = weet.has(x[0]) ? 'v' : v[nu] && x[0] === v[nu][0] ? 'nu' : ''; }); }, volg = () => { const i = v.findIndex((x, i) => i >= nu && !weet.has(x[0])); nu = i < 0 ? v.findIndex(x => !weet.has(x[0])) : i; teken(); if (nu < 0) klaar(t); };
+    const kb = toetsen(c, (l, b) => { if (nu < 0) return; if (weet.has(l)) return tick(); if (l !== v[nu][0]) return mis(b); weet.add(l); kb.querySelector(`[data-l="${l}"]`).classList.add('uit'); tick(); volg(); }); if (!d) { kb.className += ' dubbel'; ABC.forEach((l, i) => { kb.children[i].innerHTML = `<b>${ci(l)}</b>${l}`; }); } if (d) ['e', 'n'].forEach(l => { weet.add(l); kb.querySelector(`[data-l="${l}"]`).classList.add('uit'); });
+    if (d) btn('big b2 klein', 'Tip: verklap een letter', c, () => { if (nu < 0) return; miss += 2; const l = v[nu][0]; weet.add(l); kb.querySelector(`[data-l="${l}"]`).classList.add('uit'); tick(); volg(); }); volg(); api.stage.hulp = () => nu < 0 ? '' : v[nu][0]; zeg(d ? 'Geheime post! Het alfabet zit door elkaar. Dezelfde geheime letter is steeds dezelfde echte letter. De e en de n zijn al ingevuld.' : 'Geheime post! Vul een letter in, en hij verschijnt overal.');
+  };
+  // De draaischijf: draai tot er een zin staat
+  const schijf = () => {
+    const t = M[q - 2], k = 3 + rnd(20), ci = (l, n) => ABC[(ABC.indexOf(l) + n + 52) % 26]; let n = 0, af = false; el('h2', 'clue', 'Geheime post! Draai tot je het kunt lezen.', c); const v = vakken(t), ring = (r, f, kl) => ABC.map((l, i) => `<text x="100" y="${100 - r}" transform="rotate(${i / 26 * 360} 100 100)" text-anchor="middle" font-size="${f}" fill="${kl}">${l}</text>`).join(''), w = el('div', 'schijf', '', c), min = btn('big b2', '‹', w, () => draai(-1), 'draai terug'), s = el('div', '', svg(C(100, 100, 99, '#4b4a9c') + ring(82, 15, '#fff6e0') + `<g class="draait">${C(100, 100, 74, '#fff') + ring(57, 14, K) + C(100, 100, 7, '#c2386b')}</g>`, 200, 200), w), plus = btn('big b2', '›', w, () => draai(1), 'draai verder'), dr = s.querySelector('.draait');
+    const teken = () => { v.forEach(x => { x[1].firstChild.textContent = ci(x[0], k); x[1].lastChild.textContent = ci(x[0], k - n); }); dr.style.transform = `rotate(${n / 26 * 360}deg)`; }, draai = r => { if (af) return; n += r; tick(); teken(); };
+    btn('big', 'Ik kan het lezen!', w, () => { if (af) return; if ((n - k) % 26) return mis(w); af = true; v.forEach(x => { x[1].className = 'v'; }); klaar(t); }); teken(); api.stage.hulp = () => af ? '' : (n - k) % 26 ? '›' : 'Ik kan het lezen!'; zeg('Geheime post! Draai aan de schijf tot je het bericht kunt lezen.'); [min, plus].forEach(b => { b.style.fontSize = '34px'; });
+  };
+  const next = () => { if (q === rondes.length) return api.win(starsFor(miss, 2, 8)); c.innerHTML = prog(q, rondes.length); ({ w: woord, b: bericht, s: schijf })[rondes[q]](); }; next();
 }
 function reeks(api) {
   return quiz(api, 8, () => { const t = rnd(3), l = []; let f, na;
@@ -814,7 +843,7 @@ const GAMES = [
     G_('Vuurvliegjes', lichtjes, 'Laat alle vuurvliegjes schijnen.', vak(3, i => [0, 2, 4, 6, 8].indexOf(i) >= 0 ? '#ffd24a' : '#24354a')),
     G_('Engels', engels, 'Hoe heet dit in het Engels?', P('M10 14 H74 Q84 14 84 24 V54 Q84 64 74 64 H40 L22 82 V64 H10 Q4 60 4 52 V24 Q4 14 10 14Z', '#fff') + tx('Hi!', 44, 51, 32, '#e0583a')),
     G_('Bijenveld', bijen, 'Open alle vakjes zonder bij.', E(34, 28, 17, 12, '#fff', 30) + E(66, 28, 17, 12, '#fff', -30) + E(50, 56, 34, 27, '#f2b134') + R(39, 30, 9, 52, K, 3) + R(57, 31, 9, 50, K, 3) + eye(29, 50, 5)),
-    G_('Nachtrace', a => race(a, 1), 'Pak de bessen en ontwijk de plassen in het donker!', mini('maan', 58, 0, .36) + `<g transform="translate(0 10) scale(.9)">${at(wiebel(3, {}), 22, 2, .28) + P('M12 48 H88 Q84 84 50 84 Q16 84 12 48Z', '#a0632f') + C(28, 82, 12, K) + C(72, 82, 12, K) + C(28, 82, 5, '#fff') + C(72, 82, 5, '#fff')}</g>`, [2, 3, 4])
+    G_('Nachtrace', a => race(a, 1), 'Pak de bessen en ontwijk de plassen. Vuurvliegjes geven je lamp meer licht!', mini('maan', 58, 0, .36) + `<g transform="translate(0 10) scale(.9)">${at(wiebel(3, {}), 22, 2, .28) + P('M12 48 H88 Q84 84 50 84 Q16 84 12 48Z', '#a0632f') + C(28, 82, 12, K) + C(72, 82, 12, K) + C(28, 82, 5, '#fff') + C(72, 82, 5, '#fff')}</g>`, [2, 3, 4])
   ], [
     G_('Sudoku', sudoku, 'Vul alle cijfers in.', vak(3, () => '#fff') + [5, '', 3, '', 7, '', 1, '', 9].map((l, i) => tx(l, 22 + i % 3 * 28, 31 + Math.floor(i / 3) * 28, 22, K)).join('')),
     G_('Code kraken', code, 'Kraak de geheime code.', R(16, 42, 68, 48, '#f2b134', 10) + `<path d="M30 42 V30 A20 20 0 0 1 70 30 V42" fill="none" stroke="#fff" stroke-width="9"/>` + mini('ster', 20, 54, .2) + mini('appel', 41, 54, .2) + mini('vis', 62, 54, .2)),

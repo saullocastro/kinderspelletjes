@@ -267,6 +267,57 @@ with sync_playwright() as p:
     r = page.evaluate("()=>{const c=document.querySelector('.stage canvas'),d=c.getContext('2d').getImageData(Math.floor(c.width*.55),0,Math.floor(c.width*.2),c.height).data,s=new Set();for(let i=0;i<d.length;i+=4)s.add(d[i]+','+d[i+1]+','+d[i+2]);return [...s].slice(0,5)}")
     check('Donker doolhof is really dark', len(r) == 1, str(r))
     done(page, 'puzzles')
+    # Geheimschrift: messages. Tekenwiebel: free drawing. Nachtrace: the lamp
+    page = start(fast=8)
+    HELP = """()=>{const h=document.querySelector('.stage').hulp();if(!h)return;const b=document.querySelector(`.toets [data-l="${h}"]`)||[...document.querySelectorAll('.stage button')].find(b=>b.textContent===h);b.click()}"""
+    check('Geheimschrift: messages fit and use plain letters', page.evaluate("POST.length>=20&&new Set(POST).size===POST.length&&POST.every(t=>/^[a-z ]+$/.test(t)&&t.replace(/ /g,'').length<=24&&t.indexOf('n')>=0&&t.indexOf('e')>=0)"))
+    for level, part in ((0, '.dubbel'), (1, '.schijf'), (2, '.big.klein')):
+        go(page, 'Geheimschrift', 4, level, 100)
+        for _ in range(60):
+            if page.locator('.post').count():
+                break
+            page.evaluate(HELP)
+            page.wait_for_timeout(40)
+        check(f'Geheimschrift level {level}: ends with a message', page.locator('.stage ' + part).count() == 1)
+        for w, h in ((390, 760), (740, 360), (1280, 800)):
+            page.set_viewport_size({'width': w, 'height': h})
+            page.wait_for_timeout(80)
+            r = page.evaluate("()=>{const s=document.querySelector('.stage').getBoundingClientRect();return [...document.querySelectorAll('.stage button,.post span,.stage h2')].filter(e=>{const r=e.getBoundingClientRect();return r.left<0||r.right>innerWidth||r.top<s.top-1||r.bottom>s.bottom+1}).map(e=>e.textContent)}")
+            check(f'Geheimschrift level {level}: message fits at {w}x{h}', not r, str(r[:4]))
+        if level == 1:
+            page.locator('.schijf .big', has_text='Ik kan').click()
+            check('Geheimschrift: a message that cannot be read yet is not accepted', page.locator('.post .v').count() == 0)
+        for _ in range(120):
+            if page.locator('.win').count():
+                break
+            page.evaluate(HELP)
+            page.wait_for_timeout(40)
+        check(f'Geheimschrift level {level}: can be solved', page.locator('.win').count() == 1)
+    page.context.close()
+    page = start()
+    go(page, 'Tekenwiebel', 3, 0, 500)
+    page.locator('.vrijk').click()
+    r = page.evaluate("()=>{const w=BLK.default.getMainWorkspace();return [document.querySelectorAll('.blocklyFlyout .blocklyDraggable').length,document.querySelector('.wtip').textContent]}")
+    check('Tekenwiebel: free drawing has all the blocks', r[0] >= 5 and 'Teken wat je wilt' in r[1], str(r))
+    page.evaluate("()=>{const w=BLK.default.getMainWorkspace().getTargetWorkspace?BLK.default.common.getMainWorkspace():0,a=[w,...(BLK.default.Workspace.getAll())].find(x=>x&&!x.isFlyout&&x.getTopBlocks().some(b=>b.type==='w_start'));bouw(a,a.getTopBlocks().find(b=>b.type==='w_start'),'h5(k2 v100 r144)',1)}")
+    page.get_by_text('Start!', exact=True).click()
+    page.wait_for_function("document.querySelector('.wtip').textContent.startsWith('Mooi!')", timeout=20000)
+    check('Tekenwiebel: free drawing does not end the task', page.evaluate("document.querySelector('.stage').q()") == 0 and not page.locator('.win').count())
+    page.locator('.vrijk').click()
+    page.wait_for_timeout(400)
+    check('Tekenwiebel: back to the task', page.locator('.wkop span').text_content() == 'Tekening 1 van 4')
+    page.locator('.vrijk').click()
+    page.wait_for_timeout(300)
+    check('Tekenwiebel: the free program is still there', page.evaluate("BLK.default.Workspace.getAll().some(w=>!w.isFlyout&&w.getAllBlocks(false).length===5)"))
+    check('programs can be written down and read again', page.evaluate("""()=>{const w=BLK.default.Workspace.getAll().find(w=>!w.isFlyout&&w.getTopBlocks().some(b=>b.type==='w_start')),s=w.getTopBlocks().find(b=>b.type==='w_start');return [LINKS,RECHTS,WEGWIJS,'h4(h3(v) r) al(l v)'].filter(o=>{if(s.getNextBlock())s.getNextBlock().dispose(false);bouw(w,s,o);return JSON.stringify(lees(schrijfwijze(s.getNextBlock())))!==JSON.stringify(lees(o))})}""") == [])
+    page.context.close()
+    page = start()
+    r = []
+    for name, age in (('Nachtrace', 3), ('Notenrace', 1)):
+        go(page, name, age, 0, 700)
+        r.append(page.evaluate("()=>{const c=document.querySelector('.stage canvas'),x=c.getContext('2d'),d=x.getImageData(Math.floor(c.width*.02),Math.floor(c.height*.5),1,1).data;return d[0]+d[1]+d[2]}"))
+    check('Nachtrace is dark beside the light, Notenrace is not', r[0] < 110 and r[1] > 200, str(r))
+    done(page, 'Nachtrace')
     browser.close()
 
 print('Done:', 'all good' if not bad else f'{len(bad)} failed')
