@@ -86,7 +86,7 @@ function rkVraag(k) {
   const s = RK[k](), T = s.toon || (v => v); let hulp = false;
   return { a: s.a, off: s.off, min: 1, leer: ['add', k], soort: k, html: v => `${s.t} ${s.is} <em>${typeof v === 'number' || /^maat/.test(k) ? T(v) : v}</em>`, say: s.is === '≈' ? s.z : s.wat ? `Hoeveel ${s.wat} is ${s.z}?` : `Hoeveel is ${s.z}?`,
     na: c => c.querySelectorAll('.ans').forEach(b => { const v = +b.textContent; if (v === s.a) b.dataset.goed = 1; b.textContent = T(v); }),
-    fout: (c, r) => { if (hulp) return; hulp = true; const h = el('div', 'rek rk', s.h[0] + `<p>${s.h[1]}</p>`); c.insertBefore(h, r); zeg('Bijna! ' + s.h[1]); }, hulp: s.h };
+    fout: (c, r) => { if (hulp) return; hulp = true; const h = el('div', 'rrek rk', s.h[0] + `<p>${s.h[1]}</p>`); c.insertBefore(h, r); zeg('Bijna! ' + s.h[1]); }, hulp: s.h };
 }
 // Wat een kind nog lastig vindt, komt wat vaker terug zodra de app dat bijhoudt (leren.js)
 function rekenen(api) { const l = shuf(RKMIX[api.lvl].split(' ')), rij = typeof leerWissel === 'function' ? leerWissel('add', l, 1) : l; api.stage.rij = rij; return quiz(api, 8, q => Object.assign(rkVraag(rij[q]), { rij: [rij, q] })); }

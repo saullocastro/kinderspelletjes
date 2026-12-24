@@ -1,4 +1,4 @@
-"""Checks of the separate progress for each child (src/profiel.js, src/naam.js). Usage: python3 tests/regressions_p.py"""
+"""Checks of the separate progress for each child (src/profiel.js, src/naam.js). Usage: python3 tests/regressions_children.py"""
 import json
 import pathlib
 import sys
@@ -20,8 +20,9 @@ def check(name, ok, extra=''):
 OUD = {'lvl': 3, 'stars': 0, 'snd': True, 'me': {'k': 3, 'bg': 2, 'hat': 'kroon', 'face': '', 'neck': '', 'hand': ''}, 'blad': 1, 'muz': False,
        'ster': [4, 0, 9, 30, 0], 'dif': [0, 1, 0, 2, 0], 'gd': {'Schaken|3': 2}, 'dt': {'3:Schaken': 1}, 'dagen': ['2026-9-1', '2026-9-2'],
        'eigen': [['Hoe heet onze poes?', 'Minoes', 'Karel', 'Pluis']], 'av': {'0': 8, '1': 2}, 'gaz': {'5-0': 3, '6-2': 1},
-       'boek': [{'bg': 'wei', 'l': [{'n': 'kat', 'x': 50, 'y': 50, 's': 1, 'r': 0, 'f': 1}]}], 'namen': ['Noor', 'Sam', 'Lies'], 'naam': 'Noor'}
-KIND = ['me', 'lvl', 'blad', 'ster', 'dif', 'gd', 'dt', 'dagen', 'boek', 'av', 'gaz']
+       'boek': [{'bg': 'wei', 'l': [{'n': 'kat', 'x': 50, 'y': 50, 's': 1, 'r': 0, 'f': 1}]}], 'namen': ['Noor', 'Sam', 'Lies'], 'naam': 'Noor',
+       'jap': [5, 0, 3], 'vers': {'Japans0': [0, 2]}, 'les': ['r', 'mat'], 'qz': {'Algemeen': ['abc']}}
+KIND = ['me', 'lvl', 'blad', 'ster', 'dif', 'gd', 'dt', 'dagen', 'boek', 'av', 'gaz', 'jap', 'vers', 'les', 'qz']
 MIJN = "(()=>{const r={};%s.forEach(k=>r[k]=S[k]);return JSON.stringify(r)})()" % json.dumps(KIND)
 ALLES = "JSON.stringify(Object.keys(localStorage).filter(k=>k.startsWith('wiebelwoud1')).sort().map(k=>[k,localStorage[k]]))"
 
@@ -97,6 +98,51 @@ with sync_playwright() as p:
     wie(page)
     tik(page, 'Lies')
     check('choosing the same name again changes nothing', page.evaluate(ALLES) == nu and page.evaluate("S.naam") == 'Lies')
+
+    # ---------- nothing of one child shows up with another, in any game ----------
+    # Every game is opened for a new child on an empty tablet, and for a new child after another one played everything.
+    # With the same series of random numbers every game must begin in exactly the same way.
+    ZAAD = "s=>{let a=s;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}"
+    BEGIN = """()=>{const zaad=%s,uit={};Date.now=()=>1.7e12;[0,1,2,3,4].forEach(l=>[0,1].forEach(b=>{S.lvl=l;S.blad=b;home()}));S.blad=0;
+      const vast=JSON.stringify(S);for(let l=0;l<5;l++)for(const G of GAMES[l].concat(MEER[l],STK,KLEED,BOEK))for(let d=0;d<(G.vrij?1:3);d++){stop();S=JSON.parse(vast);S.lvl=l;PLVORIG=-1;LOF0='';begroet=S.naam;zaad(l*100+d);open(G,DT||G.vrij?undefined:d);
+        const s=document.querySelector('.stage').cloneNode(true);uit[G.name+' '+l+' '+d]=[s.innerHTML.replace(/ (id|data-id|filter|fill|clip-path|aria-[a-z]+|style)="[^"]*(blockly|url\\(|:|translate)[^"]*"| (data-)?id="[^"]*"/g,l>1&&s.querySelector('.injectionDiv,.blocklySvg')?'':'$&'),document.querySelector('.cnt').textContent,JSON.stringify(S)].join('|')}
+      stop();S=JSON.parse(vast);S.lvl=0;home();return uit}""" % ZAAD
+    SPEEL = """async()=>{const wacht=ms=>new Promise(q=>setTimeout(q,ms));window.print=()=>0;HTMLAnchorElement.prototype.click=function(){};delete navigator.share;(%s)(7);
+      for(let l=0;l<5;l++)for(const G of GAMES[l].concat(MEER[l],STK,KLEED,BOEK)){if(G.name==='Fotoalbum')continue;home();S.lvl=l;const o=G.go;let api;G.go=q=>{api=q;return o(q)};open(G,G.vrij?undefined:l%%3);G.go=o;const t=tok;
+        for(let i=0;i<14&&tok===t;i++){const b=[...document.querySelectorAll('.stage button')].filter(b=>b.offsetWidth&&!b.disabled&&!/file|foto/i.test(b.className));if(!b.length)break;b[i*7%%b.length].click();if(i%%5===4)await wacht(1)}
+        if(tok===t&&api&&!G.vrij&&!document.querySelector('.win')){api.win(3)}}
+      home();S.lvl=2;dtStart();dtKlaar(3);home()}""" % ZAAD
+    leeg = start(saved={'naam': 'Sam', 'namen': ['Sam'], 'muz': False, 'me': {'k': 1, 'bg': 0, 'hat': 'bloemen'}})
+    eerst = leeg.evaluate(BEGIN)
+    zelfde = leeg.evaluate(BEGIN)
+    wissels = [k for k in eerst if eerst[k] != zelfde[k]]
+    leeg.context.close()
+    spel = start(saved=dict(OUD, eigen=[]))
+    spel.evaluate(SPEEL)
+    # the things that are kept on purpose, made by really finishing a game
+    spel.evaluate("()=>{S.lvl=3;S.jap=[1<<20,7,9];S.les=['r','b','q'];S.gd={'Schaken|3':2,'Dammen|1':2};S.dif=[2,2,2,2,2];S.eigen=[];save()}")
+    r = spel.evaluate("[Object.keys(S.vers).length>3,Object.keys(S.qz).length>0,Object.keys(S.dt).length>0,S.ster.every(n=>n>30)]")
+    check('the first child played all games and has something saved in every place', r == [True] * 4, str(r))
+    anders = spel.evaluate(BEGIN)
+    check('and that shows in the games', sum(eerst[k].split('|')[0] != anders[k].split('|')[0] for k in eerst) > 20)
+    van_noor = spel.evaluate(MIJN)
+    spel.evaluate("()=>{wissel('Sam','nieuw');S.me={k:1,bg:0,hat:'bloemen',face:'',neck:'',hand:''};S.namen=['Sam'];save()}")
+    r = spel.evaluate("[S.jap.join(),Object.keys(S.vers).length,S.les,S.qz,S.dif.join(),Object.keys(S.gd).length,Object.keys(S.dt).length,lesNu,avVolgend,gzStart,DT,begroet]")
+    check('solved puzzles, chess lessons, questions seen and difficulty begin empty', r == ['0,0,0', 0, None, None, '0,0,0,0,0', 0, 0, '', None, None, None, r[11]] and r[11] != 'Sam', str(r))
+    check('and the first child finds everything back', spel.evaluate("wissel('Noor')") and spel.evaluate(MIJN) == van_noor and spel.evaluate("wissel('Sam')"))
+    spel.evaluate("S.prof={van:'n:Sam',eigen:%s}" % json.dumps(KIND + ['x']))
+    daarna = spel.evaluate(BEGIN)
+
+    def kaal(tekst):
+        delen = tekst.rsplit('|', 1)
+        s = json.loads(delen[1])
+        for k in ('prof', 'stars', 'namen'):
+            s.pop(k, None)
+        return delen[0] + json.dumps(s, sort_keys=True)
+    r = [k for k in eerst if k not in wissels and kaal(eerst[k]) != kaal(daarna[k])]
+    check(f'{len(eerst) - len(wissels)} games and levels begin exactly as for a child on an empty tablet', not r and not wissels, str(r[:20]) + ' unsteady: ' + str(wissels))
+    check('no page errors while playing everything', not spel.errors, str(spel.errors[:3]))
+    spel.context.close()
 
     # ---------- without a name, six names, taking a name away ----------
     wie(page)
@@ -199,13 +245,13 @@ with sync_playwright() as p:
 
     # ---------- damaged data ----------
     kapot = [5, 'x', [1], {'n:Sam': 5}, {'n:Sam': []}, {'n:Sam': None, 'van': 7, 'eigen': 'x', 'sinds': 4}, {'n:Sam': {}, 'van': 'n:', 'eigen': [None, 'prof', 'naam', '__proto__']},
-             {'n:Sam': {'me': 3, 'ster': 'veel', 'gd': [], 'dt': 4, 'dagen': {}, 'boek': 7, 'av': [1], 'gaz': 'x', 'lvl': 99, 'dif': None}, 'n:<img src=x onerror=alert(1)>': {'ster': [1, 0, 0, 0, 0]}}, {'n:Sam': {'ster': [1e9, -4, 'x', None, 2]}, 'van': 'n:Weg'}]
+             {'n:Sam': {'me': 3, 'ster': 'veel', 'gd': [], 'dt': 4, 'dagen': {}, 'boek': 7, 'av': [1], 'jap': 'x', 'vers': [3], 'les': 5, 'qz': {'Algemeen': 5}, 'gaz': 'x', 'lvl': 99, 'dif': None}, 'n:<img src=x onerror=alert(1)>': {'ster': [1, 0, 0, 0, 0]}}, {'n:Sam': {'ster': [1e9, -4, 'x', None, 2]}, 'van': 'n:Weg'}]
     fout = []
     for k in kapot:
         page.errors.clear()
         laad(page, dict(OUD, prof=k))
         r = page.evaluate("""()=>{const a=[S.ster[3]];home();open(WIE);open(OVER);a.push(wissel('Sam','nieuw'));[0,1].forEach(b=>{S.blad=b;[0,1,2,3,4].forEach(l=>{S.lvl=l;home()})});S.lvl=3;
-          for(const n of ['Gazellesprong','Wiebelavontuur','Dagtraining','Stickers'])for(const G of GAMES.concat(MEER,[[STK,KLEED,WIE,OVER]]).flat())if(G.name===n)open(G);home();
+          for(const n of ['Gazellesprong','Wiebelavontuur','Dagtraining','Stickers','Quiz','Schaken','Japanse puzzel'])for(const G of GAMES.concat(MEER,[[STK,KLEED,WIE,OVER]]).flat())if(G.name===n)open(G);home();
           const o=kinderen(S.prof).find(q=>S.prof[q].ster[3]===30);a.push(!!o,S.namen.every(q=>GOEDN.test(q)),document.querySelectorAll('img').length);a.push(wissel(o?o.slice(2):'x'),S.ster[3]);return a}""")
         if r != [30, True, True, True, 0, True, 30] or page.errors:
             fout.append([k, r, page.errors[:2]])

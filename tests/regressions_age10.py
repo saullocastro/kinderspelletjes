@@ -216,9 +216,12 @@ with sync_playwright() as p:
 
     # Bijenveld
     page = start()
-    go(page, 'Bijenveld', 3, 0, 500)
-    page.locator('.bijen button').nth(0).click()
-    free = page.evaluate("()=>{const s=document.querySelector('.stage');return [...document.querySelectorAll('.bijen button')].map((e,i)=>i).filter(i=>!s.bij.has(i)&&!document.querySelectorAll('.bijen button')[i].classList.contains('open'))}")
+    for _ in range(20):  # the first tap may open nearly the whole field; then take a new one
+        go(page, 'Bijenveld', 3, 0, 500)
+        page.locator('.bijen button').nth(0).click()
+        free = page.evaluate("()=>{const s=document.querySelector('.stage');return [...document.querySelectorAll('.bijen button')].map((e,i)=>i).filter(i=>!s.bij.has(i)&&!document.querySelectorAll('.bijen button')[i].classList.contains('open'))}")
+        if len(free) >= 6:
+            break
     flag = page.locator('.wis')
     flag.click()
     for i in free[:6]:

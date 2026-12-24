@@ -49,7 +49,7 @@ let avVolgend = null;
 // Waarom het grote dier zo boos was; daarna is het een vriend
 const AVVRIEND = ['De Brombeer had gewoon trek. Nu is hij je vriend! De heg is open.', 'De Mollenkoning kon niet slapen van al dat gestamp. Nu is hij je vriend! De heg is open.', 'De Knipkrab wilde zo graag meespelen. Nu is hij je vriend! De heg is open.', 'De Sneeuwuil was zijn sjaal kwijt. Nu is hij je vriend! De heg is open.', 'De Bromwolk wilde gewoon op het feest komen. Nu is hij je vriend!'];
 function avontuur(api) {
-  if (!S.av || typeof S.av !== 'object' || Array.isArray(S.av)) S.av = {}; Object.keys(S.av).forEach(k => { if (!/^\d+$/.test(k) || !AVONTUREN[k] || !Number.isInteger(S.av[k]) || S.av[k] < 1 || S.av[k] > 8) delete S.av[k]; });
+  Object.keys(S.av).forEach(k => { if (!AVONTUREN[k]) delete S.av[k]; });
   let grootte = null, weg = null, terug = null; const G2 = api.G;
   const kaart = () => {
     const s = el('div', 'stkp avkaart', '', api.stage), n = AVONTUREN.filter((_, i) => S.av[i]).length, klaar = n === AVONTUREN.length; api.say = klaar ? 'Alle lampionnen hangen weer in de feestboom! Hoera!' : n ? `Je hebt ${n} ${n === 1 ? 'lampion' : 'lampionnen'}. Kies een level.` : 'De wind heeft alle lampionnen van het feest weggeblazen. Help jij ze zoeken? Tik op de eerste lampion.';
