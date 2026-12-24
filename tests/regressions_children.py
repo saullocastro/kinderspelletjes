@@ -1,6 +1,7 @@
 """Checks of the separate progress for each child (src/profiel.js, src/naam.js). Usage: python3 tests/regressions_children.py"""
 import json
 import pathlib
+import re
 import sys
 
 from playwright.sync_api import sync_playwright
@@ -47,6 +48,15 @@ with sync_playwright() as p:
         page.wait_for_timeout(800 if 'weghalen' in tekst or 'opnieuw' in tekst or 'terug' in tekst.lower() else 360)
         page.evaluate("t=>{const b=[...document.querySelectorAll('.hulp button')].concat([...document.querySelectorAll('.stage button')]).find(b=>b.textContent.trim()===t||['b','span'].some(q=>(b.querySelector(q)||{}).textContent===t));if(!b)throw Error('no button '+t);b.click()}", tekst)
 
+    def houd(page, ms=2300):
+        page.wait_for_timeout(800)
+        b = page.locator('.houd').bounding_box()
+        page.mouse.move(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2)
+        page.mouse.down()
+        page.wait_for_timeout(ms)
+        page.mouse.up()
+        page.wait_for_timeout(400)
+
     def wie(page):
         page.evaluate("open(WIE)")
 
@@ -90,14 +100,16 @@ with sync_playwright() as p:
     wie(page)
     tik(page, 'Lies')
     tik(page, 'Verdergaan')
-    r = page.evaluate("[S.naam,S.ster[0],S.gaz['5-1'],S.prof['n:Sam'].ster[0]]")
-    page.evaluate("S.ster[0]=50;S.gaz['5-1']=1;S.me.k=4;save()")
-    check('going on gives a copy, and a real one: changes do not reach the other child', r == ['Lies', 2, 2, 2] and page.evaluate("[S.prof['n:Sam'].ster[0],S.prof['n:Sam'].gaz['5-1']]") == [2, 2], str(r))
+    r = page.evaluate("[S.naam,S.ster[3],S.gaz['5-0'],S.prof['n:Sam'].ster[0]]")
+    page.evaluate("S.ster[0]=50;S.gaz['5-0']=1;S.me.k=4;save()")
+    check('a child who was there before goes on with the shared progress of before', r == ['Lies', 30, 3, 2], str(r))
+    check('that is a real copy: changes do not reach the others', page.evaluate("[S.prof['n:Sam'].ster[0],S.prof['n:Noor'].gaz['5-0'],S.prof['n:Noor'].me.k]") == [2, 3, 3])
     check('the copy from before is never overwritten', page.evaluate("localStorage.getItem(KVOOR)") == kvoor)
-    nu = page.evaluate(ALLES)
+    geen_rev = lambda: re.sub(r'\\"rev\\":\{[^}]*\}', '', page.evaluate(ALLES))    # rev only counts how often was saved
+    nu = geen_rev()
     wie(page)
     tik(page, 'Lies')
-    check('choosing the same name again changes nothing', page.evaluate(ALLES) == nu and page.evaluate("S.naam") == 'Lies')
+    check('choosing the same name again changes nothing', geen_rev() == nu and page.evaluate("S.naam") == 'Lies')
 
     # ---------- nothing of one child shows up with another, in any game ----------
     # Every game is opened for a new child on an empty tablet, and for a new child after another one played everything.
@@ -130,7 +142,7 @@ with sync_playwright() as p:
     r = spel.evaluate("[S.jap.join(),Object.keys(S.vers).length,S.les,S.qz,S.dif.join(),Object.keys(S.gd).length,Object.keys(S.dt).length,lesNu,avVolgend,gzStart,DT,begroet]")
     check('solved puzzles, chess lessons, questions seen and difficulty begin empty', r == ['0,0,0', 0, None, None, '0,0,0,0,0', 0, 0, '', None, None, None, r[11]] and r[11] != 'Sam', str(r))
     check('and the first child finds everything back', spel.evaluate("wissel('Noor')") and spel.evaluate(MIJN) == van_noor and spel.evaluate("wissel('Sam')"))
-    spel.evaluate("S.prof={van:'n:Sam',eigen:%s}" % json.dumps(KIND + ['x']))
+    spel.evaluate("S.prof={van:'n:Sam',eigen:%s};profNa()" % json.dumps(KIND + ['x']))
     daarna = spel.evaluate(BEGIN)
 
     def kaal(tekst):
@@ -154,7 +166,7 @@ with sync_playwright() as p:
     check('without a name there is separate progress too', r == ['', 0, 'Wie speelt er nu?', 50], str(r))
     page.evaluate("S.ster[0]=7;save()")
     for q in ('Joris', 'Bo', 'Wim'):
-        page.evaluate("q=>wissel(q,'nieuw')", q)
+        page.evaluate("q=>{wissel(q,'nieuw');S.ster[0]=1;save()}", q)
     wie(page)
     r = page.evaluate("[S.namen.length,document.querySelectorAll('.wrij').length,/Nieuwe naam/.test(document.querySelector('.stage').textContent)]")
     check('six names, and then no more', r == [6, 6, False], str(r))
@@ -162,19 +174,19 @@ with sync_playwright() as p:
     r = page.evaluate("document.querySelector('.stage').textContent")
     check('taking a name away says what goes and what stays', '2 sterren' in r and 'het stickerboek' in r and "De foto's en de eigen vragen blijven" in r, r)
     tik(page, 'Weghalen')
-    check('and asks a second time', page.evaluate("[document.querySelector('.stage h2').textContent,!!S.prof['n:Sam']]") == ['Weet je het heel zeker?', True])
-    tik(page, 'Nee, bewaren')
+    check('and asks a second time', page.evaluate("[document.querySelector('.stage h2').textContent,!!S.prof['n:Sam']]") == ['Vraag het aan een volwassene', True])
+    tik(page, 'Nee, laat staan')
     check('no keeps everything', page.evaluate("S.prof['n:Sam'].ster[0]") == 2)
     page.wait_for_timeout(360)
     page.evaluate("[...document.querySelectorAll('.wweg')][S.namen.indexOf('Sam')].click()")
     tik(page, 'Weghalen')
-    tik(page, 'Ja, voorgoed weghalen')
+    houd(page)
     r = page.evaluate("[S.namen.includes('Sam'),'n:Sam' in S.prof,S.naam,S.prof['n:Noor'].ster[3],S.prof['n:Lies'].ster[0],S.eigen.length]")
     check('only that child is gone', r == [False, False, 'Wim', 30, 50, 1], str(r))
     page.wait_for_timeout(360)
     page.evaluate("[...document.querySelectorAll('.wweg')][S.namen.indexOf('Wim')].click()")
     tik(page, 'Weghalen')
-    tik(page, 'Ja, voorgoed weghalen')
+    houd(page)
     page.reload()
     r = page.evaluate("[S.naam,S.ster[0],S.namen.includes('Wim'),'n:Wim' in S.prof,S.prof['n:Noor'].ster[3]]")
     check('taking away the child who plays goes back to playing without a name', r == ['', 7, False, False, 30], str(r))
@@ -213,7 +225,7 @@ with sync_playwright() as p:
     r3 = page.evaluate("[S.naam,document.querySelector('.stage h2').textContent]") == ['Noor', 'Wie speelt er nu?']
     check('each of them once, and Back changes nothing', r1 and r2 and r3, str([r1, r2, r3]))
     laad(page, {'namen': ['Noor'], 'naam': 'Noor'})
-    r = page.evaluate("[moetKiezen('Sam'),wissel('Sam'),S.naam,'n:Noor' in S.prof]")
+    r = page.evaluate("[!!aanbod('Sam'),wissel('Sam'),S.naam,'n:Noor' in S.prof]")
     check('no question when there is nothing to copy', r == [False, True, 'Sam', True], str(r))
 
     # ---------- an older version, and forward again ----------
@@ -264,7 +276,7 @@ with sync_playwright() as p:
       if((VOL.bij&&VOL.n===VOL.bij)||(VOL.max&&t>VOL.max))throw new DOMException('full','QuotaExceededError');return zet.call(this,k,v)}}""")
     r = page.evaluate("""([o,ALLES])=>{const uit=[],begin=(f)=>{VOL.bij=VOL.max=0;Object.keys(localStorage).forEach(k=>localStorage.removeItem(k));S=schoon(JSON.parse(JSON.stringify(o)));namenNa();profNa();f&&f();save()};
       const sta=()=>eval(ALLES)+JSON.stringify(S),stap=()=>{wissel('Sam','nieuw');S.ster[0]=2},terug=()=>{stap();zetTerug(KVOOR)};
-      const doe={eerste:[null,()=>wissel('Sam','nieuw')],kopie:[null,()=>wissel('Sam','mee')],terug:[stap,()=>wissel('Noor')],naam:[stap,()=>hernoem('Noor','Nora')],weg:[stap,()=>haalWeg('Noor')],ikweg:[stap,()=>haalWeg('Sam')],oud:[stap,()=>zetTerug(KVOOR)],weer:[terug,()=>zetTerug(KNA)]};
+      const doe={eerste:[null,()=>wissel('Sam','nieuw')],kopie:[null,()=>wissel('Sam','mee')],terug:[stap,()=>wissel('Noor')],naam:[stap,()=>hernoem('Noor','Nora')],weg:[stap,()=>haalWeg('Noor')],kind:[()=>{stap();haalWeg('Noor')},()=>terugKind(0)],ikweg:[stap,()=>haalWeg('Sam')],oud:[stap,()=>zetTerug(KVOOR)],weer:[terug,()=>zetTerug(KNA)]};
       for(const k in doe){let mis=0;for(let n=1;n<9;n++){begin(doe[k][0]);const v=sta();VOL.n=0;VOL.bij=n;const ok=doe[k][1](),geteld=VOL.n;VOL.bij=0;if(!ok){mis++;if(sta()!==v)uit.push([k,n,'changed'])}else if(geteld>=n)uit.push([k,n,'said ok but a step failed'])}
         if(!mis)uit.push([k,'never failed']);begin(doe[k][0]);const v2=sta(),t=Object.keys(localStorage).reduce((a,q)=>a+q.length+localStorage[q].length,0);for(const m of [t,t+5,t+200,t+700,t+1500]){begin(doe[k][0]);VOL.max=m;const ok=doe[k][1]();VOL.max=0;if(!ok&&sta()!==v2)uit.push([k,'max',m-t]);if(ok&&JSON.parse(localStorage[KEY]).ster.join()!==S.ster.join())uit.push([k,'max ok',m-t])}}
       return uit}""", [OUD, ALLES])
@@ -310,13 +322,179 @@ with sync_playwright() as p:
     check('no page errors while putting copies back', not page.errors, str(page.errors))
     page.context.close()
 
+    # ---------- every child who was there before chooses once ----------
+    def sterren(page, q):
+        return page.evaluate("q=>sterren(PN(q)===S.prof.van?S:S.prof[PN(q)]||{})", q)
+    page = start(saved=dict(OUD, namen=['Noor', 'Jan', 'Lies']))
+    wie(page)
+    tik(page, 'Jan')
+    tik(page, 'Opnieuw beginnen')
+    tik(page, 'Ja, opnieuw beginnen')
+    page.reload()
+    for met in (0, 5):
+        page.evaluate("n=>{S.ster[0]=n;save()}", met)
+        wie(page)
+        tik(page, 'Lies')
+        r = page.evaluate("[document.querySelector('.stage h2').textContent,document.querySelector('.mee span').textContent,document.querySelector('.mee i').innerHTML.indexOf(wSvg(3,JSON.parse(localStorage.getItem(KVOOR)).me).slice(0,60))>=0,S.naam]")
+        check(f'the third child is asked too, and gets the shared progress of before ({met} stars with the second)', r[0] == 'Hoi Lies! Hoe wil je beginnen?' and '43 sterren' in r[1] and 'samen speelde' in r[1] and r[2:] == [True, 'Jan'], str(r))
+        tik(page, 'Terug')
+        page.evaluate("home()")
+        page.reload()
+    page.evaluate("wissel('Noor');S.ster[3]=130;save()")
+    wie(page)
+    page.evaluate("[...document.querySelectorAll('.wweg')][S.namen.indexOf('Lies')].click()")
+    check('a name that never chose has nothing to lose', 'Alleen de naam gaat weg' in page.evaluate("document.querySelector('.stage').textContent"))
+    page.evaluate("hernoem('Lies','Lieke')")
+    wie(page)
+    tik(page, 'Lieke')
+    tik(page, 'Verdergaan')
+    check('after weeks, and with a changed name, it is still the progress of before', page.evaluate("S.naam") == 'Lieke' and sterren(page, 'Lieke') == 43 and sterren(page, 'Noor') == 143 and page.evaluate("S.prof.oud.length") == 0)
+    page.evaluate("S.ster[0]=9;save()")
+    r = page.evaluate("[aanbod('Eva').toen===undefined,sterren(aanbod('Eva').o),aanbod('Lieke'),aanbod('Jan')]")
+    check('a name added later is offered the child who plays now', r == [True, 48, None, None], str(r))
+    laad(page, dict(OUD, namen=['Noor', 'Jan', 'Lies']))
+    page.evaluate("wissel('Jan','nieuw');localStorage.removeItem(KVOOR)")
+    check('without a readable copy the app still works', page.evaluate("[aanbod('Lies'),wissel('Lies','nieuw')]") == [None, True])
+
+    # ---------- a child taken away can come back ----------
+    laad(page, dict(OUD, namen=['Noor']))
+    wie(page)
+    page.evaluate("document.querySelector('.wweg').click()")
+    tik(page, 'Weghalen')
+    page.wait_for_timeout(800)
+    page.locator('.houd').click()
+    houd(page, 1200)
+    check('a tap or a short press takes nobody away', page.evaluate("[S.naam,S.prof.weg.length]") == ['Noor', 0] and page.locator('.houd').count() == 1)
+    houd(page)
+    page.reload()
+    check('holding does, and the stars are kept apart', page.evaluate("[S.naam,S.namen.length,sterren(S),S.prof.weg.length,sterren(S.prof.weg[0].o)]") == ['', 0, 0, 1, 43])
+    page.evaluate("open(OVER)")
+    r = page.evaluate("document.querySelector('.kopie').textContent")
+    check('Over dit spel shows who was taken away', 'Noor is weggehaald' in r and '43 sterren' in r and 'laatste twee kinderen' in r, r)
+    tik(page, 'Noor terugzetten')
+    tik(page, 'Ja, terugzetten')
+    wie(page)
+    tik(page, 'Noor')
+    check('and an adult can put the child back, complete', page.evaluate("S.naam") == 'Noor' and page.evaluate(MIJN) == mijn and page.evaluate("S.prof.weg.length") == 0)
+    page.evaluate("()=>{for(const q of ['Sam','Bo','Eva']){wissel(q,'nieuw');S.ster[0]=q.length;save()}haalWeg('Noor');wissel('Noor','nieuw');S.ster[0]=1;save()}")
+    r = page.evaluate("[terugKind(0),S.naam,S.namen.join(),sterren(S.prof['n:Noor B']),sterren(S)]")
+    check('a child with the same name as another one gets a letter', r == ['Noor B', 'Noor', 'Sam,Bo,Eva,Noor,Noor B', 43, 1], str(r))
+    page.evaluate("haalWeg('Sam');haalWeg('Bo')")
+    wie(page)
+    page.evaluate("[...document.querySelectorAll('.wweg')][S.namen.indexOf('Eva')].click()")
+    tik(page, 'Weghalen')
+    r = page.evaluate("document.querySelector('.stage').textContent")
+    check('a third one says which child is lost for good', 'Daarom verdwijnt Sam (3 sterren) daar dan voorgoed' in r, r)
+    houd(page)
+    check('the last two are kept', page.evaluate("S.prof.weg.map(q=>q.n).join()") == 'Eva,Bo')
+    page.evaluate("()=>{const T=JSON.stringify(S).length;const z=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===KEY&&v.length>T-5)throw new DOMException('full','QuotaExceededError');return z.call(this,k,v)}}")
+    check('when the storage is full, the oldest one taken away makes room', page.evaluate("[save(),S.prof.weg.map(q=>q.n).join(),JSON.parse(localStorage[KEY]).prof.weg.length]") == [True, 'Eva', 1])
+    page.reload()
+    r = page.evaluate("""()=>{let weg=0;const nu=JSON.stringify(S);Math.random=(a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(3);
+      for(let i=0;i<150;i++){S=JSON.parse(nu);save();open(WIE);for(let k=0;k<40;k++){const e=document.elementFromPoint(Math.random()*innerWidth,76+Math.random()*(innerHeight-76)),b=e&&e.closest('button');if(!b)continue;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));b.click();if(!document.querySelector('.wie'))open(WIE)}
+        if(kinderen(JSON.parse(nu).prof).some(k=>k!==S.prof.van&&!S.prof[k]&&!S.namen.includes(k.slice(2))&&S.prof.weg.some(q=>PN(q.n)===k&&!JSON.parse(nu).prof.weg.some(z=>z.n===q.n))))weg++}
+      S=JSON.parse(nu);save();return weg}""")
+    check('tapping everywhere takes no child away', r == 0, str(r))
+    page.wait_for_timeout(2300)
+    check('no page errors while taking away and putting back', page.evaluate("S.prof.weg.length") == 1 and not page.errors, str(page.errors[:3]))
+
+    # ---------- two windows at the same time ----------
+    laad(page, dict(OUD, namen=['Noor']))
+    b = page.context.new_page()
+    b.errors = page.errors
+    b.on('pageerror', lambda e: b.errors.append(str(e)))
+    b.goto(URL)
+    TEL = "()=>{window.KEREN=0;const z=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===KEY)KEREN++;return z.call(this,k,v)}}"
+    page.evaluate(TEL)
+    b.evaluate(TEL)
+    page.evaluate("open(GAMES[3][0])")
+    b.evaluate("wissel('Sam','nieuw');S.ster[0]=6;S.boek=[{bg:'wei',l:[{n:'kat',x:1,y:1,s:1,r:0,f:1}]}];save()")
+    page.evaluate("S.ster[3]+=2;save()")
+    page.wait_for_timeout(700)
+    r = page.evaluate("[S.naam,sterren(S),sterren(S.prof['n:Sam']),S.prof['n:Sam'].boek.length]")
+    r2 = b.evaluate("[S.naam,sterren(S),sterren(S.prof['n:Noor']),S.namen.join()]")
+    check('saving in one window keeps the child added in the other', r == ['Noor', 45, 6, 1] and r2 == ['Sam', 6, 45, 'Noor,Sam'], str([r, r2]))
+    b.evaluate("S.ster[0]=8;wissel('Eva','nieuw');S.ster[1]=3;save()")
+    page.wait_for_timeout(100)    # what one window saves reaches the other after a few milliseconds
+    page.evaluate("S.ster[3]+=1;save()")
+    b.close()
+    page.reload()
+    r = page.evaluate("[S.naam,sterren(S),sterren(S.prof['n:Sam']),sterren(S.prof['n:Eva'])]")
+    check('also when a window is closed at once and the other one starts again', r == ['Noor', 46, 8, 3], str(r))
+    b = page.context.new_page()
+    b.errors = page.errors
+    b.on('pageerror', lambda e: b.errors.append(str(e)))
+    b.goto(URL)
+    page.evaluate(TEL)
+    b.evaluate(TEL)
+    page.evaluate("()=>{S.ster[3]+=2;S.gaz['5-0']=3;S.gaz['7-7']=2;S.eigen.push(['a','1','2','3'])}")
+    b.evaluate("S.ster[3]+=3;S.av={'0':4,'2':1};S.eigen.push(['b','1','2','3']);save()")
+    page.wait_for_timeout(200)
+    page.evaluate("save()")
+    page.wait_for_timeout(400)
+    r = [q.evaluate("[sterren(S),S.av[2],S.gaz['7-7'],S.eigen.length]") for q in (page, b)]
+    check('the same child in two windows keeps what was earned in both', r == [[51, 1, 2, 3]] * 2, str(r))
+    # both saved without seeing each other: the later one still knows its own child and writes it back
+    b.evaluate("wissel('Finn','nieuw');S.ster[2]=4;save()")
+    page.evaluate("()=>{const o=JSON.parse(localStorage[KEY]);delete o.prof['n:Finn'];if(o.prof.van==='n:Finn'){o.prof.van='n:Noor';o.naam='Noor';Object.assign(o,o.prof['n:Noor']);delete o.prof['n:Noor']}o.namen=o.namen.filter(q=>q!=='Finn');localStorage.setItem(KEY,JSON.stringify(o));LAATST=localStorage[KEY];S=leesTekst(LAATST)}")
+    page.wait_for_timeout(700)
+    r = [q.evaluate("[S.namen.includes('Finn'),sterren(PN('Finn')===S.prof.van?S:S.prof['n:Finn']||{})]") for q in (page, b)]
+    check('two windows that save at the same moment repair each other', r == [[True, 4]] * 2, str(r))
+    # and so do the newest stars of a child that the other window wrote back in an older form
+    b.evaluate("S.ster[2]=5;S.me.k=4;save();S.ster[2]=6;save()")
+    page.evaluate("()=>{const o=JSON.parse(localStorage[KEY]);const k=o.prof.van==='n:Finn'?o:o.prof['n:Finn'];k.ster[2]=4;k.me.k=1;o.prof.rev['n:Finn']-=2;localStorage.setItem(KEY,JSON.stringify(o));LAATST=localStorage[KEY];S=leesTekst(LAATST)}")
+    page.wait_for_timeout(700)
+    r = [q.evaluate("(()=>{const o=PN('Finn')===S.prof.van?S:S.prof['n:Finn'];return [o.ster[2],o.me.k]})()") for q in (page, b)]
+    check('older stars never replace newer ones', r == [[6, 4]] * 2, str(r))
+    b.evaluate("home()")
+    page.evaluate("home();haalWeg('Finn');home()")
+    page.wait_for_timeout(700)
+    r = b.evaluate("[S.namen.includes('Finn'),S.prof.van!=='n:Finn',S.prof.weg.length,document.querySelector('.hoi').textContent.includes('Finn')]")
+    check('a child taken away in one window does not come back by the other', r == [False, True, 1, False], str(r))
+    page.evaluate("terugKind(0)")
+    page.evaluate("hernoem('Finn','Fien')")
+    page.wait_for_timeout(400)
+    check('neither does an old name', b.evaluate("[S.namen.includes('Finn'),S.namen.includes('Fien'),sterren(S.prof['n:Fien'])]") == [False, True, 6])
+    b.evaluate("wissel('Fien');S.ster[4]=0;save()")
+    page.evaluate("wissel('Noor');S.ster[4]=0;save()")
+    page.wait_for_timeout(200)
+    for q in (page, b):
+        q.evaluate("()=>{let n=0;const k=setInterval(()=>{S.ster[4]++;save();if(++n===60)clearInterval(k)},5)}")
+    page.wait_for_timeout(2000)
+    r = [q.evaluate("['Noor','Fien'].map(n=>(PN(n)===S.prof.van?S:S.prof[PN(n)]).ster[4]).concat(['Noor','Fien'].map(n=>{const o=JSON.parse(localStorage[KEY]);return (o.prof.van===PN(n)?o:o.prof[PN(n)]).ster[4]}))") for q in (page, b)]
+    check('two children play at the same time in two windows: every star counts', r == [[60] * 4] * 2, str(r))
+    for q in (page, b):
+        q.evaluate("KEREN=0")
+    page.evaluate("S.ster[0]++;save()")
+    page.wait_for_timeout(1200)
+    r = [q.evaluate("KEREN") for q in (page, b)]
+    check('one save is one save: the windows do not keep answering each other', r == [1, 0], str(r))
+    page.evaluate("zetTerug(KVOOR)")
+    page.wait_for_timeout(400)
+    r = b.evaluate("[S.namen.join(),kinderen(S.prof).length,sterren(PN('Noor')===S.prof.van?S:S.prof['n:Noor'])]")
+    check('putting back the copy reaches the other window', r == ['Noor', 0, 43], str(r))
+    r = page.evaluate("""()=>{const l=[];for(let i=0;i<PERP;i++)l.push({n:'kat',x:12.34,y:65.43,s:1.23,r:-123.45,f:-1});S.boek=[...Array(PAGS)].map(()=>({bg:'wei',l}));save();['Sam','Eva','Bo','Wim'].forEach(q=>wissel(q,'mee'));
+      const meet=f=>{const t=[];for(let i=0;i<9;i++){const a=performance.now();f();t.push(performance.now()-a)}return t.sort((a,b)=>a-b)[4]};return [meet(()=>localStorage.setItem(KEY,alsTekst(S))),meet(save),localStorage[KEY].length]}""")
+    print(f'     one save with {r[2]} characters: {r[0]:.1f} ms without and {r[1]:.1f} ms with looking at other windows')
+    check('saving stays quick', r[1] < r[0] + 8, str(r))
+    check('no page errors with two windows', not page.errors, str(page.errors[:3]))
+    page.context.close()
+
+    # ---------- unreadable data with a copy ----------
+    page = start()
+    laad(page, '{"lvl":3,"ster":[1', {'wiebelwoud1-voor-profiel': json.dumps(OUD)})
+    page.wait_for_timeout(900)
+    r = page.evaluate("[document.querySelector('.melding').textContent,!!leesStand(KVOOR)]")
+    check('unreadable data: the app says there is a copy', 'er is nog een kopie' in r[0] and r[1], str(r))
+    page.context.close()
+
     # ---------- layout ----------
-    for w, h in ((1180, 800), (390, 760), (740, 360), (320, 568)):
+    for w, h in ((1180, 800), (390, 760), (740, 360), (568, 320), (320, 568)):
         page = start(w, h, OUD)
         fout = page.evaluate("""()=>{const uit=[];wissel('Wilhelminaatje','mee');wissel('Sam','mee');wissel('Lies','mee');wissel('Bo','nieuw');
           const past=(n,q)=>{document.querySelectorAll(q).forEach(e=>{const r=e.getBoundingClientRect();if(r.left<-1||r.right>innerWidth+1||r.top<-1||r.bottom>innerHeight+1||(innerWidth>330&&e.scrollWidth>e.clientWidth+1))uit.push([n,e.textContent.slice(0,20),Math.round(r.left),Math.round(r.right),Math.round(r.bottom)])})};
           for(const n of ['Noor','Wilhelminaatje','Bo','']){wissel(n,'nieuw');home();past('home '+n,'.hoi,.lv button,.me');const a=document.querySelector('.hoi').getBoundingClientRect();document.querySelectorAll('.info,.logo,.lv').forEach(e=>{const b=e.getBoundingClientRect();if(a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)uit.push(['over',n,e.className])})}
-          wissel('Noor');S.namen.push('Maximiliaantje');open(WIE);[...document.querySelectorAll('.wrij .big,.acties button')].forEach(e=>{e.scrollIntoView();const r=e.getBoundingClientRect(),b=document.querySelector('.bar').offsetHeight;if(r.left<0||r.right>innerWidth||r.top<b-1||r.bottom>innerHeight+1)uit.push(['wie',e.textContent])});[...document.querySelectorAll('.wrij .big')].pop().click();past('vraag','.hoebeg .big');return uit}""")
+          wissel('Noor');S.namen.push('Maximiliaantje');open(WIE);[...document.querySelectorAll('.wrij .big,.acties button')].forEach(e=>{e.scrollIntoView();const r=e.getBoundingClientRect(),b=document.querySelector('.bar').offsetHeight;if(r.left<0||innerWidth===568&&document.querySelector('.wie').scrollTop||r.right>innerWidth||r.top<b-1||r.bottom>innerHeight+1)uit.push(['wie',e.textContent])});[...document.querySelectorAll('.wrij .big')].pop().click();past('vraag','.hoebeg .big');return uit}""")
         check(f'who plays, the names and the question fit ({w}x{h})', not fout and not page.errors, str(fout[:6]) + str(page.errors))
         page.context.close()
     browser.close()
