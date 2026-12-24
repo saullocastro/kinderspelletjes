@@ -77,7 +77,7 @@ const UITLEG = {
   Fotoalbum: ['Samen kijken', 'Kies een album en blader met de pijlen, of tik op Afspelen. Tik op de foto om de knoppen te verbergen. Voeg met een volwassene eigen foto’s toe. Ze blijven op dit apparaat.', []],
   Dagtraining: ['Elke dag even oefenen', 'Je doet vijf kleine spelletjes achter elkaar. Met drie sterren wordt een oefening de volgende keer moeilijker. Met nul of één ster wordt hij makkelijker. Aan het eind zie je je resultaat.', []],
   Aankleden: ['Creatief zijn', 'Kies een Wiebel, kleren en een achtergrond. Jouw Wiebel doet daarna mee in de spellen.', []],
-  Stickers: ['Verzamelen', 'Elke vier sterren krijg je een nieuwe sticker. Er zijn 116 stickers. Elke leeftijd heeft een eigen verzameling, en de nieuwe komen bij elke leeftijd in een andere volgorde. In het stickerboek kun je ermee plakken.', []],
+  Stickers: ['Verzamelen', 'Elke vier sterren krijg je een nieuwe sticker. Er zijn 116 stickers. Elke leeftijd heeft een eigen verzameling, en de nieuwe komen bij elke leeftijd in een andere volgorde. In het stickerboek kun je ermee plakken. Bij Diploma’s zie je wat je al kunt en waar je aan werkt.', []],
   Stickerboek: ['Creatief zijn', 'Maak een bladzijde en kies een achtergrond. Tik op een sticker of sleep hem naar het blad. Je mag elke sticker die je hebt verdiend zo vaak gebruiken als je wilt. Jouw Wiebel doet ook mee. Met de knoppen maak je een sticker groter of kleiner, draai of spiegel je hem, haal je hem naar voren of haal je hem weg. Met twee vingers kan het ook. Elke bladzijde wordt vanzelf bewaard. Met de pijl naar beneden bewaar je haar als plaatje.', []]
 };
 const NIV = G => { const n = UITLEG[G.name][2]; return n.length > 3 ? (G.L || [0, 1, 2]).map(i => n[i]) : n; };
