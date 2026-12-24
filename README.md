@@ -5,6 +5,7 @@
 Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for children aged 4 to 12 and up. It has no ads and no tracking, and it needs no internet once it is installed.
 
 - 5 age groups with their own games, 76 games in total
+- Learning games remember per child what goes well, bring back what is hard, and lead to diplomas and badges; parents get a calm overview. Nothing leaves the device
 - An explanation in every game, behind the *?* button
 - Daily training that adapts to the child, and a quiz with questions made by the family
 - 3 difficulty levels in every game (*Makkelijk*, *Gewoon* and *Moeilijk*), except the free ones such as the photo album
@@ -57,6 +58,7 @@ Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for childre
   <tr>
     <td width="33%" valign="top"><img src="manual/img/louis.png" alt="Louis de ontsnapper: catch little Louis in the airport queue, 4-9 years"><br><sub>Louis de ontsnapper: catch little Louis in the airport queue, 4-9 years</sub></td>
     <td width="33%" valign="top"><img src="manual/img/donker.png" alt="The dark screen, 6-7 years"><br><sub>The dark screen, 6-7 years</sub></td>
+    <td width="33%" valign="top"><img src="manual/img/diploma.png" alt="A diploma for what a child really knows"><br><sub>A diploma for what a child really knows</sub></td>
   </tr>
 </table>
 
@@ -78,7 +80,7 @@ See also [AUTHORS.md](AUTHORS.md) and [CITATION.cff](CITATION.cff).
 | iPhone or iPad | Open <https://saullocastro.github.io/kinderspelletjes/> in Safari and add it to the home screen | By itself: opening the app with internet fetches a new version, and the next start shows it |
 | Computer | Open the `.html` file from the [latest release](https://github.com/saullocastro/kinderspelletjes/releases/latest) in a browser | Download the new file |
 
-Everything works offline once installed. Names, stars and drawings are kept on the device only.
+Everything works offline once installed. Each child's progress, the drawings and the photos are kept on the device only.
 
 ### Android tablet
 
@@ -113,7 +115,7 @@ Download the file that ends in `.html` from the [latest release](https://github.
 2. Tap a game. Choose the difficulty at the top of the screen.
 3. Finishing a game earns up to three stars. Every four stars give a new sticker. Tap *Meer spellen* and then *Stickers* to see them and to open the sticker book.
 4. Tap the Wiebel on the start screen to dress it up.
-5. Tap *Wie ben jij?* on the start screen to type your name. The games then use it in their texts and when they speak. Up to six children can each keep their own name and switch between them.
+5. Tap *Wie ben jij?* on the start screen to type your name. The games then use it in their texts and when they speak. Up to six children each have their own progress: their own Wiebel, age, difficulty, stars, stickers, sticker book and solved puzzles. The start screen shows who is playing; tap the name to switch. A new name first chooses between going on with a copy and starting again. Photos and your own quiz questions are shared by the whole family.
 
 The speech-bubble button repeats the instruction. The loudspeaker turns the game sounds and the spoken texts on or off. The music note turns the music on or off: more than a hundred classical pieces, from Bach, Mozart and Beethoven to Chopin, Albéniz and Joplin, in a random order. The app plays the notes itself with a piano sound that it computes, so the music needs no recordings and very little space. The list of pieces is in [MUZIEK.md](manual/MUZIEK.md). Games where listening matters pause the music.
 
@@ -140,7 +142,7 @@ Most photo apps cannot show SVG files. A browser can open them, and so can drawi
 
 ## Privacy
 
-The app sends nothing anywhere, and the Android app opts out of Google backup. When you move to a new tablet, Android may offer to copy apps and their data. Names, age choice, difficulty, stars, outfit, sticker book, photos and the questions your family writes are stored only on the device. The Android app asks for no permissions: you pick each photo yourself. Removing the app or clearing the browser data erases them. Drawings you saved as a file stay where you saved them until you delete them.
+The app sends nothing anywhere, and the Android app opts out of Google backup. When you move to a new tablet, Android may offer to copy apps and their data. Names, age choice, difficulty, stars, outfit, sticker book, photos and the questions your family writes are stored only on the device. Progress is kept per name; photos and questions are shared. Up to two backup copies of the progress stay on the device too: one from before each child had separate progress, and one from before a copy was put back. The last two children whose name was taken away are also kept, as long as there is room. An adult can put all of these back under *Over dit spel* (the *i* button). The Android app asks for no permissions: you pick each photo yourself. Removing the app or clearing the browser data erases them. Drawings you saved as a file stay where you saved them until you delete them.
 
 ## Development
 
@@ -157,6 +159,9 @@ The app sends nothing anywhere, and the Android app opts out of Google backup. W
 | `src/uitleg.js` | The explanation of every game |
 | `src/louis.js` | *Louis de ontsnapper*: the airport hall, the queue and little Louis who runs away |
 | `src/naam.js` | *Wie ben jij?*: the names of the children and how the games use them |
+| `src/leren.js`, `src/leerstof.js` | What each child knows and practises, diplomas, badges and the overview for parents; the subjects and their steps |
+| `src/boskrant.js`, `src/rekenen.js` | The spelling game Boskrant with its words and rules; the sums for ages 8 to 11 |
+| `src/profiel.js` | Separate progress for each child: switching, renaming, taking away and putting back a copy |
 | `src/muziek.js`, `src/muziek-noten.js` | The music player and its piano sound, and the notes of all pieces, made by `tools/make_muziek.py` from sheet music read by `tools/lees_lilypond.py` and `tools/lees_kern.py` |
 | `src/lijst2.js` | Which game belongs to which age on the second page |
 | `manual/` | Manuals. `SPELLEN.md` is made by `tools/make_manual.mjs`, and the pictures in `img/` by `tools/make_gallery.py` |
@@ -210,6 +215,7 @@ GitHub Actions runs these checks after every change:
 - every explanation opens, and the manual matches the explanations
 - the web version still works without a connection
 - bugs that were found earlier stay fixed, and the newer games and levels do what the explanation says (`tests/regressions*.py`)
+- every child keeps its own progress, also with old or damaged data and with full storage, and no game shows anything of another child (`tests/regressions_children.py`)
 - saved drawings are valid SVG files and look the same as on the screen
 - in the dark screen every text is easy to read on its background (contrast of at least 3 to 1, `tests/contrast.js`): on every screen, at the start of every game on every difficulty, and while every game is played on the easiest difficulty. Other checks make sure the colours that matter for playing stay the same, such as right answers, shadows, maze floors and board squares
 - every puzzle of *Gazellesprong* can be solved in exactly the number of moves that is shown, checked with a separate solver
@@ -222,7 +228,7 @@ To run them yourself:
 pip install playwright
 playwright install chromium
 python3 tests/offline.py
-python3 tests/regressions.py        # and regressions_shared.py, _age4.py, _age6.py, _age8.py and _age10.py
+python3 tests/regressions.py        # and regressions_shared.py, _age4.py, _age6.py, _age8.py, _age10.py, _children.py, _learning.py and _spelling.py
 python3 tests/puzzles.py
 node tests/avontuur.mjs
 python3 tests/play_games.py 0    # 0 to 4, from 4-5 years up to 12+

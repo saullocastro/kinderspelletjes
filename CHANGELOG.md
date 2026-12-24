@@ -1,5 +1,33 @@
 # Changelog
 
+## 3.15 (2026-12-24)
+
+Diplomas, badges and deeper learning games:
+
+- Diplomas for what a child really knows, in 15 subjects such as the tables, telling the time, sums, money, fractions, spelling, English and topography. A short proof without a clock leads to a diploma with the child's name, the date and their own Wiebel. Guessing does not help, and a diploma never goes away
+- *Ik kan dit al!*: whoever knows something already can show it at once, on two different days
+- Nine badges, for example for keeping going, a good question and playing together
+- Learning games ask more often what a child still finds hard, and Dagtraining does too
+- *Voor ouders*: per child what goes well and what to practise together. Hold the button to open it. Everything stays on the device
+- A diploma can be saved as a picture
+- New game, *Boskrant*, for ages 8 to 11: put the letters back that the rain washed out of the forest newspaper. Six levels with the Dutch spelling rules, each explained after a mistake
+- Sommen for ages 8 to 11: sums up to 1000, estimating, money, measures, decimals, order of operations and percentages, with a number line or a hint after a mistake
+- Wat hoort bij elkaar?: at the hardest level of 4-5 also find words that start with the same sound
+- Woordzoeker: every hidden word appears only once
+
+## 3.14 (2026-12-24)
+
+Separate progress for each child:
+
+- Every name has its own Wiebel, age, difficulty, stars, stickers, sticker book, adventure, solved puzzles and chess lessons. Playing without a name has its own progress too
+- The start screen shows who is playing, with the Wiebels of the other children next to the name
+- The child whose name is selected keeps everything. Every other name is asked once, with pictures and aloud: go on or start again. A child whose name was already there goes on with the progress from when everyone shared it, also weeks later. A name added later gets a copy of the child who is playing. Nothing of the other children disappears
+- Photos and your own quiz questions stay shared by the family. Sound, music and the dark screen stay the same for everyone on the tablet
+- A name can be changed. Taking a name away also takes away the progress of that child, so the app asks first, and then a button must be held for two seconds. An adult can put back the last two children that were taken away, under *Over dit spel*, as long as there is room
+- Before the change the app keeps a full copy. An adult can put it back under *Over dit spel*; the present state is kept first
+- If the storage is full, switching changes nothing and the app says so. If the progress cannot be read any more, the app says that there is a copy
+- In a browser, two windows can be open at the same time without wiping each other's children
+
 ## 3.13 (2026-12-24)
 
 A review of all games, with fixes, deeper games and better texts.
@@ -17,7 +45,7 @@ New in the games:
 - Japanse puzzel: 42 pictures that appear in colour, each with exactly one solution
 - Geheimschrift: whole secret messages and a code wheel. Sudoku: a pencil for small notes. Nachtrace: really dark, with a headlight and fireflies
 - Tekenwiebel: draw freely. Bessenrobot: your program stays for the next maze, and there are new hard mazes
-- Quiz: 110 new questions. Engels and Hoofdsteden: many more questions. All three repeat themselves less
+- Quiz: 110 new questions, and at the hardest level the voice explains sums with brackets correctly. Engels and Hoofdsteden: many more questions. All three repeat themselves less
 - Wiebelpad: new levels. Springstenen: smaller boards and a tip. Kastanjeboom: golden acorns
 - Many more pictures and scenes in the picture games and puzzles, and new challenges in Bubbels, Opruimen, Schaduw and Wat hoort bij elkaar?
 - Playing together: Dammen, Mancala, Vier bessen and Omdraaien can be played by two. The end screen names the winner, and a game for two gives one star
@@ -26,7 +54,7 @@ New in the games:
 
 Ages:
 
-- 24 times a game is now also offered at a neighbouring age, such as Doolhof at 4-5, Dammen and Winkeltje at 6-7, Klokkijken at 8-9, Sudoku at 10-11 and Engels at 12+. No age lost a game
+- 23 times a game is now also offered at a neighbouring age, such as Doolhof at 4-5, Dammen and Winkeltje at 6-7, Klokkijken at 8-9, Sudoku at 10-11 and Engels at 12+. No age lost a game
 - Memory at 4-5 grows in smaller steps: 3, 4 and 6 pairs
 
 For children who cannot read yet:
@@ -48,10 +76,10 @@ Fixed:
 - Letterwoorden and Draaifles: hints show only the start of a word, and good words are no longer counted as mistakes
 - Letterdoolhof says its first word. Kaartjes asks the right question for every card
 - Winkeltje: the coin of 1 euro has the right colours
-- Woordzoeker: rare letters no longer give the hidden words away
+- Woordzoeker: rare letters no longer give the hidden words away, and rude words can no longer appear by chance.
 - Schaduw and Wie hoor je?: no brown bar behind the answers. Wie hoor je?: the sound waits for the voice, and the heartbeat can be heard on a tablet
 - Krasplaat: the scratch layer is exactly as big as the picture
-- Game names are no longer cut off on phones, and the Stickers button can be seen at 12+
+- Almost all game names now fit in the bar on phones, and the Stickers button can be seen at 12+
 
 ## 3.12 (2026-12-24)
 

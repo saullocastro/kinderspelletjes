@@ -73,7 +73,7 @@ with sync_playwright() as p:
     check('the line about the new sticker is short', r['nieuw'].startswith('Nieuwe sticker: ') and 'Noor' not in r['nieuw'], str(r))
     check('after a win you can go on harder', r['knop'] == ['Moeilijker!', 'Nog een keer', 'Ander spel'], str(r))
     check('every button on the end screen has a picture', page.evaluate("[...document.querySelectorAll('.win .big')].every(b=>b.querySelector('i svg'))"))
-    r = page.evaluate("speel('Sommen',1,0);S.ster[1]=0;klaar(3,{duo:'Rondje wint!'})")
+    r = page.evaluate("speel('Sommen',1,0);S.ster[1]=0;leerWees().b.together=1;klaar(3,{duo:'Rondje wint!'})")
     check('two players: the winner in the title, no name and no Moeilijker!', r['kop'] == 'Rondje wint!' and r['knop'] == ['Nog een keer', 'Ander spel'] and 'Noor' not in str(r) and r['zei'] == 'Rondje wint! Goed gespeeld, allebei!', str(r))
     r = page.evaluate("speel('Sommen',1,0);klaar(0,{tegen:1})")
     check('lost against the Wiebel: that is what it says', 'wint de Wiebel' in r['kop'], str(r))

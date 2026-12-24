@@ -125,7 +125,7 @@ const ACHTER = {
 const telSt = a => Math.min(stikkers(a).length, Math.floor(S.ster[a] / PER)), alleSt = () => [...new Set([].concat(...range(5).map(a => stikkers(a).slice(0, telSt(a)))))];
 function stickers(api) {
   const l = stikkers(S.lvl), n = telSt(S.lvl), s = el('div', 'stkp', '', api.stage), k = el('div', 'stkk', '', s), g = el('div', 'stk', '', s); api.say = n < l.length ? `Je hebt ${n} ${n === 1 ? 'sticker' : 'stickers'}. Speel spelletjes om er meer te verdienen! Tik op het boek om ermee te plakken.` : 'Je hebt alle stickers! Tik op het boek om ermee te plakken.';
-  btn('naarboek', `<i>${svg(BOEK.icon, 100, 100)}</i>Stickerboek`, k, () => { tick(); open(BOEK); }); el('p', '', `<b>${n}</b> van ${l.length} stickers`, k);
+  btn('naarboek', `<i>${svg(BOEK.icon, 100, 100)}</i>Stickerboek`, k, () => { tick(); open(BOEK); }); btn('naardip', `<i>${IC.diploma}</i>Diploma’s`, k, () => { tick(); open(DIPLOMAS); }); el('p', '', `<b>${n}</b> van ${l.length} stickers`, k);
   l.slice(0, n + 12).forEach((p, i) => { const b = btn(i < n ? '' : 'lk', stSvg(p), g, () => i < n ? (tick(), zeg(p)) : bad(), i < n ? p : 'nog niet verdiend'); if (i < n) el('small', '', p, b); });
 }
 
@@ -137,7 +137,7 @@ const plakG = t => t.n === 'wiebel' ? at(wiebel(t.w.k, t.w), 8, 0, .42) : tekeni
 const bladSvg = p => svg(ACHTER[p.bg]() + p.l.map(t => `<g transform="${plakT(t)}">${plakG(t)}</g>`).join(''), 600, 400).replace(/ class="k"/g, '');
 function boek(api) {
   S.boek = heelBoek(S.boek); let melding = false; const OUD = new Map();
-  const bewaar = () => { if (!save() && !melding) { melding = true; meld(api, 'Let op: het boek kan niet worden bewaard, want de opslag is vol of uitgeschakeld.'); } }, ruim = () => { S.boek = S.boek.filter(p => p.l.length); };
+  const bewaar = () => { if (S.boek.some(p => p.l.length > 2)) leerBadge('maker'); if (!save() && !melding) { melding = true; meld(api, 'Let op: het boek kan niet worden bewaard, want de opslag is vol of uitgeschakeld.'); } }, ruim = () => { S.boek = S.boek.filter(p => p.l.length); };
   const leeg = () => { rust(); api.stage.innerHTML = ''; api.stage.kijk = null; app.querySelectorAll('.geest').forEach(g => g.remove()); return el('div', 'stkp boekl', '', api.stage); };
   const zegt = t => { api.say = t; zeg(t); };
   const vraag = (t, ja) => { rust(); const v = el('div', 'hulp', '', api.stage), k = el('div', 'hulpk', `<h2>${t}</h2>`, v), a = el('div', 'acties', '', k); zeg(t); btn('big b2', 'Nee', a, () => { rust(); tick(); v.remove(); }); btn('big weg2', 'Ja', a, () => { rust(); v.remove(); ja(); }); };

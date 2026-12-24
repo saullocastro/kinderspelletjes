@@ -122,7 +122,7 @@ const SMAT = ['6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1', '7k/1R6/8/8/8/8/8/R3K3 w - - 
 
 let lesNu = ''; // de les die meteen moet beginnen
 const lesOpen = id => { lesNu = id || ''; open(Object.assign({}, SLES0, { color: SCHAAK.color || '#24807a', dark: SCHAAK.dark })); };
-(() => { const goed = SLES.map(l => l.id).concat('mat', 'pion'); if (S.les !== undefined) { S.les = (Array.isArray(S.les) ? S.les : []).filter((v, i, a) => goed.indexOf(v) >= 0 && a.indexOf(v) === i); if (!S.les.length) delete S.les; } })();
+elkKind(S => { const goed = SLES.map(l => l.id).concat('mat', 'pion'); if (S.les !== undefined) { S.les = (Array.isArray(S.les) ? S.les : []).filter((v, i, a) => goed.indexOf(v) >= 0 && a.indexOf(v) === i); if (!S.les.length) delete S.les; } });
 function schaakles(api) {
   const G = api.G, id = lesNu; let nu = null, menuOpen = false; lesNu = '';
   const lijst = SLES.map(l => l.id).concat('mat', 'pion'), knopNaam = k => k === 'mat' ? 'Schaakmat in één zet' : k === 'pion' ? 'Pionnenspel' : SLES.find(l => l.id === k).naam;
@@ -232,7 +232,7 @@ function springen(api) {
   range(49).forEach(i => { const k = g.board.cells.findIndex(c => c.x === i % 7 && c.y === Math.floor(i / 7)); if (k < 0) el('div', '', '', b.e); else plek[k] = btn('', '<i></i>', b.e, () => tik(k), 'kuiltje ' + (k + 1)); });
   // De oplossing die bij het begin hoort, en een zoeker voor elke andere stand met niet te veel bessen
   const pad = new Map(); { let h = begin; m.answer.forEach(j => { pad.set(sl(h), j); h = OSS.jumpAt(h, j.from, j.to); }); }
-  const zoek = x => { const dood = new Set(); let n = 0; const ga = h => { const k = sl(h); if (pad.has(k)) return pad.get(k); if (OSS.pegCount(h) === 1) return 1; if (dood.has(k)) return 0; if (++n > 20000) return -1; for (const j of OSS.legalJumps(h)) { const r = ga(OSS.jumpAt(h, j.from, j.to)); if (r === -1) return -1; if (r) return j; } dood.add(k); return 0; }; return ga(x); };
+  const zoek = x => { const dood = new Set(), t0 = Date.now(); let n = 0; const ga = h => { const k = sl(h); if (pad.has(k)) return pad.get(k); if (OSS.pegCount(h) === 1) return 1; if (dood.has(k)) return 0; if (++n > 20000 || (n % 100 === 0 && Date.now() - t0 > 500)) return -1; for (const j of OSS.legalJumps(h)) { const r = ga(OSS.jumpAt(h, j.from, j.to)); if (r === -1) return -1; if (r) return j; } dood.add(k); return 0; }; return ga(x); };
   const draw = () => { const l = OSS.legalJumps(g), n = OSS.pegCount(g), vast = n > 1 && !l.length; Object.keys(plek).forEach(k => { const e = plek[k]; k = +k; e.className = (g.pegs[k] ? 'p1' : '') + (k === kies ? ' sel' : '') + (kies < 0 && !klaar && l.some(j => j.from === k) ? ' kan' : '') + (kies >= 0 && l.some(j => j.from === kies && j.to === k) ? ' mag' : '') + (wijs && (k === wijs.from || k === wijs.to) ? ' tipje' : ''); }); if (vast) { const t = `Je kunt niet meer springen. Er zijn nog ${n} bessen. Tik op Zet terug.`; zet(t); zeg(t); } else zet(n === 1 ? 'Nog 1 bes. Gelukt!' : `Nog ${n} bessen`); af.style.display = vol && vast ? '' : 'none'; };
   const tik = k => { if (klaar) return; if (kies >= 0) { const h = OSS.jumpAt(g, kies, k); if (h !== g) { oud.push(g); g = h; kies = -1; wijs = null; note(560, 0, .08); draw(); if (OSS.pegCount(g) === 1) { klaar = true; good(); api.later(() => api.win(starsFor(terug, 3, 12)), 800); } return; } } if (g.pegs[k] && OSS.legalJumps(g).some(j => j.from === k)) { kies = k; tick(); } else { kies = -1; if (g.pegs[k]) bad(); } draw(); };
   btn('wis', 'Zet terug', o, () => { if (klaar || !oud.length) return; g = oud.pop(); terug++; kies = -1; wijs = null; tick(); draw(); }); btn('wis', 'Opnieuw', o, () => { if (klaar || !oud.length) return; g = begin; oud.length = 0; terug += 2; kies = -1; wijs = null; tick(); draw(); });
@@ -241,7 +241,7 @@ function springen(api) {
   api.stage.antw = m.answer.map(j => [plek[j.from], plek[j.to]]); draw(); api.say = 'Spring met een bes over een andere bes. Die verdwijnt dan. Houd er maar één over!'; return b;
 }
 
-// De plaatjes van de Japanse puzzel. Elke letter is een kleur, een punt blijft leeg. tests/regressions_d.py controleert dat elk plaatje precies één oplossing heeft.
+// De plaatjes van de Japanse puzzel. Elke letter is een kleur, een punt blijft leeg. tests/regressions_age10.py controleert dat elk plaatje precies één oplossing heeft.
 const JAPKL = { r: '#e6483d', o: '#f2a13d', y: '#ffd24a', g: '#6cab3f', G: '#3f7d2c', b: '#4a9fbe', B: '#3b63a8', p: '#ff8fb3', v: '#9a4f9c', n: '#8a5a35', k: '#24363b', w: '#d9dde0', c: '#e8c98f', s: '#8f9aa0' };
 const JAPPLAAT = [
   [
@@ -321,6 +321,7 @@ function kruis(api, pl) {
 function over(api) {
   const c = el('div', 'over', '', api.stage), esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const mz = el('div', 'nuspeelt', '', c), toon = () => { const q = muziekNu(); mz.firstChild.textContent = !S.muz ? 'De muziek staat uit.' : q ? `Nu hoor je: ${q[1]} (${q[0]})` : 'Zo begint er een muziekstuk.'; }; el('span', '', '', mz); btn('big', 'Volgend stuk', mz, () => { tick(); if (!S.muz) { S.muz = true; save(); api.knop(); } muziekVolgend(1); muziekAan(); api.later(toon, 900); }); const kijk = () => { toon(); api.later(kijk, 1500); }; kijk();
+  btn('big b2', 'Voor ouders: zo gaat het leren', c, () => { tick(); open(OUDERS); });
   el('div', '', `<h2>Wiebelwoud</h2><p>Gemaakt door <b>Claude</b> (Anthropic) en <b>Lis Isler Castro</b> (eisen en testen), met een bijdrage van <b>Saullo G. P. Castro</b>: conceptualisering, eisen, en de keuze van spellen en muziek.</p><p>De app speelt ${MUZIEK.length} klassieke stukken. De noten komen van het Mutopia Project en van The Fryderyk Chopin Institute (Chopin First Editions, CC BY 4.0).</p><h3>Op een andere tablet of telefoon</h3><p><b>Android:</b> zet het bestand dat eindigt op <i>-Android.apk</i> erop, uit de nieuwste versie op github.com/<wbr>saullocastro/<wbr>kinderspelletjes/<wbr>releases.</p><p><b>iPhone en iPad:</b> open saullocastro.github.io/<wbr>kinderspelletjes in Safari, tik op Deel en kies Zet op beginscherm. Zie je Deel niet, tik dan eerst op •••. Open het één keer met internet, daarna werkt het ook zonder.</p><p><b>Computer:</b> download op dezelfde GitHub-pagina het bestand dat eindigt op <i>.html</i> en open het in een browser.</p><p>Elke naam heeft een eigen Wiebel, leeftijd, sterren, stickers en stickerboek. Foto's en eigen vragen zijn van het hele gezin. Alles blijft alleen op dit toestel.</p><p>Dit spel is open software. Het gebruikt ook open software en een lettertype van anderen. Hieronder staan alle licenties.</p>` + LICENTIES.map(l => `<details><summary>${esc(l[0])} <small>${esc(l[1])}</small></summary><pre>${esc(l[2])}</pre></details>`).join(''), c); kopieen(api, c.lastChild, c.querySelector('details'));
 }
 const OVER = { name: 'Over dit spel', go: over, say: '', vrij: 1, color: '#24544a' };
