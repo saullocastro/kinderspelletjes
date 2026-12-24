@@ -88,6 +88,7 @@ Take care, per file (`--mens` gives the lines):
 
 ## Still open, small
 
+- At 740x360 the Portuguese *Hora de arrumar* fills its tile up to the round corners: give long names two lines there, or a shorter name.
 - The tiles of Kruiswoord and Kruiswoordjes have Dutch letters in the drawing (*bal*, *man*).
 - Boskrant: choices of eight letters or with a space (*por quê*) at 390 wide: look at it when the sentences are there.
 - The album in Fotoalbum has the name Wiebelwoud, as has the app: one name in every language, or not (*Wobblekin* was an idea).
