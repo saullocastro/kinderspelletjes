@@ -48,7 +48,7 @@ Fixed:
 - Letterwoorden and Draaifles: hints show only the start of a word, and good words are no longer counted as mistakes
 - Letterdoolhof says its first word. Kaartjes asks the right question for every card
 - Winkeltje: the coin of 1 euro has the right colours
-- Woordzoeker: rare letters no longer give the hidden words away
+- Woordzoeker: rare letters no longer give the hidden words away, and rude words can no longer appear by chance.
 - Schaduw and Wie hoor je?: no brown bar behind the answers. Wie hoor je?: the sound waits for the voice, and the heartbeat can be heard on a tablet
 - Krasplaat: the scratch layer is exactly as big as the picture
 - Almost all game names now fit in the bar on phones, and the Stickers button can be seen at 12+

@@ -85,6 +85,9 @@ with sync_playwright() as p:
     # ---- Woordzoeker: the filler letters give nothing away, and wrong swipes cost stars
     r = page.evaluate("""(()=>{const t={};for(let i=0;i<40;i++){GA('Woordzoeker',2,null,1);const w=new Set();ST().ws.forEach(x=>x.p.forEach(p=>w.add(p[1]*9+p[0])));Q('.letters>div').forEach((c,i)=>{if(!w.has(i))t[c.textContent]=(t[c.textContent]||0)+1})}return t})()""")
     check('Woordzoeker: h, j, p, w and z are also filler letters', all(r.get(x, 0) > 3 for x in 'hjpwz'), str(r))
+    r = page.evaluate("""(()=>{const uit=[],t0=performance.now();for(const d of [0,1,2])for(let k=0;k<120;k++){GA('Woordzoeker',2,null,d);const n=[7,9,11][d],g=Q('.letters>div').map(c=>c.textContent),heel=ST().ws.map(x=>x.w).join(' ');
+        for(const v of [[1,0],[0,1],[1,1],[-1,1]])for(let s=0;s<n*n;s++){let t='';for(let x=s%n,y=s/n|0;x>=0&&x<n&&y<n;x+=v[0],y+=v[1])t+=g[y*n+x];const w=LELIJK.find(w=>t.startsWith(w)&&!heel.includes(w));if(w)uit.push(w)}}return [uit,(performance.now()-t0)/360]})()""")
+    check('Woordzoeker: no rude word appears by chance', not r[0], str(r))
     go(page, 'Woordzoeker', d=0)
     page.evaluate("""()=>{const b=Q('.bord')[0],r=b.getBoundingClientRect(),s=r.width/7,pe=(t,x,y)=>b.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:y,bubbles:true,pointerId:1})),X=p=>r.left+(p[0]+.5)*s,Y=p=>r.top+(p[1]+.5)*s,v=(a,z)=>{pe('pointerdown',X(a),Y(a));pe('pointermove',X(z),Y(z));pe('pointerup',X(z),Y(z))};
         for(let i=0;i<5;i++)v([0,0],[6,6]);ST().ws.forEach(w=>v(w.p[0],w.p[w.p.length-1]))}""")
