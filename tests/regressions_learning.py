@@ -1,6 +1,7 @@
 """Checks of learning: first answers, what comes back, diplomas, badges and the page for parents. Usage: python3 tests/regressions_learning.py"""
 import json
 import pathlib
+import re
 import sys
 
 from playwright.sync_api import sync_playwright
@@ -38,21 +39,21 @@ with sync_playwright() as p:
     page = start()
 
     # What counts as knowing
-    r = page.evaluate("""()=>{const uit=[],doe=l=>{S.leer=undefined;l.forEach(([d,g])=>{NUDAG=d;leer(null,'times','7x8',g)});return leerKent(leerVan('times','7x8'),2)};
+    r = page.evaluate("""()=>{const uit=[],doe=l=>{S.leer=undefined;l.forEach(([d,g])=>{NUDAG=d;leer(null,'times','7x8',g)});return kentIt('times','7x8')};
         return [doe([[1,1]]),doe([[1,1],[1,1],[1,1],[1,1]]),doe([[1,1],[2,1]]),doe([[1,1],[2,1],[3,0]]),doe([[1,0],[2,0],[3,1],[4,1]]),doe([[1,0],[2,0],[3,1],[4,1],[5,1]]),doe([[1,0],[1,1],[2,1]])]}""")
     check('something is known after good first answers on different days, not after many on one day', r == [False, False, True, False, False, True, True], str(r))
     r = page.evaluate("()=>{S.leer=undefined;NUDAG=9;leer(null,'nietbekend','x',1);const a=S.leer;leer(null,'times','2x3',1);return [a===undefined,JSON.parse(localStorage.wiebelwoud1).leer]}")
-    check('answers are saved, and an unknown skill is not', r == [True, {'i': {'times': {'2x3': 9 * 1024 + 128 + 3}}, 'd': {}, 'b': {}, 't': {}}], str(r))
+    check('answers are saved, and an unknown skill is not', r == [True, {'i': {'times': {'2x3': 9 * 1024 + 128 + 3}}, 'd': {}, 'b': {}, 't': {}, 'p': {}, 'v': {}, 's': []}], str(r))
 
     # Every step has the items it promises, and all identifiers can be saved
     r = page.evaluate("()=>{const t=[],id=/^[a-z][a-z0-9]{1,13}$/;for(const v in LEER){if(!id.test(v))t.push(v);LEER[v].stap.forEach(s=>{if(!id.test(s.id)||new Set(s.items).size!==s.items.length||!s.zin.includes('{n}'))t.push(s.id)})}Object.keys(BADGE).forEach(b=>{if(!id.test(b))t.push(b)});return [t,LEER.times.stap.map(s=>s.items.length),LEER.times.stap[2].items.includes('7x8'),LEER.times.stap[0].items.includes('7x8')]}")
     check('steps and identifiers are right', r == [[], [27, 27, 34], True, False], str(r))
 
     # Damaged data
-    r = page.evaluate("""()=>[5,null,[],'x',{},{i:[]},{i:{times:{'7x8':-1,'2x2':1.5,'3x3':'a','4x4':99999999,'5x5':1024}}},{d:{times1:-3},b:{'<b>':4},t:{times1:11}},{i:{'Slechte Naam':{a:1155}}}].map(v=>{const o={leer:v};leerSchoon(o);return 'leer' in o})""")
+    r = page.evaluate("""()=>[5,null,[],'x',{},{i:[]},{i:{times:{'7x8':-1,'2x2':1.5,'3x3':'a','4x4':99999999,'5x5':1024}}},{d:{times1:-3},b:{'<b>':4},t:{times1:11}},{i:{'Slechte Naam':{a:1155}},p:[],v:{times1:-1},s:'x'}].map(v=>{const o={leer:v};leerSchoon(o);return 'leer' in o})""")
     check('damaged learning data is left out', r == [False] * 9, str(r))
-    r = page.evaluate("""()=>{const o={leer:{i:{times:{'7x8':131459,'<i>':131459},later9:{vlinder:131459}},d:{times1:12,elders3:4},b:{comeback:3},t:{times1:4}}};return leerSchoon(o).leer}""")
-    check('good data stays, also of a newer version', r == {'i': {'times': {'7x8': 131459}, 'later9': {'vlinder': 131459}}, 'd': {'times1': 12, 'elders3': 4}, 'b': {'comeback': 3}, 't': {'times1': 4}}, str(r))
+    r = page.evaluate("""()=>{const o={leer:{i:{times:{'7x8':131459,'<i>':131459},later9:{vlinder:131459}},d:{times1:12,elders3:4},b:{comeback:3},t:{times1:4},p:{times2:3,X:2},v:{times2:3},s:['Memory',5,'Memory']}};return leerSchoon(o).leer}""")
+    check('good data stays, also of a newer version', r == {'i': {'times': {'7x8': 131459}, 'later9': {'vlinder': 131459}}, 'd': {'times1': 12, 'elders3': 4}, 'b': {'comeback': 3}, 't': {'times1': 4}, 'p': {'times2': 3}, 'v': {'times2': 3}, 's': ['Memory']}, str(r))
     r = page.evaluate("()=>{const L={i:{},d:{},b:{},t:{}};for(let k=0;k<40;k++){L.i['skill'+k]={};for(let j=0;j<200;j++)L.i['skill'+k]['item'+j]=1500000}const o={leer:L};leerSchoon(o);return JSON.stringify(o.leer).length}")
     check('learning data stays small, whatever was saved', r < 40000, str(r))
     q = start(saved={'lvl': 2, 'leer': {'i': {'times': {'7x8': 131459}}, 'd': {'times1': 300}}})
@@ -138,8 +139,104 @@ with sync_playwright() as p:
     check('guessing for 60 days never gets to the proof; a child that learns gets there within two weeks', r[0] == 0 and r[1] >= 55 and 4 <= r[2] <= 14, str(r))
 
     # Badges
-    r = page.evaluate("()=>{S.leer=undefined;const a={};[[1,0],[2,0],[3,1],[4,1],[5,1]].forEach(([d,g])=>{NUDAG=d;leer(a,'times','7x8',g)});return [S.leer.b,a.leerb&&a.leerb.uit]}")
-    check('a badge for something that was hard and is known now', r == [{'comeback': 5}, '7 × 8 was eerst lastig, en nu ken je hem!'], str(r))
+    r = page.evaluate("()=>{S.leer=undefined;NIEUWB=[];const a={};[[1,0],[2,0],[3,1],[4,1],[5,1]].forEach(([d,g])=>{NUDAG=d;leer(a,'times','7x8',g)});return [S.leer.b,leerNa(a).t]}")
+    check('a badge for something that was hard and is known now', r == [{'comeback': 5}, 'Nieuwe badge: Doorzetter! 7 × 8 was eerst lastig, en nu ken je hem!'], str(r))
+
+    r = page.evaluate("()=>{S.leer=undefined;NIEUWB=[];leer(null,'places','fr',1);NUDAG+=15;leer(null,'places','fr',1);const a=S.leer.b.memory!==undefined;S.leer=undefined;for(let i=0;i<8;i++)leerNa({G:{name:'Spel '+i},d:0});const b=S.leer.b.explorer!==undefined&&!S.leer.s.length;leerNa({G:{name:'Doolhof'},d:2});const c=S.leer.b.brave!==undefined;S.leer=undefined;S.leer=undefined;for(let i=0;i<20;i++)leerNa({G:{name:'Memory'},d:0});return [a,b,c,Object.keys(S.leer.b)]}")
+    check('badges for remembering, trying different games and daring; none for playing the same game twenty times', r == [True, True, True, []], str(r))
+    page.evaluate("()=>{NUDAG=400;S.leer=undefined;NIEUWB=[]}")
+
+    # I can already do this: the proof without practice, passed on two different days
+    q = start()
+    def proef(page, day, wrong=0, step='times1', begin=True):
+        page.evaluate("([d,s])=>{NUDAG=d;S.lvl=2;AANBOD='';open(PROEF(s))}", [day, step])
+        page.wait_for_timeout(850)
+        if page.locator('.stage .big', has_text='Ik begin').count() == 0:
+            return page.locator('.stage .tip').text_content()
+        page.locator('.stage .big', has_text='Ik begin').click()
+        page.wait_for_timeout(150)
+        page.evaluate("()=>{if(!window.SNEL){window.SNEL=1;const D=Date.now.bind(Date),t=D(),s=window.setTimeout.bind(window);Date.now=()=>t+(D()-t)*12;window.setTimeout=(f,m,...a)=>s(f,(m||0)/12,...a)}}")
+        for i in range(10):
+            if i < wrong:
+                page.evaluate("()=>[...document.querySelectorAll('.ans')].find(x=>!x.dataset.goed).click()")
+            page.evaluate("()=>document.querySelector('.ans[data-goed]').click()")
+            page.wait_for_timeout(110)
+        page.wait_for_timeout(150)
+        return page.evaluate("()=>(document.querySelector('.stage h2')||{}).textContent+'|'+(document.querySelector('.stage .tip')||{}).textContent+'|'+leerHeeft('times1')")
+    a = proef(q, 500, 2)
+    b = proef(q, 501)
+    c = proef(q, 503, 1)
+    d = proef(q, 503)
+    e = proef(q, 504, 1)
+    check('without practice eight of ten is not enough', a.startswith('Je bent er bijna!|') and '8 van de 10' in a and a.endswith('false'), a)
+    check('... then the proof rests for three days', b == 'Over twee dagen mag je de proef weer doen.', b)
+    check('... nine of ten is the first of two times', c.startswith('Wat goed!') and 'eerste keer' in c and c.endswith('false'), c)
+    check('... and the second time is on another day', d == 'Morgen mag je de proef weer doen.', d)
+    check('... which gives the diploma', 'Mijn' not in e and q.evaluate("leerHeeft('times1')&&S.leer.d.times1===504&&S.leer.p.times1===undefined&&document.querySelectorAll('.dipg svg').length===1"), e)
+    r = q.evaluate("()=>{S.leer=undefined;NUDAG=600;['times1','times2','times3'].forEach(s=>proefUit(s,2,proefStand(s)));return [proefMag('divide1'),proefWeer('divide1'),(NUDAG++,proefMag('divide1')),proefMag('times1')]}")
+    check('at most three proofs a day', r == [False, 'Morgen mag je de proef weer doen.', True, False], str(r))
+    r = q.evaluate("()=>{S.leer=undefined;zet('add',['plus','min'],4,127);const a=proefStand('add1');S.leer=undefined;zet('times',leerTafel([2,5,10]),2,7);const b=proefStand('times1');return [a.klaar,a.eis,b.klaar,b.eis]}")
+    check('the bar is higher where a proof has few kinds of questions', r == [True, 9, True, 8], str(r))
+    # The offer after a perfect game
+    r = q.evaluate("()=>{S.leer=undefined;NIEUWB=[];AANBOD='';const A=leerTafel([2]).map(i=>['times',i,1]);A.forEach(a=>leer(null,...a));const a=leerNa({G:{name:'Tafels'},d:0,leera:A}),b=leerNa({G:{name:'Tafels'},d:0,leera:A});AANBOD='';A[0][2]=0;const c=leerNa({G:{name:'Tafels'},d:0,leera:A});return [a&&a.t,b&&b.t,c&&c.t]}")
+    check('a perfect game leads to the question whether the child knows it all, once a day', r == ['Alles in één keer goed! Kun je dit al? Doe de diplomaproef: de tafels van 2, 5 en 10.', None, None], str(r))
+    check('no errors in the proofs', not q.errors, str(q.errors))
+    q.context.close()
+
+    # What the skills are made of
+    r = page.evaluate("()=>{const uit=[];STAD.forEach((l,i)=>{const c=i?LANDC[i]:PROVC;if(c.length!==l.length||new Set(c).size!==c.length)uit.push('codes '+i)});Object.keys(LEER).forEach(v=>LEER[v].stap.forEach(s=>s.items.forEach(it=>{const t=LEER[v].lees(it);if(!it||it.length>20||!t||/undefined/.test(t))uit.push(v+' '+it+' '+t);if(v==='wordsen'&&!ENGN[it])uit.push(it)})));if(LANDN.jp[1]!=='Tokio'||LANDN.mg[1]!=='Antananarivo'||LANDN.md[1]!=='Chisinau'||LANDN['nl-li'][1]!=='Maastricht')uit.push('order');return uit}")
+    check('every item has a short name and plain words for parents, and country codes fit the list', r == [], str(r))
+    r = page.evaluate("()=>[0,1,2,3,4].map(a=>{S.lvl=a;return kanRij().map(q=>q[1].id).filter(i=>/1$/.test(i)).join(' ')})")
+    check('every age has steps that fit its games', all(set(m.split()) <= set(k.split()) for m, k in zip(['', 'readnl1 add1 clock1 money1', 'times1 divide1 money1', 'fraction1 placesnl1 places1 wordsen1', 'sums1 wordsen1'], r)), str(r))
+    # Each game reports what was asked, as a kind that belongs to a step
+    r = page.evaluate(r'''()=>{const uit={},G=[['Tellen',0],['Pijlenpad',0],['Woorden',1],['Sommen',1],['Klokkijken',1],['Winkeltje',2],['Tafels',2],['Breuken',3],['Hoofdsteden',3],['Engels',3],['Hersenkrakers',4]];
+        for(const v of Object.keys(LEER)){const alle=[].concat(...LEER[v].stap.map(s=>s.items));uit[v]=alle.length}
+        const kl=[];for(let L=0;L<4;L++)[0,5,10,15,20,25,30,35,40,45,50,55].forEach(m=>['lees','zet','digi'].forEach(w=>{const it=klokIt(L,m,w);if(L===3||!([0,30].includes(m)&&L>0||m%15===0&&L===2)){const s=LEER.clock.stap[L];if((L!==0||m%30===0&&w!=='digi')&&(L!==1||m%15===0)&&!s.items.includes(it))kl.push(L+it)}}));
+        const g=[];WNIV.forEach((N,i)=>N.r.forEach(m=>{const it=geldIt(N,m),s=LEER.money.stap.find(s=>s.bij.includes(i));if(!s||!s.items.includes(it)||geldM[it]!==m)g.push(i+m)}));
+        const z=Object.keys(ZWAAR).map(k=>ZWAAR[k].every(x=>{const m=zwaar(x);return m.leer[1]===x&&Number.isInteger(m.a)}));return [kl,g,z,SOMMIX.map((t,i)=>t.split(' ').every(k=>LEER.add.stap[i].items.includes(k)))]}''')
+    check('clock, money and sums: every question belongs to a step', r == [[], [], [True, True], [True, True, True]], str(r))
+    r = page.evaluate("()=>{S.lvl=2;S.leer=undefined;let n=0,m=0;zet('clock',['qto-r'],0,0b1100);for(let i=0;i<4000;i++){if(leerTrek('clock',()=>pick([0,15,30,45]),m=>klokIt(1,m,'lees'))===45)n++;if(pick([0,15,30,45])===45)m++}return n/m}")
+    check('a hard kind of question comes about twice as often', 1.6 < r < 2.6, str(r))
+    # The daily training looks at what is hard, only when something is known about the child
+    r = page.evaluate("()=>{S.leer=undefined;NUDAG=400;const t=()=>{let n=0;for(let i=0;i<300;i++)n+=dtKies(3).includes('Engels');return n/300};const a=t();zet('wordsen',LEER.wordsen.stap[0].items.slice(0,9),0,0b1100,398);const b=t();zet('wordsen',['fish'],0,0b1100,400);const c=t(),l=dtKies(3);S.leer=undefined;return [a,b,c,l.length,new Set(l).size]}")
+    check('the daily training includes what is hard, but not twice on a day', .55 < r[0] < .87 and r[1] == 1 and .55 < r[2] < .87 and r[3:] == [5, 5], str(r))
+
+    # Two children: diplomas are not copied, and parents can look at one child at a time
+    q = start(saved={'lvl': 2, 'naam': 'Noor', 'namen': ['Noor'], 'ster': [0, 0, 9, 0, 0], 'leer': {'i': {'times': {'7x8': 131459}}, 'd': {'times1': 300}, 'b': {'comeback': 300}, 't': {'times1': 10}}})
+    r = q.evaluate("()=>{S.namen=['Noor'];S.prof.van='n:Noor';save();open(WIE);return 1}")
+    q.wait_for_timeout(850)
+    q.get_by_text('Nieuwe naam').click()
+    q.wait_for_timeout(850)
+    q.keyboard.type('Sam')
+    q.keyboard.press('Enter')
+    q.wait_for_timeout(300)
+    r = q.locator('.stage').text_content()
+    check('going on with a copy says that diplomas are not copied', 'Hoe wil je beginnen' in r and "Diploma's en badges haalt ieder kind zelf." in r, r[:200])
+    r = q.evaluate("()=>{const ok=wissel('Sam','mee');return [ok,S.naam,S.leer===undefined,S.ster[2],S.prof['n:Noor'].leer.d.times1]}")
+    check('a copy for another child has the stars, but no diplomas', r == [True, 'Sam', True, 9, 300], str(r))
+    q.evaluate("open(OUDERS)")
+    r = [q.locator('.kindr .big').count(), 'Zo gaat het met Sam' in q.locator('.over').text_content()]
+    q.wait_for_timeout(850)
+    q.locator('.kindr .big', has_text='Noor').click()
+    t = q.locator('.over').text_content()
+    check('parents switch between children, one at a time', r == [2, True] and 'Zo gaat het met Noor' in t and 'Diploma:' in t and 'Sam' not in q.locator('.over h2').text_content() and q.evaluate('S.naam') == 'Sam', t[:200])
+    q.wait_for_timeout(850)
+    q.locator('.oud .big', has_text='Geef de badge Helper').click()
+    check('the badge for helping goes to the right child, and is saved', q.evaluate("S.leer===undefined&&JSON.parse(localStorage.wiebelwoud1).prof['n:Noor'].leer.b.helper===400") and 'is gegeven op' in q.locator('.over').text_content())
+    r = q.evaluate("()=>{wissel('Noor');return (leerNa({G:{name:'Memory'},d:0})||{}).t}")
+    check('... who sees it after the next game', r == 'Nieuwe badge: Helper! Je hebt iemand geholpen. Dankjewel!', str(r))
+    q.evaluate("open(DIPLOMAS)")
+    q.wait_for_timeout(850)
+    q.locator('.ouders').click()
+    q.wait_for_timeout(300)
+    r = q.locator('h1').text_content(), q.locator('.ouders').text_content()
+    box = q.locator('.ouders').bounding_box()
+    q.mouse.move(box['x'] + 30, box['y'] + 20)
+    q.mouse.down()
+    q.wait_for_timeout(1500)
+    q.mouse.up()
+    check('the page for parents opens only when the button is held', r == ('Diploma’s', 'Voor ouders: houd deze knop even vast') and q.locator('h1').text_content() == 'Voor ouders' and not q.errors, str(r) + str(q.errors))
+    q.context.close()
 
     # The screens
     for w, h in ((1180, 800), (390, 760), (740, 360)):
@@ -150,11 +247,33 @@ with sync_playwright() as p:
         q.evaluate("open(DIPLOMA('count1'))")
         r = q.evaluate("()=>{const a=document.querySelector('.dipg').getBoundingClientRect(),s=document.querySelector('.stage').getBoundingClientRect(),v=document.querySelector('.dipg svg').getBoundingClientRect();return v.top>=s.top-1&&v.bottom<=s.bottom+1&&v.left>=s.left-1&&v.right<=s.right+1&&v.height>120}")
         check(f'{w}x{h}: the whole diploma is in view', r)
+        q.evaluate("open(KANAL)")
+        r = q.evaluate("()=>{const s=document.querySelector('.dipk');return [document.querySelectorAll('.tak').length,s.scrollWidth<=s.clientWidth,[...document.querySelectorAll('.tak')].every(t=>t.scrollWidth<=t.clientWidth+1)]}")
+        check(f'{w}x{h}: Ik kan dit al! shows every step of this age', r[0] >= 9 and r[1] and r[2], str(r))
         q.evaluate("open(OUDERS)")
         t = q.locator('.over').text_content()
         check(f'{w}x{h}: the page for parents names what goes well and what to practise', 'Zo gaat het met Noor' in t and '7 × 8' in t and '6 × 9' in t and 'Van de 27 sommen' in t, t[:400])
         check(f'{w}x{h}: no errors', not q.errors, str(q.errors))
         q.context.close()
+    # A diploma is kept as a PNG; when that does not work, as an SVG
+    q = start(1180, 800)
+    q.evaluate("()=>{S.naam='Noor';leerWees().d.times1=400;open(DIPLOMA('times1'))}")
+    q.wait_for_timeout(900)
+    with q.expect_download() as d:
+        q.locator('.dipb').click()
+    b0 = open(d.value.path(), 'rb').read()
+    check('a diploma is downloaded as a PNG of 1500 by 1000', re.fullmatch(r'noor-[0-9-]+\.png', d.value.suggested_filename) is not None and b0[:8] == b'\x89PNG\r\n\x1a\n' and int.from_bytes(b0[16:20], 'big') == 1500 and int.from_bytes(b0[20:24], 'big') == 1000, d.value.suggested_filename)
+    AP = "()=>{window.BE=[];window.Android={zeg(){},stil(){},achter(){},wakker(){},nacht:()=>false,bewaar:(n,t)=>{BE.push(['svg',n,t.slice(0,5)]);bewaard('map')},bewaarPlaatje:(n,t)=>{BE.push(['png',n,t.slice(0,8)]);bewaard('map')}}}"
+    q.evaluate(AP)
+    for i, (doe, soort) in enumerate((("1", 'png'), ("delete Android.bewaarPlaatje", 'svg'), ("window.Android&&(HTMLCanvasElement.prototype.toDataURL=()=>{throw new Error('x')})", 'svg'))):
+        q.evaluate(f"()=>{{BE.length=0;{doe};open(DIPLOMA('times1'))}}")
+        q.wait_for_timeout(900)
+        q.locator('.dipb').click()
+        q.wait_for_timeout(1200)
+        r = q.evaluate("[BE,document.querySelector('.melding').textContent]")
+        check(f'the Android app gets the diploma as {soort} ({i + 1})', len(r[0]) == 1 and r[0][0][0] == soort and r[0][0][1].endswith('.' + soort) and r[1].startswith('Bewaard!'), str(r))
+    check('saving a diploma gives no errors', not q.errors, str(q.errors))
+    q.context.close()
     r = page.evaluate("()=>{S.leer=undefined;open(OUDERS);const a=document.querySelector('.over').textContent;open(DIPLOMAS);return [a.includes('Er is nog niets te zien'),document.querySelector('.dipz').textContent,S.leer===undefined]}")
     check('without any answer the pages are friendly and save nothing', r[0] and r[1].startswith('Hier komen jouw diploma') and r[2], str(r))
     check('no errors', not page.errors, str(page.errors))

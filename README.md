@@ -222,7 +222,7 @@ To run them yourself:
 pip install playwright
 playwright install chromium
 python3 tests/offline.py
-python3 tests/regressions.py        # and regressions_shared.py, _age4.py, _age6.py, _age8.py and _age10.py
+python3 tests/regressions.py        # and regressions_shared.py, _age4.py, _age6.py, _age8.py, _age10.py and _learning.py
 python3 tests/puzzles.py
 node tests/avontuur.mjs
 python3 tests/play_games.py 0    # 0 to 4, from 4-5 years up to 12+

@@ -119,17 +119,17 @@ const ENGK = Object.assign({}, ENG, { bus: 'bus', vos: 'fox', kat: 'cat', kip: '
 function kaartjes(api) {
   const d = api.d, jong = api.age < 2, n = [5, 8, 12][d], W = [].concat(...LEESW.slice(0, d + 1)), TG = 'groot/klein dik/dun hoog/laag warm/koud dag/nacht snel/langzaam licht/donker nat/droog open/dicht vol/leeg blij/verdrietig oud/jong hard/zacht links/rechts boven/onder schoon/vies lang/kort binnen/buiten vroeg/laat sterk/zwak'.split(' ').map(x => x.split('/'));
   const D = {
-    'Plaatje en woord': () => W.map(w => [leesPl(w), `<b>${w}</b>`, 'Welk woord hoort bij dit plaatje?', w]),
+    'Plaatje en woord': () => W.map(w => [leesPl(w), `<b>${w}</b>`, 'Welk woord hoort bij dit plaatje?', w, ['readnl', w]]),
     Sommen: () => { const r = []; for (let k = 0; k < 40; k++) { const s = SOM[pick(d === 0 ? ['plus', 'min'] : d === 1 ? ['plus20', 'min20', 'over10'] : ['over10', 'terug10', 'dubbel'])](), t = `${s[0]} ${s[2] ? '−' : '+'} ${s[1]}`; if (!r.some(o => o[4] === t)) { const v = s[2] ? s[0] - s[1] : s[0] + s[1]; r.push([`<b>${t}</b>`, `<b>${v}</b>`, `Hoeveel is ${s[0]} ${s[2] ? 'min' : 'plus'} ${s[1]}?`, String(v), t]); } } return r; },
     Tegenstellingen: () => TG.map(t => rnd(2) ? t : [t[1], t[0]]).map(t => [`<b>${t[0]}</b><small>Wat is het tegenovergestelde?</small>`, `<b>${t[1]}</b>`, `Wat is het tegenovergestelde van ${t[0]}?`, t[1]]),
     // De stem spreekt Nederlands, dus het Engelse woord leest zij niet voor
-    Engels: () => Object.keys(ENGK).map(w => [leesPl(w) + `<b>${w}</b>`, `<b>${ENGK[w]}</b>`, `Wat is ${w} in het Engels?`, '']),
-    Tafels: () => { const r = []; [[2, 5, 10, 3, 4], [2, 3, 4, 5, 6, 7, 8, 9], [6, 7, 8, 9]][d].forEach(b => range(9).forEach(a => { a += 2; r.push([`<b>${a} × ${b}</b>`, `<b>${a * b}</b>`, `Hoeveel is ${a} keer ${b}?`, String(a * b)]); if (d === 2) r.push([`<b>${a * b} : ${b}</b>`, `<b>${a}</b>`, `Hoeveel is ${a * b} gedeeld door ${b}?`, String(a)]); })); return r; },
-    Hoofdsteden: () => STAD[d].map(s => [`<b>${s[0]}</b><small>Wat is de hoofdstad?</small>`, `<b>${s[1]}</b>`, `Wat is de hoofdstad van ${s[0]}?`, s[1]])
+    Engels: () => Object.keys(ENGK).map(w => [leesPl(w) + `<b>${w}</b>`, `<b>${ENGK[w]}</b>`, `Wat is ${w} in het Engels?`, '', ['wordsen', ENGK[w]]]),
+    Tafels: () => { const r = []; [[2, 5, 10, 3, 4], [2, 3, 4, 5, 6, 7, 8, 9], [6, 7, 8, 9]][d].forEach(b => range(9).forEach(a => { a += 2; r.push([`<b>${a} × ${b}</b>`, `<b>${a * b}</b>`, `Hoeveel is ${a} keer ${b}?`, String(a * b), ['times', leerPaar(a, b)]]); if (d === 2) r.push([`<b>${a * b} : ${b}</b>`, `<b>${a}</b>`, `Hoeveel is ${a * b} gedeeld door ${b}?`, String(a), ['divide', leerPaar(a, b)]]); })); return r; },
+    Hoofdsteden: () => STAD[d].map((s, i) => [`<b>${s[0]}</b><small>Wat is de hoofdstad?</small>`, `<b>${s[1]}</b>`, `Wat is de hoofdstad van ${s[0]}?`, s[1], d ? ['places', LANDC[d][i]] : ['placesnl', PROVC[i]]])
   };
   api.say = 'Welke kaartjes kies je?';
   menuK(api, 'Welke kaartjes kies je?', (jong ? ['Plaatje en woord', 'Sommen', 'Tegenstellingen', 'Engels'] : ['Tafels', 'Hoofdsteden', 'Tegenstellingen', 'Engels']).map(k => [k, () => {
-    const l = shuf(D[k]()).slice(0, n); let st = l.slice(), wist = 0, eerst = new Set(l), om = false; const c = el('div', 'center', '', api.stage), pr = el('div', '', '', c), kr = btn('flits', '', c, () => { om = !om; tick(); toon(); }, 'draai het kaartje om'), a = el('div', 'acties', '', c);
+    const l = leerVoor(D[k](), x => k === 'Sommen' ? null : x[4], n); let st = l.slice(), wist = 0, eerst = new Set(l), om = false; const c = el('div', 'center', '', api.stage), pr = el('div', '', '', c), kr = btn('flits', '', c, () => { om = !om; tick(); toon(); }, 'draai het kaartje om'), a = el('div', 'acties', '', c);
     const toon = () => { const v = st[0]; pr.innerHTML = prog(n - st.length, n); kr.innerHTML = v[om ? 1 : 0] + `<small>${om ? '' : 'Weet jij het? Tik om te draaien'}</small>`; kr.classList.toggle('om', om); a.style.visibility = om ? '' : 'hidden'; api.say = om && v[3] ? v[3] : v[2]; if (!om || v[3]) zeg(api.say); };
     const volg = ja => { const k2 = st.shift(); if (ja) { if (eerst.has(k2)) wist++; good(); } else { tick(); st.push(k2); } eerst.delete(k2); if (!st.length) { pr.innerHTML = prog(n, n); kr.remove(); a.remove(); return api.win(wist >= n * .8 ? 3 : wist >= n * .5 ? 2 : 1); } om = false; toon(); };
     btn('big b2', 'Nog niet', a, () => volg(false)); btn('big', 'Wist ik!', a, () => volg(true)); toon();

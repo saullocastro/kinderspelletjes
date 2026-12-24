@@ -137,7 +137,7 @@ const plakG = t => t.n === 'wiebel' ? at(wiebel(t.w.k, t.w), 8, 0, .42) : tekeni
 const bladSvg = p => svg(ACHTER[p.bg]() + p.l.map(t => `<g transform="${plakT(t)}">${plakG(t)}</g>`).join(''), 600, 400).replace(/ class="k"/g, '');
 function boek(api) {
   S.boek = heelBoek(S.boek); let melding = false; const OUD = new Map();
-  const bewaar = () => { if (!save() && !melding) { melding = true; meld(api, 'Let op: het boek kan niet worden bewaard, want de opslag is vol of uitgeschakeld.'); } }, ruim = () => { S.boek = S.boek.filter(p => p.l.length); };
+  const bewaar = () => { if (S.boek.some(p => p.l.length > 2)) leerBadge('maker'); if (!save() && !melding) { melding = true; meld(api, 'Let op: het boek kan niet worden bewaard, want de opslag is vol of uitgeschakeld.'); } }, ruim = () => { S.boek = S.boek.filter(p => p.l.length); };
   const leeg = () => { rust(); api.stage.innerHTML = ''; api.stage.kijk = null; app.querySelectorAll('.geest').forEach(g => g.remove()); return el('div', 'stkp boekl', '', api.stage); };
   const zegt = t => { api.say = t; zeg(t); };
   const vraag = (t, ja) => { rust(); const v = el('div', 'hulp', '', api.stage), k = el('div', 'hulpk', `<h2>${t}</h2>`, v), a = el('div', 'acties', '', k); zeg(t); btn('big b2', 'Nee', a, () => { rust(); tick(); v.remove(); }); btn('big weg2', 'Ja', a, () => { rust(); v.remove(); ja(); }); };

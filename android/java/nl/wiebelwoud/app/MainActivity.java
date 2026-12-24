@@ -57,14 +57,24 @@ public class MainActivity extends Activity {
         // Bewaart een tekening. Vanaf Android 10 direct in Downloads/Wiebelwoud, zonder toestemming.
         // Op oudere tablets kies je zelf een plek.
         @JavascriptInterface public void bewaar(String naam, String tekst) {
+            bewaarBestand(naam, tekst.getBytes(java.nio.charset.Charset.forName("UTF-8")), "image/svg+xml");
+        }
+
+        // Hetzelfde voor een PNG, zoals een diploma. De inhoud komt als base64.
+        @JavascriptInterface public void bewaarPlaatje(String naam, String base64) {
+            byte[] b;
+            try { b = android.util.Base64.decode(base64, android.util.Base64.DEFAULT); } catch (IllegalArgumentException e) { meld("fout"); return; }
+            bewaarBestand(naam, b, "image/png");
+        }
+
+        private void bewaarBestand(String naam, byte[] b, final String soort) {
             final String n = naam.replaceAll("[^A-Za-z0-9._-]", "-");
-            byte[] b = tekst.getBytes(java.nio.charset.Charset.forName("UTF-8"));
             if (Build.VERSION.SDK_INT >= 29) {
                 Uri u = null;
                 try {
                     ContentValues v = new ContentValues();
                     v.put("_display_name", n);
-                    v.put("mime_type", "image/svg+xml");
+                    v.put("mime_type", soort);
                     v.put("relative_path", "Download/Wiebelwoud");
                     v.put("is_pending", 1);
                     u = getContentResolver().insert(Uri.parse("content://media/external/downloads"), v);
@@ -81,7 +91,7 @@ public class MainActivity extends Activity {
             try (OutputStream o = new FileOutputStream(wacht())) { o.write(b); } catch (IOException e) { meld("fout"); return; }
             runOnUiThread(new Runnable() {
                 @Override public void run() {
-                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/svg+xml").putExtra(Intent.EXTRA_TITLE, n);
+                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(soort).putExtra(Intent.EXTRA_TITLE, n);
                     try { startActivityForResult(i, TEKENING); } catch (RuntimeException e) { meld("fout"); }
                 }
             });

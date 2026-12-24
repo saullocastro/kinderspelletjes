@@ -49,13 +49,14 @@ function wie(api) {
     if (!wissel(q, hoe)) { bad(); return meld(api, VOLK); }
     begroet = q; q ? nieuw ? tada() : good() : tick(); rust(); home(); if (hoe === 'nieuw' || q) zeg([q ? `Hoi ${q}!` : '', q && nieuw ? 'Wat fijn dat je er bent.' : '', hoe === 'nieuw' ? 'Kies hoe oud je bent.' : ''].filter(Boolean).join(' '));
   };
+  const ZELF = "Diploma's en badges haalt ieder kind zelf.";
   const hoeBeginnen = q => {
     los(); c.classList.add('vraagt'); const wie0 = S.naam, veilig = wie0 ? `Van ${wie0} verdwijnt niets.` : 'Er verdwijnt niets.';
     el('h2', '', q ? `Hoi ${q}! Hoe wil je beginnen?` : 'Hoe wil je beginnen?', c); const k = el('div', 'hoebeg', '', c);
     btn('big mee', `<i aria-hidden="true">${wSvg(S.me.k, S.me)}<em>${IC.star}</em></i><b>Verdergaan</b><span>${wie0 ? `Je krijgt een kopie van alles van ${wie0}.` : 'Je houdt alle sterren en stickers van nu.'}</span>`, k, () => ga(q, 1, 'mee'));
     btn('big b2 nul', `<i aria-hidden="true">${IC.blad}</i><b>Opnieuw beginnen</b><span>Je begint zonder sterren en stickers.</span>`, k, () => { rust(700); tick(); opnieuw(q, veilig); });
-    el('p', 'tip', veilig, c); btn('big b2', 'Terug', el('div', 'acties', '', c), () => { rust(); tick(); kiezen(); });
-    zegt(`${q ? `Hoi ${q}! ` : ''}Hoe wil je beginnen? Tik op de Wiebel met de ster om verder te gaan met alles van nu. Tik op het blaadje om helemaal opnieuw te beginnen. ${veilig}`);
+    el('p', 'tip', `${veilig} ${ZELF}`, c); btn('big b2', 'Terug', el('div', 'acties', '', c), () => { rust(); tick(); kiezen(); });
+    zegt(`${q ? `Hoi ${q}! ` : ''}Hoe wil je beginnen? Tik op de Wiebel met de ster om verder te gaan met alles van nu. Tik op het blaadje om helemaal opnieuw te beginnen. ${veilig} ${ZELF}`);
   };
   const opnieuw = (q, veilig) => {
     los(); c.classList.add('vraagt'); el('h2', '', 'Helemaal opnieuw beginnen?', c); el('p', 'tip', `Je begint dan met een nieuwe Wiebel, zonder sterren en stickers. ${veilig}`, c); const o = el('div', 'acties', '', c);
