@@ -58,6 +58,7 @@ Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for childre
   <tr>
     <td width="33%" valign="top"><img src="manual/img/louis.png" alt="Louis de ontsnapper: catch little Louis in the airport queue, 4-9 years"><br><sub>Louis de ontsnapper: catch little Louis in the airport queue, 4-9 years</sub></td>
     <td width="33%" valign="top"><img src="manual/img/donker.png" alt="The dark screen, 6-7 years"><br><sub>The dark screen, 6-7 years</sub></td>
+    <td width="33%" valign="top"><img src="manual/img/diploma.png" alt="A diploma for what a child really knows"><br><sub>A diploma for what a child really knows</sub></td>
   </tr>
 </table>
 

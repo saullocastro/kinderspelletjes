@@ -131,6 +131,11 @@ with sync_playwright() as p:
     page.evaluate("document.querySelector('.stage').snel=0")
     page.wait_for_timeout(300)
     shot(page, 'louis')
+    # a diploma, with a fixed date and an invented name
+    page.evaluate("()=>{const i='times1';S.naam='Noor';leerWees();S.leer.d[i]=357;open(DIPLOMA(i))}")
+    page.wait_for_timeout(300)
+    shot(page, 'diploma')
+    page.evaluate("S.naam=''")
     # the dark screen
     page.evaluate("S.donker=true;donkerZet()")
     home(page, 1)
