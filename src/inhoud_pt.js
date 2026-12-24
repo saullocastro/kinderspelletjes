@@ -19,7 +19,7 @@ INHOUD['pt-BR'] = {
     potlood: 'lápis', cadeau: 'presente', klok: 'relógio', kroon: 'coroa', diamant: 'diamante', laars: 'bota', toverstaf: 'varinha mágica', schatkist: 'baú do tesouro', molen: 'moinho', klomp: 'tamanco', tent: 'barraca', kasteel: 'castelo', sneeuwpop: 'boneco de neve', spook: 'fantasma',
     draak: 'dragão', eenhoorn: 'unicórnio', ufo: 'disco voador', planeet: 'planeta' },
   achter: { bos: 'floresta', zee: 'mar', boerderij: 'fazenda', stad: 'cidade', ruimte: 'espaço', kasteel: 'castelo', slaapkamer: 'quarto', leeg: 'folha em branco' },
-  kleding: { kroon: 'coroa', muts: 'gorro', strik: 'laço', bloemen: 'coroa de flores', punthoed: 'chapéu de mago', bril: 'óculos', ster: 'óculos estrela', snor: 'bigode', sproet: 'sardas', sjaal: 'cachecol', das: 'gravatinha', ketting: 'colar', tutu: 'saia de balé', ballon: 'balão', staf: 'varinha', bloem: 'flor', ijsje: 'sorvete' },
+  kleding: { kroon: 'coroa', muts: 'gorro', strik: 'laço', bloemen: 'coroa de flores', punthoed: 'chapéu de mago', bril: 'óculos', ster: 'óculos de festa', snor: 'bigode', sproet: 'sardas', sjaal: 'cachecol', das: 'gravatinha', ketting: 'colar', tutu: 'saia de balé', ballon: 'balão', staf: 'varinha', bloem: 'flor', ijsje: 'sorvete' },
   // Green, purple, yellow, coral and blue-grey: moss, açaí berries, a yellow coconut sweet, a red-orange fruit, light rain
   wiebel: ['Musgo', 'Açaí', 'Quindim', 'Pitanga', 'Garoa'],
   klank: { bel: 'o sino', trommel: 'o tambor', fluit: 'a flauta', klok: 'o relógio', bij: 'a abelha', kikker: 'o sapo', vogel: 'o passarinho', sirene: 'a sirene', regen: 'a chuva', telefoon: 'o telefone', hart: 'o coração', boot: 'o navio', eend: 'o pato', raket: 'o foguete', trompet: 'o trompete', piano: 'o piano' },
@@ -153,7 +153,7 @@ INHOUD['pt-BR'] = {
 2|Que instrumento tem teclas pretas e brancas?|o piano|o violão|o pandeiro|a flauta doce
 2|A baleia é que tipo de animal?|um mamífero|um peixe|um réptil|um anfíbio
 2|Quantos anos tem um século?|cem|dez|cinquenta|mil
-2|Que parte da planta puxa a água do solo?|a raiz|a flor|o fruto|a semente
+2|Que parte da planta puxa a água do solo?|a raiz|a flor|o fruto|a folha
 2|Como a água fica quando vira gelo?|sólida|líquida|gasosa|salgada
 2|Que bicho dorme de cabeça para baixo?|o morcego|o jabuti|a galinha|o sapo
 3|Quantos ossos tem, mais ou menos, o corpo de um adulto?|206|106|306|506
@@ -176,9 +176,9 @@ INHOUD['pt-BR'] = {
 3|Em que continente fica quase todo o Egito?|África|Europa|América|Oceania
 3|Que células do sangue levam oxigênio pelo corpo?|os glóbulos vermelhos|os glóbulos brancos|as plaquetas|os neurônios
 3|Qual destes números é primo?|17|15|21|27` },
-    Geschiedenis: { naam: 'História', v: `1|O que os antigos egípcios construíram para os faraós?|pirâmides|prédios|moinhos|aeroportos
+    Geschiedenis: { naam: 'História', v: `1|O que os antigos egípcios construíram para os faraós?|pirâmides|arranha-céus|moinhos|aeroportos
 1|Que bichos enormes viveram há milhões de anos?|os dinossauros|os dragões|os unicórnios|as sereias
-1|Quem já morava aqui quando os portugueses chegaram?|os povos indígenas|os romanos|os vikings|os egípcios
+1|Quem já morava no Brasil quando os portugueses chegaram?|os povos indígenas|os romanos|os vikings|os egípcios
 1|Com o que se iluminavam as casas antes da luz elétrica?|com velas e lampiões|com lanternas a pilha|com a televisão|com o celular
 1|Como muita gente viajava antes dos carros e dos trens?|a cavalo|de avião|de metrô|de foguete
 1|Onde as pessoas da Pré-História faziam desenhos?|nas paredes das cavernas|em telas de celular|em cadernos|na televisão
@@ -201,7 +201,7 @@ INHOUD['pt-BR'] = {
 2|Em que ano Brasília virou a capital do Brasil?|1960|1900|1822|1500
 2|Quem é o líder mais conhecido do Quilombo dos Palmares?|Zumbi|Tiradentes|Santos Dumont|Dom Pedro II
 2|O que eram os quilombos?|refúgios contra a escravidão|navios de guerra|palácios dos reis|mercados de açúcar
-2|De onde milhões de pessoas foram trazidas à força para o Brasil?|da África|da Europa|da Ásia|da Oceania
+2|De onde vinham as pessoas trazidas à força e escravizadas no Brasil?|da África|da Europa|da Ásia|da Oceania
 2|Em que ano alguém pisou na Lua pela primeira vez?|1969|1949|1989|2009
 2|Quem foi a primeira pessoa a pisar na Lua?|Neil Armstrong|Buzz Aldrin|Yuri Gagarin|Santos Dumont
 2|Que povo da Antiguidade construiu o Coliseu?|os romanos|os egípcios|os vikings|os maias
@@ -248,6 +248,7 @@ INHOUD['pt-BR'] = {
 1|Que instrumento acompanha a roda de capoeira?|o berimbau|o piano|o violino|a harpa
 1|Quem apaga os incêndios?|os bombeiros|os padeiros|os carteiros|os dentistas
 1|Em que cama de pano a gente deita e balança?|na rede|no armário|na mesa|no banco
+1|Que ave verde sabe imitar a voz da gente?|o papagaio|a coruja|o pombo|a galinha
 2|Quantos estados tem o Brasil, sem contar o Distrito Federal?|26|20|30|50
 2|Qual é a maior região do Brasil em tamanho?|a Norte|a Sul|a Sudeste|a Nordeste
 2|Que rio leva mais água do que qualquer outro do mundo?|o Amazonas|o Nilo|o São Francisco|o Tietê
@@ -257,7 +258,7 @@ INHOUD['pt-BR'] = {
 2|Quem criou a capoeira no Brasil?|africanos e seus descendentes|imigrantes japoneses|marinheiros ingleses|soldados portugueses
 2|Que dança de Pernambuco usa sombrinhas coloridas?|o frevo|a valsa|o tango|o fandango
 2|Em que dia celebramos os povos indígenas no Brasil?|19 de abril|21 de abril|7 de setembro|15 de novembro
-2|O que lembramos em 20 de novembro?|a Consciência Negra|a Independência|o descobrimento da Lua|o Dia das Crianças
+2|O que lembramos em 20 de novembro?|a Consciência Negra|a Independência|a chegada à Lua|o Dia das Crianças
 2|Que cidade do Brasil tem mais habitantes?|São Paulo|Rio de Janeiro|Brasília|Salvador
 2|De que planta vem a tapioca?|da mandioca|do milho|do trigo|do arroz
 2|O que está escrito na bandeira do Brasil?|Ordem e Progresso|Paz e Amor|União e Força|Terra e Liberdade
@@ -269,7 +270,7 @@ INHOUD['pt-BR'] = {
 3|Quantas estrelas tem a bandeira do Brasil?|27|26|22|50
 3|O que representam as estrelas da bandeira do Brasil?|os estados e o Distrito Federal|os presidentes que já tivemos|os planetas do Sistema Solar|os rios mais compridos
 3|Qual é a lei mais importante do Brasil?|a Constituição|o Código de Trânsito|a Lei Áurea|o regulamento da escola
-3|De que ano é a Constituição que devolveu a democracia ao Brasil?|1988|1822|1889|1964
+3|De que ano é a Constituição Cidadã, a atual lei maior do Brasil?|1988|1822|1889|1930
 3|Para que serve o Estatuto da Criança e do Adolescente?|proteger os direitos deles|marcar as férias escolares|organizar o trânsito|escolher os prefeitos
 3|Quem faz as leis que valem para o país todo?|o Congresso Nacional|a polícia|as prefeituras|as escolas
 3|A partir de que idade uma pessoa já pode votar no Brasil?|16 anos|12 anos|14 anos|21 anos
@@ -342,17 +343,17 @@ INHOUD['pt-BR'] = {
 3|O que quer dizer “ser um pé de valsa”?|dançar muito bem|ter os pés bem grandes|usar sapatos novos|andar sempre devagar
 3|O que quer dizer “falar pelos cotovelos”?|falar demais|falar com gestos|falar bem baixinho|falar sem pensar nos outros` }
   },
-  wijs: { 'Vader Jacob': 'Frère Jacques', 'Altijd is Kortjakje ziek': 'Brilha, brilha, estrelinha', 'Jingle Bells': 'Bate o sino', 'Stille nacht': 'Noite feliz', 'Happy birthday': 'Parabéns a você', 'O denneboom': 'Ó, pinheirinho de Natal', 'Für Elise': 'Para Elisa', 'Ode aan de vreugde': 'Ode à Alegria', 'Eine kleine Nachtmusik': 'Pequena serenata noturna', 'De Vijfde van Beethoven': 'Quinta Sinfonia de Beethoven', 'London Bridge': 'A ponte de Londres', 'When the Saints': 'When the Saints' },
+  wijs: { 'Vader Jacob': 'Meu lanchinho', 'Altijd is Kortjakje ziek': 'Brilha, brilha, estrelinha', 'Jingle Bells': 'Bate o sino', 'Stille nacht': 'Noite feliz', 'Happy birthday': 'Parabéns a você', 'O denneboom': 'O pinheirinho de Natal', 'Für Elise': 'Para Elisa', 'Ode aan de vreugde': 'Ode à Alegria', 'Eine kleine Nachtmusik': 'Pequena serenata noturna', 'De Vijfde van Beethoven': 'Quinta Sinfonia de Beethoven', 'London Bridge': 'London Bridge', 'When the Saints': 'When the Saints' },
   regio: { kies: 'Em que estado você mora?', hoofd: 'Qual é a capital {v}?', van: '{h} é a capital de que lugar?', om: 'Qual destas atrações é {v}?', welk: 'Em que lugar do Brasil a gente encontra {b}?', ligt: 'Em que estado fica {s}?',
     r: { ac: ['Acre', 'Rio Branco', 'a casa de Chico Mendes', 'do Acre'], al: ['Alagoas', 'Maceió', 'a Serra da Barriga', 'de Alagoas'], ap: ['Amapá', 'Macapá', 'o Marco Zero do Equador', 'do Amapá'], am: ['Amazonas', 'Manaus', 'o Festival de Parintins', 'do Amazonas'], ba: ['Bahia', 'Salvador', 'o Pelourinho', 'da Bahia'],
       ce: ['Ceará', 'Fortaleza', 'a praia de Jericoacoara', 'do Ceará'], df: ['Distrito Federal', 'Brasília', 'a Praça dos Três Poderes', 'do Distrito Federal'], es: ['Espírito Santo', 'Vitória', 'as dunas de Itaúnas', 'do Espírito Santo'], go: ['Goiás', 'Goiânia', 'as águas quentes de Caldas Novas', 'de Goiás'],
       ma: ['Maranhão', 'São Luís', 'os Lençóis Maranhenses', 'do Maranhão'], mt: ['Mato Grosso', 'Cuiabá', 'a Chapada dos Guimarães', 'de Mato Grosso'], ms: ['Mato Grosso do Sul', 'Campo Grande', 'a Gruta do Lago Azul', 'de Mato Grosso do Sul'], mg: ['Minas Gerais', 'Belo Horizonte', 'as ladeiras de Ouro Preto', 'de Minas Gerais'],
       pa: ['Pará', 'Belém', 'o mercado Ver-o-Peso', 'do Pará'], pb: ['Paraíba', 'João Pessoa', 'o São João de Campina Grande', 'da Paraíba'], pr: ['Paraná', 'Curitiba', 'as Cataratas do Iguaçu', 'do Paraná'], pe: ['Pernambuco', 'Recife', 'os bonecos gigantes de Olinda', 'de Pernambuco'], pi: ['Piauí', 'Teresina', 'a Serra da Capivara', 'do Piauí'],
-      rj: ['Rio de Janeiro', 'Rio de Janeiro', 'o Pão de Açúcar', 'do Rio de Janeiro'], rn: ['Rio Grande do Norte', 'Natal', 'o Forte dos Reis Magos', 'do Rio Grande do Norte'], rs: ['Rio Grande do Sul', 'Porto Alegre', 'o cânion Itaimbezinho', 'do Rio Grande do Sul'], ro: ['Rondônia', 'Porto Velho', 'a Ferrovia Madeira-Mamoré', 'de Rondônia'],
+      rj: ['Rio de Janeiro', 'Rio de Janeiro', 'o Pão de Açúcar', 'do Rio de Janeiro'], rn: ['Rio Grande do Norte', 'Natal', 'o Forte dos Reis Magos', 'do Rio Grande do Norte'], rs: ['Rio Grande do Sul', 'Porto Alegre', 'as ruínas de São Miguel', 'do Rio Grande do Sul'], ro: ['Rondônia', 'Porto Velho', 'a Ferrovia Madeira-Mamoré', 'de Rondônia'],
       rr: ['Roraima', 'Boa Vista', 'o Monte Caburaí', 'de Roraima'], sc: ['Santa Catarina', 'Florianópolis', 'a Ponte Hercílio Luz', 'de Santa Catarina'], sp: ['São Paulo', 'São Paulo', 'o Museu do Ipiranga', 'de São Paulo'], se: ['Sergipe', 'Aracaju', 'a Passarela do Caranguejo', 'de Sergipe'], to: ['Tocantins', 'Palmas', 'o Jalapão', 'do Tocantins'] },
     plaats: [['Campinas', 'sp'], ['Santos', 'sp'], ['Ribeirão Preto', 'sp'], ['Sorocaba', 'sp'], ['Uberlândia', 'mg'], ['Juiz de Fora', 'mg'], ['Diamantina', 'mg'], ['Niterói', 'rj'], ['Petrópolis', 'rj'], ['Paraty', 'rj'], ['Vila Velha', 'es'], ['Guarapari', 'es'], ['Feira de Santana', 'ba'], ['Ilhéus', 'ba'], ['Porto Seguro', 'ba'], ['Vitória da Conquista', 'ba'],
       ['Sobral', 'ce'], ['Juazeiro do Norte', 'ce'], ['Caruaru', 'pe'], ['Petrolina', 'pe'], ['Mossoró', 'rn'], ['Caicó', 'rn'], ['Parnaíba', 'pi'], ['Imperatriz', 'ma'], ['Arapiraca', 'al'], ['Maragogi', 'al'], ['Lagarto', 'se'], ['Santarém', 'pa'], ['Marabá', 'pa'], ['Tefé', 'am'], ['Xapuri', 'ac'], ['Oiapoque', 'ap'], ['Pacaraima', 'rr'], ['Ji-Paraná', 'ro'], ['Araguaína', 'to'], ['Gurupi', 'to'],
-      ['Londrina', 'pr'], ['Maringá', 'pr'], ['Foz do Iguaçu', 'pr'], ['Joinville', 'sc'], ['Blumenau', 'sc'], ['Chapecó', 'sc'], ['Gramado', 'rs'], ['Caxias do Sul', 'rs'], ['Pelotas', 'rs'], ['Anápolis', 'go'], ['Rio Verde', 'go'], ['Rondonópolis', 'mt'], ['Dourados', 'ms'], ['Corumbá', 'ms']] },
+      ['Londrina', 'pr'], ['Maringá', 'pr'], ['Foz do Iguaçu', 'pr'], ['Joinville', 'sc'], ['Blumenau', 'sc'], ['Chapecó', 'sc'], ['Gramado', 'rs'], ['Caxias do Sul', 'rs'], ['Pelotas', 'rs'], ['Anápolis', 'go'], ['Jataí', 'go'], ['Rondonópolis', 'mt'], ['Dourados', 'ms'], ['Corumbá', 'ms']] },
   land: { hoofd: 'Qual é a capital {v}?', van: '{h} é a capital de que país?',
     1: { fr: ['França', 'Paris', 'da França'], de: ['Alemanha', 'Berlim', 'da Alemanha'], be: ['Bélgica', 'Bruxelas', 'da Bélgica'], es: ['Espanha', 'Madri', 'da Espanha'], it: ['Itália', 'Roma', 'da Itália'], pt: ['Portugal', 'Lisboa', 'de Portugal'], at: ['Áustria', 'Viena', 'da Áustria'], pl: ['Polônia', 'Varsóvia', 'da Polônia'],
       dk: ['Dinamarca', 'Copenhague', 'da Dinamarca'], se: ['Suécia', 'Estocolmo', 'da Suécia'], no: ['Noruega', 'Oslo', 'da Noruega'], fi: ['Finlândia', 'Helsinque', 'da Finlândia'], gr: ['Grécia', 'Atenas', 'da Grécia'], ie: ['Irlanda', 'Dublin', 'da Irlanda'], hu: ['Hungria', 'Budapeste', 'da Hungria'], cz: ['República Tcheca', 'Praga', 'da República Tcheca'],
@@ -380,5 +381,475 @@ INHOUD['pt-BR'] = {
       ['costume', 'fantasia', 'costume'], ['college', 'faculdade', 'colégio'], ['to notice', 'notar', 'noticiar'], ['to assist', 'ajudar', 'assistir'], ['to attend', 'frequentar', 'atender'], ['lecture', 'palestra', 'leitura'], ['to realize', 'perceber', 'realizar'], ['to support', 'apoiar', 'suportar'], ['jar', 'pote', 'jarra'], ['balcony', 'sacada', 'balcão'], ['to record', 'gravar', 'recordar'],
       ['to resume', 'recomeçar', 'resumir'], ['large', 'grande', 'largo'], ['expert', 'especialista', 'esperto'], ['mayor', 'prefeito', 'maior'], ['prejudice', 'preconceito', 'prejuízo'], ['sensible', 'sensato', 'sensível'], ['to remember', 'lembrar'], ['environment', 'meio ambiente'], ['knowledge', 'conhecimento'], ['to achieve', 'alcançar'], ['although', 'embora'], ['reliable', 'confiável'],
       ['advantage', 'vantagem'], ['suddenly', 'de repente'], ['purpose', 'propósito'], ['to avoid', 'evitar'], ['curious', 'curioso'], ['to discover', 'descobrir'], ['to improve', 'melhorar'], ['to believe', 'acreditar'], ['to convince', 'convencer'], ['to compare', 'comparar'], ['journey', 'viagem'], ['courage', 'coragem'], ['freedom', 'liberdade'], ['proof', 'prova'], ['harvest', 'colheita'],
-      ['healthy', 'saudável'], ['lonely', 'solitário'], ['necessary', 'necessário'], ['probably', 'provavelmente'], ['recently', 'recentemente'], ['perhaps', 'talvez'], ['however', 'porém'], ['ancient', 'muito antigo'], ['neighborhood', 'bairro'], ['weather', 'tempo (clima)'], ['strength', 'força'], ['wisdom', 'sabedoria'], ['shelter', 'abrigo'], ['to borrow', 'pegar emprestado'], ['to lend', 'emprestar']] } }
+      ['healthy', 'saudável'], ['lonely', 'solitário'], ['necessary', 'necessário'], ['probably', 'provavelmente'], ['recently', 'recentemente'], ['perhaps', 'talvez'], ['however', 'porém'], ['ancient', 'muito antigo'], ['neighborhood', 'bairro'], ['weather', 'tempo (clima)'], ['strength', 'força'], ['wisdom', 'sabedoria'], ['shelter', 'abrigo'], ['to borrow', 'pegar emprestado'], ['to lend', 'emprestar']] } },
+  // Not here: por que and porque. A choice cannot hold a space or more than five letters
+  krant: {
+    soort: {
+      ei: { naam: 'e ou i no fim', keuze: 'e i', tip: 'Fale a palavra bem devagar. O último pedacinho é fraco ou forte?', regel: { e: 'No fim da palavra, o som de i bem fraquinho quase sempre se escreve com e: {w}.', i: 'Em {w}, o último pedacinho é forte. Por isso se escreve com i.' } },
+      ou: { naam: 'o ou u no fim', keuze: 'o u', tip: 'Fale a palavra bem devagar. O último pedacinho é fraco ou forte?', regel: { o: 'No fim da palavra, o som de u bem fraquinho se escreve com o: {w}.', u: 'Em {w}, o último pedacinho é forte. Por isso se escreve com u.' } },
+      mn: { naam: 'm ou n', keuze: 'm n', tip: 'Olhe a letra que vem logo depois. É p ou b? Ou é outra letra?', regel: { m: 'Antes de p e b, escrevemos m: {w}.', n: 'Depois vem {a}, que não é p nem b. Então escrevemos n: {w}.' } },
+      rr: { naam: 'r ou rr', keuze: 'r rr', tip: 'Fale em voz alta. O som é forte, como em carro, ou fraquinho, como em caro?', regel: { rr: 'Entre duas vogais, o som forte se escreve com rr: {w}.', r: 'Entre duas vogais, o som fraquinho se escreve com um r só: {w}.', com: 'Depois de n, um r só já tem o som forte: {w}.' } },
+      cq: { naam: 'c ou qu', keuze: 'c qu', tip: 'Que vogal vem logo depois? É a, o, u? Ou é e, i?', regel: { c: 'Antes de a, o ou u, esse som se escreve com c: {w}.', qu: 'Antes de e ou i, esse som se escreve com qu: {w}.' } },
+      gu: { naam: 'g ou gu', keuze: 'g gu', tip: 'O som é o mesmo de gato. Que vogal vem logo depois?', regel: { g: 'Antes de a, o ou u, basta o g: {w}.', gu: 'Antes de e ou i, esse som se escreve com gu: {w}. Só com g, o som seria outro.' } },
+      cc: { naam: 'c ou ç', keuze: 'c ç', tip: 'O som é de s. Que vogal vem logo depois?', regel: { c: 'Antes de e ou i, o c já tem som de s. Não precisa de cedilha: {w}.', 'ç': 'Antes de a, o ou u, o c precisa da cedilha para ter som de s: {w}.' } },
+      til: { naam: 'ão e ã no fim', tip: 'Esse som sai pelo nariz. Como terminam as palavras irmão e irmã?', regel: { 'ão': 'No fim dos nomes, esse som se escreve com ão: {w}.', 'ã': 'No fim da palavra, esse som se escreve com ã: {w}.' } },
+      ss: { naam: 's ou ss', keuze: 's ss', tip: 'Olhe as letras vizinhas. São duas vogais? E o som é de s ou de z?', regel: { ss: 'Entre duas vogais, o som de s se escreve com ss: {w}.', s: 'Entre duas vogais, um s sozinho tem som de z: {w}.', com: 'Ao lado de uma consoante, basta um s: {w}.' } },
+      lu: { naam: 'l ou u', keuze: 'l u', tip: { l: 'Pense no plural da palavra. Ele termina em -is ou em -us?', u: 'Pense no plural da palavra. Ele termina em -is ou em -us?', verbo: 'A palavra conta o que alguém já fez? Pense em outros verbos no passado.', meio: 'No meio da palavra, l e u têm quase o mesmo som. Onde você já leu essa palavra?' },
+        regel: { l: 'No plural, dizemos {a}. O l do fim deu lugar ao i. Então escrevemos {w}, com l.', u: 'No plural, dizemos {a}. O u continua lá, então a palavra termina em u: {w}.', verbo: 'É um verbo no passado: ontem, alguém {w}. No fim vem u.', meio: '{W} se escreve com {g}. É uma palavra para guardar na memória.' } },
+      lh: { naam: 'lh ou li', keuze: 'lh li', tip: 'Olhe a vogal que vem antes. Ela tem acento?', regel: { lh: 'Em {w}, é um som só, e ele se escreve com lh.', li: 'A palavra termina em -{a}, e a sílaba de antes leva acento: {w}.' } },
+      gj: { naam: 'g ou j', keuze: 'g j', tip: 'Antes de e ou i, g e j têm o mesmo som. Você conhece uma palavra da mesma família?', regel: { agem: 'Palavras que terminam em -agem, como {w}, quase sempre levam g.', gio: 'Palavras que terminam em -ágio, -égio, -ígio, -ógio e -úgio levam g: {w}.', fam: '{W} é da família de {a}, que se escreve com j.', povos: '{W} veio de uma língua indígena ou africana. Essas palavras quase sempre levam j.', anders: '{W} se escreve com {g}. É uma palavra para guardar na memória.' } },
+      xch: { naam: 'x ou ch', keuze: 'x ch', tip: 'Que letras vêm antes desse som? Se não ajudar, lembre onde você já leu a palavra.', regel: { dit: 'Depois de ai, ei e ou, quase sempre vem x: {w}.', en: 'Depois de en no começo da palavra, quase sempre vem x: {w}.', povos: '{W} veio de uma língua indígena ou africana. Muitas dessas palavras levam x.', anders: '{W} se escreve com {g}. É uma palavra para guardar na memória.' } },
+      am: { naam: '-am ou -ão', keuze: 'am ão', lijkt: 1, tip: 'Isso já aconteceu, ou ainda vai acontecer?', regel: { am: 'Já aconteceu ({a}). No passado, o verbo termina em -am: {w}.', 'ão': 'Ainda vai acontecer ({a}). No futuro, o verbo termina em -ão: {w}.' } },
+      sz: { naam: 's ou z', keuze: 's z', tip: 'Você conhece uma palavra da mesma família? A letra costuma ser a mesma.', regel: { fam: '{W} é da família de {a}. A letra {g} continua.', oso: 'Palavras que terminam em -oso e -osa se escrevem com s: {w}.', eza: '{W} vem de {a}. O nome de uma qualidade termina em {b}, com z.', povo: 'Palavras que dizem de onde alguém vem terminam em -ês e -esa, com s: {w}.', izar: 'De {a} vem {w}. A terminação -izar se escreve com z.', plural: 'No plural, dizemos {a}, com z. Então {w} também termina em z.', anders: '{W} se escreve com {g}. É uma palavra para guardar na memória.' } },
+      ac: { naam: 'acentos', lijkt: 1, tip: { som: 'Fale em voz alta. O som do o é aberto, como em pó, ou fechado, como em bolo?', novo: 'Procure ei ou oi. Esse som está na última sílaba ou na penúltima?', anders: 'Qual é a sílaba mais forte? Conte as sílabas do fim para o começo.' }, regel: { ante: 'A sílaba forte é a terceira do fim para o começo. Palavras assim sempre levam acento: {w}.', ult: 'A última sílaba é a forte, e a palavra termina em {a}. Por isso leva acento: {w}.', pen: 'A penúltima sílaba é a forte, e a palavra termina em {a}. Por isso leva acento: {w}.', sozinho: 'O {a} é forte e fica sozinho na sílaba, depois de outra vogal. Por isso leva acento: {w}.', sem: 'A penúltima sílaba é a forte, e a palavra termina em {a}. Por isso não leva acento: {w}.', novo: 'Com a regra de hoje, ei e oi na penúltima sílaba quase nunca levam acento: {w}.', som: 'O som {a} pede este acento: {w}.' } },
+      mas: { naam: 'mas ou mais', keuze: 'mas mais', lijkt: 1, tip: 'Troque por porém e depois por menos. Qual das duas trocas faz sentido?', regel: { mas: 'Aqui dá para dizer porém. Então se escreve mas, sem i.', mais: 'Aqui é o contrário de menos. Então se escreve mais, com i.' } },
+      som: { naam: 's, ss, c, ç, sc ou x', lijkt: 1, tip: { par: 'Duas palavras soam iguais, mas têm sentidos diferentes. Qual delas combina com a frase?', anders: 'De que palavra ela vem? Se não ajudar, lembre onde você já leu essa palavra.' }, regel: { cao: 'De {a} vem {w}. Muitos verbos que terminam em -ar dão palavras com -ção.', sao: 'De {a} vem {w}. Muitos verbos que terminam em -nder e -ndir dão palavras com -são.', ssao: 'De {a} vem {w}. Aqui a terminação é -ssão, com ss.', sc: '{W} se escreve com sc. É uma palavra para guardar na memória.', x: 'Em {w}, o x tem som de s. É uma palavra para guardar na memória.', par: '{a}' } },
+      plural: { naam: 'plural', tip: 'Fale em voz alta: dois, três, muitos… Qual final soa certo?', regel: { 'ões': 'O plural de {a} é {w}. A maioria das palavras em -ão faz assim.', 'ães': 'O plural de {a} é {w}. Poucas palavras em -ão fazem assim.', 'ãos': 'O plural de {a} é {w}. Aqui basta juntar um s.', is: 'O plural de {a} é {w}. O l do fim dá lugar a -is.', vogal: 'O plural de {a} é {w}. O final {b} vira {c}, com acento.' } },
+      mal: { naam: 'mal ou mau', keuze: 'mal mau', lijkt: 1, tip: 'Qual seria o contrário nesta frase: bem ou bom?', regel: { mal: 'Mal é o contrário de bem. Aqui o contrário seria: {a}.', mau: 'Mau é o contrário de bom. Aqui o contrário seria: {a}.' } },
+      ha: { naam: 'há ou a', keuze: 'há a', lijkt: 1, tip: 'Troque por faz ou por existe. A frase continua com sentido?', regel: { 'há': 'Aqui dá para dizer: {a}. Então se escreve há.', a: 'Aqui não dá para trocar por faz nem por existe. Então se escreve só a.' } },
+      que: { naam: 'que ou quê', keuze: 'e ê', lijkt: 1, tip: 'A palavra está no meio ou no fim da frase?', regel: { 'ê': 'No fim da frase, quê é forte e leva acento.', e: 'No meio da frase, que é fraco e não leva acento.' } },
+      crase: { naam: 'a ou à', keuze: 'a à', lijkt: 1, tip: 'Troque a palavra seguinte por uma masculina, como parque. Você diria ao?', regel: { 'à': 'Com uma palavra masculina, seria: {a}. Quando dá ao, escrevemos à antes da feminina.', a: 'Depois vem {a}. Aí não existe crase: é só a.' } }
+    },
+    niveau: [
+      { // 8-9 anos, fácil
+        ei: `O tatu derrubou o copo de leit[e].
+A coruja só trabalha de noit[e].
+O macaco escorregou na pont[e].
+Quem pegou a chav[e] do celeiro?
+Hoje tem sorvet[e] de jabuticaba para todos.
+O elefant[e] entrou na fila do cinema.
+O peix[e] ganhou a corrida de natação.
+A formiga carregou um tomat[e] inteiro.
+Um present[e] misterioso apareceu na clareira.
+A anta tomou sopa bem quent[e].
+A raposa esqueceu o nom[e] do carteiro.
+O dono do abacax[i] pode vir buscar.
+O jabut[i] chegou em último, mas sorrindo.
+O quat[i] revirou a cesta de frutas.
+O sac[i] perdeu o gorro no vento.
+A sucur[i] está tomando sol na pedra.
+O sir[i] só anda de lado na dança.
+Alguém esqueceu um gib[i] no banco.
+A festa vai ser aqu[i], perto do rio.`,
+        ou: `O sap[o] canta no coral do brejo.
+Há três ovos no ninh[o] do sabiá.
+O bol[o] de fubá sumiu da janela.
+O vent[o] levou o chapéu do espantalho.
+A paca tomou banho no lag[o].
+Um livr[o] caiu do galho da coruja.
+O barc[o] das lontras precisa de pintura.
+O mic[o] fez careta para a foto.
+O tat[u] cavou um túnel até a padaria.
+O urub[u] é o melhor piloto da floresta.
+O caj[u] mais doce ganhou uma medalha.
+A casa de bamb[u] balança, mas não cai.
+Hoje tem chuch[u] na sopa.
+O xamp[u] da onça tem cheiro de flor.`,
+        mn: `O vaga-lume trocou a lâ[m]pada da praça.
+Os quatis correm pelo ca[m]po.
+Está na hora de li[m]par a clareira.
+O elefante lava as janelas com a tro[m]ba.
+A preguiça descansa na so[m]bra.
+Dona Paca fez e[m]pada de palmito.
+O bo[m]beiro salvou o gatinho da árvore.
+O po[m]bo entregou a carta errada.
+Falta pouco te[m]po para a festa.
+Quem viu a ta[m]pa da panela?
+O tatu tocou ta[m]bor até tarde.
+A arara ca[n]ta desafinado.||t
+O urso dorme de[n]tro da caverna.||t
+Hoje a ja[n]ta é sopa de milho.||t
+O leão escovou cada de[n]te com calma.||t
+O tucano viu o mu[n]do lá de cima.||d
+Todos entraram na da[n]ça da cobra.||ç
+Uma o[n]ça bocejou, e todos correram.||ç
+A ga[n]gorra da clareira foi consertada.||g`,
+        rr: `O ca[rr]o do tatu só anda de ré.
+A chuva deixou cheiro de te[rr]a molhada.
+O cacho[rr]o do vizinho já sabe assobiar.
+O morcego mora no alto da to[rr]e.
+O sapo riu tanto que doeu a ba[rr]iga.
+A co[rr]ida das tartarugas dura três dias.
+O sagui bebe suco direto da ja[rr]a.
+A cabra subiu o mo[rr]o sem parar.
+O go[rr]o do saci foi parar no varal.
+Uma ga[rr]afa trouxe uma mensagem pelo rio.
+A a[r]ara colorida voltou para casa.
+A co[r]uja leu o jornal inteiro.
+A gi[r]afa troca as lâmpadas dos postes.
+O tatuí mora debaixo da a[r]eia.
+O bezerro pulou o mu[r]o da fazenda.
+O fa[r]ol ajuda os barcos à noite.
+A ra[r]a borboleta azul pousou no jornal.
+O tatu ficou en[r]olado na rede.|||com
+A formiga foi a convidada de hon[r]a.|||com`
+      },
+      { // 8-9 anos, médio
+        cq: `O ma[c]aco descascou a banana com o pé.
+A [c]apivara nadou até a outra margem.
+Um ja[c]aré abriu a porta do dentista.
+O pi[c]olé de manga derreteu no sol.
+O tu[c]ano comprou óculos escuros.
+A va[c]a ganhou o concurso de dança.
+A es[c]ada do galinheiro perdeu um degrau.
+O es[qu]ilo guardou as nozes no sapato.
+O [qu]eijo sumiu, e o rato também.
+Um mos[qu]ito acordou a floresta toda.
+O periquito mora no par[qu]e da cidade.
+A pan[qu]eca grudou no teto.
+Quem deixou o le[qu]e na cadeira do pavão?
+O pato joga tênis com ra[qu]ete de folha.
+Os patos fizeram um pi[qu]enique na chuva.
+O barco da[qu]ele sapo tem dois remos.`,
+        gu: `O fo[gu]ete dos ratinhos subiu bem alto.
+A pre[gu]iça chegou para a festa de ontem.
+A á[gu]ia enxerga uma formiga de longe.
+O caran[gu]ejo abriu uma barbearia.
+O sapo toca [gu]itarra no brejo.
+Nin[gu]ém viu quem comeu a torta.
+A man[gu]eira molhou o juiz do jogo.
+O formi[gu]eiro agora tem elevador.
+O coelho vai se[gu]ir o mapa do tesouro.
+A fo[gu]eira da festa junina está pronta.
+O la[g]arto trocou de casaco.
+O [g]ambá abriu uma loja de perfumes.
+Todos sentaram em volta do fo[g]o.
+A abelha encheu cada [g]arrafa de mel.
+O pin[g]o de chuva caiu bem no bolo.`,
+        cc: `A cai[ç]ara consertou a rede de pesca.
+A pregui[ç]a dormiu em pé no ônibus.
+O palha[ç]o fez cócegas no urubu.
+A on[ç]a comprou um guarda-chuva pintado.
+O cora[ç]ão do beija-flor bate bem rápido.
+Um peda[ç]o de queijo apareceu no telhado.
+O a[ç]úcar acabou, e as formigas reclamam.
+O caro[ç]o da manga virou barquinho.
+Alguém amarrou um la[ç]o no portão.
+A [c]igarra vai cantar no domingo.
+A tartaruga compra [c]enoura para o coelho.
+O [c]isne se olha no espelho do lago.
+O mor[c]ego lê o jornal de cabeça para baixo.
+A re[c]eita do bolo voou com o vento.
+A ba[c]ia virou piscina dos patinhos.`,
+        til: `O le[ão] fez tranças na juba.|am ao
+Um gavi[ão] pediu carona ao avião.|am ao
+O bal[ão] vermelho passou por cima do rio.|am ao
+O feij[ão] mágico cresceu até as nuvens.|am ao
+O caminh[ão] de melancias parou na ladeira.|am ao
+O drag[ão] apagou as velas do bolo.|am ao
+O mam[ão] rolou morro abaixo.|am ao
+O pav[ão] penteia a cauda toda manhã.|am ao
+O camar[ão] nada de costas.|am ao
+O port[ão] da fazenda range muito.|am ao
+O ratinho achou uma maç[ã] gigante.|an am
+A r[ã] venceu o salto em distância.|an am
+O galo canta de manh[ã] e dorme à tarde.|an am
+O novelo de l[ã] fugiu da gata.|an am
+Amanh[ã] o jornal traz uma surpresa.|an am
+A abelha pousou na rom[ã] madura.|an am
+A irm[ã] do bode toca flauta.|an am`
+      },
+      { // 8-9 anos, difícil
+        ss: `O pá[ss]aro fez ninho na caixa do correio.
+O macaco trocou a banana por um pê[ss]ego.
+O o[ss]o do cachorro sumiu de novo.
+A formiga dá um pa[ss]o, e a girafa dá três.
+Cada pe[ss]oa plantou uma muda no parque.
+Os sapos fizeram a ma[ss]a da panqueca.
+A va[ss]oura dançou sozinha na cozinha.
+O dino[ss]auro do museu ganhou um chapéu.
+O milho a[ss]ado já está pronto.
+O gavião a[ss]obia para chamar o táxi.
+Só se fala de um a[ss]unto: quem comeu o bolo?
+O carro[ss]el gira com os coelhinhos.
+A me[s]a do piquenique tem uma perna curta.
+A traça achou um te[s]ouro na biblioteca.
+O be[s]ouro perdeu a hora outra vez.
+Uma surpre[s]a espera o tatu na toca.
+A ro[s]a do jardim tem cheiro de mel.
+O vi[s]itante trouxe pão de queijo.
+A borboleta pou[s]ou no nariz do urso.
+A cami[s]a do grilo tem botões verdes.
+O cur[s]o de dança do pato já começou.|||com
+A abelha can[s]ada tirou uma soneca.|||com
+A bol[s]a do canguru tem zíper.|||com
+A garça pen[s]ou muito antes de pular.|||com
+O ur[s]o abriu uma loja de cobertores.|||com`,
+        lu: `O jorna[l] da floresta sai aos domingos.||jornais
+O anima[l] mais dorminhoco é a preguiça.||animais
+Alguém pintou o portão do quinta[l].||quintais
+O barco de pape[l] cruzou o lago.||papéis
+O anzo[l] pescou uma bota velha.||anzóis
+O hote[l] das andorinhas fica no telhado.||hotéis
+O faro[l] pisca para os barcos.||faróis
+O girasso[l] ficou com torcicolo.||girassóis
+O lenço[l] do fantasma está no varal.||lençóis
+A raposa comprou um chapé[u] de palha.||chapéus
+O degra[u] mais alto é do tamanduá.||degraus
+O museu guarda um trofé[u] de queijo.||troféus
+O pne[u] velho virou balanço.||pneus
+A minhoca mudo[u] de endereço ontem.|||verbo
+O sapo pulo[u] três poças de uma vez.|||verbo
+O bode come[u] a lista de compras.|||verbo
+A arara abri[u] a janela com o bico.|||verbo
+A onça sorri[u] para a fotografia.|||verbo
+A ca[l]ça do gafanhoto rasgou no salto.|||meio
+A pa[l]meira dá sombra para dez capivaras.|||meio
+A pu[l]ga ganhou no salto em altura.|||meio
+O po[l]vo toca oito tambores.|||meio
+A pipa ficou presa no a[l]to da árvore.|||meio
+A a[u]la de voo começa às sete.|||meio
+O pinguim sentiu sa[u]dade do gelo.|||meio
+A co[u]ve da horta é do coelho.|||meio`,
+        lh: `A abe[lh]a perdeu o caminho da flor.
+Uma fo[lh]a seca virou barco de formiga.
+A ove[lh]a tricotou o próprio casaco.
+O coe[lh]o saiu da cartola sem avisar.
+O mi[lh]o pulou da panela: virou pipoca!
+O papagaio conta uma pi[lh]a de histórias.
+A agu[lh]a estava mesmo no palheiro.
+O gafanhoto ralou o joe[lh]o no pulo.
+A famí[li]a dos patos atravessou a rua.||lia
+A sandá[li]a da centopeia tem cem pares.||lia
+O avestruz tem cí[li]os compridos.||lios
+A mobí[li]a da casinha cabe na mão.||lia
+O jabuti pediu auxí[li]o para subir.||lio
+A dá[li]a amarela abriu bem cedo.||lia
+O sapinho mora dentro da bromé[li]a.||lia
+A colher é um utensí[li]o da cozinha.||lio`
+      },
+      { // 10-11 anos, fácil
+        gj: `A gara[g]em do tatu fica embaixo da terra.|||agem
+A via[g]em da andorinha dura semanas.|||agem
+O macaco ganhou cora[g]em e pulou.|||agem
+O trem partiu sem a baga[g]em da lesma.|||agem
+A ima[g]em do lago mostra a lua.|||agem
+O reló[g]io da coruja anda para trás.|||gio
+O colé[g]io dos sapos fica no brejo.|||gio
+O está[g]io do papagaio é na rádio.|||gio
+A laran[j]eira cresceu mais que o muro.||laranja|fam
+A lo[j]inha da paca só vende botões.||loja|fam
+O porco adora uma boa su[j]eira.||sujo|fam
+O rato fez um quei[j]inho de cabra.||queijo|fam
+Ontem eu via[j]ei no casco da tartaruga.||viajar|fam
+A [j]iboia tricota cachecóis bem longos.|||povos
+O [j]iló foi eleito o rei da horta.|||povos
+O [j]enipapo pintou o bico do tucano.|||povos
+O pa[j]é conhece todas as plantas da mata.|||povos
+A can[j]ica está no fogo desde cedo.
+A [g]irafa bateu a cabeça na nuvem.
+O [g]elo derreteu antes da festa.
+A capivara [g]entil abriu a porta.
+A ti[g]ela de açaí ficou vazia.
+O gato arranjou um [j]eito de abrir a lata.
+O pro[j]eto do castor levou um ano.
+Ho[j]e o rio está calmo.`,
+        xch: `A cai[x]a de som acordou o morcego.|||dit
+O pei[x]e da lagoa aprendeu a dançar.|||dit
+A amei[x]a rolou até o rio.|||dit
+O quei[x]o do jacaré doeu de tanto rir.|||dit
+Só um carro bem bai[x]o cabe no túnel.|||dit
+A fai[x]a de chegada ficou presa no galho.|||dit
+O en[x]ame de abelhas fez fila na padaria.|||en
+A en[x]ada do tatu está enferrujada.|||en
+A coruja en[x]erga tudo no escuro.|||en
+O sol vai en[x]ugar as asas do pato.|||en
+O abaca[x]i usa a coroa com orgulho.|||povos
+A paca cozinha maca[x]eira para a festa.|||povos
+Meu [x]ará também se chama Bento!
+A [x]ícara do rato é uma tampinha.
+A me[x]erica tem doze gomos.
+Alguém esqueceu o li[x]o na trilha.
+A lagarti[x]a subiu até o teto.
+A mo[ch]ila da onça tem rodinhas.
+A [ch]uva apagou as linhas do campo.
+O bi[ch]o mais rápido chegou sem fôlego.
+A fle[ch]a do mapa aponta para o rio.
+O ca[ch]ecol da girafa tem três metros.
+O [ch]inelo do saci nunca tem par.
+A con[ch]a guarda o som do mar.`,
+        am: `Ontem os patos nadar[am] até a ilha.||ontem
+As abelhas dançar[am] na semana passada.||na semana passada
+Os sapos cantar[am] a noite passada toda.||na noite passada
+Ontem à noite as onças fugir[am].||ontem à noite
+Ontem as araras pintar[am] o muro.||ontem
+Anteontem os quatis comer[am] o bolo.||anteontem
+Os grilos sumir[am] há dois dias.||há dois dias
+Os esquilos subir[am] na torre ontem.||ontem
+No ano passado, os ursos viajar[am].||no ano passado
+As lontras perder[am] o barco ontem.||ontem
+Amanhã os ratos abrir[ão] uma padaria.||amanhã
+No ano que vem, as focas morar[ão] aqui.||no ano que vem
+Domingo que vem, os galos dormir[ão] mais.||domingo que vem
+Em breve os ovos quebrar[ão] sozinhos.||em breve
+Amanhã as cabras escalar[ão] a serra.||amanhã
+Na próxima festa, os bois tocar[ão] forró.||na próxima festa
+Na semana que vem, os porcos voar[ão].||na semana que vem
+Depois de amanhã os peixes contar[ão] tudo.||depois de amanhã
+No próximo verão, as garças voltar[ão].||no próximo verão
+Daqui a pouco os vaga-lumes brilhar[ão].||daqui a pouco`
+      },
+      { // 10-11 anos, médio
+        sz: `A ca[s]inha do caracol vai com ele.||casa|fam
+A me[s]inha do chá tem lugar para dois.||mesa|fam
+O papagaio vai avi[s]ar todo mundo.||aviso|fam
+A coruja quer pesqui[s]ar as estrelas.||pesquisa|fam
+O detetive vai anali[s]ar as pegadas.||análise|fam
+O cru[z]amento das formigas tem semáforo.||cruz|fam
+O nari[z]inho do quati está frio.||nariz|fam
+Uma lu[z]inha verde piscou no mato.||luz|fam
+A galinha botou uma de[z]ena de ovos.||dez|fam
+O pavão é muito vaido[s]o.|||oso
+O bolo de cupuaçu ficou delicio[s]o.|||oso
+Um cheiro gosto[s]o saiu da panela.|||oso
+O tatu curio[s]o cavou fundo demais.|||oso
+A corajo[s]a formiga enfrentou a chuva.|||oso
+Que bele[z]a: o ipê floresceu!||belo;-eza|eza
+A esperte[z]a do macaco salvou o dia.||esperto;-eza|eza
+A coruja canta para espantar a triste[z]a.||triste;-eza|eza
+A timide[z] do tatu-bola é famosa.||tímido;-ez|eza
+A cegonha france[s]a trouxe um queijo.|||povo
+O gato japonê[s] dorme na janela.|||povo
+O galo portuguê[s] mandou um cartão.|||povo
+O rato quer moderni[z]ar a toca.||moderno|izar
+A garça vai utili[z]ar óculos novos.||útil|izar
+O pato quer reali[z]ar um sonho.||real|izar
+O pombo vai finali[z]ar a entrega.||final|izar
+A lu[z] do poste atrai as mariposas.||luzes|plural
+O rapa[z] do circo treina com as focas.||rapazes|plural
+A foca feli[z] bateu palmas.||felizes|plural
+O sapo saltou mais uma ve[z].||vezes|plural
+O balão a[z]ul subiu até as nuvens.
+A co[z]inha da toca cheira a bolo.
+A mú[s]ica dos grilos começa às oito.
+A fanta[s]ia do camaleão muda de cor.
+O mu[s]eu da floresta abre aos domingos.
+O arro[z] queimou, mas a sopa se salvou.`,
+        ac: `A m[á]quina de pipoca não para.|a â||ante
+O p[ê]ssego rolou até a toca.|e é||ante
+Um rel[â]mpago iluminou o bosque.|a á||ante
+A ab[ó]bora ganhou o prêmio da feira.|o ô||ante
+O n[ú]mero da casa do caracol é zero.|u||ante
+O m[á]gico sumiu com a própria cartola.|a â||ante
+A f[á]brica de mel abriu mais cedo.|a â||ante
+O [ô]nibus dos bichos sai da figueira.|o ó||ante
+O sof[á] do urso afundou.|a â|a|ult
+O picol[é] de coco derreteu.|e ê|e|ult
+O rob[ô] aprendeu a regar flores.|o ó|o|ult
+O cip[ó] virou balanço do mico.|o ô|o|ult
+O maracuj[á] deixou todos com sono.|a â|a|ult
+Ningu[é]m sabe quem pintou a ponte.|e ê|em|ult
+Parab[é]ns, jabuti: são cem anos!|e ê|ens|ult
+Voc[ê] viu o chapéu da onça?|e é|e|ult
+O l[á]pis da coruja vive sem ponta.|a â|is|pen
+Não é f[á]cil acordar a preguiça.|a â|l|pen
+O aç[ú]car atraiu mil formigas.|u|r|pen
+O t[á]xi da centopeia tem cem rodas.|a â|i|pen
+O [á]lbum de fotos caiu no lago.|a â|um|pen
+O t[ú]nel do tatu vai até a praia.|u|l|pen
+O tatu ganhou um b[ô]nus de minhocas.|o ó|us|pen
+A sa[í]da do labirinto é pelo rio.|i|i|sozinho
+O ba[ú] do pirata só tinha meias.|u|u|sozinho
+Dormir bem faz bem para a sa[ú]de.|u|u|sozinho
+As ra[í]zes do ipê levantaram a calçada.|i|i|sozinho
+O j[o]vem tucano quer ser piloto.|ó ô|em|sem
+O último [i]tem da lista é jabuticaba.|í|em|sem
+A n[u]vem parece uma capivara.|ú|em|sem
+A r[u]brica do prefeito é um rabisco.|ú|a|sem
+A id[e]ia da cutia salvou a festa.|é ê||novo
+A jib[o]ia pediu um abraço.|ó ô||novo
+A plat[e]ia aplaudiu os vaga-lumes.|é ê||novo
+A gel[e]ia de amora grudou no urso.|é ê||novo
+A av[ó] Capivara tem vinte netos.|ô|aberto|som
+O av[ô] Jabuti lembra de tudo.|ó|fechado|som`,
+        mas: `Eu queria correr, [mas] começou a chover.||||correr
+O sapo é pequeno, [mas] canta bem alto.||||sapo
+A torta queimou, [mas] ninguém reclamou.||||torta
+Procurei a chave, [mas] só achei a meia.||||chave
+O jabuti é lento, [mas] nunca desiste.||||jabuti
+Quero [mais] um pedaço de bolo!||||bolo
+Hoje faz [mais] calor do que ontem.||||calor
+A girafa é [mais] alta do que o pônei.||||girafa
+Ninguém canta [mais] alto do que o galo.||||galo
+A coruja leu [mais] livros do que eu.||||coruja`
+      },
+      { // 10-11 anos, difícil
+        som: `A decora[ç]ão da festa é feita de folhas.|s ss|decorar|cao
+O papagaio espalhou a informa[ç]ão errada.|s ss|informar|cao
+A cria[ç]ão da aranha ficou no museu.|s ss|criar|cao
+A apresenta[ç]ão das focas foi um sucesso.|s ss|apresentar|cao
+O quati tem muita imagina[ç]ão.|s ss|imaginar|cao
+A expan[s]ão do formigueiro continua.|ç ss|expandir|sao
+A chuva causou a suspen[s]ão do jogo.|ç ss|suspender|sao
+A coruja pede a compreen[s]ão de todos.|ç ss|compreender|sao
+O tatu pediu permi[ss]ão para cavar.|ç s|permitir|ssao
+A impre[ss]ão do jornal atrasou.|ç s|imprimir|ssao
+A discu[ss]ão dos gansos durou a tarde toda.|ç s|discutir|ssao
+A transmi[ss]ão do jogo será pela rádio.|ç s|transmitir|ssao
+Um pinguim vai na[sc]er esta semana.|c ss||sc
+A pi[sc]ina dos patos abriu hoje.|c ss||sc
+A bananeira quer cre[sc]er até o céu.|c ss||sc
+O gato subiu e não sabe de[sc]er.|c ss||sc
+O canguru adole[sc]ente vive pulando.|c ss||sc
+O truque do mágico foi fa[sc]inante.|c ss||sc
+O pró[x]imo trem é o das lesmas.|ss c||x
+O elevador leva no má[x]imo duas antas.|ss c||x
+A cegonha trou[x]e uma carta de longe.|ss c||x
+A coruja e[x]plicou o caminho três vezes.|s||x
+O te[x]to da placa está de cabeça para baixo.|s||x
+A e[x]cursão ao vulcão sai cedo.|s||x
+O con[s]erto da ponte levou dois dias.|c|Conserto, com s, é arrumar algo. Concerto, com c, é de música.|par
+O con[c]erto dos sapos lotou o brejo.|s|Concerto, com c, é de música. Conserto, com s, é arrumar algo.|par
+A palavra café tem a[c]ento.|ss|Acento, com c, é o sinal em cima da letra. Assento, com ss, é lugar para sentar.|par
+O último a[ss]ento do ônibus é da onça.|c|Assento, com ss, é lugar para sentar. Acento, com c, é o sinal em cima da letra.|par
+A centopeia tem [c]em pares de meias.|s|Cem, com c, é o número 100. Sem, com s, quer dizer que falta alguma coisa.|par
+O pato saiu [s]em guarda-chuva.|c|Sem, com s, quer dizer que falta alguma coisa. Cem, com c, é o número 100.|par
+A se[ss]ão de cinema começa às seis.|ç|Sessão, com ss, é de cinema ou de teatro. Seção, com ç, é uma parte de um lugar.|par
+O rato mora na se[ç]ão de queijos.|ss|Seção, com ç, é uma parte de um lugar. Sessão, com ss, é de cinema ou de teatro.|par`,
+        plural: `Dois le[ões] disputam o mesmo sofá.|ães ãos|leão
+Os bal[ões] levaram a casinha embora.|ães ãos|balão
+Os avi[ões] de papel cruzaram o rio.|ães ãos|avião
+Os bot[ões] do casaco viraram rodas.|ães ãos|botão
+Os caminh[ões] de abóbora fizeram fila.|ães ãos|caminhão
+Os lim[ões] rolaram ladeira abaixo.|ães ãos|limão
+A capivara assou dez p[ães] de milho.|ões ãos|pão
+Os c[ães] da vizinha cantam em coro.|ões ãos|cão
+Os dois capit[ães] perderam o mapa.|ões ãos|capitão
+O polvo não tem m[ãos], tem braços.|ões ães|mão
+Meus irm[ãos] acordaram com o galo.|ões ães|irmão
+A formiga contou os gr[ãos] de arroz.|ões ães|grão
+Os cidad[ãos] da floresta vão votar.|ões ães|cidadão
+Os anima[is] ensaiam a quadrilha.|les us|animal
+Os jorna[is] molhados secam no varal.|les us|jornal
+Os pap[éis] voaram pela janela.|eles éus|papel;-el;-éis|vogal
+Os carac[óis] correm desde ontem.|oles óus|caracol;-ol;-óis|vogal`,
+        mal: `O lobo [mau] da história virou padeiro.||lobo bom||lobo
+O barco não saiu por causa do [mau] tempo.||bom tempo||tempo
+O urso acordou de [mau] humor.||bom humor||humor
+O galo dormiu [mal] e cantou tarde.||dormiu bem||dormiu
+A rede foi [mal] amarrada e caiu.||bem amarrada||rede
+Quem enxerga [mal] precisa de óculos.||enxerga bem||enxerga`,
+        ha: `Não chove na floresta [há] dois dias.||faz dois dias||dias
+O museu dos fósseis abriu [há] um ano.||faz um ano||ano
+O rio era mais largo [há] muito tempo.||faz muito tempo||tempo
+No oco da árvore [há] uma pista.||existe uma pista||pista
+Daqui [a] dois dias tem festa no brejo.||||festa
+O circo chega daqui [a] uma semana.||||circo
+A fazenda fica [a] dois quilômetros do rio.||||fazenda`,
+        que: `Você está rindo de qu[ê]?||||rindo
+Essa torta foi feita com qu[ê]?||||torta
+Esse pacote serve para qu[ê]?||||pacote
+O qu[e] a coruja viu ontem à noite?||||coruja
+De qu[e] cor é o gorro do saci?||||cor`,
+        crase: `A onça foi [à] praia de ônibus.||ao parque||praia
+Os patos voltaram [à] lagoa.||ao lago||lagoa
+O quati entregou a carta [à] diretora.||ao diretor||diretora
+O jantar da família Tatu é [à] noite.||ao meio-dia||noite
+O jacaré aprendeu [a] dançar.||um verbo||dançar
+A chuva começou [a] cair de manhã.||um verbo||cair
+Fomos [a] pé até a cachoeira.||uma palavra masculina||pé
+A rã passeia [a] cavalo aos domingos.||uma palavra masculina||cavalo`
+      }
+    ]
+  }
 };
