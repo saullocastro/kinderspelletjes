@@ -16,4 +16,7 @@ const MEER = [
   [gaz(), avont(), quz([2, 3, 4]), lwrd([2, 3, 5]), N_('Draaifles', draaifles, '', [1, 2, 3]), onth([3, 4, 5]), wand([3, 4, 5]), kastj([2, 4, 5]), eik([3, 4, 5]), ldool([3, 4, 5]), FOTO, DAG]
 ];
 MEER[2].splice(3, 0, SCHAAK); MEER[4].splice(2, 0, SCHAAK);
+// Dezelfde spellen ook voor een leeftijd ernaast, met eigen niveaus
+const OOK = (naar, van, naam, L) => GAMES[naar].push(Object.assign({}, GAMES[van].find(g => g.name === naam), { L }));
+OOK(1, 0, 'Memory', [2, 3, 4]); OOK(1, 0, 'Pijlenpad', [1, 2, 3]);
 home();
