@@ -301,7 +301,7 @@ with sync_playwright() as p:
     for letter in word[1:]:
         page.locator('.rkb button').get_by_text(letter, exact=True).click()
     tap(page.get_by_text('Klaar!', exact=True), 3, 130)
-    check('double tap on Klaar! is not a mistake', 'staat niet' not in page.locator('.typw').text_content() and 'moet 3' not in page.locator('.typw').text_content())
+    check('double tap on Klaar! is not a mistake', 'ken ik niet' not in page.locator('.typw').text_content() and 'moet 3' not in page.locator('.typw').text_content())
     page.evaluate("window.N=0;home()")
     go(page, 'Letterregen', 1, 1, 450)
     page.evaluate("document.querySelectorAll('.rkb button').forEach(b=>b.addEventListener('click',()=>{window.N++}))")
