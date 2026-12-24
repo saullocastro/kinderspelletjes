@@ -295,7 +295,7 @@ Je doet vijf kleine spelletjes achter elkaar. Met drie sterren wordt een oefenin
 - **Leeftijd:** 6-7, 8-9, 10-11 jaar
 - **Je oefent:** plus en min
 
-Reken de som uit en tik op het antwoord. Na een fout zie je hoe je de som in handige stapjes doet. Een ≈ betekent: ongeveer.
+Reken de som uit en tik op het antwoord. Na een fout zie je bessen of handige stapjes die je helpen. Een ≈ betekent: ongeveer.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -595,7 +595,7 @@ Sleep blokken onder het roze startblok en tik op Start. De Wiebel doet precies w
 - **Leeftijd:** 8-9, 10-11 jaar
 - **Je oefent:** spelling
 
-De regen heeft letters uit de krant van het Wiebelwoud gespoeld. Lees het nieuws, tik op een natte plek en zet de goede drukletters terug. Weet je het niet? Tik op Uil voor een tip. Na een fout vertelt Uil de regel, en het woord komt later nog eens terug in een verbetering.
+De regen heeft letters uit de krant van het Wiebelwoud gespoeld. Lees het nieuws, tik op een natte plek en zet de goede drukletters terug. Weet je het niet? Tik op Uil voor een tip. Na een fout vertelt Uil de regel, en het woord komt later nog eens terug.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|

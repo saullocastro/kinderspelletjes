@@ -26,7 +26,7 @@ OOK(0, 1, 2, 'Dammen', [3, 0, 1]); OOK(0, 1, 2, 'Winkeltje', [3, 4, 5]); OOK(0, 
 OOK(0, 2, 1, 'Klokkijken', [1, 2, 3]); OOK(0, 2, 1, 'Mancala'); OOK(0, 2, 1, 'Kaartjes'); OOK(0, 2, 1, 'Getallen onthouden', [1, 2, 3]); OOK(1, 2, 1, 'Zing na', [1, 2, 3]);
 OOK(0, 3, 4, 'Sudoku'); OOK(0, 3, 4, 'Japanse puzzel'); OOK(1, 3, 1, 'Kaartjes');
 OOK(0, 3, 2, 'Dammen', [0, 1, 2]); OOK(0, 3, 2, 'Springstenen', [2, 3, 5]); OOK(1, 3, 2, 'Schuifpuzzel', [1, 4, 2]); OOK(1, 3, 2, 'Wiebelpad', [1, 2, 3]);
-GAMES[2].push(N_('Boskrant', boskrant, 'Zet de gewiste letters terug.', [0, 1, 2]));
+GAMES[2].push(N_('Boskrant', boskrant, 'Zet de weggespoelde letters terug.', [0, 1, 2]));
 OOK(0, 3, 2, 'Boskrant', [3, 4, 5]); OOK(1, 2, 1, 'Sommen', [3, 4, 5]); OOK(1, 3, 1, 'Sommen', [6, 7, 8]);
 OOK(0, 4, 3, 'Bijenveld'); OOK(0, 4, 3, 'Engels');
 // De lijsten van hierboven blijven Nederlands. Wat eruit op het scherm komt of gezegd wordt, wordt vertaald als iemand het leest (taal.js)

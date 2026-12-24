@@ -64,14 +64,14 @@ function wie(api) {
   };
   // Een naam weghalen: eerst een vraag, daarna een knop die je twee tellen vasthoudt. Een klein kind dat overal op tikt, haalt zo niemand weg.
   const weg = q => {
-    samen(); const v = PN(q) === S.prof.van ? S : S.prof[PN(q)], van = v && !isLeeg(v) ? v : null, W = S.prof.weg; los(); c.classList.add('vraagt'); el('h2', '', vt`${q} weghalen?`, c);
-    const t = !van ? v ? vt`${q} heeft nog geen sterren of stickers. Alleen de naam en de Wiebel gaan weg.` : vt`${q} heeft nog geen eigen sterren of stickers. Alleen de naam gaat weg.` : vt`Dan gaat alles van ${q} van het scherm: de Wiebel, ${sterTekst(van)}, de stickers, het stickerboek, de diploma's en het avontuur. Een volwassene kan ${q} later terugzetten. De foto's en de eigen vragen blijven, en van de andere kinderen verdwijnt niets.`;
+    samen(); const v = PN(q) === S.prof.van ? S : S.prof[PN(q)], van = v && heeftIets(v) ? v : null, W = S.prof.weg; los(); c.classList.add('vraagt'); el('h2', '', vt`${q} weghalen?`, c);
+    const t = !van ? v ? vt`${q} heeft nog geen sterren of stickers. Alleen de naam en de Wiebel gaan weg.` : vt`${q} heeft nog geen eigen sterren of stickers. Alleen de naam gaat weg.` : vt`Dan gaat alles van ${q} van het scherm: de Wiebel, ${sterTekst(van)}, de stickers, het stickerboek, ${dipAantal(van) ? dipTekst(van) : vt('wat geoefend is')} en het avontuur. Een volwassene kan ${q} later terugzetten. De foto's en de eigen vragen blijven, en van de andere kinderen verdwijnt niets.`;
     el('p', 'tip', t, c); el('p', 'tip', vt('Is de naam verkeerd getypt? Verander dan de naam. Dan blijft alles staan.'), c); const o = el('div', 'acties', '', c);
     const doe = () => { if (!haalWeg(q)) { bad(); return meld(api, vt(VOLK)); } rust(); tick(); S.namen.length ? kiezen() : schrijf(); };
     btn('big', vt('Nee'), o, () => { rust(); tick(); kiezen(); }); btn('big b2', vt('Naam veranderen'), o, () => { rust(); tick(); n = q; schrijf(q); });
     btn('big weg2', van ? vt('Weghalen') : vt('Ja'), o, () => {
       if (!van) return doe(); rust(700); tick(); los(); c.classList.add('vraagt'); el('h2', '', vt('Vraag het aan een volwassene'), c);
-      const z = vt`${q} staat daarna bij Over dit spel. Daar kan een volwassene ${q} terugzetten. De app bewaart de laatste twee kinderen die zijn weggehaald.` + (W.length >= WEGN ? ' ' + vt`Daarom verdwijnt ${W[W.length - 1].n} (${sterTekst(W[W.length - 1].o)}) daar dan voorgoed.` : ''); el('p', 'tip', z, c);
+      const z = vt`${q} staat daarna bij Over dit spel. Daar kan een volwassene ${q} terugzetten. De app bewaart de laatste twee kinderen die zijn weggehaald.` + (W.length >= WEGN ? ' ' + vt`Daarom verdwijnt ${W[W.length - 1].n} (${watTekst(W[W.length - 1].o)}) daar dan voorgoed.` : ''); el('p', 'tip', z, c);
       const a = el('div', 'acties', '', c); btn('big', vt('Nee, laat staan'), a, () => { rust(); tick(); kiezen(); }); houdKnop('big weg2', vt('Houd vast om weg te halen'), a, doe); zegt(vt`Vraag het aan een volwassene. ${z} Houd de rode knop twee tellen vast om ${q} weg te halen.`);
     }); zegt(vt`${q} weghalen? ${t}`);
   };

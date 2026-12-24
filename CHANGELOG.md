@@ -13,7 +13,9 @@ Diplomas, badges and deeper learning games:
 - New game, *Boskrant*, for ages 8 to 11: put the letters back that the rain washed out of the forest newspaper. Six levels with the Dutch spelling rules, each explained after a mistake
 - Sommen for ages 8 to 11: sums up to 1000, estimating, money, measures, decimals, order of operations and percentages, with a number line or a hint after a mistake
 - Wat hoort bij elkaar?: at the hardest level of 4-5 also find words that start with the same sound
+- Hoofdsteden asks all 12 provinces
 - Woordzoeker: every hidden word appears only once
+- Diplomas and practice belong to one child: they are never copied to another, and the texts about copies say how many diplomas are in them
 
 ## 3.14 (2026-12-24)
 
@@ -24,7 +26,7 @@ Separate progress for each child:
 - The child whose name is selected keeps everything. Every other name is asked once, with pictures and aloud: go on or start again. A child whose name was already there goes on with the progress from when everyone shared it, also weeks later. A name added later gets a copy of the child who is playing. Nothing of the other children disappears
 - Photos and your own quiz questions stay shared by the family. Sound, music and the dark screen stay the same for everyone on the tablet
 - A name can be changed. Taking a name away also takes away the progress of that child, so the app asks first, and then a button must be held for two seconds. An adult can put back the last two children that were taken away, under *Over dit spel*, as long as there is room
-- Before the change the app keeps a full copy. An adult can put it back under *Over dit spel*; the present state is kept first
+- Before the change the app keeps a full copy. An adult can put it back under *Over dit spel*, for everyone or for one child who started again by mistake; the present state is kept first
 - If the storage is full, switching changes nothing and the app says so. If the progress cannot be read any more, the app says that there is a copy
 - In a browser, two windows can be open at the same time without wiping each other's children
 
