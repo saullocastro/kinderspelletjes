@@ -2,14 +2,15 @@
 const KEY = 'wiebelwoud1';
 let S = { lvl: 0, stars: 0, snd: true, me: { k: 0, hat: 'bloemen', bg: 0 } };
 try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); if (o && typeof o === 'object' && !Array.isArray(o)) S = Object.assign(S, o); } catch (e) { }
-// Opgeslagen gegevens kunnen oud of beschadigd zijn: alles wat niet klopt, krijgt een veilige waarde.
-(() => {
+// Opgeslagen gegevens kunnen oud of beschadigd zijn: alles wat niet klopt, krijgt een veilige waarde. Ook voor elk kind in S.prof (profiel.js).
+const schoon = S => {
   const heel = (v, min, max, d) => Number.isInteger(v) && v >= min && v <= max ? v : d, vijf = (l, max) => [0, 1, 2, 3, 4].map(i => heel(Array.isArray(l) ? l[i] : 0, 0, max, 0)), obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
   if (!S || typeof S !== 'object') S = {}; S.lvl = heel(S.lvl, 0, 4, 0); S.blad = S.blad === 1 ? 1 : 0; S.snd = S.snd !== false; S.muz = S.muz === undefined ? S.snd : S.muz !== false; if (!Array.isArray(S.ster)) { const n = heel(S.stars, 0, 1e6, 0); S.ster = [0, 0, 0, 0, 0]; S.ster[S.lvl] = n; } S.ster = vijf(Array.isArray(S.ster) ? S.ster.map(v => typeof v === 'number' && v > 1e6 ? 1e6 : v) : S.ster, 1e6); S.dif = vijf(S.dif, 2); if (!S.gd || typeof S.gd !== 'object' || Array.isArray(S.gd)) S.gd = {}; for (const k in S.gd) if (![0, 1, 2].includes(S.gd[k])) delete S.gd[k];
   if (S.donker !== true && S.donker !== false) delete S.donker;
   const m = obj(S.me), me = { k: heel(m.k, 0, 4, 0), bg: heel(m.bg, 0, 4, 0) }; [['hat', HAT], ['face', FACE], ['neck', NECK], ['hand', HAND]].forEach(r => { me[r[0]] = typeof m[r[0]] === 'string' && Object.prototype.hasOwnProperty.call(r[1], m[r[0]]) ? m[r[0]] : ''; }); S.me = me;
-  const dt = obj(S.dt); S.dt = {}; Object.keys(dt).forEach(k => { S.dt[k] = heel(dt[k], 0, 2, 0); }); S.dagen = (Array.isArray(S.dagen) ? S.dagen : []).filter(t => typeof t === 'string'); S.eigen = (Array.isArray(S.eigen) ? S.eigen : []).filter(q => Array.isArray(q) && q.length > 2 && q.every(t => typeof t === 'string'));
-})();
+  const dt = obj(S.dt); S.dt = {}; Object.keys(dt).forEach(k => { S.dt[k] = heel(dt[k], 0, 2, 0); }); S.dagen = (Array.isArray(S.dagen) ? S.dagen : []).filter(t => typeof t === 'string'); S.eigen = (Array.isArray(S.eigen) ? S.eigen : []).filter(q => Array.isArray(q) && q.length > 2 && q.every(t => typeof t === 'string')); const av = obj(S.av); S.av = {}; Object.keys(av).forEach(k => { if (/^\d+$/.test(k) && heel(av[k], 1, 8, 0)) S.av[k] = av[k]; }); return S;
+};
+schoon(S);
 donkerZet();
 let SND0 = null; // geluid dat een luisterspel tijdelijk aanzet
 let VOLT = 0; // wanneer we voor het laatst zeiden dat de opslag vol is
@@ -162,7 +163,7 @@ function home() {
   if (A.nacht) { const z = el('div', 'sterren', '', h); for (let i = 0; i < 14; i++) { const q = el('i', '', '', z); q.style.left = (i * 37 + 5) % 97 + '%'; q.style.top = (i * 23 + 4) % 60 + '%'; } }
   const s = el('div', 'side', '', h);
   el('div', 'logo', [...'Wiebelwoud'].map(c => `<span>${c}</span>`).join(''), s).setAttribute('aria-label', 'Wiebelwoud');
-  btn('hoi', S.naam ? groet() : 'Wie ben jij?', s, () => { tick(); open(WIE); }, S.naam ? `${S.naam}. Andere naam kiezen` : 'Vul je naam in');
+  btn('hoi', `<span${S.naam.length > 9 ? ' class="lang"' : ''}>${wieNu()}</span>${anderen()}`, s, () => { tick(); open(WIE); }, S.naam ? `${S.naam} speelt nu. Tik om een andere naam te kiezen.` : S.namen.length ? 'Kies wie er speelt' : 'Vul je naam in');
   btn('me', wSvg(S.me.k, S.me), s, () => { tick(); open(KLEED); }, 'Kleed jouw Wiebel aan');
   const lv = el('div', 'lv', '', s); el('p', '', 'Hoe oud ben je?', lv);
   AGE.forEach((l, i) => { const b = btn(i === S.lvl ? 'on' : '', `<b>${l.n}</b>jaar`, lv, () => { S.lvl = i; S.blad = 0; save(); tick(); home(); app.querySelector('.grid').classList.add('nieuw'); zeg('Spelletjes voor ' + AGE[i].zeg); }, l.n + ' jaar'); b.setAttribute('aria-pressed', i === S.lvl); });
