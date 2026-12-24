@@ -9,7 +9,7 @@ export const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'
 const src = f => fs.readFileSync(path.join(ROOT, 'src', f), 'utf8');
 // The files in the order of build.py, without the sheet music and Blockly
 const FILES = 'art stickers vendor woorden app rekenen boskrant muziek naam profiel louis open blokken meer meer2 quiz gazellen gazelle avontuur-regels avonturen avontuur uitleg'.split(' ');
-const NAMES = 'PIC PIC2 PLAAT STICK ACHTER HAT FACE NECK HAND KIND KLANK NAAM WORDS CLUE LEESW KLANKX klanken split BC VORMN KLEUR GELD LAND WPRIJS WNIV STAD PLAATS ENG ENGP ENG2 ENGK SOORTEN MOOI WAT kaal SAMEN BEGINKLANK GEENBEGIN QV WIJS STREEK HOOFD POST OMSCHR MAAK LDOEL AVWERELD AVBAAS AVVRIEND AVONTUREN JAPPLAAT RKMATEN BK BKNAAM krantVraag krantTip krantRegel tijdTekst euro ALLW NLLET MUZIEK OSS woordenlijst UITLEG'.split(' ');
+const NAMES = 'PIC PIC2 PLAAT STICK ACHTER HAT FACE NECK HAND KIND KLANK NAAM WORDS CLUE LEESW KLANKX klanken split BC VORMN KLEUR GELD LAND WPRIJS WNIV STAD PLAATS ENG ENGP ENG2 ENGK SOORTEN MOOI STIL WAT kaal SAMEN BEGINKLANK GEENBEGIN QV WIJS STREEK HOOFD POST OMSCHR MAAK LDOEL AVWERELD AVBAAS AVVRIEND AVONTUREN JAPPLAAT RKMATEN BK BKNAAM krantVraag krantTip krantRegel tijdTekst euro ALLW NLLET MUZIEK OSS woordenlijst UITLEG'.split(' ');
 // Just enough of a browser to load the files; nothing is drawn
 function browser() {
   const niets = new Proxy(function () { }, { get: (_, k) => k === Symbol.toPrimitive ? () => '' : k === Symbol.iterator ? function* () { } : k === 'length' ? 0 : k === 'then' ? undefined : niets, set: () => true, has: () => true, apply: () => niets, construct: () => niets });
@@ -61,7 +61,7 @@ function krantRegelNl(B, soort, r) {
 }
 
 // The shared steps from src/inhoud.js: the same code for the app, the checker and this proof
-export const { INHOUD, INHEEL, inhoudSamen, inhoudTijd, inhoudGeld, inhoudGeldZeg, inhoudKrant } = new Function(src('inhoud.js') + ';return {INHOUD,INHEEL,inhoudSamen,inhoudTijd,inhoudGeld,inhoudGeldZeg,inhoudKrant}')();
+export const { INHOUD, INHEEL, inhoudSamen, inhoudTijd, inhoudGeld, inhoudGeldZeg, inhoudKrant, inhoudLid } = new Function(src('inhoud.js') + ';return {INHOUD,INHEEL,inhoudSamen,inhoudTijd,inhoudGeld,inhoudGeldZeg,inhoudKrant,inhoudLid}')();
 // The language files; INHOUD_MAP=/path/to/src/ takes them from another folder
 export const laad = f => new Function('INHOUD', fs.readFileSync(path.join(process.env.INHOUD_MAP && fs.existsSync(path.join(process.env.INHOUD_MAP, f)) ? process.env.INHOUD_MAP : path.join(ROOT, 'src'), f), 'utf8'))(INHOUD);
 export function talenBron() { ['inhoud_en.js', 'inhoud_engb.js', 'inhoud_pt.js'].forEach(laad); const us = INHOUD['en-US'], gb = INHOUD['en-GB']; return { 'nl-NL': nederlands(), 'en-US': us, 'en-GB': us && gb ? inhoudSamen(us, gb) : gb, 'pt-BR': INHOUD['pt-BR'] }; }
@@ -75,6 +75,8 @@ export function inhoudWoorden(T) {
   Object.values(T.soort || {}).forEach(s => doe(s.w)); if (T.krant) T.krant.niveau.forEach(n => Object.keys(n).forEach(s => n[s].split('\n').forEach(l => { const v = inhoudKrant(s, T.krant.soort[s], l); if (v) doe(v.zin.replace(/[.,:;!?“”]/g, '').replace(/^\S+/, w => w.toLowerCase())); }))); return [...new Set(r)].sort();
 }
 
+// het-words among the pictures and the words of Engels; all other nouns take de
+const HET = 'ijs huis blad konijn varken schaap paard lieveheersbeestje kuiken ei koekje vliegtuig klavertje boek potlood cadeau kasteel spook kussen_(in_bed) mes raam dak ziekenhuis vliegveld eiland bos strand huiswerk geheim magazijn huisdier bier merk milieu voordeel doel bewijs', DE = 'keuken spiegel brug toekomst buurman trap lepel vork muur zolder tuin deken handdoek bibliotheek rivier berg donder schaar schouder elleboog tong roman stof kassabon val kok tuinslang beker duif kunst landkaart buurt kennis mening reis moed vrijheid oogst';
 let NL;
 const net = t => t.replace(/'/g, '’');       // the Dutch quiz has straight apostrophes
 export function nederlands() {
@@ -97,10 +99,11 @@ export function nederlands() {
     lees: B.LEESW.map(l => l.join(' ')), hoort: B.SAMEN, begin: B.BEGINKLANK, geenbegin: B.PLAAT.filter(p => B.GEENBEGIN.test(p)).join(' '),
     zoek: B.ALLW().filter(w => w.indexOf('ij') < 0).concat(B.ZOEK).join(' '), tegen: B.TG,
     raad: { 1: B.CLUE[0], 2: B.CLUE[1] }, kruis: B.OMSCHR, post: B.POST, maak: B.MAAK.map(m => Object.keys(m).join(' ')), woord: { letters: B.WLET, weg: '' },
-    soort: obj(Object.keys(B.SOORTEN), k => ({ naam: k, noem: `Noem {n} ${B.WAT[k]} met een {l}`, hoort: `Hoort {w} bij ${k}?`, w: B.SOORTEN[k].split(' ').map(w => B.MOOI[B.kaal(w)].replace(/ /g, '_')).join(' ') })),
+    soort: obj(Object.keys(B.SOORTEN), k => ({ naam: k, noem: `Noem {n} ${B.WAT[k]} met een {l}`, hoort: `Hoort {w} bij ${k}?`, w: B.SOORTEN[k].split(' ').filter(w => B.STIL.indexOf(B.kaal(w)) < 0).map(w => B.MOOI[B.kaal(w)].replace(/ /g, '_')).join(' '), ook: B.SOORTEN[k].split(' ').filter(w => B.STIL.indexOf(B.kaal(w)) >= 0).map(w => w + '=' + B.MOOI[B.kaal(w)].replace(/ /g, '_')).join(' ') })),
     quiz, wijs: obj(B.WIJS.map(w => w[0]), x => x), regio,
     land: { hoofd: 'Wat is de hoofdstad van {v}?', van: '{h} is de hoofdstad van…', 1: obj(LANDEN[1], (c, i) => B.STAD[1][i]), 2: obj(LANDEN[2], (c, i) => B.STAD[2][i]) },
     leer: { en: { naam: 'Engels', stem: 'en-GB', dit: 'Hoe heet dit in het Engels?', naar: 'Wat is {w} in het Engels?', uit: 'Wat betekent {w}?', plaat: Object.assign({}, B.ENGK, B.ENG, B.ENGP), gewoon: B.ENG2[0], moeilijk: B.ENG2[1] } },
+    lid: { de: Object.keys(B.PIC).concat(Object.keys(B.PIC2)).filter(w => HET.split(' ').indexOf(w) < 0).join(' ') + ' ' + DE, het: HET },
     krant: { soort: KRANT, niveau: B.BK.map(n => obj(Object.keys(n), s => n[s].split('\n').map(r => krantRegelNl(B, s, r)).join('\n'))) },
     louis: obj(LOUISK, (k, i) => B.LDOEL[i].z), avontuur: { wereld: B.AVWERELD, baas: B.AVBAAS, vriend: B.AVVRIEND, naam: B.AVONTUREN.map(a => a.naam) },
     schaak: { k: 'de koning', q: 'de dame', r: 'de toren', b: 'de loper', n: 'het paard', p: 'de pion' }, muziek: obj([...new Set(B.MUZIEK.map(m => m[1]))], x => x)
