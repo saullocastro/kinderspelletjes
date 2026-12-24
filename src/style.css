@@ -339,3 +339,11 @@ h2{font-size:5vmin;font-size:clamp(26px,5vmin,46px);margin-bottom:2.5vh;text-ali
 .vang.kol{flex-direction:column;align-items:center;padding:4px 0}.vang.kol svg{margin-right:0;margin-bottom:calc(var(--p,24px) - var(--z,24px))}.vang.kol svg:last-child{margin-bottom:0}
 .vang.twee{flex-wrap:wrap;gap:4px 0;align-content:flex-start}.vang.twee.omlaag{flex-wrap:wrap-reverse}
 .vang.kol.twee{display:grid;grid-auto-flow:column;grid-template-columns:var(--z,24px) var(--z,24px);gap:0 4px;align-content:start;align-items:start}.vang.kol.twee svg{margin:0}
+/* Een lange naam maakt de bovenbalk op een liggend scherm niet hoger */
+@media (orientation:landscape){.bar h1{max-height:56px}}@media (orientation:landscape) and (max-height:480px){.bar h1{max-height:48px}}
+/* Een klein scherm op zijn kant: een smallere bovenbalk, zodat Moeilijk altijd op het scherm staat. Altijd één regel: het spel houdt zijn hoogte.
+   Onder 561 px valt de naam van het spel weg, onder 480 px ook de sterren. */
+@media (orientation:landscape) and (max-width:660px),(orientation:landscape) and (max-width:780px) and (min-height:481px){.bar{padding:4px 8px}.rb{width:42px;height:42px;padding:9px;margin-left:4px}.cnt{height:40px;font-size:18px;padding:3px 9px 3px 4px}.cnt i{width:24px;height:24px;margin-right:4px}.dif{margin-left:6px;padding:3px}.dif button{padding:9px 7px 5px;font-size:13px}.bar h1{font-size:14px;padding:4px 4px 0}}
+@media (orientation:landscape) and (max-width:560px){.bar{padding:4px 5px;justify-content:space-between}.rb{width:38px;height:38px;padding:8px;margin-left:2px}.bar:not(.vrij) h1{display:none}.cnt{padding:3px 6px 3px 2px;font-size:16px}.cnt i{width:20px;height:20px;margin-right:2px}.dif{margin-left:3px;padding:2px}.dif button{padding:9px 6px 5px;font-size:12.5px}}
+@media (orientation:landscape) and (max-width:479px){.bar:not(.vrij) .cnt{display:none}.rb{width:36px;height:36px;padding:7px}}
+@media (orientation:landscape) and (max-width:419px){.bar{padding:4px 3px}.rb{width:34px;height:34px}.dif button{padding:9px 3px 5px;font-size:11px}}
