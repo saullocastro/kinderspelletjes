@@ -358,3 +358,5 @@ h2{font-size:5vmin;font-size:clamp(26px,5vmin,46px);margin-bottom:2.5vh;text-ali
 @media (orientation:landscape) and (max-height:480px){.manc b{font-size:22px;bottom:0}.manc i{bottom:24px}.klokk{width:36vmin;height:36vmin}.klokk.zet{width:46vmin;height:46vmin;margin-bottom:4px}.pict{width:32vmin;height:32vmin;margin-bottom:4px}.lets{margin-top:1vh}}
 .bke .oud svg{opacity:.32}.bkt{position:absolute;left:12px;right:12px;bottom:16px;text-align:center;font-size:20px;line-height:1.2}.stage.zij .bkt{left:auto;right:8px;bottom:auto;top:35%;width:var(--zij);font-size:17px}
 .naast .kvraag i{width:min(140px,24vh);height:min(140px,24vh)}
+.bdl{display:inline-flex;align-items:center;font-style:normal;margin:0 9px}.bdl svg{width:34px;height:34px;margin:-4px 6px 0 0}.bdl b{font-weight:700}.bdl.later{opacity:.55}.bdl.af b{color:#b9dc7e}@media (max-width:520px){.bdl{margin:0 4px}.bdl svg{width:26px;height:26px;margin-right:3px}}
+.keuze .tip{text-align:center;width:100%}

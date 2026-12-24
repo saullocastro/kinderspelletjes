@@ -352,13 +352,34 @@ function woorden(api) {
   next();
 }
 
+// Sleutels en poortjes: kleur en vorm horen bij elkaar, zodat ook kleurenblinde kinderen ze herkennen
+const SLOT = [['#e6483d', C(50, 50, 30, '#fff')], ['#2f74b5', R(24, 24, 52, 52, '#fff', 4)], ['#9a4f9c', P('M50 18 L84 78 H16Z', '#fff')]], slotSvg = k => svg(C(50, 50, 49, '#fff') + C(50, 50, 44, SLOT[k][0]) + `<g transform="translate(17 17) scale(.66)">${SLOT[k][1]}</g>`, 100, 100), sleutelSvg = k => svg(line('M50 44 V94 M50 74 H70 M50 90 H66', 17, '#fff') + line('M50 44 V94 M50 74 H70 M50 90 H66', 11, SLOT[k][0]) + `<g transform="translate(18 0) scale(.64)">${C(50, 50, 50, '#fff') + C(50, 50, 46, SLOT[k][0])}<g transform="translate(17 17) scale(.66)">${SLOT[k][1]}</g></g>`, 100, 100);
+// Zet poortjes op de weg naar huis en legt de sleutel van elk poortje in een zijpad dat je daarvoor al kunt bereiken
+function poortjes(open, n, aantal) {
+  const N = open.length, van = Array(N).fill(-1), diep = Array(N).fill(0), Q = [0], D = [1, n, -1, -n], weg = [], plek = {}; van[0] = 0;
+  for (let q = 0; q < Q.length; q++) D.forEach((d, i) => { const u = Q[q] + d; if (open[Q[q]][i] && van[u] < 0) { van[u] = Q[q]; diep[u] = diep[Q[q]] + 1; Q.push(u); } });
+  for (let c = N - 1; ; c = van[c]) { weg.unshift(c); if (!c) break; } weg.forEach((c, i) => { plek[c] = i; });
+  const tak = c => { while (plek[c] === undefined) c = van[c]; return c; }, uit = []; let vorige = -1;
+  [[], [.65], [.42, .85], [.3, .6, .88]][aantal].forEach(f => {
+    const j = Math.max(vorige + 1, Math.min(weg.length - 2, Math.round((weg.length - 1) * f))), kan = m => range(N).filter(c => plek[c] === undefined && !uit.some(o => o.v === c) && plek[tak(c)] > m && plek[tak(c)] <= j).sort((a, b) => diep[b] - diep[tak(b)] - diep[a] + diep[tak(a)]);
+    let l = kan(vorige); if (!l.length) l = kan(-1); if (!l.length) return; uit.push({ a: weg[j], b: weg[j + 1], v: l[rnd(Math.ceil(l.length / 6))], k: uit.length, had: false, open: false }); vorige = j;
+  });
+  return uit;
+}
 function doolhof(api, donker) {
   const cv = canvas(api, 1), x = cv.x; let [n, m] = [[6, 4], [10, 7], [15, 10], [20, 13], [26, 17], [8, 5]][api.lvl]; if (cv.h > cv.w) [n, m] = [m, n];
-  const N = n * m, open = Array.from({ length: N }, () => [0, 0, 0, 0]), D = [[1, 0], [0, 1], [-1, 0], [0, -1]], seen = new Set([0]), st = [0];
+  const N = n * m, D = [[1, 0], [0, 1], [-1, 0], [0, -1]], aantal = donker ? 0 : [0, 1, 2, 3, 3, 1][api.lvl]; let open, pt, keer = 0;
+  do {
+  open = Array.from({ length: N }, () => [0, 0, 0, 0]); const seen = new Set([0]), st = [0];
   while (st.length) { const v = st[st.length - 1], vx = v % n, vy = Math.floor(v / n), o = D.map((d, i) => [vx + d[0], vy + d[1], i]).filter(a => a[0] >= 0 && a[1] >= 0 && a[0] < n && a[1] < m && !seen.has(a[1] * n + a[0])); if (!o.length) { st.pop(); continue; } const a = pick(o), u = a[1] * n + a[0]; open[v][a[2]] = 1; open[u][(a[2] + 2) % 4] = 1; seen.add(u); st.push(u); }
-  let px = 0, py = 0, dx = 0, dy = 0, s, ox, oy, won = false; const trail = new Set([0]), me = sprite(wSvg(S.me.k, S.me)), hs = sprite(pSvg('huis'));
+  pt = poortjes(open, n, aantal); } while (pt.length < aantal && ++keer < 60); // niet in elk doolhof is plaats voor alle sleutels
+  let px = 0, py = 0, dx = 0, dy = 0, s, ox, oy, won = false, dicht = 0; const trail = new Set([0]), me = sprite(wSvg(S.me.k, S.me)), hs = sprite(pSvg('huis')), im = pt.map(o => [sprite(slotSvg(o.k)), sprite(sleutelSvg(o.k))]);
+  if (pt.length) api.say = pt.length === 1 ? 'Het poortje is dicht. Zoek de sleutel en breng jouw Wiebel naar huis.' : 'De poortjes zijn dicht. Zoek de sleutels en breng jouw Wiebel naar huis.';
+  const poort = (a, b) => pt.find(o => (o.a === a && o.b === b) || (o.a === b && o.b === a));
   const size = () => { cv.size(); s = Math.min((cv.w - 30) / n, (cv.h - 30) / m); ox = (cv.w - s * n) / 2; oy = (cv.h - s * m) / 2; };
-  const step = i => { if (won || !open[py * n + px][i]) return false; px += D[i][0]; py += D[i][1]; trail.add(py * n + px); note(300 + (px + py) * 22, 0, .05, 'sine', .1); if (px === n - 1 && py === m - 1) { won = true; good(); api.later(() => api.win(3), 700); } return true; };
+  const step = i => { if (won || !open[py * n + px][i]) return false; const hier = py * n + px, g = poort(hier, hier + D[i][0] + D[i][1] * n);
+    if (g && !g.had) { if (Date.now() - dicht > 1500) { bad(); zeg('Dit poortje is nog dicht. Zoek eerst de sleutel.'); } dicht = Date.now(); return false; }
+    if (g && !g.open) { g.open = true; note(523, 0, .1); note(784, .1, .2); } px += D[i][0]; py += D[i][1]; const sl = pt.find(o => !o.had && o.v === py * n + px); if (sl) { sl.had = true; note(880, 0, .12); note(1175, .1, .2); zeg('Je hebt de sleutel!'); } trail.add(py * n + px); note(300 + (px + py) * 22, 0, .05, 'sine', .1); if (px === n - 1 && py === m - 1) { won = true; good(); api.later(() => api.win(3), 700); } return true; };
   let down = false;
   const go = e => { if (!down) return; const p = pos(e, cv.c), tx = Math.floor((p[0] - ox) / s), ty = Math.floor((p[1] - oy) / s); for (let g = 0; g < 30; g++) { const a = tx - px, b = ty - py; if (!a && !b) break; const h = a > 0 ? 0 : 2, v = b > 0 ? 1 : 3; if (Math.abs(a) >= Math.abs(b)) { if (!(a && step(h)) && !(b && step(v))) break; } else if (!(b && step(v)) && !(a && step(h))) break; } };
   cv.c.addEventListener('pointerdown', e => { down = true; go(e); }); cv.c.addEventListener('pointermove', go);
@@ -371,19 +392,34 @@ function doolhof(api, donker) {
     x.strokeStyle = '#3a6e22'; x.lineWidth = Math.max(6, s * .13); x.lineCap = 'round'; x.beginPath();
     for (let v = 0; v < N; v++) { const X = ox + v % n * s, Y = oy + Math.floor(v / n) * s; if (!open[v][0]) { x.moveTo(X + s, Y); x.lineTo(X + s, Y + s); } if (!open[v][1]) { x.moveTo(X, Y + s); x.lineTo(X + s, Y + s); } }
     x.rect(ox, oy, s * n, s * m); x.stroke();
+    pt.forEach(o => {
+      const a = Math.min(o.a, o.b), l = Math.abs(o.a - o.b) === 1, X = ox + (a % n + 1) * s, Y = oy + (Math.floor(a / n) + 1) * s, z = im[o.k], w = x.lineWidth, u = s * .62; x.strokeStyle = SLOT[o.k][0]; x.lineWidth = Math.max(7, s * .15); x.lineCap = 'butt'; x.beginPath();
+      // open: alleen nog twee stukjes aan de kant
+      (o.open ? [[0, .16], [.84, 1]] : [[.04, .96]]).forEach(q => { if (l) { x.moveTo(X, Y - s + q[0] * s); x.lineTo(X, Y - s + q[1] * s); } else { x.moveTo(X - s + q[0] * s, Y); x.lineTo(X - s + q[1] * s, Y); } }); x.stroke(); x.lineWidth = w; x.lineCap = 'round';
+      if (!o.open && z[0].complete) x.drawImage(z[0], (l ? X : X - s / 2) - u / 2, (l ? Y - s / 2 : Y) - u / 2, u, u);
+      if (!o.had && z[1].complete) x.drawImage(z[1], ox + (o.v % n + .02) * s, oy + (Math.floor(o.v / n) + .03 + Math.sin(t * 3 + o.k) * .03) * s, s * .96, s * .96);
+    });
     if (hs.complete) x.drawImage(hs, ox + (n - .88) * s, oy + (m - .9) * s, s * .76, s * .76);
+    // de sleutels die je bij je hebt
+    pt.filter(o => o.had && !o.open).forEach((o, i) => { if (im[o.k][1].complete) x.drawImage(im[o.k][1], ox + (dx + .56) * s, oy + (dy + .04 + i * .3) * s, s * .5, s * .5); });
     if (me.complete) { x.save(); x.translate(ox + (dx + .5) * s, oy + (dy + .9) * s); x.rotate(Math.sin(t * 5) * .07); x.drawImage(me, -s * .33, -s * .8, s * .66, s * .8); x.restore(); }
     if (donker && !won) { const X = ox + (dx + .5) * s, Y = oy + (dy + .5) * s, q = Math.max(s * 3.2, 95), gr = x.createRadialGradient(X, Y, q * .45, X, Y, q); gr.addColorStop(0, 'rgba(20,24,60,0)'); gr.addColorStop(1, 'rgba(20,24,60,.97)'); x.fillStyle = gr; x.fillRect(0, 0, cv.w, cv.h); x.fillStyle = '#ffd24a'; x.globalAlpha = .6 + .4 * Math.sin(t * 3); x.beginPath(); x.arc(ox + (n - .5) * s, oy + (m - .5) * s, s * .22, 0, 7); x.fill(); x.globalAlpha = 1; }
   });
+  // Voor de tests: de weg naar de dichtste sleutel, of naar huis als je alle sleutels hebt
+  api.stage.pt = pt; api.stage.weg = () => { const v = new Map([[py * n + px, []]]), Q = [py * n + px], af = pt.every(o => o.had); for (const c of Q) { if (af ? c === N - 1 : pt.some(o => !o.had && o.v === c)) return v.get(c); D.forEach((d, i) => { const u = c + d[0] + d[1] * n, g = poort(c, u); if (open[c][i] && !v.has(u) && !(g && !g.had)) { v.set(u, v.get(c).concat(i)); Q.push(u); } }); } return []; };
   return { size, end: () => { window.removeEventListener('pointerup', up); window.removeEventListener('keydown', key); } };
 }
 
 function race(api, nacht) {
-  const cv = canvas(api), x = cv.x, me = sprite(wSvg(S.me.k, S.me)), sp = { bes: sprite(berry), boom: sprite(pSvg('boom')), pad: sprite(pSvg('paddenstoel')), bloem: sprite(pSvg('bloem')) };
+  const cv = canvas(api), x = cv.x, me = sprite(wSvg(S.me.k, S.me)), sp = { boom: sprite(pSvg('boom')), pad: sprite(pSvg('paddenstoel')), bloem: sprite(pSvg('bloem')) };
   const hint = el('div', 'hint', '<span>Bessen: 0</span>', api.stage).firstChild;
+  // Overdag rijd je met een boodschappenlijstje. Op Moeilijk pak je alles op volgorde. Het derde ding op Makkelijk staat niet op de lijst.
+  const SPUL = [berry, stSvg('eikel'), pSvg('peer')], spul = SPUL.map(sprite), lijst = nacht ? [] : shuf([0, 1, 2]).slice(0, api.lvl ? 3 : 2).map(k => ({ k, n: 0, nodig: [9, 12, 9][api.lvl] })), opRij = api.lvl === 2, nodigNu = k => { const o = opRij ? lijst.find(q => q.n < q.nodig) : lijst.find(q => q.k === k); return o && o.k === k && o.n < o.nodig ? o : null; };
+  const toonLijst = () => { hint.innerHTML = lijst.map(o => `<i class="bdl${o.n === o.nodig ? ' af' : opRij && !nodigNu(o.k) ? ' later' : ''}">${SPUL[o.k]}<b>${o.n}/${o.nodig}</b></i>`).join(''); };
+  if (!nacht) { toonLijst(); api.say = opRij ? 'Pak alles van je lijstje op volgorde, en rijd om de modder heen!' : 'Pak alles wat op je lijstje staat, en rijd om de modder heen!'; }
   const len = nacht ? 46 : [46, 57, 77, 46, 46][api.lvl], base = [.42, .58, .78, .92, 1.05][api.lvl]; let lane = 1, lx = 1, y = 0, v = .2, got = 0, slow = 0, fin = false; const it = [];
   for (let d = 2.2; d < len - 1.5; d += [1, .85, .72, .85, .8][api.lvl]) { const l = rnd(3), b = Math.random() < [.3, .42, .5, .7, .8][api.lvl]; it.push({ d, l, b }); if (b && api.lvl > 2 && rnd(2)) { const f = 1 + rnd(2); it.push({ d, l: (l + f) % 3, b: true }, { d, l: (l + 3 - f) % 3, b: false }); } else if (b || rnd(3) === 0) it.push({ d, l: (l + 1 + rnd(2)) % 3, b: false }); }
-  const total = it.filter(i => !i.b).length;
+  let zak = []; it.forEach(i => { if (!i.b) { if (!zak.length) zak = shuf([0, 1, 2]); i.k = nacht ? 0 : zak.pop(); } }); const total = it.filter(i => !i.b).length; api.stage.kijk = () => ({ y, it, lane, lijst, nodigNu, len });
   const move = l => { l = Math.max(0, Math.min(2, l)); if (l !== lane) { lane = l; tick(); } };
   const road = () => { const w = Math.min(cv.w * .84, cv.h * .95); return [(cv.w - w) / 2, w]; };
   let drag = false; const set = e => { const [rx, w] = road(); move(Math.floor((pos(e, cv.c)[0] - rx) / (w / 3))); };
@@ -401,8 +437,8 @@ function race(api, nacht) {
     it.forEach(i => {
       const Q = Y(i.d), X = rx + lw * (i.l + .5); if (i.x || Q < -100 || Q > H + 100) return;
       if (i.b) { x.fillStyle = nacht ? '#262b5c' : '#7a5433'; x.beginPath(); x.ellipse(X, Q, lw * .38, lw * .2, 0, 0, 7); x.fill(); x.fillStyle = nacht ? '#4a508c' : '#a3754a'; x.beginPath(); x.ellipse(X - lw * .08, Q - lw * .04, lw * .18, lw * .06, 0, 0, 7); x.fill(); }
-      else if (sp.bes.complete) { const b = sz * .6; x.drawImage(sp.bes, X - b / 2, Q - b / 2 + Math.sin(t * 5 + i.d) * 4, b, b); }
-      if (Math.abs(Q - py) < H * .06 && Math.abs(i.l - lx) < .5) { i.x = !i.b; if (!i.b) { got++; hint.textContent = 'Bessen: ' + got; note(700 + got % 8 * 50, 0, .1); } else if (!i.h) { i.h = 1; slow = .9; note(130, 0, .3, 'sawtooth', .12); } }
+      else if (spul[i.k].complete) { const b = sz * .6; x.drawImage(spul[i.k], X - b / 2, Q - b / 2 + Math.sin(t * 5 + i.d) * 4, b, b); }
+      if (Math.abs(Q - py) < H * .06 && Math.abs(i.l - lx) < .5) { i.x = !i.b; if (!i.b) { const o = nacht || nodigNu(i.k); if (o) got++; if (nacht) hint.textContent = 'Bessen: ' + got; else if (o) { o.n++; toonLijst(); if (lijst.every(q => q.n === q.nodig)) { good(); zeg('Je lijstje is vol!'); } else if (o.n === o.nodig) good(); } if (o) note(700 + got % 8 * 50, 0, .1); else note(380, 0, .06, 'sine', .12); } else if (!i.h) { i.h = 1; slow = .9; note(130, 0, .3, 'sawtooth', .12); } }
     });
     // notendop-karretje
     x.save(); x.translate(rx + lw * (lx + .5), py); x.rotate((lane - lx) * .25 + (slow ? Math.sin(t * 40) * .08 : Math.sin(t * 12) * .015));
@@ -410,7 +446,7 @@ function race(api, nacht) {
     x.fillStyle = K; [-1, 1].forEach(d => { x.beginPath(); x.ellipse(d * sz * .44, sz * .3, sz * .09, sz * .17, 0, 0, 7); x.fill(); });
     x.fillStyle = '#a0632f'; x.beginPath(); x.moveTo(-sz * .46, -sz * .02); x.quadraticCurveTo(-sz * .44, sz * .46, 0, sz * .46); x.quadraticCurveTo(sz * .44, sz * .46, sz * .46, -sz * .02); x.closePath(); x.fill();
     x.strokeStyle = '#c98a4b'; x.lineWidth = sz * .05; x.beginPath(); x.moveTo(-sz * .46, 0); x.lineTo(sz * .46, 0); x.stroke(); x.restore();
-    if (y >= len && !fin) { fin = true; api.slot = got === 1 ? 'Je pakte 1 bes.' : `Je pakte ${got} bessen.`; api.later(() => api.win(got > total * .75 ? 3 : got > total * .4 ? 2 : 1), 700); }
+    if (y >= len && !fin) { fin = true; const alles = lijst.reduce((a, o) => a + o.nodig, 0); api.slot = nacht ? (got === 1 ? 'Je pakte 1 bes.' : `Je pakte ${got} bessen.`) : got === alles ? 'Je lijstje is helemaal vol!' : `Je pakte ${got} van de ${alles} dingen op je lijstje.`; const deel = nacht ? got / total : got / alles; api.later(() => api.win(nacht ? (deel > .75 ? 3 : deel > .4 ? 2 : 1) : deel === 1 ? 3 : deel >= .7 ? 2 : 1), 700); }
   });
   return { size: cv.size, end: () => { window.removeEventListener('pointerup', up); window.removeEventListener('keydown', key); } };
 }

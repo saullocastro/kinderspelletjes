@@ -167,6 +167,23 @@ with sync_playwright() as p:
     r = page.evaluate("""()=>{const uit=[];['Doolhof','Zing na','Klokkijken','Boter-kaas-en-eieren'].forEach(n=>UITLEG[n][2].forEach((t,i)=>{const G=Object.assign({},[].concat(...GAMES,...MEER).find(g=>g.name===n),{L:[i,i,i]});if(NIV(G)[0]!==t)uit.push(n+i);G.color='#2d7d9c';S.lvl=1;S.dif[1]=0;open(G)}));return uit}""")
     check('games that are ready for more ages open on every level, each with its own description', not r and not page.errors, str(r) + str(page.errors))
 
+    # --- Doolhof with keys and gates
+    r = page.evaluate("""()=>{const uit=[],K=['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'];for(let L=0;L<6;L++)for(let k=0;k<15;k++){S.lvl=1;S.dif[1]=0;open(Object.assign({},GAMES[1].find(g=>g.name==='Doolhof'),{L:[L,L,L]}));
+        const st=document.querySelector('.stage');if(st.pt.length!==[0,1,2,3,3,1][L])uit.push(L+' gates '+st.pt.length);let n=0;while(st.pt.some(o=>!o.had)&&n++<9)st.weg().forEach(i=>window.dispatchEvent(new KeyboardEvent('keydown',{key:K[i]})));st.weg().forEach(i=>window.dispatchEvent(new KeyboardEvent('keydown',{key:K[i]})));if(st.pt.some(o=>!o.open)||st.weg().length)uit.push(L+' no way home')}return uit}""")
+    check('Doolhof: every key can be reached before its gate, and then the way home is free', not r, str(r))
+    go(page, 'Doolhof', 1, 1)
+    r = page.evaluate("""()=>{const st=document.querySelector('.stage'),K=['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'],s0=LOG[0];LOG.length=0;const had=st.pt[0];had.had=true;const route=st.weg();had.had=false;route.forEach(i=>window.dispatchEvent(new KeyboardEvent('keydown',{key:K[i]})));return [s0,LOG,had.open]}""")
+    check('Doolhof: a gate without its key stays shut and says why', 'sleutel' in r[0] and len(r[1]) >= 1 and r[1][0].startswith('Dit poortje') and not r[2], str(r))
+    go(page, 'Donker doolhof', 4, 0)
+    check('Donker doolhof has no gates', page.evaluate("document.querySelector('.stage').pt.length") == 0)
+    # --- Notenrace with a shopping list
+    for level in (0, 1, 2):
+        r = page.evaluate("""d=>{const uit=[];for(let k=0;k<40;k++){S.lvl=1;S.dif[1]=d;open(GAMES[1].find(g=>g.name==='Notenrace'));const s=document.querySelector('.stage').kijk(),rij={};s.it.forEach(i=>{const t=i.d.toFixed(3);(rij[t]=rij[t]||[]).push(i)});
+            Object.keys(rij).sort((a,b)=>a-b).forEach(t=>{const i=rij[t].find(i=>!i.b&&s.nodigNu(i.k));if(i)s.nodigNu(i.k).n++});if(s.lijst.length!==(d?3:2)||s.lijst.some(o=>o.n<o.nodig))uit.push(s.lijst.map(o=>o.n+'/'+o.nodig).join())}return uit}""", level)
+        check(f'Notenrace level {level}: the list can always be filled', not r, str(r[:3]))
+    go(page, 'Nachtrace', 3, 0)
+    check('Nachtrace keeps its berries', page.evaluate("document.querySelector('.hint').textContent") == 'Bessen: 0')
+
     # --- Layout on small screens
     for w, h in ((390, 760), (740, 360), (1180, 800)):
         page = start(w, h)
