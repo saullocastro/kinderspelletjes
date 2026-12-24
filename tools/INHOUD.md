@@ -13,8 +13,9 @@ The Dutch content stays in the games. `tools/taal_nl.mjs` reads it from there in
     node tools/taal_nl.mjs quiz                 the Dutch example of one part
     node tools/taalcheck.mjs pt-BR quiz         check one part
     node tools/taalcheck.mjs pt-BR              check a language
-    node tools/taalcheck.mjs pt-BR --woorden DIR   also with a word list: DIR/pt-BR.txt, one word per line
+    node tools/taalcheck.mjs --brits            every British text that comes from the American file, to read
     node tests/inhoud_nl.mjs                    the proof of the shape and of the checker
+    node tests/woordenlijst.mjs                 the word lists: nothing ordinary missing, nothing rude
 
 `error` must be solved. `look` is a question for a person: read it, then change it or leave it. Parts can be written in any order; one that is not there yet is listed as "not written yet".
 Already filled in as a start, to be read critically: `reken klok geld maat kleur letters`.
@@ -40,7 +41,9 @@ Already filled in as a start, to be read critically: `reken klok geld maat kleur
 - `anders: 'color>colour gray>grey'` changes every whole word taken over from American, with its capital. It does not touch what the British file writes itself. Do not put in words with two meanings (*fall, pants, chips, football, check, mad*). Write those texts again.
 - A part with names (`plaat`, `spel`, `achter`, `soort` ...) is completed: give only the names that differ, such as `plaat: { … }`. A list (`lees`, `post`, `kruis`, `maak`, `begin` ...) is replaced as a whole.
 - **Always given in full by the British file: `quiz geld regio klok maat`.** The checker says they are missing when only American has them. For the quiz, questions of `Algemeen` may be the same as the American ones.
-- `krant` (Boskrant) is taken over; `krantanders: { 'American line': 'British line' }` replaces a line, `''` removes it. Every sentence with an American spelling, or that asks for one, needs this (color, traveled, center). The checker mentions American words that are left.
+- `anders` also works in a word that is split by a [gap]: *trave[l]ed* becomes *trave[ll]ed*, and *l* becomes a wrong choice. When the British word does not fit around the gap, `--brits` names the line.
+- `vervang: { 'the whole American text or line': 'the British one' }` changes one thing in a list or in Boskrant, without repeating the list. `''` leaves it out. Use it for rules that are only true for American, and for the comma before *and* or *or*.
+- After every change of the American file somebody British should read the list of `--brits`.
 
 ## The parts
 
@@ -53,7 +56,7 @@ Already filled in as a start, to be read critically: `reken klok geld maat kleur
 | `spel` | `{ 'Raad het woord': 'Guess the word' }` | 79 | At most 23 characters, all different. A piece without space or hyphen at most 13; otherwise put a soft hyphen in: `'Bubble\u00ADmaker'`. Own names, no brand names (not Scrabble, Connect Four, Battleship, Simon, Jenga). Common names are fine: Memory, Chess, Checkers (US) / Draughts (UK), Tic-tac-toe / Noughts and crosses | `GAMES`, `MEER`, `uitleg.js` |
 | `plaat` | `{ vis: 'fish' }` | 116 | Pictures and stickers. No article, small letters, at most 17, all different (*ballon* and *luchtballon*; *beer* and *knuffel* are different pictures). Must be what a child calls the drawing. Look at the drawing if in doubt | `PIC` art.js, `PIC2` stickers.js |
 | `achter` | `{ bos: 'forest' }` | 8 | Backgrounds in Stickers, at most 16 | `ACHTER` |
-| `kleding` | `{ kroon: 'crown' }` | 17 | Aankleden, at most 16 | `HAT FACE NECK HAND` |
+| `kleding` | `{ kroon: 'crown' }` | 17 | Aankleden, at most 24: only spoken, not on the tile | `HAT FACE NECK HAND` |
 | `wiebel` | `['Moss', …]` | 5 | Short names for the green, purple, yellow, coral and grey Wiebel, at most 10; no real first name that is only for boys or girls | `KIND` |
 | `klank` | `{ bel: 'the bell' }` | 16 | What you hear in Geluidenmemory, at most 20 | `KLANK NAAM` meer.js |
 | `japans` | `{ 'een hart': 'a heart' }` | 42 | With the article: "It is a heart!", at most 24 | `JAPPLAAT` open.js |
@@ -67,8 +70,8 @@ Already filled in as a start, to be read critically: `reken klok geld maat kleur
 | Part | Shape | Rules |
 |---|---|---|
 | `reken` | `{ plus, min, keer, deel, deelteken, komma, duizend, procent }` | How sums are spoken and written. `komma` is the decimal sign |
-| `klok` | `t: { 0: '{u} o’clock', … 55 }`, `een`, `dag`, `digi`, `digidag`, `ap` | `{u}` is this hour (1-12), `{n}` the next. `een` replaces a time in which the hour is 1 (pt *1 hora*, *15 para a 1*). `dag`: `[from hour, '{t} in the morning']`. `digidag` is the digital clock on the hardest level, with `{HH}` (24 hours) or `{u}` and `{ap}` (a.m./p.m.). All 288 times of the day must sound different |
-| `geld` | see the start in the files | Values in cents. `stuk`: `[munt, text, rim, middle]` or `[biljet, text, colour]`, our own drawings, colours close to the real ones. `prijs`: from-to for ten things. `niveau`: six levels, `g` the coins and notes, `st` the step, `max` the highest price. Every amount must be possible with at most 12 pieces. Levels 0-2 are for 8-9 years, 3-5 for 6-7 |
+| `klok` | `vast: { '0:00': 'midnight', '12:00': 'noon' }` for times with a name of their own on the 24-hour clock (key `h:mm`), `t: { 0: '{u} o’clock', … 55 }`, `een`, `dag`, `digi`, `digidag`, `ap` | `{u}` is this hour (1-12), `{n}` the next. `een` replaces a time in which the hour is 1 (pt *1 hora*, *15 para a 1*). `dag`: `[from hour, '{t} in the morning']`. `digidag` is the digital clock on the hardest level, with `{HH}` (24 hours) or `{u}` and `{ap}` (a.m./p.m.). All 288 times of the day must sound different |
+| `geld` | see the start in the files | Values in cents. `stuk`: `[munt, text, rim, middle]`, with a fifth `7` for seven sides (20p and 50p), or `[biljet, text, colour]`, our own drawings, colours close to the real ones. `prijs`: from-to for ten things. `niveau`: six levels, `g` the coins and notes, `st` the step, `max` the highest price. Every amount must be possible with at most 12 pieces. Levels 0-2 are for 8-9 years, 3-5 for 6-7 |
 | `maat` | `tien: [['m','cm',100,[one, more],[one, more]]]`, `stap: [['ft','in',12,…]]` | `tien` for decimal sums (1.5 m = ? cm). `stap` only for the USA: 3 ft 4 in = ? in. The UK uses `tien` in school |
 | `kleur` | `bubbel` 5 colours, `blok` 5 colours, `vorm` 6 shapes, sentences `alleen nu kort` | All 30 sentences must be right. Portuguese: `vorm: ['as bolhas', 1]`, `bubbel: ['vermelhos', 'vermelhas']` |
 | `letters` | `vul` letters to fill the word search, a frequent letter more often; `erbij` extra letters in Woorden; `klank` extra tiles; `groep` letters that stay on one tile (sh, nh, ão); `een` letters that count as one (nl ij, others `''`); `zelfde` first letters that sound the same (`c/k`); `jong` letters for Letterregen at 4-5 years; `cadeau` two letters given in Geheimschrift | |
@@ -94,8 +97,8 @@ Words are the Dutch picture names; the child sees `plaat[name]`.
 | `kruis` | `[['anchor', 'Keeps a ship in its place']]` | 44; 20 of at most 6 letters, 16 of 6 or more | 3-8 letters, clue at most 46. The checker makes crosswords of 5, 7 and 9 words | Kruiswoord, Letterdoolhof |
 | `post` | `['look under the third tree']` | 24 | Secret messages: small letters and spaces, at most 30; words at most 11; most should contain a gift letter | Geheimschrift |
 | `maak` | three texts of base words | 12 per level | 6-11, 7-12, 7-17 letters. You must be able to make at least 10, 16 and 24 words (goal 5, 8, 12), better 25, 45, 60. Check with `--woorden` | Woordenbos |
-| `woord` | `{ letters: 'abc…', weg: 'word word' }` | 10 letters | First letters with at least 200 words. `weg`: words to take out of the word list | Letterwoorden, Woordenbos |
-| `soort` | `{ dieren: { naam, noem, hoort, w } }` | 150 animals, 150 food, 130 in the house, 100 clothes, 140 jobs, 110 countries (Dutch 174-290) | A child types a word and the app must know it, so put in every word a child may think of, also plurals that are the usual form. `_` for a space, capitals and accents as they should be shown. At most 20. `noem: 'Name {n} <em>animals</em> with an {l}'` should be right for every letter: *starting with {l}*. `hoort: 'Is {w} an animal?'`: choose a sentence that is right for every word, such as *Does {w} belong with animals?* Jobs in Portuguese: both forms (*professor professora*). Goal 5 needs a letter with 12 words. A country belongs once, with a neutral choice; no disputed regions | Letterwoorden, Draaifles |
+| `woord` | `{ letters: 'abc…', weg, bij, stil }` | 10 letters | First letters with at least 200 words. Of the word list: `weg` words to take out, `bij` words to add, `stil` words that count when a child types them and are never suggested | Letterwoorden, Woordenbos |
+| `soort` | `{ dieren: { naam, noem, hoort, w } }` | 150 animals, 150 food, 130 in the house, 100 clothes, 140 jobs, 110 countries (Dutch 174-290) | A child types a word and the app must know it, so put in every word a child may think of, also plurals that are the usual form. `_` for a space, capitals and accents as they should be shown. At most 20. `noem: 'Name {n} <em>animals</em> with an {l}'` should be right for every letter: *starting with {l}*. `hoort: 'Is {w} an animal?'`: choose a sentence that is right for every word, such as *Does {w} belong with animals?* Jobs in Portuguese: both forms (*professor professora*). Goal 5 needs a letter with 12 words. A country belongs once. `ook: 'Taiwan Bosnia=Bosnia_and_Herzegovina'`: what counts when a child names it, but is never suggested; before `=` what is typed (at most 26) | Letterwoorden, Draaifles |
 
 ### Quiz
 
@@ -126,8 +129,10 @@ Portuguese adds the form with *de*: `fr: ['França', 'Paris', 'da França']`, `b
 `leer: { en: { naam, stem, dit, naar, uit, plaat, gewoon, moeilijk } }` is the game that is called Engels in Dutch.
 
 - `plaat`: `{ vis: 'fish' }`, at least 75 pictures; `gewoon`: `[own, foreign]`, 55 pairs or more; `moeilijk`: `[foreign, own, trap?]`, 50 or more, at least 12 with a trap (a false friend; pt/en: *pretend* is *fingir*, not *pretender*). At most 20 characters, no word twice in one list. `stem` is the voice: `en-US` for Brazil.
+- `lid: { el: 'pez sol', la: 'luna' }`, inside the language that is learned: the article of every noun, so that a child learns *la luna*. `_` for a space. Not needed for English. The checker lists the words without one.
+- `lid` at the top level, in Dutch and Portuguese: the articles of the own words, for English children who learn that language.
 - **pt-BR** gives `en`. **en-US** gives `es` (Mexican Spanish); **en-GB** takes that over with its own `stem: 'es-ES'` and words if they differ (*jugo/zumo*).
-- For English children a choice of three is proposed: Spanish first, because it is the first foreign language at most American schools and very common in the UK, and Dutch and Portuguese after that. Those two need no writer: the pictures come from `plaat` of the other language, and the pairs are the Dutch and Portuguese lists the other way round.
+- For English children there is a choice of three: Spanish first, because it is the first foreign language at most American schools and very common in the UK, and Dutch and Portuguese after that. Those two need no writer: the pictures come from `plaat` of the other language, and the pairs are the Dutch and Portuguese lists the other way round.
 
 ### Boskrant
 
@@ -139,7 +144,7 @@ Portuguese adds the form with *de*: `fr: ['França', 'Paris', 'da França']`, `b
 A line is `sentence with [gap]|wrong choices|help|which rule|own name`; everything after the sentence can be left out.
 
 - **Sentence**: one gap, at most 50 characters, a piece of forest news that is fun to read; 60 lines per level or more (61-91), two kinds per level or more. Levels 1-3 for 8-9 years, 4-6 for 10-11.
-- **Wrong choices**, with spaces between. Leave empty when the kind has `keuze`. Two to four choices in all, at most 5 letters each. The wrong word must be *wrong in this sentence*. For homophones that is the whole point (*their/there*).
+- **Wrong choices**, with spaces between. Leave empty when the kind has `keuze`. Two to four choices in all, at most 8 letters each and 26 together. `_` is a space, in a choice and in the gap: `[por_que]`. A capital in the gap only when all choices have one. The wrong word must be *wrong in this sentence*. For homophones that is the whole point (*their/there*).
 - **Help**: values for `{a}` to `{f}`, with `;` between. The rule can also use `{w}` the word, `{W}` with a capital, `{g}` the missing letters.
 - **Which rule**: `regel` and `tip` are one sentence, or several with a name. Without a name in the line, the right letters are the name, and otherwise `anders`.
 - **Own name**: only when a word comes twice in one kind and level (`rose:flower`). Progress is kept on `kind:word`, so do not change it later.
@@ -196,12 +201,12 @@ No game has to be hidden: each one has a counterpart. Diplomas and badges (3.15)
 
 Sentences of the interface, the help (`uitleg.js`), praise, chess lessons, tips of the block games, diplomas and licences. They follow after 3.15.
 
-## Word lists for `--woorden`
+## The word lists
 
-One word per line with accents, 3 to 9 letters: `en-US.txt`, `en-GB.txt`, `pt-BR.txt`. English from SCOWL, size 50 and smaller (its own free licence), Portuguese from VERO (LGPL-3.0 or MPL-2.0; use MPL-2.0), with rude and frightening words filtered out by a script. A person should still read the words that `maak` produces. The licences go into THIRD_PARTY.md when the lists go into the app.
+`src/woorden_en.js` (SCOWL, with the British differences) and `src/woorden_pt.js` (VERO) are made by `tools/make_woorden_talen.mjs`; the first lines of that file say how. Words of 3 to 7 letters, and of 8 or 9 when they can be made from `maak`. Leaving out goes by whole word, never by beginning: `tools/woorden/en-weg.txt` and `pt-weg.txt`, where `word*` also takes the other forms. `*-bij.txt` adds words, `*-kind.txt` are the ordinary words that must be there. Every word of the content is always in the list. The licences are in THIRD_PARTY.md.
 
-## Two proposals for the owner
+## Two decisions of the owner
 
 **Which language, for whom.** Every child has a language, kept with that child's own progress. The first start follows the device (Dutch, Portuguese, English; anything else British English), and tablets with existing data stay Dutch. A new child gets the language that is on the screen at that moment. The flag on the start screen changes only the child who is playing, at any time, and nothing is lost: stars, stickers and drawings belong to the child, not to the language. Only progress that depends on a language (spelling, words, quiz, regions) is kept per language. The screen where you choose who is playing shows each name with a small flag, and greets the child in their own language. For brothers and sisters who speak different languages this means: tap your name, and the app speaks your language. A choice per tablet would make them switch every time.
 
-**The Wiebel in English.** "Wiebel" sounds like *Weeble*, a toy brand of Hasbro. *Wibble* is not free either: there is a British application from January 2026 for "The Wibbles", for toys and children's books. Proposal: **Wobblekin** (plural Wobblekins): it has the wobble of *wiebelen* and the *-kin* of something small. A search on the web found no toy, book or game with that name; that is not a trademark search. The app can stay Wiebelwoud everywhere, with "the wood of the Wobblekins" as explanation. In Portuguese *Wiebel* can stay, pronounced "Uíbel"; it means nothing there.
+**The Wiebel in English.** "Wiebel" sounds like *Weeble*, a toy brand of Hasbro. *Wibble* is not free either: there is a British application from January 2026 for "The Wibbles", for toys and children's books. For now the name is **Wobblekin** (plural Wobblekins): it has the wobble of *wiebelen* and the *-kin* of something small. A search on the web found no toy, book or game with that name; that is not a trademark search. The app can stay Wiebelwoud everywhere, with "the wood of the Wobblekins" as explanation. In Portuguese *Wiebel* can stay, pronounced "Uíbel"; it means nothing there.
