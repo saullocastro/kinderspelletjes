@@ -1,5 +1,5 @@
 // Speelt de spellen automatisch uit. Wordt geladen door play_games.py.
-window.BOT=()=>{ const q=s=>[...document.querySelectorAll(s)],$=s=>document.querySelector(s); if(window.AUTO&&$('.bar h1'))window.GN=$('.bar h1').textContent; const n=window.GN; if($('.win')){ if(window.AUTO)$('.win .big').click(); return; } const st=$('.stage'); if(!st)return;
+window.BOT=()=>{ const q=s=>[...document.querySelectorAll(s)],$=s=>document.querySelector(s); if(window.AUTO&&$('.bar h1'))window.GN=$('.bar h1').dataset.n||$('.bar h1').textContent; const n=window.GN; if($('.win')){ if(window.AUTO)$('.win .big').click(); return; } const st=$('.stage'); if(!st)return;
  const pe=(t,ty,x,y)=>t.dispatchEvent(new PointerEvent(ty,{clientX:x,clientY:y,bubbles:true,pointerId:1}));
  const wrong=m=>{(window.FOUT=window.FOUT||[]).push(n+': '+m)};
  const menu=k=>{ const m=q('.keuze .ans'); if(!m.length)return false; (m.find(x=>x.dataset.k===k)||m[0]).click(); return true };
