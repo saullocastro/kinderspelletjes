@@ -1,1 +1,24 @@
-# Lists that are shown through vt(): FILE NAME. The list itself stays Dutch. Add a name when vt() stands at the place where the list is shown
+# Lists that are made at the start and stay Dutch: FILE NAME. zinnenIn() at the end of lijst2.js, or vt() at the place where the list is shown, translates them when they are read
+app.js AGE
+app.js DIF
+app.js KLEED
+app.js GAMES
+blokken.js PAD
+blokken.js ROB
+blokken.js FIG
+gazelle.js GZGROEP
+gazelle.js gaz
+leerstof.js LEER
+leerstof.js BADGE
+leerstof.js REKENK
+leerstof.js KLOKK
+leerstof.js KLOKW2
+leerstof.js GELDK
+leerstof.js BREUKK
+leren.js OUDERUIT
+naam.js LOF
+open.js SLES
+open.js SLES0
+profiel.js VOLK
+rekenen.js RKPROC
+uitleg.js UITLEG

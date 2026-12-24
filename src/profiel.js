@@ -4,7 +4,7 @@
 // van = van wie de losse gegevens zijn, eigen = welke sleutels bij een kind horen, sinds = de dag van de eerste splitsing.
 // oud = namen van vóór de splitsing die nog niet kozen, weg = de laatste weggehaalde kinderen, af = namen die weg zijn en rev = hoe vaak een kind bewaard is (die twee zijn voor een tweede venster).
 // Foto's, eigen vragen, geluid, muziek en het donkere scherm zijn van het hele gezin en blijven waar ze zijn.
-const EIGEN = ['me', 'lvl', 'blad', 'ster', 'dif', 'gd', 'dt', 'dagen', 'boek', 'av', 'gaz', 'jap', 'vers', 'qz', 'les', 'leer'], GEZIN = ['naam', 'namen', 'prof', 'snd', 'muz', 'donker', 'eigen', 'stars'];
+const EIGEN = ['me', 'lvl', 'blad', 'ster', 'dif', 'gd', 'dt', 'dagen', 'boek', 'av', 'gaz', 'jap', 'vers', 'qz', 'les', 'leer', 'taal'], GEZIN = ['naam', 'namen', 'prof', 'snd', 'muz', 'donker', 'eigen', 'stars'];
 // KVOOR: alles van vóór de eerste splitsing. KNA: de stand die er was voordat een volwassene een kopie terugzette.
 const KVOOR = KEY + '-voor-profiel', KNA = KEY + '-na-profiel', RUIMTE = 150000, PN = n => 'n:' + n;
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), kopie = o => JSON.parse(JSON.stringify(o)), leesK = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -29,7 +29,7 @@ function profNa() {
 }
 profNa();
 const isLeeg = o => !(o.ster || []).some(Boolean) && !(o.boek || []).length && !(o.dagen || []).length && ![o.av, o.gaz].some(v => isObj(v) && Object.keys(v).length) && !(isObj(o.leer) && [o.leer.d, o.leer.b].some(v => isObj(v) && Object.keys(v).length));
-const sterren = o => (o.ster || []).reduce((a, b) => a + b, 0), sterTekst = o => sterren(o) === 1 ? '1 ster' : `${sterren(o)} sterren`;
+const sterren = o => (o.ster || []).reduce((a, b) => a + b, 0), sterTekst = o => sterren(o) === 1 ? vt('1 ster') : vt`${sterren(o)} sterren`;
 // Is de opslag er wel? In sommige browsers staat hij uit. Dan wordt niets bewaard en valt er ook niets te verliezen.
 const geenOpslag = () => { if (leesK(KEY) !== null) return false; try { localStorage.setItem(KEY + '-proef', '1'); localStorage.removeItem(KEY + '-proef'); return false; } catch (e) { return true; } };
 // Zet alles in één keer op zijn plek, of verandert niets. l = [sleutel, tekst] of [sleutel, null] om weg te halen; ruim = er moet daarna nog plaats zijn.
@@ -101,7 +101,7 @@ function wordt(nw, meer, ruim, min) {
 // Zonder de sleutels van het kind dat nu speelt, met die van een ander
 const metEigen = (o, prof, naam) => { const nw = Object.assign({}, S); eigenK().forEach(k => { delete nw[k]; }); return schoon(Object.assign(nw, kopie(o), { prof, naam })); };
 // Een nieuw kind begint met een Wiebel die nog niemand heeft, zodat je ziet wie er speelt
-const nieuwKind = () => { const bezet = [S].concat(kinderen(S.prof).map(k => S.prof[k])).map(o => (o.me || {}).k), k = [0, 1, 2, 3, 4].find(i => !bezet.includes(i)); return pakEigen(schoon({ me: { k: k === undefined ? 0 : k, hat: 'bloemen', bg: 0 } })); };
+const nieuwKind = () => { const bezet = [S].concat(kinderen(S.prof).map(k => S.prof[k])).map(o => (o.me || {}).k), k = [0, 1, 2, 3, 4].find(i => !bezet.includes(i)); return pakEigen(schoon({ me: { k: k === undefined ? 0 : k, hat: 'bloemen', bg: 0 }, taal: TALENAAN ? TAAL : undefined })); };
 // De allereerste naam op een tablet is van het kind dat al speelde: alles blijft gewoon staan
 const eersteNaam = () => !S.naam && !S.namen.length && !kinderen(S.prof).length;
 const nieuwNaam = n => PN(n) !== S.prof.van && !S.prof[PN(n)] && !eersteNaam();
@@ -145,7 +145,7 @@ function leesStand(k) { try { const o = JSON.parse(leesK(k)); return isObj(o) ? 
 // Wie er in een kopie zitten, zodat je weet wat je terugzet
 function watErin(o) {
   const p = isObj(o.prof) ? o.prof : {}, l = kinderen(p).filter(k => isObj(p[k])).map(k => [k.slice(2), p[k]]), nu = typeof o.naam === 'string' ? o.naam : ''; l.unshift([nu, o]);
-  return l.map(q => { const n = GOEDN.test(q[0]) ? q[0] : 'zonder naam'; return `${n}: ${sterTekst({ ster: Array.isArray(q[1].ster) ? q[1].ster.filter(Number.isFinite) : [] })}`; }).join(', ');
+  return l.map(q => { const n = GOEDN.test(q[0]) ? q[0] : vt('zonder naam'); return `${n}: ${sterTekst({ ster: Array.isArray(q[1].ster) ? q[1].ster.filter(Number.isFinite) : [] })}`; }).join(', ');
 }
 function zetTerug(k) {
   samen();
@@ -156,24 +156,26 @@ function zetTerug(k) {
   // Wie was weggehaald en niet in de kopie zit, blijft bewaard
   if (!(S.prof.weg || []).length) S.prof.weg = weg; profNa(); const tekst = alsTekst(S); if (!allesOfNiets([[KNA, alsTekst(nu)], [KEY, tekst]])) { S = nu; return false; } LAATST = tekst; begroet = ''; return true;
 }
+// Een dag in cijfers: 24-12-2026, in Amerika 12/24/2026
+const dagKort = d => { const a = d.getDate(), m = d.getMonth() + 1, j = d.getFullYear(); return isNl() ? `${a}-${m}-${j}` : TAAL === 'en-US' ? `${m}/${a}/${j}` : `${a}/${m}/${j}`; };
 function kopieen(api, c, voor) {
   samen(); const v = leesStand(KVOOR), na = leesStand(KNA), W = S.prof.weg; if (!v && !na && !W.length) return;
-  const d = el('div', 'kopie', `<h3>Voor volwassenen: terugzetten</h3>`); c.insertBefore(d, voor || null);
+  const d = el('div', 'kopie', `<h3>${vt('Voor volwassenen: terugzetten')}</h3>`); c.insertBefore(d, voor || null);
   const vraag = (t, p, nee, ja, f) => { rust(); const h = el('div', 'hulp', '', api.stage), k = el('div', 'hulpk', `<h2>${t}</h2><p>${p}</p>`, h), a = el('div', 'acties', '', k); btn('big', nee, a, () => { rust(); tick(); h.remove(); }); btn('big weg2', ja, a, () => { rust(700); tick(); h.remove(); f(); }); };
   W.forEach((e, i) => {
-    const dag = new Date(e.t); el('p', '', `<b>${e.n} is weggehaald</b><br>${sterTekst(e.o)}${e.t ? `, weggehaald op ${dag.getDate()}-${dag.getMonth() + 1}-${dag.getFullYear()}` : ''}`, d);
-    btn('big b2', `${e.n} terugzetten`, d, () => vraag(`${e.n} terugzetten?`, `Dan staat ${e.n} weer bij de namen, met ${sterTekst(e.o)}, de stickers en het stickerboek. Van de andere kinderen verandert niets.`, 'Nee', 'Ja, terugzetten', () => { const n = terugKind(S.prof.weg.findIndex(q => q.t === e.t && q.n === e.n)); if (!n) { bad(); return meld(api, VOLK); } good(); rust(); d.remove(); kopieen(api, c, voor); meld(api, n === e.n ? `${n} staat weer bij de namen.` : `${n} staat weer bij de namen. Er was al een ander kind dat ${e.n} heet.`); }));
+    const dag = new Date(e.t); el('p', '', `${vt`<b>${e.n} is weggehaald</b>`}<br>${e.t ? vt`${sterTekst(e.o)}, weggehaald op ${dagKort(dag)}` : sterTekst(e.o)}`, d);
+    btn('big b2', vt`${e.n} terugzetten`, d, () => vraag(vt`${e.n} terugzetten?`, vt`Dan staat ${e.n} weer bij de namen, met ${sterTekst(e.o)}, de stickers en het stickerboek. Van de andere kinderen verandert niets.`, vt('Nee'), vt('Ja, terugzetten'), () => { const n = terugKind(S.prof.weg.findIndex(q => q.t === e.t && q.n === e.n)); if (!n) { bad(); return meld(api, vt(VOLK)); } good(); rust(); d.remove(); kopieen(api, c, voor); meld(api, n === e.n ? vt`${n} staat weer bij de namen.` : vt`${n} staat weer bij de namen. Er was al een ander kind dat ${e.n} heet.`); }));
   });
-  if (W.length) el('p', 'klein', 'De app bewaart de laatste twee kinderen die zijn weggehaald, zolang er plaats is.', d);
+  if (W.length) el('p', 'klein', vt('De app bewaart de laatste twee kinderen die zijn weggehaald, zolang er plaats is.'), d);
   const rij = (titel, o, k) => {
-    el('p', '', `<b>${titel}</b><br>${watErin(o)}`, d); btn('big b2', 'Deze kopie terugzetten', d, () => vraag('Deze kopie terugzetten?', `Dan zie je weer: ${watErin(o)}. Zoals het nu is, wordt eerst apart bewaard, zodat je het hier weer kunt terughalen.`, 'Nee', 'Verder', () =>
-      vraag('Weet je het zeker?', `Nu staat er: ${watErin(S)}. Dat gaat van het scherm en wordt als kopie bewaard.` + (na && k !== KNA ? ` De vorige apart bewaarde kopie (${watErin(na)}) verdwijnt daardoor.` : ''), 'Nee, laat alles zo', 'Ja, terugzetten', () => { if (zetTerug(k)) { good(); rust(); home(); } else { bad(); meld(api, 'Het terugzetten is niet gelukt, want de opslag is vol. Er is niets veranderd.'); } })));
+    el('p', '', `<b>${titel}</b><br>${watErin(o)}`, d); btn('big b2', vt('Deze kopie terugzetten'), d, () => vraag(vt('Deze kopie terugzetten?'), vt`Dan zie je weer: ${watErin(o)}. Zoals het nu is, wordt eerst apart bewaard, zodat je het hier weer kunt terughalen.`, vt('Nee'), vt('Verder'), () =>
+      vraag(vt('Weet je het zeker?'), vt`Nu staat er: ${watErin(S)}. Dat gaat van het scherm en wordt als kopie bewaard.` + (na && k !== KNA ? ' ' + vt`De vorige apart bewaarde kopie (${watErin(na)}) verdwijnt daardoor.` : ''), vt('Nee, laat alles zo'), vt('Ja, terugzetten'), () => { if (zetTerug(k)) { good(); rust(); home(); } else { bad(); meld(api, vt('Het terugzetten is niet gelukt, want de opslag is vol. Er is niets veranderd.')); } })));
   };
-  if (v) rij('Zoals het was voordat elk kind zijn eigen voortgang kreeg', v, KVOOR); if (na) rij('Zoals het was voordat er een kopie werd teruggezet', na, KNA);
+  if (v) rij(vt('Zoals het was voordat elk kind zijn eigen voortgang kreeg'), v, KVOOR); if (na) rij(vt('Zoals het was voordat er een kopie werd teruggezet'), na, KNA);
 }
 // Een knop die je twee tellen vasthoudt. Kort tikken doet niets, behalve zeggen wat je moet doen.
 function houdKnop(cls, t, par, f) {
-  let klok = 0; const b = btn(cls + ' houd', `<span>${t}</span>`, par, () => { if (!b.classList.contains('vast')) zeg('Houd de knop twee tellen vast.'); }), los = () => { clearTimeout(klok); klok = 0; b.classList.remove('vast'); };
+  let klok = 0; const b = btn(cls + ' houd', `<span>${t}</span>`, par, () => { if (!b.classList.contains('vast')) zeg(vt('Houd de knop twee tellen vast.')); }), los = () => { clearTimeout(klok); klok = 0; b.classList.remove('vast'); };
   const begin = () => { if (klok) return; tick(); b.classList.add('vast'); klok = setTimeout(() => { klok = 0; if (b.isConnected !== false && document.body.contains(b)) f(); }, 2000); };
   b.addEventListener('pointerdown', e => { if (!e.button) begin(); }); ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(q => b.addEventListener(q, los));
   b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) begin(); } }); b.addEventListener('keyup', los); return b;
@@ -181,10 +183,10 @@ function houdKnop(cls, t, par, f) {
 // De gegevens zijn niet te lezen, maar er is nog een kopie: zeg waar die staat
 (() => {
   let stuk = false; try { stuk = LAATST !== null && !isObj(JSON.parse(LAATST)); } catch (e) { stuk = true; } if (!stuk || !leesStand(KVOOR) && !leesStand(KNA)) return;
-  setTimeout(() => { const t = 'De sterren en stickers op dit apparaat zijn niet meer te lezen, maar er is nog een kopie. Vraag een volwassene om op de i te tikken en de kopie terug te zetten.', m = el('div', 'melding vol', t, document.body); m.setAttribute('role', 'status'); zeg(t); setTimeout(() => m.remove(), 20000); }, 600);
+  setTimeout(() => { const t = vt('De sterren en stickers op dit apparaat zijn niet meer te lezen, maar er is nog een kopie. Vraag een volwassene om op de i te tikken en de kopie terug te zetten.'), m = el('div', 'melding vol', t, document.body); m.setAttribute('role', 'status'); zeg(t); setTimeout(() => m.remove(), 20000); }, 600);
 })();
 // ---------- Kiezen wie er speelt ----------
 // Op het beginscherm: de kleine Wiebels van de anderen. Tik erop om te wisselen.
 const anderen = () => kinderen(S.prof).filter(k => S.namen.includes(k.slice(2))).slice(0, 3).map(k => `<i>${wSvg(S.prof[k].me.k, S.prof[k].me)}</i>`).join('');
-const wieNu = () => !S.namen.length ? 'Wie ben jij?' : !S.naam ? 'Wie speelt er nu?' : S.namen.length > 1 || anderen() ? `${S.naam} speelt nu` : groet();
+const wieNu = () => !S.namen.length ? vt('Wie ben jij?') : !S.naam ? vt('Wie speelt er nu?') : S.namen.length > 1 || anderen() ? vt`${S.naam} speelt nu` : groet();
 const poppetje = q => { const o = PN(q) === S.prof.van ? S : S.prof[PN(q)]; return o ? wSvg(o.me.k, o.me) : svg(C(50, 50, 40, 'rgba(23,59,66,.18)') + tx('?', 50, 70, 58, 'currentColor'), 100, 100); };

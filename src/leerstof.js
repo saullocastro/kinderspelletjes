@@ -13,8 +13,8 @@
 const leerPaar = (a, b) => Math.min(a, b) + 'x' + Math.max(a, b);
 const leerTafel = l => { const r = []; l.forEach(n => range(10).forEach(i => { const p = leerPaar(i + 1, n); if (r.indexOf(p) < 0) r.push(p); })); return r; };
 const leerTot = n => range(n).map(i => String(i + 1));
-const keerSom = it => { const p = it.split('x').map(Number), w = rnd(2), k = p[w], n = p[1 - w]; return { a: k * n, html: v => `${k} × ${n} = <em>${v}</em>`, say: `Hoeveel is ${k} keer ${n}?`, off: [-n, n, -1, 1, 2 * n, -2] }; };
-const deelSom = it => { const p = it.split('x').map(Number), w = p[0] === 1 ? 0 : rnd(2), k = p[w], n = p[1 - w]; return sm(`${k * n} : ${n}`, k, `${k * n} gedeeld door ${n}`); };
+const keerSom = it => { const p = it.split('x').map(Number), w = rnd(2), k = p[w], n = p[1 - w]; return { a: k * n, html: v => `${k} × ${n} = <em>${v}</em>`, say: vt`Hoeveel is ${k} keer ${n}?`, off: [-n, n, -1, 1, 2 * n, -2] }; };
+const deelSom = it => { const p = it.split('x').map(Number), w = p[0] === 1 ? 0 : rnd(2), k = p[w], n = p[1 - w]; return sm(`${k * n} : ${n}`, k, vt`${k * n} gedeeld door ${n}`); };
 
 // Klok: soort tijd, en lezen (r), zelf zetten (s) of digitaal (d)
 const klokIt = (L, m, w) => L === 3 ? { lees: 'day-r', zet: 'day-s', digi: 'day-d' }[w] : w === 'digi' ? (m % 15 ? 'five-d' : 'quarter-d') : (m === 0 ? 'full' : m === 30 ? 'half' : m === 15 ? 'qpast' : m === 45 ? 'qto' : m < 15 ? 'past' : m < 30 ? 'tohalf' : m < 45 ? 'pasthalf' : 'to') + (w === 'zet' ? '-s' : '-r');
@@ -38,7 +38,7 @@ const REKENK = { plus: 'plus tot en met 10', min: 'min tot en met 10', plus20: '
 const KLOKK = { full: 'hele uren', half: 'halve uren', qpast: 'kwart over', qto: 'kwart voor', past: '5 en 10 over', tohalf: '10 en 5 voor half', pasthalf: '5 en 10 over half', to: '10 en 5 voor', quarter: 'kwartieren', five: 'elke vijf minuten', day: 'de tijd met 24 uur' }, KLOKW2 = { r: 'aflezen', s: 'zelf zetten', d: 'op de digitale klok' };
 const GELDK = { payeuro: 'betalen met hele euro’s', listeuro: 'twee prijzen optellen in hele euro’s', paycent: 'betalen met centen erbij', listcent: 'twee prijzen met centen optellen', change: 'wisselgeld teruggeven', list3: 'drie prijzen optellen', choose: 'kiezen wat precies past bij je geld' };
 const BREUKK = { comp: 'zien welke breuk het grootst is', perc2: 'halven en kwarten als procenten', perc5: 'vijfden als procenten', perc10: 'tienden als procenten', perc20: 'twintigsten als procenten', add2: 'optellen als de ene noemer twee keer zo groot is', add3: 'optellen als de ene noemer drie keer zo groot is' };
-const breukK = it => BREUKK[it] || (/^part/.test(it) ? `een deel aflezen als er ${it.slice(4)} stukken zijn` : `een breuk vereenvoudigen door te delen door ${it.slice(4)}`);
+const breukK = it => BREUKK[it] || (/^part/.test(it) ? vt`een deel aflezen als er ${it.slice(4)} stukken zijn` : vt`een breuk vereenvoudigen door te delen door ${it.slice(4)}`);
 const munt = (x, y, r, t) => C(x, y, r, '#f0c04a') + C(x, y, r * .72, '#f7d67e') + tx(t, x, y + r * .4, r, K);
 
 const LEER = {
@@ -47,7 +47,7 @@ const LEER = {
     { id: 'count2', bij: [1], items: leerTot(10), t: 'Tellen tot en met 10', zin: '{n} kan tellen tot en met 10.', zinz: 'Jij kunt tellen tot en met 10.' },
     { id: 'count3', bij: [2], items: leerTot(20), t: 'Tellen tot en met 20', zin: '{n} kan tellen tot en met 20.', zinz: 'Jij kunt tellen tot en met 20.' }] },
   // Een route is gelukt als hij in één of twee keer goed is. Hier komt het diploma vanzelf.
-  route: { naam: 'De weg zoeken', spel: 'Pijlenpad', op: 1, soort: 1, streng: 1, ken: '', kl: '#2d7d9c', dagen: 3, lees: it => ({ way3: 'een korte weg naar huis', way4: 'een weg langs één bes', way5: 'een weg langs twee bessen', way6: 'een weg langs drie bessen' }[it]), beeld: () => R(4, 40, 40, 40, '#2d7d9c', 9) + line('M12 60 H34 M26 50 L36 60 L26 70', 6, '#fff') + mini('huis', 46, 30, .54), stap: [
+  route: { naam: 'De weg zoeken', spel: 'Pijlenpad', op: 1, soort: 1, streng: 1, ken: '', kl: '#2d7d9c', dagen: 3, lees: it => ({ way3: vt('een korte weg naar huis'), way4: vt('een weg langs één bes'), way5: vt('een weg langs twee bessen'), way6: vt('een weg langs drie bessen') }[it]), beeld: () => R(4, 40, 40, 40, '#2d7d9c', 9) + line('M12 60 H34 M26 50 L36 60 L26 70', 6, '#fff') + mini('huis', 46, 30, .54), stap: [
     { id: 'route1', bij: [0], items: ['way3'], t: 'De weg naar huis', zin: '{n} kan met pijlen de weg naar huis leggen.', zinz: 'Jij kunt met pijlen de weg naar huis leggen.' },
     { id: 'route2', bij: [1], items: ['way4'], t: 'De weg naar huis langs een bes', zin: '{n} kan een weg leggen langs een bes.', zinz: 'Jij kunt een weg leggen langs een bes.' },
     { id: 'route3', bij: [2], items: ['way5'], t: 'De weg naar huis langs twee bessen', zin: '{n} kan een weg leggen langs twee bessen.', zinz: 'Jij kunt een weg leggen langs twee bessen.' },
@@ -92,7 +92,7 @@ const LEER = {
     { id: 'places2', bij: [1], lvl: 1, items: LANDC[1].slice(20), t: 'Nog meer hoofdsteden van Europa', zin: '{n} kent ook de moeilijke hoofdsteden van Europa.', zinz: 'Jij kent ook de moeilijke hoofdsteden van Europa.' },
     { id: 'places3', bij: [2], lvl: 2, items: LANDC[2].slice(0, 23), t: 'Hoofdsteden van de wereld', zin: '{n} kent hoofdsteden van de hele wereld.', zinz: 'Jij kent hoofdsteden van de hele wereld.' },
     { id: 'places4', bij: [2], lvl: 2, items: LANDC[2].slice(23), t: 'Nog meer hoofdsteden van de wereld', zin: '{n} kent ook de moeilijke hoofdsteden van de wereld.', zinz: 'Jij kent ook de moeilijke hoofdsteden van de wereld.' }] },
-  wordsen: { naam: 'Engelse woorden', spel: 'Engels', doe: a => engels(a), ken: 'Van de {n} woorden zijn er al {k} goed bekend.', kl: '#a8323a', dagen: 2, lees: it => `${it} (${ENGN[it]})`, beeld: () => P('M10 18 H90 V66 H48 L30 84 V66 H10Z', '#fff') + tx('Hello', 50, 52, 26, '#a8323a'), stap: [
+  wordsen: { naam: 'Engelse woorden', spel: 'Engels', doe: a => engels(a), ken: 'Van de {n} woorden zijn er al {k} goed bekend.', kl: '#a8323a', dagen: 2, lees: it => `${it} (${ENGN[it]})`, beeld: () => P('M10 18 H90 V66 H48 L30 84 V66 H10Z', '#fff') + tx(vt('Hello'), 50, 52, 26, '#a8323a'), stap: [
     { id: 'wordsen1', bij: [0], lvl: 0, items: ENGA, t: 'Dieren in het Engels', zin: '{n} kent de dieren in het Engels.', zinz: 'Jij kent de dieren in het Engels.' },
     { id: 'wordsen2', bij: [0], lvl: 0, items: ENGE, t: 'Eten en natuur in het Engels', zin: '{n} kent eten en natuur in het Engels.', zinz: 'Jij kent eten en natuur in het Engels.' },
     { id: 'wordsen3', bij: [0], lvl: 0, items: ENGD, t: 'Dingen in het Engels', zin: '{n} weet hoe veel dingen in het Engels heten.', zinz: 'Jij weet hoe veel dingen in het Engels heten.' },

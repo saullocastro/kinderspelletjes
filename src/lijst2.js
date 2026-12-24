@@ -29,4 +29,8 @@ OOK(0, 3, 2, 'Dammen', [0, 1, 2]); OOK(0, 3, 2, 'Springstenen', [2, 3, 5]); OOK(
 GAMES[2].push(N_('Boskrant', boskrant, 'Zet de gewiste letters terug.', [0, 1, 2]));
 OOK(0, 3, 2, 'Boskrant', [3, 4, 5]); OOK(1, 2, 1, 'Sommen', [3, 4, 5]); OOK(1, 3, 1, 'Sommen', [6, 7, 8]);
 OOK(0, 4, 3, 'Bijenveld'); OOK(0, 4, 3, 'Engels');
-home();
+// De lijsten van hierboven blijven Nederlands. Wat eruit op het scherm komt of gezegd wordt, wordt vertaald als iemand het leest (taal.js)
+GAMES.concat(MEER, [[KLEED]]).forEach(l => l.forEach(G => zinnenIn(G, 'say lijst')));
+zinnenIn(AGE, 'zeg'); zinnenIn(LOF); zinnenIn(RKPROC); zinnenIn(UITLEG); zinnenIn(GZGROEP); zinnenIn(SLES, 'kort naam uitleg nee'); zinnenIn(SLES0, 'lijst'); zinnenIn(BADGE, 't uit');
+[DIF, REKENK, KLOKK, KLOKW2, GELDK, BREUKK].forEach(l => zinnenIn(l)); [PAD, ROB, FIG].forEach(l => zinnenIn(l, 't tip')); zinnenIn(LEER, 'naam ken t zin zinz');
+taalBegin(EERDER); BEGONNEN = true; TAALVRAAG ? open(TAALK) : home();
