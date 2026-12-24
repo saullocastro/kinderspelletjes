@@ -3164,33 +3164,38 @@ function louis(api) {
   const cel = o => [Math.round(o.x), Math.round(o.y)];
   // scherm: liggend gewoon, staand gedraaid
   let u = 1, ox = 0, oy = 0, rot = false;
-  const maat = () => { cv.pas(); rot = cv.h > cv.w * 1.1; const gw = rot ? LH : LW, gh = rot ? LW : LH; const boven = cv.h > 420 ? 58 : 48, onder = cv.h > 420 ? 46 : 30; u = Math.min(cv.w / gw, (cv.h - boven - onder) / gh); ox = (cv.w - gw * u) / 2; oy = boven + (cv.h - boven - onder - gh * u) / 2; };
+  const maat = () => { const oud = cv.w + 'x' + cv.h; cv.pas(); if (oud !== cv.w + 'x' + cv.h) slepen.clear(); rot = cv.h > cv.w * 1.1; const gw = rot ? LH : LW, gh = rot ? LW : LH; const boven = cv.h > 420 ? 58 : 48, onder = cv.h > 420 ? 46 : 30; u = Math.min(cv.w / gw, (cv.h - boven - onder) / gh); ox = (cv.w - gw * u) / 2; oy = boven + (cv.h - boven - onder - gh * u) / 2; };
   const S_ = (gx, gy) => rot ? [ox + (gy + .5) * u, oy + (gx + .5) * u] : [ox + (gx + .5) * u, oy + (gy + .5) * u];
   const G_ = (sx, sy) => rot ? [(sy - oy) / u - .5, (sx - ox) / u - .5] : [(sx - ox) / u - .5, (sy - oy) / u - .5];
   const loopNaar = c => { if (!vrij(c)) return; ik.naar = c; ik.pad = route(c) || []; ik.inRij = false; };
   // ---------- linten open en dicht slepen ----------
-  let sleep = null, geopend = 0, tip = -1, tipT = 0, uitgelegd = false;
+  // per vinger een lint, zodat een vinger die op het scherm rust niemand in de weg zit
+  const slepen = new Map(), sleepVan = i => { for (const q of slepen.values()) if (q.ver && q.i === i) return q; return null; }, ver = () => Math.max(.8, 24 / u);
+  let geopend = 0, tip = -1, tipT = 0, uitgelegd = false;
   const zet = (i, open) => { if (los[i] === open) return true;
     if (!open && LINT[i].v.some(c => Math.hypot(ik.x - c[0], ik.y - c[1]) < .8)) { zegT('Wacht, jij staat nog bij het lint.'); return false; }
     los[i] = open; if (open) geopend++; note(open ? 523 : 392, 0, .07); note(open ? 698 : 330, .07, .09); tipT = 0;
     if (ik.draagt) ik.pad = []; else if (!ik.inRij && ik.naar) loopNaar(ik.naar); return true; };
   // het lint bij je vinger: een dicht lint pak je overal, een open lint bij het opgerolde eind
   const lintBij = (gx, gy) => { let b = -1, bd = Math.min(.95, Math.max(.6, 26 / u)); LINT.forEach((q, i) => { let d; if (los[i]) { const e = rust(i); d = Math.hypot(gx - e[0], gy - e[1]) - .25; } else { const nx = Math.max(q.a[0], Math.min(q.b[0], gx)), ny = Math.max(q.a[1], Math.min(q.b[1], gy)); const e = gesp(i); d = Math.min(Math.hypot(gx - nx, gy - ny), Math.hypot(gx - e[0], gy - e[1]) - .4); } if (d < bd) { bd = d; b = i; } }); return b; };
-  const neer = e => { if (sleep && sleep.id !== e.pointerId) return tik(e); sleep = null; const [sx, sy] = pos(e, cv.c), [gx, gy] = G_(sx, sy), i = klaar ? -1 : lintBij(gx, gy);
-    const opLouis = lou.s !== 'mee' && Math.hypot(gx - lou.x, gy - lou.y) < 1; if (i < 0 || opLouis) tik(e); if (i < 0) return;
-    sleep = { i, id: e.pointerId, sx, sy, gx, gy, was: los[i], ver: false, tik: !opLouis }; try { cv.c.setPointerCapture(e.pointerId); } catch (q) { } };
-  const sleept = e => { if (!sleep || sleep.id !== e.pointerId || klaar) return; const [sx, sy] = pos(e, cv.c), [gx, gy] = G_(sx, sy), { i } = sleep, { a, b } = LINT[i];
-    if (!sleep.ver) { if (Math.hypot(sx - sleep.sx, sy - sleep.sy) < 10) return; sleep.ver = true; }
-    let ex = sleep.was ? gx : b[0] + gx - sleep.gx, ey = sleep.was ? gy : b[1] + gy - sleep.gy; const d = Math.hypot(ex - a[0], ey - a[1]), m = Math.hypot(b[0] - a[0], b[1] - a[1]) + 1; if (d > m) { ex = a[0] + (ex - a[0]) / d * m; ey = a[1] + (ey - a[1]) / d * m; } eind[i] = [ex, ey];
-    if (!sleep.was && Math.hypot(ex - b[0], ey - b[1]) > .8) zet(i, true); };
-  const op = e => { if (!sleep || sleep.id !== e.pointerId) return; const q = sleep; sleep = null; if (klaar) return; if (!q.ver) { if (q.tik && e.type === 'pointerup') tik(e); return; }
-    const { b } = LINT[q.i]; if (los[q.i] && Math.hypot(eind[q.i][0] - b[0], eind[q.i][1] - b[1]) < (q.was ? 1.1 : .8)) zet(q.i, false); };
+  const neer = e => { slepen.delete(e.pointerId); const [sx, sy] = pos(e, cv.c), [gx, gy] = G_(sx, sy), i = klaar ? -1 : lintBij(gx, gy);
+    const opLouis = lou.s !== 'mee' && Math.hypot(gx - lou.x, gy - lou.y) < 1; if (i < 0 || opLouis) tik(e); if (i < 0 || sleepVan(i)) return;
+    slepen.set(e.pointerId, { i, sx, sy, gx, gy, was: los[i], ver: false, tik: !opLouis && e }); try { cv.c.setPointerCapture(e.pointerId); } catch (q) { } };
+  const sleept = e => { const q = slepen.get(e.pointerId); if (!q || klaar) return; const [sx, sy] = pos(e, cv.c), [gx, gy] = G_(sx, sy), { i } = q, { a, b } = LINT[i];
+    if (!q.ver) { if (Math.hypot(sx - q.sx, sy - q.sy) < 10 || sleepVan(i)) return; q.ver = true; }
+    let ex = q.was ? gx : b[0] + gx - q.gx, ey = q.was ? gy : b[1] + gy - q.gy; const d = Math.hypot(ex - a[0], ey - a[1]), m = Math.hypot(b[0] - a[0], b[1] - a[1]) + 1; if (d > m) { ex = a[0] + (ex - a[0]) / d * m; ey = a[1] + (ey - a[1]) / d * m; } eind[i] = [ex, ey];
+    if (!q.was && Math.hypot(gx - q.gx, gy - q.gy) > ver()) zet(i, true); };
+  const op = e => { const q = slepen.get(e.pointerId); if (!q) return; slepen.delete(e.pointerId); if (klaar) return; const [sx, sy] = pos(e, cv.c), { b } = LINT[q.i];
+    if (q.ver && los[q.i] && Math.hypot(eind[q.i][0] - b[0], eind[q.i][1] - b[1]) < (q.was ? 1.1 : .8)) zet(q.i, false);
+    // een tik die een beetje schuift blijft een tik
+    if (q.tik && e.type === 'pointerup' && los[q.i] === q.was && (!q.ver || Math.hypot(sx - q.sx, sy - q.sy) <= ver() * u)) tik(q.tik); };
   const tik = e => { if (klaar || ik.draagt || lou.s === 'mee') { if (lou.s === 'mee' && !klaar) zegT('Louis staat netjes bij jou. Wacht maar rustig.', false); return; } const [sx, sy] = pos(e, cv.c), [gx, gy] = G_(sx, sy); let c = [Math.round(gx), Math.round(gy)];
     if (Math.hypot(gx - lou.x, gy - lou.y) < 1.6) c = cel(lou); if (!vrij(c)) { // naast een ding getikt: de dichtstbijzijnde vloer
       let b = null, bd = 9; for (let y = 0; y < LH; y++) for (let x2 = 0; x2 < LW; x2++) if (vrij([x2, y])) { const d = Math.hypot(x2 - gx, y - gy); if (d < bd) { bd = d; b = [x2, y]; } } c = b; }
     loopNaar(c); tick(); };
   cv.c.addEventListener('pointerdown', neer); cv.c.addEventListener('pointermove', sleept); cv.c.addEventListener('pointerup', op); cv.c.addEventListener('pointercancel', op);
-  const key = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === document.body && !klaar) { let b = -1, bd = 1.6; LINT.forEach((q, i) => q.v.forEach(c => { const d = Math.hypot(c[0] - ik.x, c[1] - ik.y); if (d < bd) { bd = d; b = i; } })); if (b >= 0) zet(b, !los[b]); e.preventDefault(); return; } const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d || ik.draagt || lou.s === 'mee' || klaar) return; const [dx, dy] = rot ? [d[1], d[0]] : d, c = cel(ik); loopNaar([c[0] + dx, c[1] + dy]); e.preventDefault(); };
+  let pijl = false; // na een pijltje speel je met de toetsen, na Tab bedien je weer de knoppen
+  const key = e => { if (/^Arrow/.test(e.key)) pijl = true; else if (e.key === 'Tab') pijl = false; if ((e.key === 'Enter' || e.key === ' ') && (pijl || e.target === document.body) && !klaar) { let b = -1, bd = 1.6; LINT.forEach((q, i) => q.v.forEach(c => { const d = Math.hypot(c[0] - ik.x, c[1] - ik.y); if (d < bd) { bd = d; b = i; } })); if (b >= 0) zet(b, !los[b]); e.preventDefault(); return; } const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d || ik.draagt || lou.s === 'mee' || klaar) return; const [dx, dy] = rot ? [d[1], d[0]] : d, c = cel(ik); loopNaar([c[0] + dx, c[1] + dy]); e.preventDefault(); };
   window.addEventListener('keydown', key);
   // stap voor stap over een pad lopen
   const stap = (o, v, dt, louisLoopt) => { if (!o.pad.length) return true; const [tx, ty] = o.pad[0], s = v * (louisLoopt && dicht([tx, ty]) ? .5 : 1) * dt, dx = tx - o.x, dy = ty - o.y, d = Math.hypot(dx, dy); if (d <= s) { o.x = tx; o.y = ty; o.pad.shift(); } else { o.x += dx / d * s; o.y += dy / d * s; } o.kant = dx < -.01 ? -1 : dx > .01 ? 1 : o.kant; o.kantY = dy < -.01 ? -1 : dy > .01 ? 1 : o.kantY; return !o.pad.length; };
@@ -3230,7 +3235,7 @@ function louis(api) {
     // welk lint kan het best open? Het eerste dichte lint op de weg waarbij een lint openen 5 stappen kost
     if ((tipT -= dt) <= 0) { tipT = .4; tip = -1; const naar = ik.draagt ? plekVan(plekNu()) : lou.s !== 'mee' ? cel(lou) : null; if (naar && !klaar) { const p = weg(cel(ik), naar, 5) || [], d = p.find((c, i) => dicht(c) && i < p.length - 1); if (d) tip = LVAK[d]; } }
     if (tip >= 0 && !geopend && !uitgelegd && tekstT <= 0) { uitgelegd = true; zegT('Sleep de gele gesp opzij. Dan gaat het lint open.'); }
-    LINT.forEach((q, i) => { if (sleep && sleep.ver && sleep.i === i) return; const d = rust(i), e = eind[i], m = Math.min(1, dt * 14); e[0] += (d[0] - e[0]) * m; e[1] += (d[1] - e[1]) * m; });
+    LINT.forEach((q, i) => { if (sleepVan(i)) return; const d = rust(i), e = eind[i], m = Math.min(1, dt * 14); e[0] += (d[0] - e[0]) * m; e[1] += (d[1] - e[1]) * m; });
     toon();
   };
   // ---------- tekenen ----------
@@ -3246,10 +3251,10 @@ function louis(api) {
       const lang = Math.max(w, h), op = ((t * 18) % (lang + 80)) - 40; x.translate(w >= h ? X0 + op : X0 + w * .5, w >= h ? Y0 + h * .5 : Y0 + op); if (h > w) x.rotate(Math.PI / 2); const vx = 0, vy = 0; x.fillStyle = '#fff'; x.beginPath(); x.ellipse(vx, vy, u * .6, u * .14, 0, 0, 7); x.fill(); x.fillStyle = '#f0704f'; x.beginPath(); x.moveTo(vx - u * .1, vy); x.lineTo(vx - u * .35, vy - u * .35); x.lineTo(vx + u * .05, vy); x.fill(); x.beginPath(); x.moveTo(vx - u * .5, vy); x.lineTo(vx - u * .62, vy - u * .25); x.lineTo(vx - u * .42, vy); x.fill(); x.restore(); }
     // linten met paaltjes en gespen
     x.lineCap = 'round';
-    const los_ = i => sleep && sleep.ver && sleep.i === i, lintT = (q, i) => { const [a, b] = S_(...q.a), [c, d] = S_(...eind[i]); x.strokeStyle = los[i] ? '#e08a72' : '#c94a2e'; x.lineWidth = Math.max(3, u * .13); x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); }, gespT = (q, i) => { const [a, b] = S_(...gesp(i)), g = u * (.17 + (i === tip && (kort || !geopend) ? Math.abs(Math.sin(t * 4)) * .07 : 0)); x.fillStyle = '#f2b134'; x.strokeStyle = K; x.lineWidth = Math.max(1, u * .04); x.beginPath(); x.roundRect ? x.roundRect(a - g, b - g, g * 2, g * 2, g * .5) : x.rect(a - g, b - g, g * 2, g * 2); x.fill(); x.stroke(); };
-    LINT.forEach((q, i) => { if (!los_(i)) lintT(q, i); });
+    const lintT = (q, i) => { const [a, b] = S_(...q.a), [c, d] = S_(...eind[i]); x.strokeStyle = los[i] ? '#e08a72' : '#c94a2e'; x.lineWidth = Math.max(3, u * .13); x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); }, gespT = (q, i) => { const [a, b] = S_(...gesp(i)), g = u * (.17 + (i === tip && (kort || !geopend) ? Math.abs(Math.sin(t * 4)) * .07 : 0)); x.fillStyle = '#f2b134'; x.strokeStyle = K; x.lineWidth = Math.max(1, u * .04); x.beginPath(); x.roundRect ? x.roundRect(a - g, b - g, g * 2, g * 2, g * .5) : x.rect(a - g, b - g, g * 2, g * 2); x.fill(); x.stroke(); };
+    LINT.forEach((q, i) => { if (!sleepVan(i)) lintT(q, i); });
     LINT.forEach(q => [q.a, q.b].forEach(([gx, gy]) => { rond(gx, gy, .17, '#4b4f57'); rond(gx, gy, .09, '#c7ccd4'); }));
-    LINT.forEach((q, i) => { if (!los_(i)) gespT(q, i); });
+    LINT.forEach((q, i) => { if (!sleepVan(i)) gespT(q, i); });
     // balies met bagageband
     { const [a, b] = S_(17, 1), [c, d] = S_(17, 10); x.fillStyle = '#7d858f'; x.fillRect(Math.min(a, c) - u / 2, Math.min(b, d) - u / 2, Math.abs(c - a) + u, Math.abs(d - b) + u); x.fillStyle = '#5c636c'; const o = (t * 1.2) % 1; for (let i = 0; i < 10; i++) { const [p, q] = S_(17, .5 + i + o); if (rot) x.fillRect(p - u * .03, q - u * .45, u * .06, u * .9); else x.fillRect(p - u * .45, q - u * .03, u * .9, u * .06); } }
     [2, 5, 8].forEach((y, i) => { vak(16, y, 1, 1, '#b98d5e', u * .15); const [a, b] = S_(16, y); x.fillStyle = '#fff6e0'; x.font = `bold ${Math.round(u * .26)}px Grandstander, sans-serif`; x.textAlign = 'center'; x.fillText(i ? 'Dicht' : 'Bagage', a, b - u * .05); if (!i) { x.fillStyle = '#6cab3f'; x.beginPath(); x.ellipse(a, b + u * .22, u * .2, u * .09, 0, 0, 7); x.fill(); } });
@@ -3270,10 +3275,9 @@ function louis(api) {
     // pijl boven Louis als hij weg is
     if (lou.s !== 'mee' && lou.s !== 'gedragen') { const [a, b] = S_(lou.x, lou.y - 1.05 - Math.abs(Math.sin(t * 5)) * .15); x.fillStyle = '#f2b134'; x.beginPath(); x.moveTo(a - u * .2, b - u * .2); x.lineTo(a + u * .2, b - u * .2); x.lineTo(a, b + u * .08); x.fill(); }
     // het lint dat je sleept hangt boven alles
-    if (sleep && sleep.ver) { const q = LINT[sleep.i]; lintT(q, sleep.i); gespT(q, sleep.i); }
-    if (sleep && sleep.ver && los[sleep.i]) { const [a, b] = S_(...LINT[sleep.i].b); x.strokeStyle = '#4c8a2e'; x.lineWidth = u * .08; x.beginPath(); x.arc(a, b, u * (.36 + Math.sin(t * 7) * .05), 0, 7); x.stroke(); }
+    slepen.forEach(({ i, ver }) => { if (!ver) return; const q = LINT[i], [a, b] = S_(...q.b); lintT(q, i); gespT(q, i); if (los[i]) { x.strokeStyle = '#4c8a2e'; x.lineWidth = u * .08; x.beginPath(); x.arc(a, b, u * (.36 + Math.sin(t * 7) * .05), 0, 7); x.stroke(); } });
     // een vinger doet voor hoe je het lint open sleept
-    if (tip >= 0 && !sleep && (kort || !geopend)) { const q = LINT[tip], f = (t * .7) % 1, d = Math.min(1, f * 1.5), [a, b] = S_(q.b[0] - Math.sign(q.b[0] - q.a[0]) * (.32 + d * 1.5), q.b[1] - Math.sign(q.b[1] - q.a[1]) * (.32 + d * 1.5)); x.globalAlpha = f > .75 ? (1 - f) * 4 : 1; x.fillStyle = '#fff'; x.strokeStyle = K; x.lineWidth = Math.max(1.5, u * .05); x.beginPath(); x.arc(a, b, u * .24, 0, 7); x.fill(); x.stroke(); x.globalAlpha = 1; }
+    if (tip >= 0 && !slepen.size && (kort || !geopend)) { const q = LINT[tip], f = (t * .7) % 1, d = Math.min(1, f * 1.5), [a, b] = S_(q.b[0] - Math.sign(q.b[0] - q.a[0]) * (.32 + d * 1.5), q.b[1] - Math.sign(q.b[1] - q.a[1]) * (.32 + d * 1.5)); x.globalAlpha = f > .75 ? (1 - f) * 4 : 1; x.fillStyle = '#fff'; x.strokeStyle = K; x.lineWidth = Math.max(1.5, u * .05); x.beginPath(); x.arc(a, b, u * .24, 0, 7); x.fill(); x.stroke(); x.globalAlpha = 1; }
     // de koffer gaat op de band
     if (klaar) { const k = Math.min(1, slotT / 1.6); koffer(15.2 + k * 1.8, 2 + Math.sin(k * Math.PI) * -.4, 0); }
     if (tekstT > 0) { const fs = Math.max(14, Math.min(22, u * .45)); x.font = `bold ${fs}px Grandstander, sans-serif`; const w = Math.min(cv.w - 16, x.measureText(tekst).width + 28); x.fillStyle = 'rgba(23,59,66,.86)'; x.beginPath(); x.roundRect ? x.roundRect(cv.w / 2 - w / 2, cv.h - fs * 2.6, w, fs * 2, fs) : x.rect(cv.w / 2 - w / 2, cv.h - fs * 2.6, w, fs * 2); x.fill(); x.fillStyle = '#fff6e0'; x.textAlign = 'center'; x.fillText(tekst, cv.w / 2, cv.h - fs * 1.32, cv.w - 30); }

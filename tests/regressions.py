@@ -854,6 +854,23 @@ with sync_playwright() as p:
         c.dispatchEvent(new PointerEvent('pointerdown',{clientX:b.left+k.l[0],clientY:b.top+k.l[1],bubbles:true,pointerId:1}))}
         const v=LVAK[k.cel];if(v!==undefined&&!k.linten[v].open)fout++}return [fout,om]}''')
     check('Louis: you never walk through a closed ribbon', r == [0, 1], str(r))
+    # tikken naast een lint, met een vinger die dx pixels schuift: [loopt de speler, aantal open linten]
+    r = page.evaluate('''async()=>{const uit={},wacht=n=>new Promise(r=>setTimeout(r,n));for(const dx of [0,6,14,20]){S.snd=false;S.lvl=2;S.dif[2]=2;open(MEER[2].find(g=>g.name==='Louis de ontsnapper'));await wacht(500);
+        const st=document.querySelector('.stage'),c=st.querySelector('canvas');st.snel=8;while(!st.kijk().weg||st.kijk().s!=='kijk')await wacht(20);st.snel=1;const k=st.kijk(),b=c.getBoundingClientRect(),q=k.linten[4],X=b.left+(q.a[0]+q.b[0])/2,Y=b.top+q.a[1]+18,
+        pe=(t,x,y,i=1)=>c.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:y,bubbles:true,pointerId:i}));const v=k.ik;pe('pointerdown',X,Y);if(dx)pe('pointermove',X+dx,Y);pe('pointerup',X+dx,Y);await wacht(500);const n=st.kijk();
+        uit[dx]=[Math.hypot(n.ik[0]-v[0],n.ik[1]-v[1])>15,n.linten.filter(z=>z.open).length];
+        if(dx===20){const L=st.kijk().linten,w=L[1],z=L[6];pe('pointerdown',b.left+w.gesp[0],b.top+w.gesp[1],7);pe('pointerdown',b.left+z.gesp[0],b.top+z.gesp[1],8);pe('pointermove',b.left+z.gesp[0]-90,b.top+z.gesp[1],8);pe('pointerup',b.left+z.gesp[0]-90,b.top+z.gesp[1],8);uit.rust=st.kijk().linten[6].open;pe('pointerup',b.left+w.gesp[0],b.top+w.gesp[1],7)}}return uit}''')
+    check('Louis: a tap near a ribbon that slides a little still walks and opens nothing', all(r[k] == [True, 0] for k in ('0', '6', '14', '20')), str(r))
+    check('Louis: a resting finger does not block dragging a ribbon', r['rust'], str(r))
+    page.evaluate("()=>{S.lvl=0;S.dif[0]=0;open(MEER[0].find(g=>g.name==='Louis de ontsnapper'))}")
+    page.wait_for_timeout(500)
+    page.evaluate("document.querySelector('.stage').snel=0;document.querySelector('.bar button').focus()")
+    page.keyboard.press('ArrowDown')
+    page.keyboard.press('Enter')
+    page.keyboard.press(' ')
+    page.keyboard.press('Enter')
+    page.wait_for_timeout(100)
+    check('Louis: Enter and space open and close a ribbon and do not leave the game', page.locator('.stage canvas').count() == 1 and page.evaluate(K + ".linten.filter(q=>q.open).length") == 1)
     check('no page errors in Louis de ontsnapper (2)', not page.errors, str(page.errors))
     check('no page errors in Louis de ontsnapper', not page.errors, str(page.errors))
     page.context.close()
