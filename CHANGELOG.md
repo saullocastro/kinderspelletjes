@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.16 (2026-12-25)
+
+Four languages: Dutch, American English, British English and Brazilian Portuguese:
+
+- The flag on the start screen changes the language. Every child has their own, so a family can play in different languages on one tablet. Stars, stickers and diplomas stay
+- Who already has the app keeps Dutch. A new device starts in its own language, and in British English if the app does not have that language
+- All 76 games are there in every language, with their own content instead of translated words: word lists, crosswords, word searches, spelling rules in *Boskrant*, quiz questions, provinces, states and regions with their capitals, and the way to tell the time
+- *Winkeltje* pays with euros, dollars, pounds or reais
+- *Engels* teaches English in Dutch and Portuguese, and Spanish in English
+- The diplomas and *Voor ouders* follow the language too
+- Spoken instructions use the voice of the chosen language. If that voice is missing, the app stays silent and says once how to install it
+- There is room for more learning progress per child, enough for all languages together
+
 ## 3.15 (2026-12-24)
 
 Diplomas, badges and deeper learning games:

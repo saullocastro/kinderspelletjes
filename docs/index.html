@@ -445,6 +445,7 @@ h2{font-size:5vmin;font-size:clamp(26px,5vmin,46px);margin-bottom:2.5vh;text-ali
 html:not([lang="nl"]) .grid.meer .tile{padding-left:6px;padding-right:6px}
 @media (max-width:480px),(max-height:480px){html:not([lang="nl"]) .grid.meer .tile{padding-left:5px;padding-right:5px}html:not([lang="nl"]) .grid:not(.veel) .tile{padding-left:11px;padding-right:11px}html:not([lang="nl"]) .lv button{font-size:9.5px}html:not([lang="nl"]) .lv button b{font-size:12px}}
 @media (max-height:480px){html:not([lang="nl"]) .wknop .big{padding:8px 8px 5px;font-size:15px;margin:3px 2px}html:not([lang="nl"]) .wknop .bwk{padding:8px}}
+@media (min-width:1000px){html:not([lang="nl"]) .grid.meer:not(.veel) .tile{padding-left:12px;padding-right:12px}}
 
 /* donker */
 html.ww-donker body{color:#dfeaec;background:#2e4348}
@@ -9881,7 +9882,7 @@ const ALLW = () => [].concat(WORDS[0], WORDS[1], WORDS[2]);
 // ---------- 4-5 jaar ----------
 function schaduw(api) {
   // Op Moeilijk lijken de keuzes op elkaar. Geen plaatje komt twee keer aan de beurt.
-  const n = [3, 4, 6][api.d], al = {}; kies(api, 6, q => { const l = api.d === 2 ? LIJKT[q % LIJKT.length] : PLAAT, s = shuf(l).slice(0, n), i = s.findIndex(p => !al[p]); [s[0], s[i]] = [s[i], s[0]]; al[s[0]] = 1; const om = api.d > 0 && rnd(2); return { cls: 'plaat' + (n === 4 ? ' vier' : ''), q: `<div class="groot${om ? '' : ' zwart'}">${stSvg(s[0])}</div>`, o: s.map(p => `<div class="${om ? 'zwart' : ''}">${stSvg(p)}</div>`), goed: s[0], fout: om ? vt('Kijk goed naar de vorm van het plaatje.') : vt('Kijk goed naar de vorm van de schaduw.'), say: om ? vt('Welke schaduw hoort bij dit plaatje?') : vt('Welk plaatje hoort bij deze schaduw?') }; });
+  const n = [3, 4, 6][api.d], al = {}; kies(api, 6, q => { const l = api.d === 2 ? LIJKT[q % LIJKT.length] : PLAAT, s = shuf(l).slice(0, n), i = s.findIndex(p => !al[p]); [s[0], s[i]] = [s[i], s[0]]; al[s[0]] = 1; const om = api.d > 0 && rnd(2); return { cls: 'plaat' + (n === 4 ? ' vier' : ''), q: `<div class="groot${om ? '' : ' zwart'}">${stSvg(s[0])}</div>`, o: s.map(p => `<div class="${om ? 'zwart' : ''}">${stSvg(p)}</div>`), goed: plaatNaam(s[0]), fout: om ? vt('Kijk goed naar de vorm van het plaatje.') : vt('Kijk goed naar de vorm van de schaduw.'), say: om ? vt('Welke schaduw hoort bij dit plaatje?') : vt('Welk plaatje hoort bij deze schaduw?') }; });
 }
 function tellen(api) {
   const top = [5, 10, 20][api.d]; let last0 = 0; const rij = leerKies('count', leerTot(top), 6); api.stage.rij = rij;

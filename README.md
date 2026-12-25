@@ -2,7 +2,7 @@
 
 [![Test](https://github.com/saullocastro/kinderspelletjes/actions/workflows/test.yml/badge.svg)](https://github.com/saullocastro/kinderspelletjes/actions/workflows/test.yml)
 
-Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for children aged 4 to 12 and up. It has no ads and no tracking, and it needs no internet once it is installed.
+Wiebelwoud ("Wobble Wood") is a set of original games for children aged 4 to 12 and up, in Dutch, American English, British English and Brazilian Portuguese. It has no ads and no tracking, and it needs no internet once it is installed.
 
 - 5 age groups with their own games, 76 games in total
 - Learning games remember per child what goes well, bring back what is hard, and lead to diplomas and badges; parents get a calm overview. Nothing leaves the device
@@ -13,7 +13,8 @@ Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for childre
 - 116 stickers to earn, with a separate collection for each age group
 - A sticker book: choose a background, stick on earned stickers, and make them bigger, turn them or flip them
 - A character, the *Wiebel*, that each child can dress up
-- Spoken instructions in Dutch, if the device has a Dutch voice
+- Four languages, each with its own words, spelling, quiz questions, places and money; every child in a family can play in another language (the flag on the start screen)
+- Spoken instructions in the chosen language, if the device has a voice for it
 - Works in portrait and landscape
 - A dark screen for the evening, with the moon button on the start screen; until you choose, it follows the dark or light setting of the tablet
 
@@ -59,6 +60,11 @@ Wiebelwoud ("Wobble Wood") is a set of original Dutch-language games for childre
     <td width="33%" valign="top"><img src="manual/img/louis.png" alt="Louis de ontsnapper: catch little Louis in the airport queue, 4-9 years"><br><sub>Louis de ontsnapper: catch little Louis in the airport queue, 4-9 years</sub></td>
     <td width="33%" valign="top"><img src="manual/img/donker.png" alt="The dark screen, 6-7 years"><br><sub>The dark screen, 6-7 years</sub></td>
     <td width="33%" valign="top"><img src="manual/img/diploma.png" alt="A diploma for what a child really knows"><br><sub>A diploma for what a child really knows</sub></td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><img src="manual/img/talen.png" alt="Four languages; every child can choose their own"><br><sub>Four languages; every child can choose their own</sub></td>
+    <td width="33%" valign="top"><img src="manual/img/start-pt.png" alt="Start screen in Brazilian Portuguese, 4-5 years"><br><sub>Start screen in Brazilian Portuguese, 4-5 years</sub></td>
+    <td width="33%" valign="top"><img src="manual/img/boskrant-en.png" alt="Boskrant in American English: put the letters back, 8-9 years"><br><sub>Boskrant in American English: put the letters back, 8-9 years</sub></td>
   </tr>
 </table>
 
@@ -166,12 +172,15 @@ The app sends nothing anywhere, and the Android app opts out of Google backup. W
 | `src/lijst2.js` | Which game belongs to which age on the second page |
 | `manual/` | Manuals. `SPELLEN.md` is made by `tools/make_manual.mjs`, and the pictures in `img/` by `tools/make_gallery.py` |
 | `src/vendor.js`, `src/vendor-blockly.js` | Open software by others, made by `tools/vendor` |
-| `src/woorden.js` | Dutch words, made by `tools/make_woorden.py` |
+| `src/taal.js`, `src/taalspel.js` | The languages: choosing one, voices, translating a sentence with `vt()`; games whose content differs per language |
+| `src/inhoud.js`, `src/inhoud_en.js`, `src/inhoud_engb.js`, `src/inhoud_pt.js` | What the games ask in each language. The format is in `tools/INHOUD.md` |
+| `src/zinnen/` | The sentences of the app in each language, one file per source file. `tools/TAALPLAN.md` explains how to translate |
+| `src/woorden.js` | Dutch words, made by `tools/make_woorden.py`; `src/woorden_en.js` and `src/woorden_pt.js` by `tools/make_woorden_talen.mjs` |
 | `src/licenses/` | Licences of the font, engines and word list |
 | `src/style.css` | Layout and colours |
 | `tools/donker.py` | Makes the dark-screen colours from `src/style.css` while `build.py` runs |
 | `src/font.woff2` | The font |
-| `android/` | Android wrapper: one screen that shows the games, plus the Dutch voice, choosing photos and saving drawings |
+| `android/` | Android wrapper: one screen that shows the games, plus the voices, choosing photos and saving drawings |
 | `docs/` | Web version for GitHub Pages, with offline support |
 | `release/` | Ready-to-use files |
 | `build.py`, `build_apk.sh` | Build scripts |
@@ -228,7 +237,9 @@ To run them yourself:
 pip install playwright
 playwright install chromium
 python3 tests/offline.py
-python3 tests/regressions.py        # and regressions_shared.py, _age4.py, _age6.py, _age8.py, _age10.py, _children.py, _learning.py and _spelling.py
+python3 tests/regressions.py        # and regressions_shared.py, _age4.py, _age6.py, _age8.py, _age10.py, _children.py, _learning.py, _spelling.py and _language.py
+python3 tests/taalmist.py pt-BR     # a sentence without translation? also en-US and en-GB
+python3 tests/play_games.py --taal pt-BR 1
 python3 tests/puzzles.py
 node tests/avontuur.mjs
 python3 tests/play_games.py 0    # 0 to 4, from 4-5 years up to 12+
@@ -251,7 +262,7 @@ Android accepts an update only if it is signed with the same key as the installe
 ## Licence and credits
 
 - The project is released under the [3-clause BSD licence](LICENSE).
-- The font, the libraries in `src/vendor*.js` and the Dutch word list were made by others and keep their own open licences. See [THIRD_PARTY.md](THIRD_PARTY.md). The app shows the same licences behind the *i* button.
+- The font, the libraries in `src/vendor*.js` and the word lists were made by others and keep their own open licences. See [THIRD_PARTY.md](THIRD_PARTY.md). The app shows the same licences behind the *i* button.
 - The characters, drawings, texts and sounds were made for this project.
 - The music is by composers whose work is in the public domain. Most notes come from the Mutopia Project (CC0). Most Chopin pieces come from Chopin First Editions, copyright 2017-2021 The Fryderyk Chopin Institute (https://nifc.pl), licence CC BY 4.0. See [MUZIEK.md](manual/MUZIEK.md).
 - *Wiebelavontuur* is a run-and-jump game, a kind of game that many makers have made. Its characters, objects, levels, drawings and tunes were made for this project. It is not connected to any other game or its maker.
