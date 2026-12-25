@@ -145,6 +145,7 @@ ZINNEN('pt-BR', {
   'blokken van Wiebelpad, Tekenwiebel en Bessenrobot, Apache License 2.0': 'blocos de Caminho do Wiebel, Wiebel desenhista e Robô das frutas, Apache License 2.0',
   'bladmuziek, CC0 1.0 en CC BY 4.0': 'partituras, CC0 1.0 e CC BY 4.0',
   'woorden van Woordenbos en Letterwoorden, BSD-3-Clause of CC BY 3.0': 'palavras em holandês de Floresta de palavras e Letra inicial, BSD-3-Clause ou CC BY 3.0',
+  'kaarten van Hoofdsteden, publiek domein': 'mapas de Capitais, domínio público',
   'Engelse woorden van Woordenbos en Letterwoorden, eigen vrije licentie': 'palavras em inglês de Floresta de palavras e Letra inicial, licença livre própria',
   'Portugese woorden van Woordenbos en Letterwoorden, MPL 2.0': 'palavras em português de Floresta de palavras e Letra inicial, MPL 2.0',
   /* over */

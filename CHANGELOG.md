@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.17 (2026-12-25)
+
+A story that links the games, and real maps:
+
+- New: *Wiebelfeest*, on the start screen of every age. The door of the party tree is locked, and five friends still need help before the party can start. Every task is one of the games, chosen for the age of the child who plays. Clues lead from one friend to the next, five treasures fit in the lock, and then the party begins
+- The whole family fills one map together, and it shows who helped where. There is no clock and nothing can be lost. After the party a new one can start, with other tasks and a different lock
+- *Hoofdsteden* shows a map with every question: the provinces, states or regions of each language, Europe or the world. The map never gives the answer away
+- New questions in *Hoofdsteden*: find the place and tap it on the map. Small countries do not need precise tapping, and after a mistake the map helps
+
 ## 3.16 (2026-12-25)
 
 Four languages: Dutch, American English, British English and Brazilian Portuguese:

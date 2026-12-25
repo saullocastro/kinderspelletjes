@@ -239,7 +239,7 @@ INHOUD['en-GB'] = {
   },
   wijs: { 'Vader Jacob': 'Frère Jacques', 'London Bridge': 'London Bridge Is Falling Down' },
   regio: {
-    kies: 'Which part of the UK do you live in?', hoofd: 'What is the capital of {v}?', van: '{h} is the capital of…', om: 'What is {v} known for?', welk: 'Which part of the UK is known for {b}?', ligt: 'Which part of the UK is {s} in?',
+    kies: 'Which part of the UK do you live in?', hoofd: 'What is the capital of {v}?', van: '{h} is the capital of…', om: 'What is {v} known for?', welk: 'Which part of the UK is known for {b}?', ligt: 'Which part of the UK is {s} in?', waar: 'Where is {v}?',
     r: {
       sc: ['Scotland', 'Edinburgh', 'Loch Ness'], wa: ['Wales', 'Cardiff', 'the mountain Snowdon (Yr Wyddfa)'], ni: ['Northern Ireland', 'Belfast', 'the Giant’s Causeway'],
       ne: ['the North East', '', 'the Tyne Bridge'], nw: ['the North West', '', 'the Lake District'], yh: ['Yorkshire and the Humber', '', 'Whitby Abbey'], em: ['the East Midlands', '', 'Sherwood Forest'], wm: ['the West Midlands', '', 'Shakespeare’s birthplace'],

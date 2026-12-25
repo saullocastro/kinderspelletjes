@@ -174,6 +174,7 @@ The app sends nothing anywhere, and the Android app opts out of Google backup. W
 | `src/vendor.js`, `src/vendor-blockly.js` | Open software by others, made by `tools/vendor` |
 | `src/taal.js`, `src/taalspel.js` | The languages: choosing one, voices, translating a sentence with `vt()`; games whose content differs per language |
 | `src/inhoud.js`, `src/inhoud_en.js`, `src/inhoud_engb.js`, `src/inhoud_pt.js` | What the games ask in each language. The format is in `tools/INHOUD.md` |
+| `src/kaart.js`, `src/kaarten.js` | The maps of *Hoofdsteden*: drawing them, finding out which country was tapped; and the shapes, made by `tools/make_kaarten.py` from Natural Earth |
 | `src/zinnen/` | The sentences of the app in each language, one file per source file. `tools/TAALPLAN.md` explains how to translate |
 | `src/woorden.js` | Dutch words, made by `tools/make_woorden.py`; `src/woorden_en.js` and `src/woorden_pt.js` by `tools/make_woorden_talen.mjs` |
 | `src/licenses/` | Licences of the font, engines and word list |
@@ -238,7 +239,7 @@ To run them yourself:
 pip install playwright
 playwright install chromium
 python3 tests/offline.py
-python3 tests/regressions.py        # and regressions_shared.py, _age4.py, _age6.py, _age8.py, _age10.py, _children.py, _learning.py, _spelling.py and _language.py
+python3 tests/regressions.py        # and regressions_shared.py, _age4.py, _age6.py, _age8.py, _age10.py, _map.py, _feest.py, _children.py, _learning.py, _spelling.py and _language.py
 python3 tests/taalmist.py pt-BR     # a sentence without translation? also en-US and en-GB
 python3 tests/play_games.py --taal pt-BR 1
 python3 tests/puzzles.py
@@ -263,7 +264,7 @@ Android accepts an update only if it is signed with the same key as the installe
 ## Licence and credits
 
 - The project is released under the [3-clause BSD licence](LICENSE).
-- The font, the libraries in `src/vendor*.js` and the word lists were made by others and keep their own open licences. See [THIRD_PARTY.md](THIRD_PARTY.md). The app shows the same licences behind the *i* button.
+- The font, the libraries in `src/vendor*.js`, the word lists and the maps were made by others and keep their own open licences. See [THIRD_PARTY.md](THIRD_PARTY.md). The app shows the same licences behind the *i* button.
 - The characters, drawings, texts and sounds were made for this project.
 - The music is by composers whose work is in the public domain. Most notes come from the Mutopia Project (CC0). Most Chopin pieces come from Chopin First Editions, copyright 2017-2021 The Fryderyk Chopin Institute (https://nifc.pl), licence CC BY 4.0. See [MUZIEK.md](manual/MUZIEK.md).
 - *Wiebelavontuur* is a run-and-jump game, a kind of game that many makers have made. Its characters, objects, levels, drawings and tunes were made for this project. It is not connected to any other game or its maker.

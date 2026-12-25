@@ -1,0 +1,11 @@
+Natural Earth
+https://www.naturalearthdata.com
+https://github.com/nvkelso/natural-earth-vector
+
+Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.
+
+All versions of Natural Earth raster + vector map data found on this website are in the public domain. You may use the maps in any manner, including modifying the content and design, electronic dissemination, and offset printing. The primary authors, Tom Patterson and Nathaniel Vaughn Kelso, and all other contributors renounce all financial claim to the maps and invites you to use them for personal, educational, and commercial purposes.
+
+No permission is needed to use Natural Earth. Crediting the authors is unnecessary.
+
+Changed for Wiebelwoud: the shapes are much simpler, some are joined, and small islands are left out. On disputed borders the maps follow what the Netherlands and the United Nations recognise. Places that Natural Earth does not have were added by hand.
