@@ -134,6 +134,9 @@ with sync_playwright() as p:
             f().forEach(x=>LAAG.add((g?g.textContent:'')+': '+x.replace(/ [0-9.]+$/,'')))},500)}""", (ROOT / 'tests/contrast.js').read_text())
     if page.evaluate('TAAL') != TAAL:
         sys.exit(f'The app did not start in {TAAL}')
+    if TAAL != 'nl-NL':         # writes down every picture that is still called by its Dutch name aloud
+        page.evaluate("""()=>{const was=zeg,p=inh('plaat'),goed=new Set(Object.keys(p).map(k=>String(p[k]).toLowerCase()));window.ZEGNL=new Set();GEMIST.clear();
+            zeg=(t,taal)=>{if(t&&!taal&&p.hasOwnProperty(t)&&!goed.has(t))ZEGNL.add(GN+': '+t);return was(t,taal)}}""")
     page.evaluate("window.GN=''")
     page.evaluate('a=>{window.AVFILM=a}', json.loads((ROOT / 'tests/avontuur.json').read_text()))
     page.add_script_tag(path=str(ROOT / 'tests/bot.js'))
@@ -158,6 +161,8 @@ with sync_playwright() as p:
             if wrong:
                 problems.append(f'{name}, level {level + 1}: {wrong}')
     problems += page.evaluate('window.FOUT||[]')
+    if TAAL != 'nl-NL':
+        problems += ['said in Dutch: ' + x for x in page.evaluate('[...ZEGNL]')] + ['not translated: ' + x for x in page.evaluate('[...GEMIST]')]
     if DONKER:
         problems += ['hard to read in the dark: ' + x for x in sorted(page.evaluate('[...LAAG]'))]
 

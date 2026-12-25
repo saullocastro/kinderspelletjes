@@ -163,7 +163,7 @@ function boek(api) {
     const raak2 = a => { for (let i = p.l.length - 1; i >= 0; i--) { const t = p.l[i]; if (Math.hypot(a[0] - t.x, a[1] - t.y) < Math.max(22, 46 * t.s)) return t; } return null; };
     vg.addEventListener('pointerdown', e => {
       const a = punt(e); let t = raak2(a); const bezig = [...vast.values()]; if (!t && bezig.length) t = bezig[0].t; if (bezig.filter(q => q.t === t).length > 1) return;
-      if (!t) { kies = null; return ring(); } e.preventDefault(); try { vg.setPointerCapture(e.pointerId); } catch (x) { } vast.set(e.pointerId, { t, a, weg: 0 }); if (kies !== t) { kies = t; tick(); if (t.n !== 'wiebel') zeg(t.n); } ring();
+      if (!t) { kies = null; return ring(); } e.preventDefault(); try { vg.setPointerCapture(e.pointerId); } catch (x) { } vast.set(e.pointerId, { t, a, weg: 0 }); if (kies !== t) { kies = t; tick(); if (t.n !== 'wiebel') zeg(plaatNaam(t.n)); } ring();
     });
     vg.addEventListener('pointermove', e => {
       const v = vast.get(e.pointerId); if (!v) return; const a = punt(e), t = v.t, o = [...vast.entries()].find(q => q[0] !== e.pointerId && q[1].t === t); if (!v.weg) { v.weg = Math.hypot(a[0] - v.a[0], a[1] - v.a[1]) > 4; if (!v.weg) return; if (!o || !o[1].weg) foto(); }
