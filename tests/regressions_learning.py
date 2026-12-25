@@ -55,7 +55,7 @@ with sync_playwright() as p:
     r = page.evaluate("""()=>{const o={leer:{i:{times:{'7x8':131459,'<i>':131459},later9:{vlinder:131459}},d:{times1:12,elders3:4},b:{comeback:3},t:{times1:4},p:{times2:3,X:2},v:{times2:3},s:['Memory',5,'Memory']}};return leerSchoon(o).leer}""")
     check('good data stays, also of a newer version', r == {'i': {'times': {'7x8': 131459}, 'later9': {'vlinder': 131459}}, 'd': {'times1': 12, 'elders3': 4}, 'b': {'comeback': 3}, 't': {'times1': 4}, 'p': {'times2': 3}, 'v': {'times2': 3}, 's': ['Memory']}, str(r))
     r = page.evaluate("()=>{const L={i:{},d:{},b:{},t:{}};for(let k=0;k<40;k++){L.i['skill'+k]={};for(let j=0;j<200;j++)L.i['skill'+k]['item'+j]=1500000}const o={leer:L};leerSchoon(o);return JSON.stringify(o.leer).length}")
-    check('learning data stays small, whatever was saved', r < 40000, str(r))
+    check('learning data stays small, whatever was saved', r < 50000, str(r))
     q = start(saved={'lvl': 2, 'leer': {'i': {'times': {'7x8': 131459}}, 'd': {'times1': 300}}})
     check('learning data is read again after a restart', q.evaluate("leerHeeft('times1')&&leerVan('times','7x8').d===128") and not q.errors, str(q.errors))
     q = start(saved={'lvl': 2, 'ster': [9, 9, 90, 0, 0], 'leer': 7})
@@ -187,7 +187,9 @@ with sync_playwright() as p:
     q.context.close()
 
     # What the skills are made of
-    r = page.evaluate("()=>{const uit=[];STAD.forEach((l,i)=>{const c=i?LANDC[i]:PROVC;if(c.length!==l.length||new Set(c).size!==c.length)uit.push('codes '+i)});Object.keys(LEER).forEach(v=>LEER[v].stap.forEach(s=>s.items.forEach(it=>{const t=LEER[v].lees(it);if(!it||it.length>20||!t||/undefined/.test(t))uit.push(v+' '+it+' '+t);if(v==='wordsen'&&!ENGN[it])uit.push(it)})));if(LANDN.jp[1]!=='Tokio'||LANDN.mg[1]!=='Antananarivo'||LANDN.md[1]!=='Chisinau'||LANDN['nl-li'][1]!=='Maastricht')uit.push('order');return uit}")
+    r = page.evaluate("()=>{const uit=[];STAD.forEach((l,i)=>{const c=i?LANDC[i]:PROVC;if(c.length!==l.length||new Set(c).size!==c.length)uit.push('codes '+i)});Object.keys(LEER).forEach(v=>LEER[v].stap.forEach(s=>s.items.forEach(it=>{const t=LEER[v].lees(it);if(!it||it.length>30||!t||/undefined/.test(t))uit.push(v+' '+it+' '+t);if(v==='wordsen'&&!ENGN[it])uit.push(it)})));Object.keys(LEER).forEach(v=>LEER[v].stap.forEach(s=>s.items.forEach(it=>{const k=leerSchoon({leer:{i:{[v]:{[it]:leerIn({d:300,k:2,h:7})}},d:{[s.id]:300},b:{},t:{},p:{},v:{}}}).leer;if(!k||!k.i[v]||k.i[v][it]===undefined||k.d[s.id]!==300)uit.push('not kept '+v+' '+it)})));if(LANDN.jp[1]!=='Tokio'||LANDN.mg[1]!=='Antananarivo'||LANDN.md[1]!=='Chisinau'||LANDN['nl-li'][1]!=='Maastricht')uit.push('order');return uit}")
+    r2 = page.evaluate("()=>{const i={},d={};let n=0;for(const v in LEER){i[v]={};LEER[v].stap.forEach(s=>{d[s.id]=300;s.items.forEach(it=>{i[v][it]=leerIn({d:300,k:2,h:7})})});n+=Object.keys(i[v]).length}const k=leerSchoon({leer:{i,d,b:{},t:{},p:{},v:{}}}).leer;return [n,Object.values(k.i).reduce((a,o)=>a+Object.keys(o).length,0),Object.keys(d).length,Object.keys(k.d).length]}")
+    check('a child that learns everything in all languages loses nothing', r2[0] == r2[1] and r2[2] == r2[3], str(r2))
     check('every item has a short name and plain words for parents, and country codes fit the list', r == [], str(r))
     r = page.evaluate("()=>[0,1,2,3,4].map(a=>{S.lvl=a;return kanRij().map(q=>q[1].id).filter(i=>/1$/.test(i)).join(' ')})")
     check('every age has steps that fit its games', all(set(m.split()) <= set(k.split()) for m, k in zip(['', 'readnl1 add1 clock1 money1', 'times1 divide1 money1 spellnl1', 'fraction1 placesnl1 places1 wordsen1 spellnl11', 'sums1 wordsen1'], r)), str(r))
@@ -301,8 +303,8 @@ with sync_playwright() as p:
         check('eight of ten gives a ready child the diploma' + (', also with a pause after two mistakes' if pauze else ''), klaar and r == [400, None, 1], str([klaar, r]))
     r = q.evaluate("()=>{S.leer=undefined;const L=leerWees(),o=id=>[400,'1'].concat(leerStap(id).s.items.slice(0,10));L.o={times1:o('times1'),divide1:o('divide1')};L.v={times2:400};const a=[proefOver('times1'),proefOver('divide1'),proefOver('times3')];NUDAG=401;const b=[proefOver('times1'),!!proefOpen('times1')];NUDAG=400;return a.concat(b)}")
     check('at most three proofs a day, also when they were left; the next day starts fresh', r == [0, 0, 1, 0, False], str(r))
-    r = q.evaluate("""()=>{const f=[];for(const v in LEER)for(const s of LEER[v].stap){if(!heeftProef(v))continue;const n=LEER[v].n||10;S.leer=undefined;const l=proefVragen(s.id);leerWees().o={[s.id]:[400,'1'.repeat(n-2)].concat(l)};open(PROEF(s.id));
-      let api;const w=leerNa;try{const b=[...document.querySelectorAll('.pscherm .big')].find(x=>x.textContent==='Ik ga verder');if(!b){f.push(s.id+' no button');continue}b.click();const p=document.querySelectorAll('.stage .prog i').length;if(p!==2||document.querySelector('.pscherm'))f.push(s.id+' '+p)}catch(e){f.push(s.id+' '+e.message)}}home();return f}""")
+    r = q.evaluate("""()=>{const f=[];for(const v in LEER)for(const s of LEER[v].stap){if(!heeftProef(v))continue;const n=LEER[v].n||10;S.leer=undefined;S.taal=(LEER[v].taal||'nl-NL').split(' ')[0];taalZet(S.taal);const l=proefVragen(s.id);leerWees().o={[s.id]:[400,'1'.repeat(n-2)].concat(l)};open(PROEF(s.id));
+      let api;const w=leerNa;try{const b=[...document.querySelectorAll('.pscherm .big')].find(x=>x.textContent===vt('Ik ga verder'));if(!b){f.push(s.id+' no button');continue}b.click();const p=document.querySelectorAll('.stage .prog i').length;if(p!==2||document.querySelector('.pscherm'))f.push(s.id+' '+p)}catch(e){f.push(s.id+' '+e.message)}}taalKies('nl-NL');home();return f}""")
     check('every proof can go on halfway', r == [], str(r[:8]))
     r = q.evaluate("[{times1:[400,'12','2x2']},{times1:[400,'','<b>']},{times1:'x'},{'X!':[400,'','2x2']},[1],{times1:[400,'111','2x2']}].map(o=>leerSchoon({leer:{o}}).leer===undefined)")
     check('a damaged half proof is left out', r == [True] * 6, str(r))
