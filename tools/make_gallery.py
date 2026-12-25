@@ -115,7 +115,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(500)
     shot(page, 'uitparkeren')
     page.evaluate('''()=>{S.lvl=2;const P=MEER[2].find(g=>g.name==='Go');zetMoeite(P,2,1);open(P);document.querySelector('[data-k="wiebel"]').click();
-        document.querySelector('.stage').laad('.........'+'..xo.o...'+'.xxo.....'+'..xo..o..'+'..xxoo...'+'.x..xo.o.'+'....xx.o.'+'..x...x..'+'.........',{net:47})}''')
+        document.querySelector('.stage').laad('.........'+'..xo.o...'+'.xxo.....'+'..xo..o..'+'..xxoo...'+'.x..xo.o.'+'....xx.o.'+'..x...x..'+'.........',{net:52})}''')
     page.wait_for_timeout(500)
     shot(page, 'go')
     page.evaluate("S.lvl=2;S.dif[2]=0;S.av={0:8,1:8,2:4,4:3};open(MEER[2].find(g=>g.name==='Wiebelavontuur'))")
