@@ -183,7 +183,7 @@ function wiebelfeest(api) {
     });
     const klaarMet = af === 2 || !!wijs; knopI('big' + (klaarMet ? ' b3' : ' b2'), 'verder', feestVol(F) && !F.d ? vt('Naar de feestboom') : vt('Naar de kaart'), el('div', 'acties', '', r), () => { tick(); rust(); if (feestVol(S.fst) && !S.fst.d) deur(1); else kaart(1); });
     if (na) { good(); for (let i = 0; i < 10; i++) { const q = el('div', 'lf', pSvg('blad'), s); q.style.left = rnd(100) + '%'; q.style.animationDelay = -Math.random() * 3.4 + 's'; } }
-    (stem ? praat : zegt)([tekst, extra, af ? '' : titels.map(t => t + '.').join(' ')].filter(Boolean).join(' '));
+    (stem ? praat : zegt)([tekst, af ? '' : extra, titels.filter((t, j) => af < 2 && !feestAf(F, 2 * k + j)).map(t => t + '.').join(' '), af ? extra : ''].filter(Boolean).join(' '));
   };
   // De deur van de feestboom
   const deur = stem => {
@@ -192,7 +192,7 @@ function wiebelfeest(api) {
     const links = el('div', 'wfl3', '', s), kop = el('p', 'wft', uitleg, links), sl = el('div', 'wfsl', '', links), bak = el('div', 'wfbak', '', links), zin = el('div', 'wfh', '', s), knop = el('div', 'acties', '', links); let kijk = null;
     if (a) heb.forEach(k => btn('wfhz', `<i>${svg(AVBLIJ(k), 200, 200)}</i><span>${feestZin(Q.l[k])}</span>`, zin, () => { tick(); zeg(feestZin(Q.l[k])); })); else zin.style.display = 'none'; const zinnen = vol && a ? heb.map(k => feestZin(Q.l[k])).join(' ') : '';
     const vraag = b => { b.classList.remove('schud'); b.offsetWidth; b.classList.add('schud'); };
-    const klaar = () => { vast.length = 0; S.fst.d = 1; S.fst.w[feestIk()] = feestMe(S.me); save(); tada(); rust(900); sl.classList.add('goed'); const wie = Q.fout; [...knop.children].forEach(b => b.remove()); const t = [vt('Klik! De deur gaat open!'), wie >= 0 ? feestVul(vt('{0} had zich vergist. Dat geeft niets!'), feestHoofd(feestNaam(wie))) : ''].filter(Boolean).join(' '); kop.innerHTML = t; praat(t); knopI('big b3', 'verder', vt('Naar binnen!'), knop, () => { tick(); feest(1); }); };
+    const klaar = () => { samen(); if (S.fst.r !== F.r) return kaart(1); vast.length = 0; S.fst.d = 1; S.fst.w[feestIk()] = feestMe(S.me); save(); tada(); rust(900); sl.classList.add('goed'); const wie = Q.fout; [...knop.children].forEach(b => b.remove()); const t = [vt('Klik! De deur gaat open!'), wie >= 0 ? feestVul(vt('{0} had zich vergist. Dat geeft niets!'), feestHoofd(feestNaam(wie))) : ''].filter(Boolean).join(' '); kop.innerHTML = t; praat(t); knopI('big b3', 'verder', vt('Naar binnen!'), knop, () => { tick(); feest(1); }); };
     const leg = p => {
       if (S.fst.d || vast.indexOf(p) >= 0) return; if (kies < 0) { if (ligt[p] >= 0) { kies = ligt[p]; ligt[p] = -1; tick(); toon(); } else if (vol) zeg(vt('Tik eerst op een schat.')); return; }
       if (!a) { if (Q.op[p] !== kies) { bad(); vraag(sl.children[p]); return wenk(api, vt('Die past hier niet. Kijk goed naar de vorm.')); } ligt[p] = kies; vast.push(p); kies = -1; good(); toon(); if (vast.length === 5) klaar(); return; }

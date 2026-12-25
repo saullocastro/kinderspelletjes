@@ -137,7 +137,10 @@ function haalWeg(n) {
 function terugKind(i) {
   samen(); const e = S.prof.weg[i]; if (!e) return ''; const prof = Object.assign({}, S.prof, { weg: S.prof.weg.filter(q => q !== e) }), bij = n => n === S.naam ? S : prof[PN(n)], vol = n => S.namen.includes(n) && bij(n) && !isLeeg(bij(n)); let n = e.n;
   for (let l = 0; vol(n) && l < 25; l++) n = e.n.slice(0, NMAX - 2).replace(/[ '-]+$/, '') + ' ' + String.fromCharCode(66 + l);
-  prof.af = zonder(prof.af, PN(n)); prof.oud = zonder(prof.oud, n); const namen = S.namen.includes(n) ? S.namen : S.namen.concat(n); let nw; if (prof.van === PN(n)) nw = metEigen(e.o, prof, n); else { prof[PN(n)] = kopie(e.o); nw = Object.assign({}, S, { prof }); } nw.namen = namen; return wordt(nw, null, 0, prof.weg.length) ? n : '';
+  prof.af = zonder(prof.af, PN(n)); prof.oud = zonder(prof.oud, n); const namen = S.namen.includes(n) ? S.namen : S.namen.concat(n), o = kopie(e.o); let nw;
+  // Helpt er intussen een ander kind met hetzelfde getal bij het Wiebelfeest, dan krijgt dit kind straks een nieuw
+  if (o.fid && kinderen(prof).concat(prof.van).some(k => k !== PN(n) && (k === prof.van ? S : prof[k]).fid === o.fid)) delete o.fid;
+  if (prof.van === PN(n)) nw = metEigen(o, prof, n); else { prof[PN(n)] = o; nw = Object.assign({}, S, { prof }); } nw.namen = namen; return wordt(nw, null, 0, prof.weg.length) ? n : '';
 }
 // Eén kind krijgt de stand van toen iedereen nog samen speelde, bijvoorbeeld als het per ongeluk opnieuw begon. Wat het nu heeft, komt bij de bewaarde kinderen (r).
 function kindVanToen(n) {

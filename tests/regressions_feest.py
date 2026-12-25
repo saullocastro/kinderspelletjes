@@ -309,6 +309,52 @@ with sync_playwright() as p:
     PAST = """()=>{const st=document.querySelector('.stage').getBoundingClientRect(),uit=[];document.querySelectorAll('.wf p,.wf h2,.wf .big,.wf .wfn,.wf .wfp,.wf .wfgat,.wf .wfsch,.wf .wfhz,.wf .wfg2').forEach(e=>{const r=e.getBoundingClientRect();if(!r.width&&getComputedStyle(e).display==='none'||!r.width&&!e.offsetParent)return;
       if(r.left<st.left-3||r.right>st.right+3||r.top<st.top-3||r.bottom>st.bottom+3)uit.push(e.className+' '+e.textContent.slice(0,20)+' '+[r.left,r.top,r.right,r.bottom].map(Math.round)+' of '+[st.right,st.bottom].map(Math.round));if(e.scrollWidth>e.clientWidth+3&&e.clientWidth)uit.push('text too wide: '+e.textContent.slice(0,40));if(/undefined|[{}]/.test(e.textContent))uit.push(e.textContent)});
       document.querySelectorAll('.wf button.big,.wf .wfgat,.wf .wfsch,.wf .wfn,.wf .wfa').forEach(e=>{const r=e.getBoundingClientRect();if(Math.min(r.width,r.height)<34)uit.push('small: '+e.className+' '+Math.round(r.width)+'x'+Math.round(r.height))});return uit.slice(0,3)}"""
+    # One window still stands at the closed door, while the other opened it and began a new party
+    page = start()
+    page.evaluate("()=>{doeTaken(10);open(FST);klik('.wfboom')}")
+    b = page.context.new_page()
+    b.goto(URL)
+    b.evaluate("()=>{S.fst.d=1;save();S.fst=Object.assign(feestLeeg(),{r:2,z:777,v:3,o:{r:1,l:[111]}});save()}")
+    page.wait_for_timeout(500)
+    page.evaluate("()=>{const op=feestSlot(12345,0).op;op.forEach((k,p)=>{klik('.wfsch[data-k=\"'+k+'\"]');klik('.wfgat[data-p=\"'+p+'\"]')})}")
+    r = page.evaluate("[S.fst.r,S.fst.d,!!document.querySelector('.wfk'),JSON.parse(localStorage[KEY]).fst.d]")
+    check('the lock of the last party does not open the next one', r == [2, 0, True, 0] and not page.errors, (r, page.errors))
+    page.context.close()
+
+    # Put back a removed child while a child with the same number is playing: each gets the credit for their own help
+    oud = KIND(4, 0, ster=[7, 0, 0, 0, 0], fid=111)
+    for naam, fid, wil in (('in use', 111, [True, 'Noor']), ('free', 222, [False, 'Noor B'])):
+        page = start(dict(GEZIN, ster=[3, 0, 0, 0, 0], fid=fid, fst=dict(FEEST, v=3), prof=dict(GEZIN['prof'], weg=[{'n': 'Noor', 't': 1, 'o': oud}])))
+        r = page.evaluate("()=>{const n=terugKind(0),o=S.prof['n:'+n];return [n,o.ster[0],S.naam,S.fid,o.fid===undefined,feestKind(111).n]}")
+        check(f'a child that is put back, the number is {naam}', r == ['Noor B', 7, 'Noor', fid] + wil and not page.errors, (r, page.errors))
+        page.evaluate("()=>{wissel('Noor B')}")
+        r = page.evaluate("()=>{const a=feestIk();wissel('Noor');return [a!==feestIk(),feestIk()]}")
+        check(f'and the two have a number of their own, {naam}', r == [True, fid], r)
+        page.context.close()
+
+    # A child who cannot read hears which task is left
+    page = start()
+    page.evaluate("()=>{S.snd=true;doeTaken(1);open(FST);ZEI.length=0;const l=feestRij(S.fst);klik('.wfp[data-k=\"'+l[0]+'\"]')}")
+    page.wait_for_timeout(700)
+    q = page.evaluate("[ZEI.join(' '),FT.vriend[feestRij(S.fst)[0]].klus[1][0],FT.vriend[feestRij(S.fst)[0]].klus[0][0]]")
+    check('with one task done, the other task is spoken', q[1] + '.' in q[0] and q[2] + '.' not in q[0], q)
+    page.context.close()
+
+    # Every friend with 0, 1 and 2 tasks done, on small phones: the button is in view, or the screen can be moved to it, and no text is cut off
+    for w, h, ruim in ((375, 553, 0), (360, 560, 0), (320, 568, 30), (320, 480, 110), (568, 320, 0)):
+        page = start(w=w, h=h)
+        page.add_style_tag(content='.wf *{animation:none!important;transition:none!important}')
+        mis = []
+        for lang in LANGS:
+            for age in range(5):
+                page.evaluate("([a,t])=>{home();S.lvl=a;S.taal=t;if(t==='nl')delete S.taal;home()}", [age, lang])
+                mis += [(lang, age, q) for q in page.evaluate("""ruim=>{const uit=[];for(let q=0;q<5;q++)for(let d=0;d<3;d++){
+                  const l=doeTaken(2*q+d);S.fst.v=31;save();open(FST);klik('.wfp[data-k="'+l[q]+'"]');const s=document.querySelector('.wfv'),st=document.querySelector('.stage').getBoundingClientRect(),z=s.querySelector('.wfz'),b=s.querySelector('.acties .big');
+                  const over=Math.round(b.getBoundingClientRect().bottom-st.bottom);s.scrollTop=9999;const na=b.getBoundingClientRect().bottom-st.bottom;
+                  if(over>ruim||na>1||z.scrollHeight>z.clientHeight+2)uit.push([q,d,over,Math.round(na),z.scrollHeight-z.clientHeight])}return uit}""", ruim)]
+        check(f'{w}x{h}: with every friend the button can be reached and the text is whole', not mis, mis[:6])
+        page.context.close()
+
     pages = {}
     for w, h in SIZES:
         page = pages[w] = start(w=w, h=h)
