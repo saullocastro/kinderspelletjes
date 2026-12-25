@@ -81,14 +81,14 @@ function goSnel(n) {
   return { n, w, N, k, h, v, m, D, st, zet, mag, oog, vrij, klem, wankel, gat, gok, laad, kopie, kans, zaad, punt, plek, lg };
 }
 
-// Denken in kleine stukjes. s = de stand, o = { sim: hoeveel partijtjes, doel: wie het eerst zoveel stenen pakt wint (0 = gewoon go), komi: punten extra voor wit, zaad }
+// Denken in kleine stukjes. s = de stand, o = { sim: hoeveel partijtjes, doel: wie het eerst zoveel stenen pakt wint (0 = gewoon go), komi: punten extra voor wit, zaad, peil: 1 = elke punt telt, ook als de winnaar al vaststaat }
 // stap(ms) denkt even verder en zegt of het klaar is. Daarna geeft zetten() de zetten, de beste vooraan, en van() van wie elke plek meestal wordt (-1 wit, 1 zwart).
 function goDenk(s, o) {
   const n = s.n, V = n * n, B = goSnel(n), ik = s.beurt, doel = o.doel || 0, komi = o.komi || 0, MAX = V * 2 + 20, eerst = new Int8Array(B.N), eig = new Float64Array(B.N), KW = 1200; let gedaan = 0;
   B.zaad(o.zaad || 1); B.laad(s.g); B.st.pak[1] = s.pak[1]; B.st.pak[2] = s.pak[2]; const terug = B.kopie(), net0 = s.net >= 0 ? B.punt(s.net) : 0;
   // Uitslag voor zwart: 1 is gewonnen, met een klein beetje extra voor meer punten. Zo blijft de Wiebel ook netjes spelen als hij ver voor staat
   const punten = () => { let z = 0; for (let y = 0; y < n; y++) for (let p = (y + 1) * B.w + 1; p <= (y + 1) * B.w + n; p++) { let t = B.k[p]; if (!t) { let e = 0; for (let d = 0; d < 4; d++) { const q = B.k[p + B.D[d]]; if (q === 1) e |= 1; else if (q === 2) e |= 2; } t = e === 3 ? 0 : e; } if (t === 1) { z++; eig[p]++; } else if (t === 2) { z--; eig[p]--; } } return z; };
-  const uitslag = () => { if (doel) { const a = B.st.pak[1], b = B.st.pak[2]; return a >= doel ? 1 : b >= doel ? 0 : .5 + (a - b) * .1; } const z = punten() - komi; return (z > 0 ? .9 : z < 0 ? 0 : .45) + .1 * Math.max(0, Math.min(1, .5 + z / V)); };
+  const uitslag = () => { if (doel) { const a = B.st.pak[1], b = B.st.pak[2]; return a >= doel ? 1 : b >= doel ? 0 : .5 + (a - b) * .1; } const z = punten() - komi; if (o.peil) return .5 + z / V / 2; return (z > 0 ? .9 : z < 0 ? 0 : .45) + .1 * Math.max(0, Math.min(1, .5 + z / V)); };
   const uit = () => doel > 0 && (B.st.pak[1] >= doel || B.st.pak[2] >= doel);
   // Een knoop: alle zetten van een kleur in een stand. n en w = hoe vaak gedaan en gewonnen, a en b = hetzelfde, maar ook als de zet pas later in het partijtje kwam
   const knoop = (c, net, l) => {
@@ -129,7 +129,7 @@ const GOL = [
   { n: 7, doel: 0, komi: 8, sim: 160, mis: .15 }, { n: 9, doel: 0, komi: 6, sim: 200, mis: .12 }, { n: 13, doel: 0, komi: 6, sim: 200, mis: .12 },
   { n: 7, doel: 0, komi: 9, sim: 2000, mis: 0 }, { n: 9, doel: 0, komi: 7, sim: 2000, mis: 0 }, { n: 13, doel: 0, komi: 7, sim: 2000, mis: 0 }
 ];
-const GOZEKER = .7, GOPEIL = 160; // zo vaak dezelfde kleur, dan staat het vast van wie een plek is
+const GOZEKER = .7, GOPEIL = 160, GODOOD = .3; // zo vaak dezelfde kleur, dan staat het vast van wie een plek is. En zo vaak van de ander, dan is een steen verloren
 // Is er nog iets te halen voor wie aan de beurt is? van = goDenk().van()
 const goRest = (s, van) => range(s.n * s.n).filter(i => s.g[i] === '.' && Math.abs(van[i]) < GOZEKER && !goOog(s.n, s.g, i, GOK[s.beurt]) && !goZet(s, i).fout);
 // De zet van de Wiebel, in stukjes: stap(ms) tot hij klaar is, dan zet(): een plek, of -1 als hij past
@@ -140,16 +140,17 @@ function goWiebel(s, L, zaad) {
   const slordig = () => { const l = range(V).filter(i => { const p = B.punt(i); if (!B.mag(p, ik) || B.oog(p, ik) || B.klem(p, ik) || goZet(s, i).fout) return false; const x = i % s.n, y = Math.floor(i / s.n); if (goBuren(s.n, i).some(j => s.g[j] !== '.' && s.g[j] !== GOK[ik] && goGroep(s.n, s.g, j).vrij.length < 2)) return false; return !vol || range(V).some(j => s.g[j] !== '.' && Math.abs(j % s.n - x) + Math.abs(Math.floor(j / s.n) - y) < 3); }); return l.length ? l[B.kans(l.length)] : -1; };
   return {
     stap: ms => { const t = Date.now(); return (!P || P.stap(ms)) && (mis && !P || Date.now() - t >= ms ? mis : D.stap(ms - (Date.now() - t))); },
-    zet: () => { if (P && !goRest(s, P.van()).length) return -1; if (mis) { const i = slordig(); if (i >= 0) return i; if (!D.gedaan()) D.stap(20); } const l = D.zetten(); return l.length ? l[0].i : -1; }
+    // marge: neem liever een zet die iets pakt als die bijna even goed is (voor de tip, want dat is goed te begrijpen)
+    zet: marge => { if (P && !goRest(s, P.van()).length) return -1; if (mis) { const i = slordig(); if (i >= 0) return i; if (!D.gedaan()) D.stap(20); } const l = D.zetten(), q = marge && l.find(v => v.w > l[0].w - marge && goZet(s, v.i).weg.length); return l.length ? (q || l[0]).i : -1; }
   };
 }
 // Voor de telling: van wie wordt elke plek, als zwart begint en als wit begint? Het gemiddelde telt, want er is niemand meer aan de beurt
 function goPeil(s) {
-  const D = [1, 2].map(b => goDenk(Object.assign({}, s, { beurt: b, pas: 0 }), { sim: 150, zaad: 11 * b })); return { stap: ms => D[0].stap(ms) ? D[1].stap(ms) : false, van: () => { const a = D[0].van(), b = D[1].van(); return a.map((v, i) => (v + b[i]) / 2); } };
+  const D = [1, 2].map(b => goDenk(Object.assign({}, s, { beurt: b, pas: 0 }), { sim: 250, peil: 1, zaad: 11 * b })); return { stap: ms => D[0].stap(ms) ? D[1].stap(ms) : false, van: () => { const a = D[0].van(), b = D[1].van(); return a.map((v, i) => (v + b[i]) / 2); } };
 }
-// Welke stenen kunnen niet meer gered worden? Een hele groep telt als dood als de plek bijna altijd van de ander wordt.
+// Welke stenen kunnen niet meer gered worden? Een hele groep telt als dood als de plek meestal van de ander wordt.
 // En alleen als de stenen dan ook echt in het gebied van de ander liggen. Bij twijfel blijven ze staan
 function goDood(s, van) {
-  const n = s.n, weg = {}, gezien = {}; range(n * n).forEach(i => { if (s.g[i] === '.' || gezien[i]) return; const q = goGroep(n, s.g, i), k = s.g[i] === 'x' ? 1 : -1, t = q.st.reduce((a, j) => a + van[j], 0) / q.st.length * k; q.st.forEach(j => { gezien[j] = 1; if (t < -GOZEKER) weg[j] = 1; }); });
+  const n = s.n, weg = {}, gezien = {}; range(n * n).forEach(i => { if (s.g[i] === '.' || gezien[i]) return; const q = goGroep(n, s.g, i), k = s.g[i] === 'x' ? 1 : -1, t = q.st.reduce((a, j) => a + van[j], 0) / q.st.length * k; q.st.forEach(j => { gezien[j] = 1; if (t < -GODOOD) weg[j] = 1; }); });
   for (let k = 0; k < 9; k++) { const l = Object.keys(weg).map(Number), t = goTel(n, s.g, l).van, mis = l.filter(i => t[i] !== (s.g[i] === 'x' ? 2 : 1)); if (!mis.length) return l; mis.forEach(i => goGroep(n, s.g, i).st.forEach(j => { delete weg[j]; })); } return [];
 }

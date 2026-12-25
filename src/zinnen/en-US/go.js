@@ -103,7 +103,7 @@ ZINNEN('en-US', {
   'Goed geteld! Je stenen tellen ook mee.': 'Good counting! Your stones count too.',
   'Er zit nog een gat in de muur van zwart. Maak de muur dicht.': 'There is still a gap in black’s wall. Close the wall.',
   'Dan kan wit nog naar binnen. Maak de muur dicht.': 'White can still get in. Close the wall.',
-  'Goed zo! Nu is het hele gebied van jou.': 'Well done! Now the whole area is yours.',
+  'Goed zo! De muur is dicht. Nu is dit gebied van jou.': 'Well done! The wall is closed. Now this area is yours.',
   /* goles */
   'Volgende les': 'Next lesson',
   'Speel Go': 'Play Go',

@@ -1,0 +1,54 @@
+// Checks of the rules of Go and of its opponent (src/go-regels.js), without a browser. Usage: node tests/go.mjs
+import fs from 'node:fs';
+const src = fs.readFileSync(new URL('../src/go-regels.js', import.meta.url), 'utf8');
+const { goBegin, goBuren, goGroep, goZet, goPas, goOog, goTel, goSnel, goDenk, GOL, goWiebel, goDood, goPeil } = new Function('range', src + ';return {goBegin,goBuren,goGroep,goZet,goPas,goOog,goTel,goSnel,goDenk,GOL,goWiebel,goDood,goPeil}')(n => Array.from({ length: n }, (_, i) => i));
+let bad = 0; const check = (name, ok, extra) => { console.log(ok ? 'ok  ' : 'FAIL', name, ok ? '' : JSON.stringify(extra)); if (!ok) bad++; };
+let r = 20191; const rnd = n => { r ^= r << 13; r ^= r >>> 17; r ^= r << 5; return (r >>> 0) % n; };
+const bord = (rows, beurt) => { const g = rows.join(''); return Object.assign(goBegin(rows.length), { g, beurt: beurt || 1, oud: [g] }); }, af = w => { while (!w.stap(1e6)); return w; };
+
+// ---------- The rules ----------
+let s = bord(['.x...', 'xo...', '.x...', '.....', '.....']), q = goZet(s, 7);
+check('a stone without liberties is taken', q.g === '.x...x.x...x............'.padEnd(25, '.') && q.weg.join() === '6' && q.pak[1] === 1 && q.beurt === 2, q);
+check('a taken point can be played by black', !goZet(goPas(q), 6).fout);
+s = bord(['.oo..', 'oxxo.', '.oxo.', '..o..', '.....'], 2);
+check('a whole group shares its liberties', goGroep(5, s.g, 6).st.length === 3 && goGroep(5, s.g, 6).vrij.length === 0);
+s = bord(['.o...', 'o....', '.....', '.....', '.....']); check('no suicide', goZet(s, 0).fout === 'vrij', goZet(s, 0));
+check('two empty points next to each other are no suicide', goZet(bord(['..o..', 'oo...', '.....', '.....', '.....']), 0).g[0] === 'x');
+s = bord(['.ox..', 'ox...', 'x....', '.....', '.....']); q = goZet(s, 0); check('filling the last liberty is allowed when it takes something', !q.fout && q.weg.length === 2 && q.g[0] === 'x' && goGroep(5, q.g, 0).vrij.length === 2, q);
+check('no stone on a stone', goZet(s, 1).fout === 'bezet');
+s = bord(['.xo..', 'xo.o.', '.xo..', '.....', '.....']); q = goZet(s, 7);
+check('ko: not taken back at once', q.weg.join() === '6' && goZet(q, 6).fout === 'ko', q); q = goZet(goZet(q, 24), 20); check('ko: allowed after a move somewhere else', goZet(q, 6).weg.join() === '7');
+{ // Whole-board repetition with random play: no board ever comes back
+  let twice = 0, k = 0; for (let g = 0; g < 60; g++) { let t = goBegin(4), seen = new Set([t.g]); for (let m = 0; m < 150; m++) { const l = [...t.g].map((c, i) => i).filter(i => !goZet(t, i).fout); if (!l.length) { t = goPas(t); if (t.pas > 1) break; continue; } t = goZet(t, l[rnd(l.length)]); k++; if (seen.has(t.g)) twice++; seen.add(t.g); } } check(`no board comes back in ${k} moves on 4 by 4`, twice === 0 && k > 3000, [twice, k]); }
+{ // The fast engine of the search follows the same rules
+  const bug = []; for (let g = 0; g < 80 && !bug.length; g++) { const n = [5, 7, 9][g % 3]; let t = goBegin(n); const f = goSnel(n); for (let m = 0; m < n * n * 2; m++) { const l = [...t.g].map((c, i) => i).filter(i => !goZet(t, i).fout); if (!l.length) break; const w = goDenk(t, { sim: 1, zaad: g + 1 }); af(w); const z = w.zetten().map(v => v.i).filter(i => i >= 0); if (z.some(i => goZet(t, i).fout)) { bug.push([n, t.g, z]); break; } t = goZet(t, l[rnd(l.length)]); } } check('the search only looks at legal moves', !bug.length, bug); }
+
+// ---------- Counting ----------
+let t = goTel(5, '.xo...xo..xxo..oooo......', []); check('area: stones and the points they surround', t.zwart === 6 && t.wit === 19 && t.niemand === 0, t);
+t = goTel(5, '.xo...xo..xxo..oo.o..x...', [21]); check('dead stones become area of the other', t.zwart === 6 && t.wit === 19, t);
+t = goTel(3, 'x.o......'.replace('......', 'x.ox.o'), []); check('points between both colours belong to nobody', t.zwart === 3 && t.wit === 3 && t.niemand === 3, t);
+const dood = s => { const p = af(goPeil(s)); return goDood(s, p.van()).sort((a, b) => a - b).join(); };
+const vast = [['one eye is dead', ['.ox....', 'oox....', 'xxxxxxx', 'ooooooo', '.......', '.......', '.......'], '1,7,8'],
+  ['two eyes live', ['.o.ox..', 'ooooxxx', 'xxxx...', '.......', 'xxxxxxx', 'ooooooo', '.......'], ''],
+  ['a lost stone is seen', ['.x..o..', '.xo.o..', '.xoo.o.', '.xxooo.', '..xxxoo', 'x...xxo', '.x.o..x'], '45'],
+  ['a lonely stone in the area of the other', ['...xoo.', '...xooo', '.o.xoo.', '...xooo', 'x.xxooo', 'xxxxooo', 'xxxxooo'], '15'],
+  ['a group that can still make two eyes stays', ['.x..o', '.x.o.', '.xoo.', 'xxxoo', '...xo'], ''],
+  ['stones in the open stay', ['.......', '.......', '..xxx..', '...o...', '...oo..', '.......', '.......'], ''],
+  ['seki: both live', ['.xooxo...', '.xooxo...', '.xooxo...', '.xo.xo...', '.xoxxo...', '.xo.xo...', '.xoxxo...', '.xoxxo...', '.xoxxo...'], '']];
+vast.forEach(([n, g, w]) => check(n, [1, 2].every(b => dood(bord(g, b)) === w), dood(bord(g))));
+
+// ---------- The Wiebel ----------
+const zet = (s, L, z) => af(goWiebel(s, L, z)).zet(), wieb = L => s => zet(s, L, 1 + rnd(1e9));
+const wil = s => { const l = [...s.g].map((c, i) => i).filter(i => s.g[i] === '.' && !goOog(s.n, s.g, i, '.xo'[s.beurt]) && !goZet(s, i).fout); return l.length ? l[rnd(l.length)] : -1; };
+s = bord(['.......', '..x....', '.xo....', '..x....', '.......', '.....o.', '.......']); check('the same seed gives the same move', zet(s, GOL[7], 5) === zet(s, GOL[7], 5));
+check('it takes a stone in the taking game', [1, 2, 3].every(z => zet(s, Object.assign({}, GOL[0], { mis: 0 }), z) === 17), zet(s, GOL[0], 1));
+s = bord(['.o.oxx.', 'ooooxxx', 'xxxxxx.', '.xxxxxx', 'xxxxxxx', 'x.xxxxx', 'xxxxxxx'], 2); check('it never fills its own last eye', GOL.slice(3).every((L, i) => zet(Object.assign({}, s), L, i + 1) !== 0 && zet(s, L, i + 1) !== 2));
+s = bord(['.x.xo.o', 'xxxxooo', 'xxxxooo', 'xxxxooo', 'xxxxooo', 'xxxxooo', 'xxxxooo'], 2); check('it passes when nothing is left', GOL.slice(3).filter(L => L.n === 7).every((L, i) => zet(s, L, i + 1) === -1));
+const partij = (L, z, w) => { let s = goBegin(L.n), k = 0, eigen = 0; while (k++ < L.n * L.n * 3) { const wit = s.beurt === 2, i = (wit ? w : z)(s); if (i < 0) { s = goPas(s); if (s.pas > 1) break; continue; } if (wit && goOog(s.n, s.g, i, 'o')) eigen++; s = goZet(s, i); if (s.fout) return { fout: s.fout }; if (L.doel && (s.pak[1] >= L.doel || s.pak[2] >= L.doel)) return { m: s.pak[1] >= L.doel ? 1 : -1, eigen }; }
+  if (L.doel) return { m: Math.sign(s.pak[1] - s.pak[2]), eigen }; const p = af(goPeil(s)), t = goTel(s.n, s.g, goDood(s, p.van())); return { m: Math.sign(t.zwart - t.wit - L.komi), eigen, uit: s.pas > 1 }; };
+let ogen = 0; const reeks = (L, z, w, n) => { let p = 0; for (let i = 0; i < n; i++) { const u = partij(L, z, w); if (u.fout) { bad++; console.log('FAIL', u.fout); } ogen += u.eigen; p += (u.m + 1) / 2; } return p / n; };
+const w0 = reeks(GOL[0], wil, wieb(GOL[0]), 60), w4 = reeks(GOL[4], wil, wieb(GOL[4]), 12), w7 = reeks(GOL[7], wil, wieb(GOL[7]), 6);
+check(`who plays at random sometimes wins the first level (${Math.round(w0 * 100)}%), and never a high one`, w0 > .01 && w0 < .4 && w7 === 0, [w0, w4, w7]);
+const o1 = reeks(GOL[3], wieb(GOL[6]), wieb(GOL[3]), 12), o2 = reeks(GOL[4], wieb(GOL[7]), wieb(GOL[4]), 6); check(`a higher level beats a lower one (${Math.round(o1 * 100)}% and ${Math.round(o2 * 100)}%)`, o1 > .6 && o2 > .6, [o1, o2]);
+check('in all these games it never filled an eye of its own', ogen === 0, ogen);
+console.log(bad ? bad + ' failed' : 'all good'); process.exit(bad ? 1 : 0);

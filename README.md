@@ -171,6 +171,7 @@ The app sends nothing anywhere, and the Android app opts out of Google backup. W
 | `src/avontuur-regels.js`, `src/avonturen.js`, `src/avontuur.js` | Wiebelavontuur: the rules, the 20 levels, and the drawing and controls |
 | `src/gazelle.js`, `src/gazellen.js` | Gazellesprong and its puzzles, which are made by `tools/make_gazellen.cpp` |
 | `src/parkeren.js`, `src/parkeerplaatsen.js` | Uitparkeren and its car parks, which are made by `tools/make_parkeren.cpp` |
+| `src/go-regels.js`, `src/go.js` | Go: the rules, the counting and the opponent; the board and the lessons |
 | `src/uitleg.js` | The explanation of every game |
 | `src/louis.js` | *Louis de ontsnapper*: the airport hall, the queue and little Louis who runs away |
 | `src/naam.js` | *Wie ben jij?*: the names of the children and how the games use them |
@@ -239,6 +240,7 @@ GitHub Actions runs these checks after every change:
 - saved drawings are valid SVG files and look the same as on the screen
 - in the dark screen every text is easy to read on its background (contrast of at least 3 to 1, `tests/contrast.js`): on every screen, at the start of every game on every difficulty, and while every game is played on the easiest difficulty. Other checks make sure the colours that matter for playing stay the same, such as right answers, shadows, maze floors and board squares
 - every puzzle of *Gazellesprong* and *Uitparkeren* can be solved in exactly the number of moves that is shown, checked with separate solvers (`tests/puzzles.py`, `tests/parking.py`)
+- *Go* follows its rules (taking, ko, forbidden points, seki, counting), its levels differ in strength, a move never takes long on a slow device, and every lesson can be solved (`tests/go.mjs`, `tests/regressions_go.py`)
 - every level of *Wiebelavontuur* can be finished with all golden acorns on every difficulty: `tests/avontuur.mjs` replays a solution of each, found by a search that uses the real rules of the game
 - the Android app builds, with a throwaway key
 
