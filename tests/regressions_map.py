@@ -60,10 +60,13 @@ def shapes(browser, check):
     check('no name for Western Sahara and Kosovo', not r[0] and not r[1] and r[2], r)
     # EU: from longitude and latitude to the grid of the map, as in tools/make_kaarten.py
     r = page.evaluate("""()=>{const eu=(x,y)=>{const r=Math.PI/180,d=(x-12)*r,s=Math.sin(y*r),c=Math.cos(y*r),a=Math.sin(52*r),b=Math.cos(52*r),k=KM*Math.sqrt(2/(1+a*s+b*c*Math.cos(d)));return [(k*c*Math.sin(d)+1900)/1.6,(-k*(b*s-a*c*Math.cos(d))+2300)/1.6]},KM=6371;
-        const op=(k,x,y)=>{const L=kaartLees(k),q=k==='w'?[x*40,y*40]:eu(x,y);return L.vorm.findIndex(v=>kaartIn(v,q[0],q[1]))};
+        window.IN=(k,x,y)=>{const L=kaartLees(k),q=k==='w'?[x*40,y*40]:eu(x,y);return L.vorm.map((v,i)=>kaartIn(v,q[0],q[1])?i:-1).filter(i=>i>=0)};const op=(k,x,y)=>{const l=IN(k,x,y);return l.length?l[0]:-1};
         return ['w','eu'].map(k=>[[34.2,45.3,31,49],[-13,25,-9.5,26],[33.6,35.3,33,34.9]].map(p=>[op(k,p[0],p[1]),op(k,p[2],p[3])]).concat([[op(k,-13,25),op(k,-6,32)],[op(k,21,42.6),op(k,21,44)]]))}""")
     twee = lambda q: q[0] == q[1] >= 0
     check('Crimea is Ukraine, Cyprus is one island, Western Sahara and Kosovo are areas of their own', twee(r[0][0]) and twee(r[1][0]) and twee(r[0][1]) and twee(r[0][2]) and twee(r[1][2]) and r[0][3][0] != r[0][3][1] and all(k[4][0] >= 0 and k[4][0] != k[4][1] for k in r), r)
+
+    r = page.evaluate("()=>{const f=[],P=[[6.1,49.75],[9.55,47.15],[1.55,42.55],[20.9,42.6],[35.75,33],[45.4,39.2],[35.25,32],[47.7,29.3]],Q2=[[28.3,-29.5],[27.7,-30.35],[33.65,21.9],[28.4,9.7],[-73.3,-49.5],[-56,-31],[31.5,-26.5],[121,23.8]];P.forEach(p=>['eu','w'].forEach(k=>{if(IN(k,...p).length!==1)f.push([k,p,IN(k,...p)])}));Q2.forEach(p=>{if(IN('w',...p).length!==1)f.push(['w',p,IN('w',...p)])});return f}")
+    check('small land between other land is not a hole, and no two shapes lie on top of each other', r == [], r)
 
     # Every place that is asked by tapping: the middle of every other place on that map is read as that place, and there is room around small ones
     for taal in TALEN:

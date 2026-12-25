@@ -221,6 +221,9 @@ def getal(n):
             return t
 
 
+BINNEN = re.compile(r'-(li|ad|brt|niemand)')     # small land with other land all around: left out, it would look like a lake
+
+
 def kaart(naam, delen, water=(), *, om, km=lambda p: p, drempel, eiland, ruw=lambda c, p: 1, plaats, vensters, los=frozenset()):
     """delen: {code: rings in longitude, latitude}; a code with '-' in front is land that is not asked. om(p) = the whole-number grid, as floats.
     km(p): grid -> km, to measure. drempel, eiland: km2 of the smallest corner and island that stay."""
@@ -269,6 +272,8 @@ def kaart(naam, delen, water=(), *, om, km=lambda p: p, drempel, eiland, ruw=lam
         ring = sl[0] == sl[-1] and len(k) > 4
         d = drempel * min(ruw(c, sl[len(sl) // 2]) for c in van[i])
         keus[i] = vis(k[:-1] if ring else k, d, ring) + [len(k) - 1] * ring
+        if ring and keus[i][0] and len(van[i]) > 1:      # Lesotho and the hole in South Africa: begin and end in the same point, in both directions
+            keus[i].insert(0, 0)
         maak(i)
     for _ in range(8):                       # two simple borders can cross: there, and only there, they get one point more
         for i, j in {s for k in snijdt([l if not van[i] <= los else [] for i, l in enumerate(lijst)]) for s in k}:
@@ -285,7 +290,7 @@ def kaart(naam, delen, water=(), *, om, km=lambda p: p, drempel, eiland, ruw=lam
     for c in codes:
         t = [(s, pl(s)) for s in uit[c]]
         gr = [abs(opp([km(p) for p in r])) if len(r) > 2 else 0 for s, r in t]
-        t = [q for q, g in zip(t, gr) if g >= eiland * min(ruw(c, None), 3) or c[0] != '-' and g == max(gr) > 0]
+        t = [q for q, g in zip(t, gr) if g >= eiland * min(ruw(c, None), 3) or (c[0] != '-' or BINNEN.match(c)) and g == max(gr) > 0]
         houd[c], heel[c] = [q[0] for q in t], [q[1] for q in t]
         if not t and c[0] != '-':
             sys.exit(f'{naam}: {c} is gone')
@@ -520,10 +525,13 @@ land['eh'] += list(ringen(mapping(unary_union([vlak('iso', 'SAH'), west]))))
 # Such a place is a hole that is not the Caspian Sea
 heel = unary_union([Polygon(r).buffer(0) for rr in land.values() for r in rr if opp(r) > 0 and abs(opp(r)) > .5])
 heel = heel.difference(unary_union([Polygon(r).buffer(0) for rr in land.values() for r in rr if opp(r) < 0]).difference(unary_union([Polygon(r).buffer(0) for rr in land.values() for r in rr if opp(r) > 0])))
-for p in heel.geoms:
-    for i, h in enumerate(p.interiors):
-        if .01 < Polygon(h).area < 5:
-            land[f'niemand{i}'] += list(ringen(Polygon(h).__geo_interface__))
+kleintjes = unary_union([Polygon(r).buffer(0) for rr in land.values() for r in rr if .5 >= opp(r) > 0])
+for i, h in enumerate(h for p in heel.geoms for h in p.interiors if Polygon(h).area < 5):
+    rest = Polygon(h).buffer(0).difference(kleintjes)
+    for g in getattr(rest, 'geoms', [rest]):
+        if g.area > .01:
+            print('nobody:', [round(q, 1) for q in g.representative_point().coords[0]], round(g.area, 3))
+            land[f'niemand{i}'] += list(ringen(mapping(g)))
 land['nl'] = zonder(land['nl'], 'IJsselmeer')
 HOOFD = {a: None for a in EU + WE}
 for f in lees('plaats'):
