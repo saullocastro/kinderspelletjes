@@ -12,6 +12,8 @@ Four languages: Dutch, American English, British English and Brazilian Portugues
 - The diplomas and *Voor ouders* follow the language too
 - Spoken instructions use the voice of the chosen language. If that voice is missing, the app stays silent and says once how to install it
 - There is room for more learning progress per child, enough for all languages together
+- *Woordzoeker*, also in Dutch: the filler letters no longer form a rude word in any direction, also not backwards
+- In Dutch, *Geheimschrift* has six friendlier messages and *Draaifles* knows six more countries
 
 ## 3.15 (2026-12-24)
 
