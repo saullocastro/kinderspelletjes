@@ -37,7 +37,7 @@ The ground is ready (steps 1 to 3 below, December 2026). **Now: the translations
 
 ### 1 to 3. The ground, the sentences and the content: done
 
-`tests/zelfde.py` played every Dutch game before and after with the same chance and the same clock. Everything that comes on the screen or is said is the same.
+`tests/zelfde.py` played every Dutch game before and after with the same chance and the same clock. Everything that comes on the screen or is said is the same. There is one difference with 3.15, made on purpose: harmless secret messages in Geheimschrift, and more countries in Draaifles.
 
 ### 4. The translations (now)
 
@@ -59,9 +59,9 @@ When all files of a language are there: `python3 build.py`, `python3 tests/taalm
 |---|---|---|---|
 | 1 | `app.js` 315, `naam.js` 100, `profiel.js` 42, `stickers.js` 31, `lijst2.js` 13, `taal.js` 3, `louis.js` 30 | 534 | 3383 |
 | 2 | `uitleg.js` 385 | 385 | 4056 |
-| 3 | `leerstof.js` 348, `leren.js` 87, `rekenen.js` 57, `quiz.js` 32 | 524 | 3514 |
+| 3 | `leerstof.js` 354, `leren.js` 87, `rekenen.js` 57, `quiz.js` 32 | 530 | 3552 |
 | 4 | `open.js` 140, `blokken.js` 108, `meer.js` 69, `meer2.js` 54, `taalspel.js` 54, `avontuur.js` 38, `gazelle.js` 22, `boskrant.js` 13, `muziek.js` 3 | 501 | 3475 |
-| **Together** | each sentence once | **1944** | **14428** |
+| **Together** | each sentence once | **1950** | **14466** |
 
 Take care, per file (`--mens` gives the lines):
 
