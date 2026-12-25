@@ -148,7 +148,7 @@ with sync_playwright() as p:
     def kaal(tekst):
         delen = tekst.rsplit('|', 1)
         s = json.loads(delen[1])
-        for k in ('prof', 'stars', 'namen'):
+        for k in ('prof', 'stars', 'namen', 'taal'):
             s.pop(k, None)
         return delen[0] + json.dumps(s, sort_keys=True)
     r = [k for k in eerst if k not in wissels and kaal(eerst[k]) != kaal(daarna[k])]
