@@ -66,6 +66,11 @@ Wiebelwoud ("Wobble Wood") is a set of original games for children aged 4 to 12 
     <td width="33%" valign="top"><img src="manual/img/start-pt.png" alt="Start screen in Brazilian Portuguese, 4-5 years"><br><sub>Start screen in Brazilian Portuguese, 4-5 years</sub></td>
     <td width="33%" valign="top"><img src="manual/img/boskrant-en.png" alt="Boskrant in American English: put the letters back, 8-9 years"><br><sub>Boskrant in American English: put the letters back, 8-9 years</sub></td>
   </tr>
+  <tr>
+    <td width="33%" valign="top"><img src="manual/img/wiebelfeest.png" alt="Wiebelfeest: help five friends, with the whole family, all ages"><br><sub>Wiebelfeest: help five friends, with the whole family, all ages</sub></td>
+    <td width="33%" valign="top"><img src="manual/img/feest.png" alt="Wiebelfeest: the party"><br><sub>Wiebelfeest: the party</sub></td>
+    <td width="33%" valign="top"><img src="manual/img/hoofdsteden.png" alt="Hoofdsteden: a map with every question, 10-11 years"><br><sub>Hoofdsteden: a map with every question, 10-11 years</sub></td>
+  </tr>
 </table>
 
 ## Authors

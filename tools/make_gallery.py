@@ -151,4 +151,18 @@ with sync_playwright() as p:
     page.evaluate("open(TAALK)")
     page.wait_for_timeout(500)
     shot(page, 'talen')
+    # the party: two invented children helped, and the map with the capitals
+    page.evaluate("taalKies('nl')")
+    page.evaluate("""()=>{const F=Object.assign(feestLeeg(),{z:12345,v:31,w:{1:{k:1,hat:Object.keys(HAT)[2]},2:{k:2}}}),l=feestRij(F);[[0,[1]],[1,[1,2]],[2,[2]],[3,[1]],[4,[2]]].forEach(q=>{F.h[2*l[q[0]>>1]+q[0]%2]=q[1]});S.lvl=1;S.fst=F;home();open(FST)}""")
+    page.wait_for_timeout(500)
+    shot(page, 'wiebelfeest')
+    page.evaluate("()=>{S.fst.h=S.fst.h.map((l,i)=>l.length?l:[1+i%2]);S.fst.d=1;open(FST);document.querySelector('.wfboom').click()}")
+    page.wait_for_timeout(900)
+    shot(page, 'feest')
+    page.evaluate("()=>{delete S.fst;delete S.fid}")
+    for _ in range(40):                          # until the first question is about the whole of Europe, with a coloured country
+        go(page, 'Hoofdsteden', 3, 1)
+        if page.evaluate("(k=>!k.zoek&&['it','fr','es','pl'].includes(k.m.kaart.c))(document.querySelector('.stage').kaart)"):
+            break
+    shot(page, 'hoofdsteden')
 print(len(list(OUT.glob('*.png'))), 'pictures,', sum(f.stat().st_size for f in OUT.glob('*.png')) // 1024, 'kB')
