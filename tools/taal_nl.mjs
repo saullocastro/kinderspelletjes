@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = f => fs.readFileSync(path.join(ROOT, 'src', f), 'utf8');
 // The files in the order of build.py, without the sheet music and Blockly
-const FILES = 'taal inhoud art stickers vendor woorden app rekenen boskrant leerstof leren muziek naam profiel louis open blokken meer meer2 quiz gazellen gazelle parkeerplaatsen parkeren avontuur-regels avonturen avontuur uitleg'.split(' ');
+const FILES = 'taal inhoud art stickers vendor woorden app rekenen boskrant leerstof leren muziek naam profiel louis open blokken meer meer2 quiz gazellen gazelle parkeerplaatsen parkeren go-regels go avontuur-regels avonturen avontuur uitleg'.split(' ');
 const NAMES = 'PIC PIC2 PLAAT STICK ACHTER HAT FACE NECK HAND KIND KLANK NAAM WORDS CLUE LEESW KLANKX klanken split BC VORMN KLEUR GELD LAND WPRIJS WNIV STAD PLAATS ENG ENGP ENG2 ENGK SOORTEN MOOI STIL WAT kaal SAMEN BEGINKLANK GEENBEGIN QV WIJS STREEK HOOFD POST OMSCHR MAAK LDOEL AVWERELD AVBAAS AVVRIEND AVONTUREN JAPPLAAT RKMATEN BK BKNAAM krantVraag krantTip krantRegel tijdTekst euro ALLW NLLET MUZIEK OSS woordenlijst UITLEG'.split(' ');
 // Just enough of a browser to load the files; nothing is drawn
 function browser() {

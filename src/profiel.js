@@ -4,7 +4,7 @@
 // van = van wie de losse gegevens zijn, eigen = welke sleutels bij een kind horen, sinds = de dag van de eerste splitsing.
 // oud = namen van vóór de splitsing die nog niet kozen, weg = de laatste weggehaalde kinderen, af = namen die weg zijn en rev = hoe vaak een kind bewaard is (die twee zijn voor een tweede venster).
 // Foto's, eigen vragen, geluid, muziek, het donkere scherm en het Wiebelfeest (fst, zie feest.js) zijn van het hele gezin en blijven waar ze zijn.
-const EIGEN = ['me', 'lvl', 'blad', 'ster', 'dif', 'gd', 'dt', 'dagen', 'boek', 'av', 'gaz', 'park', 'jap', 'vers', 'qz', 'les', 'leer', 'taal', 'fid'], GEZIN = ['naam', 'namen', 'prof', 'snd', 'muz', 'donker', 'eigen', 'stars', 'fst'];
+const EIGEN = ['me', 'lvl', 'blad', 'ster', 'dif', 'gd', 'dt', 'dagen', 'boek', 'av', 'gaz', 'park', 'jap', 'vers', 'qz', 'les', 'gol', 'leer', 'taal', 'fid'], GEZIN = ['naam', 'namen', 'prof', 'snd', 'muz', 'donker', 'eigen', 'stars', 'fst'];
 // KVOOR: alles van vóór de eerste splitsing. KNA: de stand die er was voordat een volwassene een kopie terugzette.
 const KVOOR = KEY + '-voor-profiel', KNA = KEY + '-na-profiel', RUIMTE = 150000, PN = n => 'n:' + n;
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), kopie = o => JSON.parse(JSON.stringify(o)), leesK = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -59,7 +59,7 @@ function beide(k, b, w, z) { // allebei veranderd: dan telt alles wat verdiend i
   const meest = (f, o) => { Object.keys(z).forEach(q => { o[q] = o[q] === undefined ? z[q] : f(o[q], z[q]); }); return o; };
   if (w === undefined || z === undefined) return w === undefined ? z : w; if (k === 'ster') return w.map((v, i) => Math.max(v, z[i], b ? z[i] + v - b[i] : 0));
   if (k === 'leer') return leerSamen(w, z); if (k === 'fid') return Math.min(w, z); if (k === 'gaz' || k === 'park') return meest(Math.max, w); if (k === 'av') return meest((x, y) => (x - 1 | y - 1) + 1, w); if (k === 'jap') return w.map((v, i) => v | z[i]);
-  return k === 'les' || k === 'dagen' ? w.concat(z.filter(v => w.indexOf(v) < 0)) : w;
+  return k === 'les' || k === 'gol' || k === 'dagen' ? w.concat(z.filter(v => w.indexOf(v) < 0)) : w;
 }
 function voegSamen(b, z) {
   const w = S, schoonW = leesTekst(alsTekst(S)), B = alleKinderen(b), W = alleKinderen(schoonW), Z = alleKinderen(z), echt = alleKinderen(w), uit = {}, van = w.prof.van, open = !!cur && !!app.querySelector('.ward,.sheet,.blz');
