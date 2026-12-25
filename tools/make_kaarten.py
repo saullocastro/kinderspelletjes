@@ -10,7 +10,7 @@ Then all coordinates become small whole numbers, and the differences between the
 
 Borders. The maps mostly follow who governs an area now, as Natural Earth draws it. They do not say who is right, and there is no
 name on an area that is disputed. The exceptions, where the map does not follow who governs:
-  - Crimea is Ukraine; Cyprus is the whole island; Somaliland is Somalia, and Abkhazia and South Ossetia are Georgia
+  - Crimea and the occupied east are Ukraine; Transnistria is Moldova; Cyprus is the whole island; Somaliland is Somalia, and Abkhazia and South Ossetia are Georgia
   - Western Sahara is one area of its own, also the part that Morocco governs
   - the Golan, and the two areas that Suriname claims (Tigri, governed by Guyana, and Marouini, governed by France) belong to nobody.
     A tap there is never a mistake when Suriname is asked

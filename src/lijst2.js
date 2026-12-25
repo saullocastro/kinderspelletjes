@@ -10,11 +10,11 @@ const N_ = (n, go, say, L, vrij) => ({ name: n, go, say, icon: IK[n], L, vrij })
 const legp = L => N_('Legpuzzel', legpuzzel, '', L), hoor = L => N_('Wie hoor je?', wiehoorje, 'Luister goed. Wie of wat hoor je?', L), vijv = L => N_('Vissenvijver', vijver, 'Tik op het netje om vissen te vangen. Tik op de belletjes om rustig te kijken.', L), gel = L => N_('Geluidenmemory', geluidmemory, 'Zoek twee dezelfde geluiden.', L), hbij = L => N_('Wat hoort bij elkaar?', hoortbij, '', L), wand = L => N_('Wat is er anders?', watanders, 'Kijk goed naar de plaatjes en tik dan op Start.', L), lreg = L => N_('Letterregen', letterregen, '', L), ldool = L => N_('Letterdoolhof', letterdoolhof, '', L), eik = L => N_('Eikelgolf', eikelgolf, '', L), onth = L => N_('Getallen onthouden', onthoud, 'Onthoud waar de getallen staan. Tik ze daarna aan van klein naar groot.', L), kastj = L => N_('Kastanjeboom', kastanje, '', L), lwrd = L => N_('Letterwoorden', letterwoorden, '', L), quz = L => N_('Quiz', quiz10, 'Kies een quiz.', L);
 const FOTO = N_('Fotoalbum', fotoalbum, 'Bekijk foto’s.', null, 1), DAG = N_('Dagtraining', dagtraining, 'Vijf kleine spelletjes achter elkaar. Doe je mee?', null, 1), BESV = N_('Bessenveld', bessenveld, 'Sleep je schijf en sla de bes terug.');
 const MEER = [
-  [avont(), LOUIS([0, 1, 2]), legp([0, 1, 2]), hoor([0, 1, 2]), vijv([0, 1, 2]), N_('Krasplaat', krasplaat, 'Kies een soort plaat.', null, 1), gel([0, 1, 2]), hbij([0, 1, 2]), wand([0, 1, 2]), lreg([0, 1, 2]), FOTO, DAG],
-  [gaz(), avont(), LOUIS([1, 2, 3]), lreg([1, 2, 3]), ldool([0, 1, 2]), N_('Boter-kaas-en-eieren', boterkaas, 'Maak drie op een rij.'), eik([0, 1, 2]), onth([0, 1, 2]), BESV, hoor([3, 4, 5]), N_('Kaartjes', kaartjes, 'Wat staat er op de achterkant?'), FOTO, DAG],
-  [gaz(), avont(), LOUIS([2, 3, 4]), kastj([0, 1, 3]), lreg([2, 3, 4]), quz([0, 1, 2]), legp([3, 4, 5]), ldool([2, 3, 4]), eik([2, 3, 4]), wand([2, 3, 4]), vijv([3, 4, 5]), FOTO, DAG],
-  [gaz(), avont(), quz([1, 2, 3]), lwrd([0, 1, 2]), N_('Draaifles', draaifles, ''), onth([2, 3, 4]), N_('Bessenveld', bessenveld, 'Sleep je schijf en sla de bes terug.', [2, 3, 4]), gel([3, 4, 5]), hbij([3, 4, 5]), lreg([3, 4, 5]), FOTO, DAG],
-  [gaz(), avont(), quz([2, 3, 4]), lwrd([2, 3, 5]), N_('Draaifles', draaifles, '', [1, 2, 3]), onth([3, 4, 5]), wand([3, 4, 5]), kastj([2, 4, 5]), eik([3, 4, 5]), ldool([3, 4, 5]), FOTO, DAG]
+  [avont(), LOUIS([0, 1, 2]), park([0, 1, 2]), legp([0, 1, 2]), hoor([0, 1, 2]), vijv([0, 1, 2]), N_('Krasplaat', krasplaat, 'Kies een soort plaat.', null, 1), gel([0, 1, 2]), hbij([0, 1, 2]), wand([0, 1, 2]), lreg([0, 1, 2]), FOTO, DAG],
+  [gaz(), avont(), LOUIS([1, 2, 3]), park([1, 2, 3]), lreg([1, 2, 3]), ldool([0, 1, 2]), N_('Boter-kaas-en-eieren', boterkaas, 'Maak drie op een rij.'), eik([0, 1, 2]), onth([0, 1, 2]), BESV, hoor([3, 4, 5]), N_('Kaartjes', kaartjes, 'Wat staat er op de achterkant?'), FOTO, DAG],
+  [gaz(), avont(), LOUIS([2, 3, 4]), park([1, 2, 3]), kastj([0, 1, 3]), lreg([2, 3, 4]), quz([0, 1, 2]), legp([3, 4, 5]), ldool([2, 3, 4]), eik([2, 3, 4]), wand([2, 3, 4]), vijv([3, 4, 5]), FOTO, DAG],
+  [gaz(), avont(), park([1, 2, 3]), quz([1, 2, 3]), lwrd([0, 1, 2]), N_('Draaifles', draaifles, ''), onth([2, 3, 4]), N_('Bessenveld', bessenveld, 'Sleep je schijf en sla de bes terug.', [2, 3, 4]), gel([3, 4, 5]), hbij([3, 4, 5]), lreg([3, 4, 5]), FOTO, DAG],
+  [gaz(), avont(), park([1, 2, 3]), quz([2, 3, 4]), lwrd([2, 3, 5]), N_('Draaifles', draaifles, '', [1, 2, 3]), onth([3, 4, 5]), wand([3, 4, 5]), kastj([2, 4, 5]), eik([3, 4, 5]), ldool([3, 4, 5]), FOTO, DAG]
 ];
 MEER[2].splice(3, 0, SCHAAK); MEER[4].splice(2, 0, SCHAAK);
 // Dezelfde spellen ook voor een leeftijd ernaast, met eigen niveaus
@@ -31,7 +31,7 @@ OOK(0, 3, 2, 'Boskrant', [3, 4, 5]); OOK(1, 2, 1, 'Sommen', [3, 4, 5]); OOK(1, 3
 OOK(0, 4, 3, 'Bijenveld'); OOK(0, 4, 3, 'Engels');
 // De lijsten van hierboven blijven Nederlands. Wat eruit op het scherm komt of gezegd wordt, wordt vertaald als iemand het leest (taal.js)
 GAMES.concat(MEER, [[KLEED]]).forEach(l => l.forEach(G => zinnenIn(G, 'say lijst')));
-zinnenIn(AGE, 'zeg'); zinnenIn(LOF); zinnenIn(RKPROC); zinnenIn(UITLEG); zinnenIn(GZGROEP); zinnenIn(FT); zinnenIn(SLES, 'kort naam uitleg nee'); zinnenIn(SLES0, 'lijst'); zinnenIn(BADGE, 't uit');
+zinnenIn(AGE, 'zeg'); zinnenIn(LOF); zinnenIn(RKPROC); zinnenIn(UITLEG); zinnenIn(GZGROEP); PKPLEK.forEach(q => zinnenIn(q, '0')); zinnenIn(FT); zinnenIn(SLES, 'kort naam uitleg nee'); zinnenIn(SLES0, 'lijst'); zinnenIn(BADGE, 't uit');
 [DIF, REKENK, KLOKK, KLOKW2, GELDK, BREUKK].forEach(l => zinnenIn(l)); [PAD, ROB, FIG].forEach(l => zinnenIn(l, 't tip')); zinnenIn(LEER, 'naam ken t zin zinz');
 // Het spel Engels leert in elke taal een andere taal. Het doel in de uitleg is daar de naam van die leerlijn, dus altijd dezelfde taal als op het diploma
 if (TALENAAN) { const doel = Object.getOwnPropertyDescriptor(UITLEG.Engels, 0).get; Object.defineProperty(UITLEG.Engels, 0, { get: () => isNl() ? doel() : LEER[vaardig('wordsen')].naam, enumerable: true, configurable: true }); }
