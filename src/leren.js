@@ -129,7 +129,7 @@ function leerVoor(l, it, n) {
 // Werkt de blaadjes bij, geeft diploma's die vanzelf komen, en vertelt het eindscherm of er iets moois te laten zien is
 let AANBOD = ''; // de proef hoogstens één keer per dag aanbieden; bij de diploma's staat hij altijd
 function leerNa(api) {
-  let uit = null; const L = leerWees(), G = api.G || {}, A = api.leera || [], bied = s => { const w = S.naam + leerDag(); if (AANBOD === w || api.proef || DT || !proefMag(s.id)) return false; AANBOD = w; return true; };
+  let uit = null; const L = leerWees(), G = api.G || {}, A = api.leera || [], bied = s => { const w = S.naam + leerDag(); if (AANBOD === w || api.proef || G.feest || DT || !proefMag(s.id)) return false; AANBOD = w; return true; };
   if (api.duo) leerBadge('together'); if (!api.proef && G.name && !G.lijst) { if (api.d === 2 && !G.vrij) leerBadge('brave'); if (L.b.explorer === undefined && L.s.indexOf(G.name) < 0) { L.s.push(G.name); if (L.s.length > 7) { L.s = []; leerBadge('explorer'); } } }
   Object.keys(LEER).filter(v => A.some(q => q[0] === v)).forEach(v => {
     const V = LEER[v], open2 = leerOpen(v), mijn = A.filter(q => q[0] === v);
