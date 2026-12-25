@@ -17,7 +17,7 @@ import { ROOT, bron, talenBron } from './taal_nl.mjs';
 const SRC = process.env.BRON_MAP || path.join(ROOT, 'src'), ZIN = path.join(ROOT, 'src/zinnen'), TALEN = ['en-US', 'en-GB', 'pt-BR'];
 let acorn, walk; try { const r = createRequire(process.env.ACORN_MAP ? path.join(process.env.ACORN_MAP, 'x.js') : import.meta.url); acorn = r('acorn'); walk = r('acorn-walk'); } catch (e) { console.log('Acorn is needed once: npm install --no-save acorn@8 acorn-walk@8'); process.exit(2); }
 // Files without sentences: data, drawings by others, and the content files
-const GEEN = /^(vendor|woorden|blokwoorden|muziek-noten|gazellen|kaarten|inhoud)/;
+const GEEN = /^(vendor|woorden|blokwoorden|muziek-noten|gazellen|parkeerplaatsen|kaarten|inhoud)/;
 export const bestanden = () => fs.readdirSync(SRC).filter(f => /\.js$/.test(f) && !GEEN.test(f)).sort();
 // Content: these come out of INHOUD[language] and get no vt(). Also everything in boskrant.js
 const INHOUDSNAAM = new Set('FSPEL PIC PIC2 PLAAT STICK ACHTER HAT FACE NECK HAND KIND KLANK NAAM WORDS CLUE LEESW KLANKX BC VORMN KLEUR GELD LAND WPRIJS WNIV STAD PLAATS ENG ENGP ENG2 ENGK SOORTEN STIL WAT SAMEN BEGINKLANK GEENBEGIN QV WIJS STREEK HOOFD POST OMSCHR MAAK LDOEL AVWERELD AVBAAS AVVRIEND AVONTUREN JAPPLAAT RKMATEN BK BKNAAM ALLW NLLET MUZIEK tijdTekst euro TAFEREEL SPUL SOORT SOMMIX KLEREN ROWS AFB DTN RKMIX LIJKT ENGE'.split(' '));

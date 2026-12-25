@@ -4,7 +4,7 @@
 
 Wiebelwoud ("Wobble Wood") is a set of original games for children aged 4 to 12 and up, in Dutch, American English, British English and Brazilian Portuguese. It has no ads and no tracking, and it needs no internet once it is installed.
 
-- 5 age groups with their own games, 76 games in total
+- 5 age groups with their own games, 77 games in total
 - Learning games remember per child what goes well, bring back what is hard, and lead to diplomas and badges; parents get a calm overview. Nothing leaves the device
 - An explanation in every game, behind the *?* button
 - Daily training that adapts to the child, and a quiz with questions made by the family
@@ -70,6 +70,9 @@ Wiebelwoud ("Wobble Wood") is a set of original games for children aged 4 to 12 
     <td width="33%" valign="top"><img src="manual/img/wiebelfeest.png" alt="Wiebelfeest: help five friends, with the whole family, all ages"><br><sub>Wiebelfeest: help five friends, with the whole family, all ages</sub></td>
     <td width="33%" valign="top"><img src="manual/img/feest.png" alt="Wiebelfeest: the party"><br><sub>Wiebelfeest: the party</sub></td>
     <td width="33%" valign="top"><img src="manual/img/hoofdsteden.png" alt="Hoofdsteden: a map with every question, 10-11 years"><br><sub>Hoofdsteden: a map with every question, 10-11 years</sub></td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top"><img src="manual/img/uitparkeren.png" alt="Uitparkeren: drive Wiebel out of the full car park, all ages"><br><sub>Uitparkeren: drive Wiebel out of the full car park, all ages</sub></td>
   </tr>
 </table>
 
@@ -147,7 +150,7 @@ Most photo apps cannot show SVG files. A browser can open them, and so can drawi
 
 ## Manuals
 
-- [All 76 games and their levels](manual/SPELLEN.md), in Dutch
+- [All 77 games and their levels](manual/SPELLEN.md), in Dutch
 - [All music and where the notes come from](manual/MUZIEK.md), in Dutch
 - [Childsplay compared with Wiebelwoud](manual/CHILDSPLAY.md): what each part of the Python program does, and where its functions are
 
@@ -167,6 +170,7 @@ The app sends nothing anywhere, and the Android app opts out of Google backup. W
 | `src/meer.js`, `src/meer2.js`, `src/quiz.js` | The games of the second page |
 | `src/avontuur-regels.js`, `src/avonturen.js`, `src/avontuur.js` | Wiebelavontuur: the rules, the 20 levels, and the drawing and controls |
 | `src/gazelle.js`, `src/gazellen.js` | Gazellesprong and its puzzles, which are made by `tools/make_gazellen.cpp` |
+| `src/parkeren.js`, `src/parkeerplaatsen.js` | Uitparkeren and its car parks, which are made by `tools/make_parkeren.cpp` |
 | `src/uitleg.js` | The explanation of every game |
 | `src/louis.js` | *Louis de ontsnapper*: the airport hall, the queue and little Louis who runs away |
 | `src/naam.js` | *Wie ben jij?*: the names of the children and how the games use them |
@@ -234,7 +238,7 @@ GitHub Actions runs these checks after every change:
 - the Wiebel party is shared by all children and never loses a task, also with two windows, damaged data and an older version of the app; its lock has one solution, its games exist at every age, and every screen fits in every language (`tests/regressions_feest.py`)
 - saved drawings are valid SVG files and look the same as on the screen
 - in the dark screen every text is easy to read on its background (contrast of at least 3 to 1, `tests/contrast.js`): on every screen, at the start of every game on every difficulty, and while every game is played on the easiest difficulty. Other checks make sure the colours that matter for playing stay the same, such as right answers, shadows, maze floors and board squares
-- every puzzle of *Gazellesprong* can be solved in exactly the number of moves that is shown, checked with a separate solver
+- every puzzle of *Gazellesprong* and *Uitparkeren* can be solved in exactly the number of moves that is shown, checked with separate solvers (`tests/puzzles.py`, `tests/parking.py`)
 - every level of *Wiebelavontuur* can be finished with all golden acorns on every difficulty: `tests/avontuur.mjs` replays a solution of each, found by a search that uses the real rules of the game
 - the Android app builds, with a throwaway key
 
@@ -274,4 +278,5 @@ Android accepts an update only if it is signed with the same key as the installe
 - The music is by composers whose work is in the public domain. Most notes come from the Mutopia Project (CC0). Most Chopin pieces come from Chopin First Editions, copyright 2017-2021 The Fryderyk Chopin Institute (https://nifc.pl), licence CC BY 4.0. See [MUZIEK.md](manual/MUZIEK.md).
 - *Wiebelavontuur* is a run-and-jump game, a kind of game that many makers have made. Its characters, objects, levels, drawings and tunes were made for this project. It is not connected to any other game or its maker.
 - *Gazellesprong* belongs to the family of jumping and sliding puzzles. Its name, drawings, boards and all 216 puzzles were made for this project. It is not connected to any published board game or its maker.
+- *Uitparkeren* belongs to the family of sliding block puzzles. Its name, vehicles, drawings and all 240 car parks were made for this project. It is not connected to any published puzzle or its maker.
 - The repository name is the Dutch word for "children's games". This project is not connected to the website kinderspelletjes.nl and contains none of its material.

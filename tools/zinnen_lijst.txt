@@ -8,6 +8,8 @@ blokken.js ROB
 blokken.js FIG
 gazelle.js GZGROEP
 gazelle.js gaz
+parkeren.js PKPLEK
+parkeren.js park
 leerstof.js LEER
 leerstof.js BADGE
 leerstof.js REKENK

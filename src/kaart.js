@@ -90,7 +90,7 @@ function kaart(vak, o) {
     // Tikken, of met het toetsenbord: de pijltjes schuiven een kruisje over de kaart en Enter tikt. Wie nog snel op het vorige antwoord tikte, raakt de nieuwe kaart niet meteen
     op: f => {
       const t0 = Date.now(), kruis = p => { vizier = p.map(v => Math.max(.01, Math.min(.99, v))); teken(); }; e.classList.add('tik'); e.tabIndex = 0; e.setAttribute('role', 'application'); e.setAttribute('aria-label', vt`Kaart: ${kaartNaam(o.k, B.v)}.` + ' ' + vt('Zoek met de pijltjes en druk op Enter.'));
-      e.addEventListener('click', ev => { if (Date.now() - t0 < KWACHT) return; const r = svgE.getBoundingClientRect(); vizier = null; f(lees(ev.clientX - r.left, ev.clientY - r.top)); });
+      e.addEventListener('click', ev => { if (Date.now() - t0 < KWACHT) return; const r = svgE.getBoundingClientRect(); vizier = null; e.querySelectorAll('.kviz').forEach(q => q.remove()); f(lees(ev.clientX - r.left, ev.clientY - r.top)); });
       e.addEventListener('keydown', ev => {
         const v = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key]; if (!v && ev.key !== 'Enter' && ev.key !== ' ') return; ev.preventDefault(); if (ev.repeat && !v) return;
         // Na een fout staat het kruisje op de goede plek, dus dan is Enter genoeg
@@ -104,7 +104,7 @@ let KMEET; const kaartBreed = (t, f) => { KMEET = KMEET || document.createElemen
 function kaartZoek(c, kk, o, klaar, fout) {
   const zin = t => { c.querySelector('.kzin').innerHTML = t; }; let al = false, af = false; if (TOETS) zin(vt('Zoek met de pijltjes en druk op Enter.'));
   kk.op(x => {
-    if (af) return; if (x === o.c) { af = true; zin(o.stad ? vt`Goed zo! ${o.stad[1]} is de hoofdstad.` : vt('Goed zo!')); kk.zet('goed'); klaar(); return; } if (al) return; if (x === '?') { zin(vt('Tik op de kaart.')); return; } if (!x) { zin(vt('Tik op het land.')); zeg(vt('Tik op het land.')); return; }
+    if (af) return; if (x === o.c) { af = true; zin(o.stad ? vt`Goed zo! ${o.stad[1]} is de hoofdstad.` : vt('Goed zo!')); kk.zet('goed'); klaar(); return; } if (al) return; if (x === '?') { zin(vt('Tik op de kaart.')); zeg(vt('Tik op de kaart.')); return; } if (!x) { zin(vt('Tik op het land.')); zeg(vt('Tik op het land.')); return; }
     al = true; const t = vt`Kijk, hier is het: ${o.naam}.`; zin(`${t} ${vt('Tik erop.')}`); kk.zet('kijk', x, o.heet(x)); fout(`${t} ${vt('Tik erop.')}`);
   });
 }

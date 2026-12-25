@@ -8,11 +8,11 @@ Bijna elk spel heeft drie niveaus: makkelijk, gewoon en moeilijk. Een paar hebbe
 
 ## Overzicht per leeftijd
 
-- **4-5 jaar:** Memory, Tellen, Schaduw, Bubbels, Puzzel, Opruimen, Kiekeboe, Kleuren, Pijlenpad, Wiebelavontuur, Louis de ontsnapper, Legpuzzel, Wie hoor je?, Vissenvijver, Krasplaat, Geluidenmemory, Wat hoort bij elkaar?, Wat is er anders?, Letterregen, Doolhof, Zing na, Boter-kaas-en-eieren, Fotoalbum, Dagtraining
-- **6-7 jaar:** Sommen, Woorden, Klokkijken, Doolhof, Verschillen, Notenrace, Zing na, Namaken, Mancala, Kruiswoordjes, Memory, Pijlenpad, Dammen, Winkeltje, Schuifpuzzel, Gazellesprong, Wiebelavontuur, Louis de ontsnapper, Letterregen, Letterdoolhof, Boter-kaas-en-eieren, Eikelgolf, Getallen onthouden, Bessenveld, Wie hoor je?, Kaartjes, Spiegeltekenen, Fotoalbum, Dagtraining
-- **8-9 jaar:** Tafels, Winkeltje, Schuifpuzzel, Hongerige rups, Woordzoeker, Tafelbubbels, Wiebelsprong, Spiegeltekenen, Dammen, Springstenen, Wiebelpad, Klokkijken, Mancala, Kaartjes, Getallen onthouden, Boskrant, Gazellesprong, Wiebelavontuur, Louis de ontsnapper, Schaken, Kastanjeboom, Letterregen, Quiz, Legpuzzel, Letterdoolhof, Eikelgolf, Wat is er anders?, Vissenvijver, Zing na, Sommen, Fotoalbum, Dagtraining
-- **10-11 jaar:** Breuken, Hoofdsteden, Raad het woord, Vier bessen, Vuurvliegjes, Engels, Bijenveld, Nachtrace, Schaken, Kruiswoord, Tekenwiebel, Sudoku, Japanse puzzel, Dammen, Springstenen, Boskrant, Gazellesprong, Wiebelavontuur, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Bessenveld, Geluidenmemory, Wat hoort bij elkaar?, Letterregen, Kaartjes, Schuifpuzzel, Wiebelpad, Sommen, Fotoalbum, Dagtraining
-- **12+ jaar:** Sudoku, Code kraken, Omdraaien, Geheimschrift, Getallenreeks, Hersenkrakers, Donker doolhof, Priembubbels, Woordenbos, Japanse puzzel, Bessenrobot, Bijenveld, Engels, Gazellesprong, Wiebelavontuur, Schaken, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Wat is er anders?, Kastanjeboom, Eikelgolf, Letterdoolhof, Fotoalbum, Dagtraining
+- **4-5 jaar:** Memory, Tellen, Schaduw, Bubbels, Puzzel, Opruimen, Kiekeboe, Kleuren, Pijlenpad, Wiebelavontuur, Louis de ontsnapper, Uitparkeren, Legpuzzel, Wie hoor je?, Vissenvijver, Krasplaat, Geluidenmemory, Wat hoort bij elkaar?, Wat is er anders?, Letterregen, Doolhof, Zing na, Boter-kaas-en-eieren, Fotoalbum, Dagtraining
+- **6-7 jaar:** Sommen, Woorden, Klokkijken, Doolhof, Verschillen, Notenrace, Zing na, Namaken, Mancala, Kruiswoordjes, Memory, Pijlenpad, Dammen, Winkeltje, Schuifpuzzel, Gazellesprong, Wiebelavontuur, Louis de ontsnapper, Uitparkeren, Letterregen, Letterdoolhof, Boter-kaas-en-eieren, Eikelgolf, Getallen onthouden, Bessenveld, Wie hoor je?, Kaartjes, Spiegeltekenen, Fotoalbum, Dagtraining
+- **8-9 jaar:** Tafels, Winkeltje, Schuifpuzzel, Hongerige rups, Woordzoeker, Tafelbubbels, Wiebelsprong, Spiegeltekenen, Dammen, Springstenen, Wiebelpad, Klokkijken, Mancala, Kaartjes, Getallen onthouden, Boskrant, Gazellesprong, Wiebelavontuur, Louis de ontsnapper, Schaken, Uitparkeren, Kastanjeboom, Letterregen, Quiz, Legpuzzel, Letterdoolhof, Eikelgolf, Wat is er anders?, Vissenvijver, Zing na, Sommen, Fotoalbum, Dagtraining
+- **10-11 jaar:** Breuken, Hoofdsteden, Raad het woord, Vier bessen, Vuurvliegjes, Engels, Bijenveld, Nachtrace, Schaken, Kruiswoord, Tekenwiebel, Sudoku, Japanse puzzel, Dammen, Springstenen, Boskrant, Gazellesprong, Wiebelavontuur, Uitparkeren, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Bessenveld, Geluidenmemory, Wat hoort bij elkaar?, Letterregen, Kaartjes, Schuifpuzzel, Wiebelpad, Sommen, Fotoalbum, Dagtraining
+- **12+ jaar:** Sudoku, Code kraken, Omdraaien, Geheimschrift, Getallenreeks, Hersenkrakers, Donker doolhof, Priembubbels, Woordenbos, Japanse puzzel, Bessenrobot, Bijenveld, Engels, Gazellesprong, Wiebelavontuur, Schaken, Uitparkeren, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Wat is er anders?, Kastanjeboom, Eikelgolf, Letterdoolhof, Fotoalbum, Dagtraining
 
 ## De spellen
 
@@ -144,6 +144,21 @@ Jullie staan op het vliegveld in de rij om de koffer af te geven. Kleine Louis r
 | 4-5 | 3 wachtenden, Louis loopt langzaam en ontsnapt 2 keer | 5 wachtenden, Louis ontsnapt 3 keer | 7 wachtenden; Louis rent weg als je dichtbij komt, tot hij moe is |
 | 6-7 | 5 wachtenden, Louis ontsnapt 3 keer | 7 wachtenden; Louis rent weg als je dichtbij komt, tot hij moe is | 9 wachtenden, Louis is sneller en ontsnapt 5 keer |
 | 8-9 | 7 wachtenden; Louis rent weg als je dichtbij komt, tot hij moe is | 9 wachtenden, Louis is sneller en ontsnapt 5 keer | 11 wachtenden, Louis is snel en ontsnapt 6 keer |
+
+### Uitparkeren
+
+- **Leeftijd:** 4-5, 6-7, 8-9, 10-11, 12+ jaar
+- **Je oefent:** vooruitdenken
+
+De parkeerplaats staat vol. Help Wiebel in de gele auto naar de uitgang, rechts bij de pijlen. Sleep de andere auto’s aan de kant, of tik op een auto en dan op een stip. Een auto rijdt alleen vooruit en achteruit, zo ver als er plek is, en kan niet draaien. Elke keer rijden is één zet, hoe ver de auto ook gaat. Bomen en andere dingen blijven staan. Bij elk bord horen vijf plekken, van het bos tot in de sneeuw, en ze worden steeds moeilijker. Boven het bord staat in hoeveel zetten het kan. Lukt dat zonder tip, dan krijg je drie sterren.
+
+| Leeftijd | Makkelijk | Gewoon | Moeilijk |
+|---|---|---|---|
+| 4-5 | Borden van 5 bij 5 | Borden van 6 bij 6 | Borden van 7 bij 7 |
+| 6-7 | Borden van 5 bij 5 | Borden van 6 bij 6 | Borden van 7 bij 7 |
+| 8-9 | Borden van 5 bij 5 | Borden van 6 bij 6 | Borden van 7 bij 7 |
+| 10-11 | Borden van 5 bij 5 | Borden van 6 bij 6 | Borden van 7 bij 7 |
+| 12+ | Borden van 5 bij 5 | Borden van 6 bij 6 | Borden van 7 bij 7 |
 
 ### Legpuzzel
 

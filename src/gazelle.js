@@ -32,17 +32,19 @@ function gzOplossing(b, g, l) {
   return null;
 }
 const gzBord = t => { const b = gzLees(t), n = b.n; let s = R(0, 0, n * 100, n * 100, '#f3dca4'); range(n * n).forEach(i => { if ((i % n + Math.floor(i / n)) % 2) s += R(i % n * 100, Math.floor(i / n) * 100, 100, 100, '#e9c987'); }); const op = (k, i) => gzUse(k, i % n, Math.floor(i / n)); b.water.forEach(i => { s += op('o', i); }); b.vast.forEach(i => { s += op('m', i); }); b.l.forEach((a, i) => { s += op(b.as[i] === 1 ? 'h' : 'v', a); }); b.g.forEach(a => { s += op('g', a); }); return `<svg viewBox="0 0 ${n * 100} ${n * 100}">${s}</svg>`; };
+// De lijst met alle puzzels van een bord, in groepen, met de sterren erbij. Ook voor Uitparkeren
+function puzzelLijst(api, o) {
+  const { n, L, ster } = o, s = el('div', 'stkp gzg', o.defs, api.stage), op = L.filter((_, i) => ster(i)).length;
+  el('h2', '', vt`Borden van ${n} bij ${n}`, s); el('p', '', vt`Je hebt ${op} van de ${L.length} puzzels opgelost.`, s); const g = el('div', 'gzk', '', s);
+  const knop = L.map((p, i) => { if (!i || o.groep(i) !== o.groep(i - 1)) el('h3', 'gzkop', o.kop(o.groep(i)), g); return btn(ster(i) ? 'op' : '', '', g, () => { tick(); rust(); s.remove(); o.start(i); }, vt`Puzzel ${i + 1}, het kan in ${p[1]} zetten`); });
+  const vul = i => { knop.slice(i, i + 12).forEach((b, k) => { const j = i + k, p = L[j]; b.innerHTML = `${o.plaat(j)}<span>${vt`<b>${j + 1}</b><small>${p[1]} zetten</small>`}</span><i class="gzs">${range(3).map(q => `<u class="${q < ster(j) ? '' : 'nt'}">${IC.star}</u>`).join('')}</i>`; }); if (i + 12 < L.length) return api.later(() => vul(i + 12), 16); const eerst = knop.find((b, k) => !ster(k)); if (eerst && op && !s.scrollTop && eerst.offsetTop + eerst.offsetHeight > s.clientHeight) s.scrollTop = Math.max(0, eerst.offsetTop - 80); }; vul(0);
+}
 let gzStart = null;
 // De puzzels staan al op volgorde van het aantal zetten; drie kopjes maken er groepen van. Een puzzel houdt zijn nummer en zijn sterren.
 const GZGROEP = [['Instappers', 'tot en met 5 zetten', 0], ['Doordenkers', '6 tot en met 12 zetten', 6], ['Kampioenen', '13 zetten of meer', 13]];
 function gazelle(api) {
   const n = 5 + api.d, L = GAZELLEN[n], G2 = api.G; if (!S.gaz || typeof S.gaz !== 'object' || Array.isArray(S.gaz)) S.gaz = {}; const ster = i => { const v = S.gaz[n + '-' + i]; return v === 1 || v === 2 || v === 3 ? v : 0; }; let B2 = null, los = null, terug = null;
-  const galerij = () => {
-    const s = el('div', 'stkp gzg', gzDefs(), api.stage), op = L.filter((_, i) => ster(i)).length; api.say = vt('Kies een puzzel. Help alle gazellen naar het water!');
-    el('h2', '', vt`Borden van ${n} bij ${n}`, s); el('p', '', vt`Je hebt ${op} van de ${L.length} puzzels opgelost.`, s); const g = el('div', 'gzk', '', s);
-    const groep = i => GZGROEP.filter(q => q[2] <= L[i][1]).length - 1, knop = L.map((p, i) => { if (!i || groep(i) !== groep(i - 1)) { const k = groep(i), l = range(L.length).filter(j => groep(j) === k); el('h3', 'gzkop', vt`${GZGROEP[k][0]}<small>${GZGROEP[k][1]} · ${l.filter(ster).length} van ${l.length} opgelost</small>`, g); } return btn(ster(i) ? 'op' : '', '', g, () => { tick(); rust(); s.remove(); speel(i); }, vt`Puzzel ${i + 1}, het kan in ${p[1]} zetten`); });
-    const vul = i => { knop.slice(i, i + 12).forEach((b, k) => { const j = i + k, p = L[j]; b.innerHTML = `${gzBord(p[0])}<span>${vt`<b>${j + 1}</b><small>${p[1]} zetten</small>`}</span><i class="gzs">${range(3).map(q => `<u class="${q < ster(j) ? '' : 'nt'}">${IC.star}</u>`).join('')}</i>`; }); if (i + 12 < L.length) return api.later(() => vul(i + 12), 16); const eerst = knop.find((b, k) => !ster(k)); if (eerst && op && !s.scrollTop && eerst.offsetTop + eerst.offsetHeight > s.clientHeight) s.scrollTop = Math.max(0, eerst.offsetTop - 80); }; vul(0);
-  };
+  const galerij = () => { api.say = vt('Kies een puzzel. Help alle gazellen naar het water!'); const groep = i => GZGROEP.filter(q => q[2] <= L[i][1]).length - 1; puzzelLijst(api, { n, L, ster, defs: gzDefs(), plaat: i => gzBord(L[i][0]), start: speel, groep, kop: k => { const l = range(L.length).filter(j => groep(j) === k); return vt`${GZGROEP[k][0]}<small>${GZGROEP[k][1]} · ${l.filter(ster).length} van ${l.length} opgelost</small>`; } }); };
   const speel = i => {
     const [t, min] = L[i], b = gzLees(t); let g = b.g.slice(), l = b.l.slice(), oud = [], tel = 0, kies = null, hulp = 0, klaar = false, sleep = null, slik = false;
     el('div', '', gzDefs(), api.stage); const V = B2 = bord(api, n, n, { top: 58, bot: 84, max: 132, cls: 'gz' }), kop = pil(api, ''), o = onder(api); o.classList.add('gzo');
