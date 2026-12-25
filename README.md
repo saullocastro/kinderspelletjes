@@ -4,7 +4,7 @@
 
 Wiebelwoud ("Wobble Wood") is a set of original games for children aged 4 to 12 and up, in Dutch, American English, British English and Brazilian Portuguese. It has no ads and no tracking, and it needs no internet once it is installed.
 
-- 5 age groups with their own games, 77 games in total
+- 5 age groups with their own games, 78 games in total
 - Learning games remember per child what goes well, bring back what is hard, and lead to diplomas and badges; parents get a calm overview. Nothing leaves the device
 - An explanation in every game, behind the *?* button
 - Daily training that adapts to the child, and a quiz with questions made by the family
@@ -73,6 +73,7 @@ Wiebelwoud ("Wobble Wood") is a set of original games for children aged 4 to 12 
   </tr>
   <tr>
     <td width="33%" valign="top"><img src="manual/img/uitparkeren.png" alt="Uitparkeren: drive Wiebel out of the full car park, all ages"><br><sub>Uitparkeren: drive Wiebel out of the full car park, all ages</sub></td>
+    <td width="33%" valign="top"><img src="manual/img/go.png" alt="Go: the largest area wins, 8-9 years"><br><sub>Go: the largest area wins, 8-9 years</sub></td>
   </tr>
 </table>
 
@@ -150,7 +151,7 @@ Most photo apps cannot show SVG files. A browser can open them, and so can drawi
 
 ## Manuals
 
-- [All 77 games and their levels](manual/SPELLEN.md), in Dutch
+- [All 78 games and their levels](manual/SPELLEN.md), in Dutch
 - [All music and where the notes come from](manual/MUZIEK.md), in Dutch
 - [Childsplay compared with Wiebelwoud](manual/CHILDSPLAY.md): what each part of the Python program does, and where its functions are
 
