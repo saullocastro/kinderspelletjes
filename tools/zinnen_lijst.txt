@@ -29,3 +29,4 @@ taalspel.js SPAANST
 taalspel.js ENGELST
 leerstof.js spellnl
 leerstof.js []
+feest.js FT

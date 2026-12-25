@@ -20,6 +20,7 @@ LICENSES = [
     ('Blockly', 'src/licenses/blockly.txt'),
     ('Muziek', 'src/licenses/muziek.txt'),
     ('OpenTaal', 'src/licenses/opentaal.txt'),
+    ('Natural Earth', 'src/licenses/natural-earth.txt'),
 ]
 LICENSES_TALEN = [('SCOWL', 'src/licenses/scowl.txt'), ('VERO', 'src/licenses/vero.txt')]
 licenses = lambda met: 'const LICENTIES = ' + json.dumps([[n, (B / f).read_text(encoding='utf-8')] for n, f in LICENSES + (LICENSES_TALEN if met else [])], ensure_ascii=False).replace('</', '<\\/') + ';\n'
@@ -27,7 +28,7 @@ licenses = lambda met: 'const LICENTIES = ' + json.dumps([[n, (B / f).read_text(
 # With TALENKLAAR = true in src/taal.js they are in the app. With false the app has Dutch only, and they are in release/Wiebelwoud-talen.html, for translators and tests
 KLAAR = 'const TALENKLAAR = true' in r('taal.js')
 TALEN = ''.join(r(f'{f}.js') for f in 'inhoud_en inhoud_engb inhoud_pt woorden_en woorden_pt blokwoorden'.split()) + ''.join(f.read_text(encoding='utf-8') for f in sorted((B / 'src/zinnen').glob('*/*.js')))
-script = lambda met: ('window.WWTALEN = 1;\n' if met and not KLAAR else '') + r('taal.js') + r('inhoud.js') + (TALEN if met else '') + r('art.js') + r('stickers.js') + r('vendor.js') + licenses(met) + r('woorden.js') + r('app.js') + r('rekenen.js') + r('boskrant.js') + r('leerstof.js') + r('leren.js') + r('muziek-noten.js') + r('muziek.js') + r('naam.js') + r('profiel.js') + r('louis.js') + r('open.js') + r('blokken.js') + r('meer.js') + r('meer2.js') + r('quiz.js') + r('gazellen.js') + r('gazelle.js') + r('avontuur-regels.js') + r('avonturen.js') + r('avontuur.js') + r('uitleg.js') + r('taalspel.js') + r('lijst2.js')
+script = lambda met: ('window.WWTALEN = 1;\n' if met and not KLAAR else '') + r('taal.js') + r('inhoud.js') + (TALEN if met else '') + r('art.js') + r('stickers.js') + r('vendor.js') + licenses(met) + r('woorden.js') + r('app.js') + r('rekenen.js') + r('boskrant.js') + r('leerstof.js') + r('leren.js') + r('muziek-noten.js') + r('muziek.js') + r('naam.js') + r('profiel.js') + r('louis.js') + r('open.js') + r('blokken.js') + r('meer.js') + r('meer2.js') + r('quiz.js') + r('gazellen.js') + r('gazelle.js') + r('avontuur-regels.js') + r('avonturen.js') + r('avontuur.js') + r('feest.js') + r('uitleg.js') + r('taalspel.js') + r('kaarten.js') + r('kaart.js') + r('lijst2.js')
 # Zet het donkere scherm al voordat er iets getekend wordt, zodat het niet eerst licht flitst
 # Een eigen keuze wint; anders zegt de Android-app of de browser hoe de tablet staat.
 VROEG = ("<script>try{var d=localStorage.getItem('wiebelwoud-donker');if(d==='1'||(d!=='0'&&(window.Android&&Android.nacht?Android.nacht():"

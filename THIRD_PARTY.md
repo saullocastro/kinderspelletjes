@@ -13,10 +13,13 @@
 | [OpenTaal](https://github.com/OpenTaal/opentaal-hunspell), through [dictionary-nl](https://www.npmjs.com/package/dictionary-nl) 2.0.0 | 2020 | Stichting OpenTaal and others | [BSD-3-Clause or CC BY 3.0](src/licenses/opentaal.txt) | Words of *Woordenbos* and *Letterwoorden* |
 | [SCOWL](http://wordlist.aspell.net), through [wordlist-english](https://www.npmjs.com/package/wordlist-english) 1.2.1 | 2016 | Kevin Atkinson and others | [Own free licence of SCOWL](src/licenses/scowl.txt) | English words of *Woordenbos* and *Letterwoorden* |
 | [VERO](https://pt-br.libreoffice.org/projetos/projeto-vero-verificador-ortografico/), through [dictionary-pt](https://www.npmjs.com/package/dictionary-pt) 4.0.0 | 2013 | Raimundo Santos Moura and others | [MPL-2.0](src/licenses/vero.txt) (the package is LGPL-3.0 or MPL-2.0) | Portuguese words of *Woordenbos* and *Letterwoorden* |
+| [Natural Earth](https://www.naturalearthdata.com), through [natural-earth-vector](https://github.com/nvkelso/natural-earth-vector) | 5.2.0-pre | Tom Patterson, Nathaniel Vaughn Kelso and others | [Public domain](src/licenses/natural-earth.txt) | The maps of *Hoofdsteden* |
 | [Mutopia Project](https://www.mutopiaproject.org) | 2026 | The typesetters named in [MUZIEK.md](manual/MUZIEK.md) | [CC0 1.0](src/licenses/muziek.txt) | Sheet music of most pieces of the music |
 | [Chopin First Editions](https://github.com/pl-wnifc/humdrum-chopin-first-editions) | 2021 | The Fryderyk Chopin Institute (https://nifc.pl) | [CC BY 4.0](src/licenses/muziek.txt) | Sheet music of most Chopin pieces; only the notes are used, in a smaller form, and long pieces are shortened |
 
 **Note on mancala.js:** the package has no licence file, but its author declares the MIT licence in `package.json`.
+
+The maps were changed: `tools/make_kaarten.py` makes the shapes much simpler, joins some, and says at the top how it draws disputed borders.
 
 The word lists were changed: only words that fit the letter sets are kept, and words unsuitable for children were filtered out.
 
@@ -34,5 +37,6 @@ Drawings, boards, texts in all languages, screens and the computer opponents of 
 cd tools/vendor && npm install && npm run build
 python3 tools/make_woorden.py path/to/dictionary-nl
 node tools/make_woorden_talen.mjs path/to/wordlist-english path/to/dictionary-pt path/to/pt-br/icf
+python3 -I tools/make_kaarten.py folder/with/natural-earth/geojson      # needs shapely
 python3 build.py
 ```

@@ -4,7 +4,7 @@ Dit bestand wordt gemaakt uit `src/uitleg.js` met `node tools/make_manual.mjs`. 
 
 Wiebelwoud installeren op een Android-tablet, een iPhone, een iPad of een computer staat in de [README](../README.md#install). Kort: Android met het APK-bestand uit de nieuwste versie, iPhone en iPad via https://saullocastro.github.io/kinderspelletjes/ in Safari en dan Deel > Zet op beginscherm (zie je Deel niet, tik dan eerst op •••).
 
-Bijna elk spel heeft drie niveaus: makkelijk, gewoon en moeilijk. Een paar hebben er geen: Aankleden, Stickers, Stickerboek, Fotoalbum, Krasplaat en Dagtraining. Een spel dat bij meer leeftijden voorkomt, wordt moeilijker naarmate de leeftijd stijgt.
+Bijna elk spel heeft drie niveaus: makkelijk, gewoon en moeilijk. Een paar hebben er geen: Wiebelfeest, Aankleden, Stickers, Stickerboek, Fotoalbum, Krasplaat en Dagtraining. Een spel dat bij meer leeftijden voorkomt, wordt moeilijker naarmate de leeftijd stijgt.
 
 ## Overzicht per leeftijd
 
@@ -656,7 +656,7 @@ Kies het goede antwoord.
 - **Leeftijd:** 10-11 jaar
 - **Je oefent:** aardrijkskunde
 
-Kies het goede antwoord.
+Kies het goede antwoord. De kaart helpt je. Soms zoek je een plek zelf: tik dan op de kaart.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
@@ -898,6 +898,10 @@ Bouw een programma dat alle bessen pakt en naar huis loopt. Je programma blijft 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
 | 12+ | Herhalen binnen een herhaling | Kiezen met als | Eén programma voor verschillende doolhoven, met als en anders |
+
+### Wiebelfeest
+
+Vanavond is het feest, maar de deur van de feestboom zit op slot. Help vijf vrienden met hun klusjes. Een klusje is een spel dat past bij je leeftijd, met minstens één ster. Lukt het niet? Bij de tweede keer telt meedoen ook. Een vriend die je helpt, wijst je de weg naar een andere vriend. Zijn beide klusjes klaar, dan krijg je een schat. Met alle vijf de schatten kun je de deur openen. Je speelt dit met het hele gezin: iedereen helpt mee aan hetzelfde feest, en op de kaart zie je wie waar heeft geholpen. Hielpen twee kinderen bij hetzelfde klusje, dan komt er een hartje bij. Daarna kun je een nieuw feest beginnen, met andere klusjes.
 
 ### Aankleden
 

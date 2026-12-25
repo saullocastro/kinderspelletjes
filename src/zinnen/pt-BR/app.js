@@ -37,6 +37,7 @@ ZINNEN('pt-BR', {
   'Nieuwe sticker: {0}!': 'Figurinha nova: {0}!',
   'Volgende oefening': 'Próxima atividade',
   'Bekijk je resultaat': 'Ver o resultado',
+  'Terug naar het feest': 'Voltar para a festa',
   'Moeilijker!': 'Mais difícil!',
   'Nog een keer': 'De novo',
   'Ander spel': 'Outro jogo',
@@ -77,6 +78,7 @@ ZINNEN('pt-BR', {
   'Ik kan dit al!': 'Eu já sei!',
   /* puzzel = Puzzel */
   'De plaat is door elkaar. Tik op twee stukjes, dan ruilen ze van plek.': 'A figura está embaralhada. Toque em duas peças para trocar as duas de lugar.',
+  'puzzelstukje {0}': 'peça do quebra-cabeça {0}',
   /* woorden = Woorden */
   'Welk woord is dit? {0}': 'Que palavra é esta? {0}',
   'Maak het woord: {0}': 'Forme a palavra: {0}',
@@ -195,7 +197,6 @@ ZINNEN('pt-BR', {
   'Bijna! Kijk nog eens goed.': 'Quase! Olhe bem mais uma vez.',
   /* schuif = Schuifpuzzel */
   'stukje {0}': 'peça {0}',
-  'puzzelstukje {0}': 'peça do quebra-cabeça {0}',
   /* rups = Hongerige rups */
   'Blaadjes: {0}/{1}': 'Folhinhas: {0}/{1}',
   'Veeg om te beginnen': 'Deslize o dedo para começar',
@@ -289,8 +290,8 @@ ZINNEN('pt-BR', {
   'Rood begint. Wie heeft het eerst vier bessen op een rij?': 'O vermelho começa. Quem faz primeiro uma linha de quatro amoras?',
   'Leg vier bessen op een rij, voordat de Wiebel dat doet.': 'Faça uma linha de quatro amoras antes do Wiebel.',
   /* lichtjes = Vuurvliegjes */
-  'Laat alle vuurvliegjes schijnen &nbsp; {0}/{1}': 'Acenda todos os vaga-lumes &nbsp; {0}/{1}',
   'vuurvliegje': 'vaga-lume',
+  'Laat alle vuurvliegjes schijnen &nbsp; {0}/{1}': 'Acenda todos os vaga-lumes &nbsp; {0}/{1}',
   'Laat alle vuurvliegjes schijnen. Als je er één aantikt, veranderen de buren mee!': 'Acenda todos os vaga-lumes. Quando você toca em um, os vizinhos mudam também!',
   /* bijen = Bijenveld */
   'Bijen: {0} &nbsp; Prikken: {1}/3': 'Abelhas: {0} &nbsp; Picadas: {1}/3',

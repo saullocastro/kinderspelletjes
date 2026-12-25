@@ -3,8 +3,8 @@
 // S.prof bewaart de andere kinderen onder 'n:' + naam ('n:' alleen is spelen zonder naam). Verder staat daarin:
 // van = van wie de losse gegevens zijn, eigen = welke sleutels bij een kind horen, sinds = de dag van de eerste splitsing.
 // oud = namen van vóór de splitsing die nog niet kozen, weg = de laatste weggehaalde kinderen, af = namen die weg zijn en rev = hoe vaak een kind bewaard is (die twee zijn voor een tweede venster).
-// Foto's, eigen vragen, geluid, muziek en het donkere scherm zijn van het hele gezin en blijven waar ze zijn.
-const EIGEN = ['me', 'lvl', 'blad', 'ster', 'dif', 'gd', 'dt', 'dagen', 'boek', 'av', 'gaz', 'jap', 'vers', 'qz', 'les', 'leer', 'taal'], GEZIN = ['naam', 'namen', 'prof', 'snd', 'muz', 'donker', 'eigen', 'stars'];
+// Foto's, eigen vragen, geluid, muziek, het donkere scherm en het Wiebelfeest (fst, zie feest.js) zijn van het hele gezin en blijven waar ze zijn.
+const EIGEN = ['me', 'lvl', 'blad', 'ster', 'dif', 'gd', 'dt', 'dagen', 'boek', 'av', 'gaz', 'jap', 'vers', 'qz', 'les', 'leer', 'taal', 'fid'], GEZIN = ['naam', 'namen', 'prof', 'snd', 'muz', 'donker', 'eigen', 'stars', 'fst'];
 // KVOOR: alles van vóór de eerste splitsing. KNA: de stand die er was voordat een volwassene een kopie terugzette.
 const KVOOR = KEY + '-voor-profiel', KNA = KEY + '-na-profiel', RUIMTE = 150000, PN = n => 'n:' + n;
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), kopie = o => JSON.parse(JSON.stringify(o)), leesK = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -33,7 +33,7 @@ const sterren = o => (o.ster || []).reduce((a, b) => a + b, 0), sterTekst = o =>
 // Sterren en diploma's samen, voor alles wat bewaard of teruggezet wordt
 const dipAantal = o => isObj(o.leer) && isObj(o.leer.d) ? Object.keys(o.leer.d).length : 0, dipTekst = o => dipAantal(o) === 1 ? vt('1 diploma') : vt`${dipAantal(o)} diploma’s`, watTekst = o => dipAantal(o) ? vt`${sterTekst(o)} en ${dipTekst(o)}` : sterTekst(o);
 // Ook wie alleen nog maar geoefend heeft, heeft iets te verliezen
-const heeftIets = o => !isLeeg(o) || isObj(o.leer) && [o.leer.i, o.leer.p, o.leer.o].some(v => isObj(v) && Object.keys(v).length);
+const heeftIets = o => !isLeeg(o) || isObj(o.leer) && [o.leer.i, o.leer.p, o.leer.o].some(v => isObj(v) && Object.keys(v).length) || !!o.fid;
 // Is de opslag er wel? In sommige browsers staat hij uit. Dan wordt niets bewaard en valt er ook niets te verliezen.
 const geenOpslag = () => { if (leesK(KEY) !== null) return false; try { localStorage.setItem(KEY + '-proef', '1'); localStorage.removeItem(KEY + '-proef'); return false; } catch (e) { return true; } };
 // Zet alles in één keer op zijn plek, of verandert niets. l = [sleutel, tekst] of [sleutel, null] om weg te halen; ruim = er moet daarna nog plaats zijn.
@@ -58,7 +58,7 @@ const lijst3 = (b, w, z) => z.filter(v => !b.some(q => zelfde(q, v)) || w.some(q
 function beide(k, b, w, z) { // allebei veranderd: dan telt alles wat verdiend is
   const meest = (f, o) => { Object.keys(z).forEach(q => { o[q] = o[q] === undefined ? z[q] : f(o[q], z[q]); }); return o; };
   if (w === undefined || z === undefined) return w === undefined ? z : w; if (k === 'ster') return w.map((v, i) => Math.max(v, z[i], b ? z[i] + v - b[i] : 0));
-  if (k === 'leer') return leerSamen(w, z); if (k === 'gaz') return meest(Math.max, w); if (k === 'av') return meest((x, y) => (x - 1 | y - 1) + 1, w); if (k === 'jap') return w.map((v, i) => v | z[i]);
+  if (k === 'leer') return leerSamen(w, z); if (k === 'fid') return Math.min(w, z); if (k === 'gaz') return meest(Math.max, w); if (k === 'av') return meest((x, y) => (x - 1 | y - 1) + 1, w); if (k === 'jap') return w.map((v, i) => v | z[i]);
   return k === 'les' || k === 'dagen' ? w.concat(z.filter(v => w.indexOf(v) < 0)) : w;
 }
 function voegSamen(b, z) {
@@ -69,7 +69,7 @@ function voegSamen(b, z) {
     const o = uit[k] = {}, meer = (z.prof.rev[k] || 0) - (w.prof.rev[k] || 0); Object.keys(Object.assign({}, W[k], Z[k])).forEach(q => { const bq = B[k] ? B[k][q] : undefined, v = zelfde(W[k][q], Z[k][q]) || meer < 0 || k === van && open && (q === 'me' || q === 'boek') ? echt[k][q] : !meer && !zelfde(Z[k][q], bq) ? beide(q, undefined, echt[k][q], Z[k][q]) : zelfde(W[k][q], bq) ? Z[k][q] : zelfde(Z[k][q], bq) ? echt[k][q] : beide(q, bq, echt[k][q], Z[k][q]); if (v !== undefined) o[q] = v; });
   });
   let nu = van; if (!uit[nu]) { if (cur) uit[nu] = echt[nu]; else nu = z.prof.van; }
-  const nw = {}, eigen = b.prof.eigen.concat(w.prof.eigen, z.prof.eigen); Object.keys(Object.assign({}, w, z)).forEach(q => { if (eigen.includes(q) || q === 'naam' || q === 'namen' || q === 'prof') return; const v = zelfde(schoonW[q], b[q]) ? z[q] : w[q]; if (v !== undefined) nw[q] = v; });
+  const nw = {}, eigen = b.prof.eigen.concat(w.prof.eigen, z.prof.eigen); Object.keys(Object.assign({}, w, z)).forEach(q => { if (eigen.includes(q) || q === 'naam' || q === 'namen' || q === 'prof') return; const v = q === 'fst' ? feestSamen(w[q], z[q]) : zelfde(schoonW[q], b[q]) ? z[q] : w[q]; if (v !== undefined) nw[q] = v; });
   nw.eigen = w.eigen; nw.eigen.splice(0, nw.eigen.length, ...lijst3(b.eigen, w.eigen.slice(), z.eigen)); if (SND0 !== null) { SND0 = zelfde(schoonW.snd, b.snd) ? z.snd : schoonW.snd; nw.snd = w.snd; }
   nw.naam = nu === van ? w.naam : z.naam; Object.assign(nw, uit[nu]); delete uit[nu]; nw.namen = lijst3(b.namen, w.namen, z.namen);
   Object.keys(uit).concat(nu).forEach(k => { const n = k.slice(2); if (n && GOEDN.test(n) && !nw.namen.includes(n)) nw.namen.push(n); });
@@ -83,7 +83,7 @@ function samen() {
 }
 // Een ander venster heeft bewaard. Schreven beide op hetzelfde moment, dan kan daar iets ontbreken wat wij wel hebben.
 // Zodra het even stil is, kijken we dat na en schrijven we het terug. Hooguit 20 keer per minuut, zodat twee vensters elkaar nooit bezig houden.
-let TERUGS = [], NAZIEN = 0; const kern = s => { const k = alleKinderen(s); return JSON.stringify([Object.keys(k).sort().map(q => [q, eigenK().map(e => k[q][e])]), s.namen.slice().sort(), s.eigen, s.prof.weg]); };
+let TERUGS = [], NAZIEN = 0; const kern = s => { const k = alleKinderen(s); return JSON.stringify([Object.keys(k).sort().map(q => [q, eigenK().map(e => k[q][e])]), s.namen.slice().sort(), s.eigen, s.prof.weg, s.fst]); };
 function nazien() {
   samen(); const t = leesK(KEY); if (t === null) return; let z; try { z = leesTekst(t); } catch (e) { return; } if (kern(leesTekst(alsTekst(S))) === kern(z)) return;
   const nu = Date.now(); TERUGS = TERUGS.filter(q => nu - q < 60000); if (TERUGS.length < 20) { TERUGS.push(nu); schrijfS(); }
@@ -120,7 +120,7 @@ const zonder = (l, v) => l.filter(q => q !== v);
 function wissel(n, hoe) {
   samen(); const naar = PN(n), namen = !n || S.namen.includes(n) ? S.namen : S.namen.concat(n), prof = Object.assign({}, S.prof); prof.af = zonder(prof.af, naar);
   if (naar === prof.van || eersteNaam()) { prof.van = naar; return wordt(Object.assign({}, S, { naam: n, namen, prof })); }
-  const nieuw = !prof[naar], a = nieuw && hoe === 'mee' ? aanbod(n) : null, mijn = pakEigen(S), o = !nieuw ? prof[naar] : a ? Object.assign(a.o, { leer: undefined }) : nieuwKind(), meer = [];
+  const nieuw = !prof[naar], a = nieuw && hoe === 'mee' ? aanbod(n) : null, mijn = pakEigen(S), o = !nieuw ? prof[naar] : a ? Object.assign(a.o, { leer: undefined, fid: undefined }) : nieuwKind(), meer = [];
   // De eerste keer: bewaar alles zoals het nu is. Een kopie die er al is, blijft staan, behalve als die net is teruggezet.
   // Iedereen die er dan al is, mag later nog één keer kiezen: verdergaan met die kopie, of opnieuw beginnen.
   if (!prof.sinds) { if (S.prof.terug || leesK(KVOOR) === null) { const v = Object.assign({}, S); delete v.prof; meer.push([KVOOR, alsTekst(v)]); } prof.sinds = vandaag(); delete prof.terug; prof.oud = S.namen.filter(q => PN(q) !== prof.van && !prof[PN(q)]); }
@@ -135,9 +135,12 @@ function haalWeg(n) {
 }
 // Een weggehaald kind terugzetten. Is er intussen een ander met die naam, dan krijgt dit kind er een letter bij. Geeft de naam terug.
 function terugKind(i) {
-  samen(); const e = S.prof.weg[i]; if (!e) return ''; const prof = Object.assign({}, S.prof, { weg: S.prof.weg.filter(q => q !== e) }), bij = n => n === S.naam ? S : prof[PN(n)], vol = n => S.namen.includes(n) && bij(n) && !isLeeg(bij(n)); let n = e.n;
+  samen(); const e = S.prof.weg[i]; if (!e) return ''; const prof = Object.assign({}, S.prof, { weg: S.prof.weg.filter(q => q !== e) }), bij = n => n === S.naam ? S : prof[PN(n)], vol = n => S.namen.includes(n) && bij(n) && heeftIets(bij(n)); let n = e.n;
   for (let l = 0; vol(n) && l < 25; l++) n = e.n.slice(0, NMAX - 2).replace(/[ '-]+$/, '') + ' ' + String.fromCharCode(66 + l);
-  prof.af = zonder(prof.af, PN(n)); prof.oud = zonder(prof.oud, n); const namen = S.namen.includes(n) ? S.namen : S.namen.concat(n); let nw; if (prof.van === PN(n)) nw = metEigen(e.o, prof, n); else { prof[PN(n)] = kopie(e.o); nw = Object.assign({}, S, { prof }); } nw.namen = namen; return wordt(nw, null, 0, prof.weg.length) ? n : '';
+  prof.af = zonder(prof.af, PN(n)); prof.oud = zonder(prof.oud, n); const namen = S.namen.includes(n) ? S.namen : S.namen.concat(n), o = kopie(e.o); let nw;
+  // Helpt er intussen een ander kind met hetzelfde getal bij het Wiebelfeest, dan krijgt dit kind straks een nieuw
+  if (o.fid && kinderen(prof).concat(prof.van).some(k => k !== PN(n) && (k === prof.van ? S : prof[k]).fid === o.fid)) delete o.fid;
+  if (prof.van === PN(n)) nw = metEigen(o, prof, n); else { prof[PN(n)] = o; nw = Object.assign({}, S, { prof }); } nw.namen = namen; return wordt(nw, null, 0, prof.weg.length) ? n : '';
 }
 // Eén kind krijgt de stand van toen iedereen nog samen speelde, bijvoorbeeld als het per ongeluk opnieuw begon. Wat het nu heeft, komt bij de bewaarde kinderen (r).
 function kindVanToen(n) {
@@ -147,6 +150,8 @@ function kindVanToen(n) {
   if (v.naam !== n) delete o.leer;
   // De taal van nu blijft ook: die kan intussen veranderd zijn
   if (mijn && mijn.taal) o.taal = mijn.taal;
+  // En wie het hielp bij het Wiebelfeest ook
+  if (mijn && mijn.fid) o.fid = mijn.fid; else delete o.fid;
   if (mijn && mijn.leer) o.leer = o.leer ? leerSamen(o.leer, mijn.leer) : kopie(mijn.leer);
   if (min) prof.weg = [{ n, t: Date.now(), o: mijn, r: 1 }].concat(prof.weg).slice(0, WEGN); prof.oud = zonder(prof.oud, n); let nw; if (nu) nw = metEigen(o, prof, n); else { prof[k] = o; nw = Object.assign({}, S, { prof }); telBij(nw, k); } nw.namen = S.namen; return wordt(nw, null, 0, min);
 }
@@ -169,7 +174,7 @@ function zetTerug(k) {
   S.eigen = S.eigen.concat(nu.eigen.filter(q => !er.includes(JSON.stringify(q)))); S.snd = nu.snd; S.muz = nu.muz; if (nu.donker === undefined) delete S.donker; else S.donker = nu.donker;
   const af = Object.keys(alleKinderen(nu)), weg = nu.prof.weg; if (k === KVOOR) S.prof = { terug: 1 }; namenNa(); S.prof = Object.assign({}, isObj(S.prof) ? S.prof : {}, { af, rev: Object.keys(nu.prof.rev).reduce((r, k) => { r[k] = nu.prof.rev[k] + 1; return r; }, {}) });
   // Wie was weggehaald en niet in de kopie zit, blijft bewaard
-  if (!(S.prof.weg || []).length) S.prof.weg = weg; profNa(); const tekst = alsTekst(S); if (!allesOfNiets([[KNA, alsTekst(nu)], [KEY, tekst]])) { S = nu; return false; } LAATST = tekst; begroet = ''; return true;
+  if (!(S.prof.weg || []).length) S.prof.weg = weg; profNa(); feestTerug(nu); const tekst = alsTekst(S); if (!allesOfNiets([[KNA, alsTekst(nu)], [KEY, tekst]])) { S = nu; return false; } LAATST = tekst; begroet = ''; return true;
 }
 // Een dag in cijfers: 24-12-2026, in Amerika 12/24/2026
 const dagKort = d => { const a = d.getDate(), m = d.getMonth() + 1, j = d.getFullYear(); return isNl() ? `${a}-${m}-${j}` : TAAL === 'en-US' ? `${m}/${a}/${j}` : `${a}/${m}/${j}`; };

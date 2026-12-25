@@ -66,6 +66,11 @@ Wiebelwoud ("Wobble Wood") is a set of original games for children aged 4 to 12 
     <td width="33%" valign="top"><img src="manual/img/start-pt.png" alt="Start screen in Brazilian Portuguese, 4-5 years"><br><sub>Start screen in Brazilian Portuguese, 4-5 years</sub></td>
     <td width="33%" valign="top"><img src="manual/img/boskrant-en.png" alt="Boskrant in American English: put the letters back, 8-9 years"><br><sub>Boskrant in American English: put the letters back, 8-9 years</sub></td>
   </tr>
+  <tr>
+    <td width="33%" valign="top"><img src="manual/img/wiebelfeest.png" alt="Wiebelfeest: help five friends, with the whole family, all ages"><br><sub>Wiebelfeest: help five friends, with the whole family, all ages</sub></td>
+    <td width="33%" valign="top"><img src="manual/img/feest.png" alt="Wiebelfeest: the party"><br><sub>Wiebelfeest: the party</sub></td>
+    <td width="33%" valign="top"><img src="manual/img/hoofdsteden.png" alt="Hoofdsteden: a map with every question, 10-11 years"><br><sub>Hoofdsteden: a map with every question, 10-11 years</sub></td>
+  </tr>
 </table>
 
 ## Authors
@@ -174,6 +179,7 @@ The app sends nothing anywhere, and the Android app opts out of Google backup. W
 | `src/vendor.js`, `src/vendor-blockly.js` | Open software by others, made by `tools/vendor` |
 | `src/taal.js`, `src/taalspel.js` | The languages: choosing one, voices, translating a sentence with `vt()`; games whose content differs per language |
 | `src/inhoud.js`, `src/inhoud_en.js`, `src/inhoud_engb.js`, `src/inhoud_pt.js` | What the games ask in each language. The format is in `tools/INHOUD.md` |
+| `src/kaart.js`, `src/kaarten.js` | The maps of *Hoofdsteden*: drawing them, finding out which country was tapped; and the shapes, made by `tools/make_kaarten.py` from Natural Earth |
 | `src/zinnen/` | The sentences of the app in each language, one file per source file. `tools/TAALPLAN.md` explains how to translate |
 | `src/woorden.js` | Dutch words, made by `tools/make_woorden.py`; `src/woorden_en.js` and `src/woorden_pt.js` by `tools/make_woorden_talen.mjs` |
 | `src/licenses/` | Licences of the font, engines and word list |
@@ -225,6 +231,7 @@ GitHub Actions runs these checks after every change:
 - the web version still works without a connection
 - bugs that were found earlier stay fixed, and the newer games and levels do what the explanation says (`tests/regressions*.py`)
 - every child keeps its own progress, also with old or damaged data and with full storage, and no game shows anything of another child (`tests/regressions_children.py`)
+- the Wiebel party is shared by all children and never loses a task, also with two windows, damaged data and an older version of the app; its lock has one solution, its games exist at every age, and every screen fits in every language (`tests/regressions_feest.py`)
 - saved drawings are valid SVG files and look the same as on the screen
 - in the dark screen every text is easy to read on its background (contrast of at least 3 to 1, `tests/contrast.js`): on every screen, at the start of every game on every difficulty, and while every game is played on the easiest difficulty. Other checks make sure the colours that matter for playing stay the same, such as right answers, shadows, maze floors and board squares
 - every puzzle of *Gazellesprong* can be solved in exactly the number of moves that is shown, checked with a separate solver
@@ -237,7 +244,7 @@ To run them yourself:
 pip install playwright
 playwright install chromium
 python3 tests/offline.py
-python3 tests/regressions.py        # and regressions_shared.py, _age4.py, _age6.py, _age8.py, _age10.py, _children.py, _learning.py, _spelling.py and _language.py
+python3 tests/regressions.py        # and regressions_shared.py, _age4.py, _age6.py, _age8.py, _age10.py, _map.py, _feest.py, _children.py, _learning.py, _spelling.py and _language.py
 python3 tests/taalmist.py pt-BR     # a sentence without translation? also en-US and en-GB
 python3 tests/play_games.py --taal pt-BR 1
 python3 tests/puzzles.py
@@ -262,7 +269,7 @@ Android accepts an update only if it is signed with the same key as the installe
 ## Licence and credits
 
 - The project is released under the [3-clause BSD licence](LICENSE).
-- The font, the libraries in `src/vendor*.js` and the word lists were made by others and keep their own open licences. See [THIRD_PARTY.md](THIRD_PARTY.md). The app shows the same licences behind the *i* button.
+- The font, the libraries in `src/vendor*.js`, the word lists and the maps were made by others and keep their own open licences. See [THIRD_PARTY.md](THIRD_PARTY.md). The app shows the same licences behind the *i* button.
 - The characters, drawings, texts and sounds were made for this project.
 - The music is by composers whose work is in the public domain. Most notes come from the Mutopia Project (CC0). Most Chopin pieces come from Chopin First Editions, copyright 2017-2021 The Fryderyk Chopin Institute (https://nifc.pl), licence CC BY 4.0. See [MUZIEK.md](manual/MUZIEK.md).
 - *Wiebelavontuur* is a run-and-jump game, a kind of game that many makers have made. Its characters, objects, levels, drawings and tunes were made for this project. It is not connected to any other game or its maker.

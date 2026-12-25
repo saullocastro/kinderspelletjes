@@ -24,11 +24,11 @@ const omDeBeurt = (l, van) => { const n = {}; return l.map((p, i) => [n[van(p)] 
 const streken = () => inh('regio').r, streekVan = c => { const r = streken()[c]; return r[3] || r[0]; };
 // De delen van het land en hun hoofdsteden. Zijn er te weinig hoofdsteden (Verenigd Koninkrijk), dan zijn de foute antwoorden andere steden
 function streekSpel(api) {
-  const V = vaardig('placesnl'), R = inh('regio'), pre = V.slice(-2), C2 = LEER[V].hoofd, L = api.proef || shuf(leerKies(V, C2, Math.min(4, C2.length)).concat(leerKies(V, LEER[V].plaats, 8 - Math.min(4, C2.length))));
-  kies(api, L.length, q => {
-    const it = L[q], leer = [V, it]; if (it[2] === ':') { const s = it.slice(3), r = R.r[R.plaats.find(p => p[0] === s)[1]]; return { leer, q: `<h2>${vulV(R.ligt, `<em>${s}</em>`)}</h2>`, o: [r[0]].concat(shuf(Object.keys(R.r).filter(c => R.r[c] !== r)).slice(0, 3).map(c => R.r[c][0])), say: vulV(R.ligt, s) }; }
-    const c = it.slice(3), r = R.r[c], ander = Object.keys(R.r).filter(k => k !== c && R.r[k][1]).map(k => R.r[k][1]); return { leer, q: `<h2>${vulV(R.hoofd, `<em>${streekVan(c)}</em>`)}</h2>`, o: [r[1]].concat(shuf(ander).concat(shuf(R.plaats.map(p => p[0]))).slice(0, 3)), say: vulV(R.hoofd, streekVan(c)) };
-  });
+  const V = vaardig('placesnl'), R = inh('regio'), pre = V.slice(-2), C2 = LEER[V].hoofd, L = api.proef || shuf(leerKies(V, C2, Math.min(4, C2.length)).concat(leerKies(V, LEER[V].plaats, KAARTL - Math.min(4, C2.length)))), code = it => it[2] === ':' ? R.plaats.find(p => p[0] === it.slice(3))[1] : it.slice(3);
+  return kaartRonde(api, L, q => {
+    const it = L[q], leer = [V, it]; if (it[2] === ':') { const s = it.slice(3), r = R.r[R.plaats.find(p => p[0] === s)[1]]; return { leer, kaart: kaartBij(0, code(it), 0, s), q: `<h2>${vulV(R.ligt, `<em>${s}</em>`)}</h2>`, o: [r[0]].concat(shuf(Object.keys(R.r).filter(c => R.r[c] !== r)).slice(0, 3).map(c => R.r[c][0])), say: vulV(R.ligt, s) }; }
+    const c = it.slice(3), r = R.r[c], ander = Object.keys(R.r).filter(k => k !== c && R.r[k][1]).map(k => R.r[k][1]); return { leer, kaart: kaartBij(0, c, 1), q: `<h2>${vulV(R.hoofd, `<em>${streekVan(c)}</em>`)}</h2>`, o: [r[1]].concat(shuf(ander).concat(shuf(R.plaats.map(p => p[0]))).slice(0, 3)), say: vulV(R.hoofd, streekVan(c)) };
+  }, code);
 }
 // Engels, of in het Engels: Spaans. Een vreemd woord zegt de app met de stem van die taal (zeg(w, stem))
 const leerTaal = () => Object.keys(inh('leer'))[0], vreemdT = () => inh('leer')[leerTaal()], metLid = w => inhoudLid(vreemdT().lid, w);

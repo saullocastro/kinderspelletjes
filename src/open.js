@@ -331,6 +331,7 @@ const LICWAT = () => ({
   Blockly: vt('blokken van Wiebelpad, Tekenwiebel en Bessenrobot, Apache License 2.0'),
   Muziek: vt('bladmuziek, CC0 1.0 en CC BY 4.0'),
   OpenTaal: vt('woorden van Woordenbos en Letterwoorden, BSD-3-Clause of CC BY 3.0'),
+  'Natural Earth': vt('kaarten van Hoofdsteden, publiek domein'),
   SCOWL: vt('Engelse woorden van Woordenbos en Letterwoorden, eigen vrije licentie'),
   VERO: vt('Portugese woorden van Woordenbos en Letterwoorden, MPL 2.0')
 });

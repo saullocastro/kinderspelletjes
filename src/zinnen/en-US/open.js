@@ -145,6 +145,7 @@ ZINNEN('en-US', {
   'blokken van Wiebelpad, Tekenwiebel en Bessenrobot, Apache License 2.0': 'blocks of Wobble trail, Wobble doodle and Berry robot, Apache License 2.0',
   'bladmuziek, CC0 1.0 en CC BY 4.0': 'sheet music, CC0 1.0 and CC BY 4.0',
   'woorden van Woordenbos en Letterwoorden, BSD-3-Clause of CC BY 3.0': 'Dutch words of Word forest and Word starters, BSD-3-Clause or CC BY 3.0',
+  'kaarten van Hoofdsteden, publiek domein': 'maps of Capital cities, public domain',
   'Engelse woorden van Woordenbos en Letterwoorden, eigen vrije licentie': 'English words of Word forest and Word starters, its own free license',
   'Portugese woorden van Woordenbos en Letterwoorden, MPL 2.0': 'Portuguese words of Word forest and Word starters, MPL 2.0',
   /* over */

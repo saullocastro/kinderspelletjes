@@ -3,6 +3,10 @@ window.BOT=()=>{ const q=s=>[...document.querySelectorAll(s)],$=s=>document.quer
  const pe=(t,ty,x,y)=>t.dispatchEvent(new PointerEvent(ty,{clientX:x,clientY:y,bubbles:true,pointerId:1}));
  const wrong=m=>{(window.FOUT=window.FOUT||[]).push(n+': '+m)};
  const menu=k=>{ const m=q('.keuze .ans'); if(!m.length)return false; (m.find(x=>x.dataset.k===k)||m[0]).click(); return true };
+ if(n==='Wiebelfeest'){ if($('.wffeest')){ window.FEEST=(window.FEEST||0)+1; return } const b=$('.wfb .b3'); if(b){ b.click(); return }
+   if($('.wfv')){ ($('.wfc:not(.af) .wfn')||$('.wft2 .acties .big')).click(); return }
+   if($('.wfdeur')){ const o=st.op&&st.op(),g=q('.wfgat').findIndex(x=>!x.classList.contains('vol')); if(g<0||!o)$('.wfdeur .acties .big').click(); else { $(`.wfsch[data-k="${o[g]}"]`).click(); q('.wfgat')[g].click(); } return }
+   const u=q('.wfp.dicht'); ($('.wfboom.nu')||(u.length&&$('.wfr.wijs')?u[(window.WFI=(window.WFI||0)+1)%u.length]:$('.wfp.open'))).click(); return }
  if(n==='Memory'&&$('.onder .big')){ $('.onder .big').click(); return }
  if(n==='Zing na'){ const h=$('h2').textContent; if(st.zk){ if(st.zk.length)q('.choir button')[st.zk.shift()].click(); else if(++st.zw>5){ st.zk=null; window.ME=0; window.H=[]; } return } if(h===vt('Nu jij!')){ st.zk=window.H.slice(); st.zw=0; window.H=[]; window.ME=1; } return }
  if(n==='Geluidenmemory'){ if($('.speelt'))return; const c=q('.krt:not(.goed)'); if(c.length){ c[0].click(); c.find(x=>x!==c[0]&&x.dataset.s===c[0].dataset.s).click(); } return }
@@ -30,6 +34,7 @@ window.BOT=()=>{ const q=s=>[...document.querySelectorAll(s)],$=s=>document.quer
  if(n==='Tellen'){ if(q('.ans.yes').length)return; const c=q('.tel i').length; q('.ans').find(x=>+x.textContent===c).click(); return }
  if(n==='Getallenreeks'){ if(q('.ans.yes').length)return; const b=q('.ans:not(.no)'); b[0]&&b[0].click(); return }
  if(n==='Klokkijken'&&st.zet){ const [doel,min,stap]=st.zet(),kd=k=>window.dispatchEvent(new KeyboardEvent('keydown',{key:k})); if($('.klokk.goed'))return; let m=min; while(m%60!==doel%60&&m<min+60){ kd('ArrowRight'); m+=stap; } let k=0; while(st.zet()[1]!==doel&&k++<12)kd('ArrowUp'); if(st.zet()[1]!==doel)wrong('klok niet te zetten op '+doel); $('.center>.big').click(); return }
+ if(n==='Hoofdsteden'&&st.kaart&&st.kaart.zoek){ const k=$('.kaart'); if(k.querySelector('.kvlak.goed'))return; const [x,y]=st.kaart.doel(),e=document.elementFromPoint(x,y); if(!e||!k.contains(e)){wrong('kaart: '+st.kaart.m.kaart.c+' is niet te tikken');return} e.dispatchEvent(new MouseEvent('click',{clientX:x,clientY:y,bubbles:true})); return }
  if(['Schaduw','Klokkijken','Breuken','Hoofdsteden','Engels'].includes(n)){ if(q('.ans.yes').length)return; const g=$('.ans[data-goed]'); if(!g)return; const T=q('.ans').map(x=>x.innerHTML); if(new Set(T).size!==T.length)wrong('dubbel '+T);
    if(n==='Breuken'){ const v=e=>{const b=e.querySelectorAll('.br');if(b.length)return [...b].reduce((s,f)=>s+f.children[0].textContent/f.children[1].textContent,0);const t=e.textContent;return t.includes('%')?parseFloat(t)/100:+t}; const s=$('.sum'); if(s){const w=v(s); if(Math.abs(w-v(g))>1e-9||q('.ans').filter(x=>Math.abs(v(x)-w)<1e-9).length!==1)wrong('som '+s.textContent)} else if($('.vraag h2')&&q('.ans').some(x=>x!==g&&v(x)>=v(g)))wrong('grootst') }
    g.click(); return }

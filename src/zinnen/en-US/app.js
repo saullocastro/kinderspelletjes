@@ -37,6 +37,7 @@ ZINNEN('en-US', {
   'Nieuwe sticker: {0}!': 'New sticker: {0}!',
   'Volgende oefening': 'Next activity',
   'Bekijk je resultaat': 'See how you did',
+  'Terug naar het feest': 'Back to the party',
   'Moeilijker!': 'Harder!',
   'Nog een keer': 'Play again',
   'Ander spel': 'Other game',
