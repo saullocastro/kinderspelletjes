@@ -32,8 +32,8 @@ window.SPEL=(n,a,l)=>{S.lvl=a;const G=GAMES[a].concat(MEER[a]).find(g=>g.name===
 window.HALF='.bkm,.bkh,.bkd,.sug button';window.ZIE=()=>[Q(HALF).reduce((t,e)=>t.replace(e.innerText,' '),document.body.innerText)].concat(Q('[aria-label],[title],[alt],[placeholder]').filter(e=>!e.closest('.injectionDiv,'+HALF)).map(e=>['aria-label','title','alt','placeholder'].map(k=>e.getAttribute(k)||'').join(' ')),Q('svg text').map(e=>e.textContent)).join('\\n');
 // Dutch words that are neither marked as a translation nor in the content of the language of now
 window.REST=t=>{if(!window.NLW){NLW=new Set(LIJST.match(/\\d[a-z]*/g).reduce((r,x)=>{r.push((r[r.length-1]||'').slice(0,+x[0])+x.slice(1));return r},[]));'de het een ik je jij is en op van met zijn dat die niet ook of er aan te naar'.split(' ').forEach(w=>NLW.add(w));}
-if(window.OKT!==TAAL){OKT=TAAL;OK=new Set(woordT().lijst.concat(Object.keys(woordT().mooi)));uitpak(TAAL==='pt-BR'?LIJST_PT:LIJST_EN).forEach(w=>OK.add(w));(JSON.stringify(inhoudNu()).toLowerCase().match(/[a-zà-ÿ]+/g)||[]).forEach(w=>OK.add(w));'noor wiebel wiebelwoud nederlands do as os das lee'.split(' ').forEach(w=>OK.add(w));}
-for(let i=0;i<4;i++)t=t.replace(/⟦[^⟦⟧]*⟧/g,' ');return [...new Set((t.toLowerCase().match(/[a-zà-ÿ]{2,}/g)||[]).filter(w=>NLW.has(w)&&!OK.has(w)))]};}"""
+if(window.OKT!==TAAL){OKT=TAAL;OK=new Set(woordT().lijst.concat(Object.keys(woordT().mooi)));uitpak(TAAL==='pt-BR'?LIJST_PT:LIJST_EN).forEach(w=>OK.add(w));const AL=JSON.stringify(inhoudNu()).toLowerCase();[AL,AL.replace(/[\\[\\]]/g,'')].forEach(t=>(t.match(/[a-zà-ÿ]+/g)||[]).forEach(w=>OK.add(w)));'noor wiebel wiebelwoud nederlands do as os das lee'.split(' ').forEach(w=>OK.add(w));}
+for(let i=0;i<4;i++)t=t.replace(/⟦[^⟦⟧]*⟧/g,' ');return [...new Set((t.toLowerCase().match(/[a-zà-ÿ]{2,}/g)||[]).filter(w=>(NLW.has(w)||w.length>7)&&!OK.has(w)))]};}"""
 
 with sync_playwright() as p:
     browser = p.chromium.launch()
@@ -161,7 +161,7 @@ with sync_playwright() as p:
     page = start(locale='pt-BR', voices=('nl-NL', 'en-US'))
     page.evaluate("S.snd=true;ZEI=[];zeg('Oi!')")
     page.wait_for_timeout(1900)
-    check('Without a voice for the language the app is silent and tells the parents once', page.evaluate("ZEI.length===0&&Q('.melding.vol').length===1&&/ouders/.test(Q('.melding.vol')[0].textContent)"), page.evaluate("[ZEI,Q('.melding').length]"))
+    check('Without a voice for the language the app is silent and tells the parents once', page.evaluate("ZEI.length===0&&Q('.melding.vol').length===1&&[1,2].map(stemUitleg).indexOf(Q('.melding.vol')[0].textContent)>=0"), page.evaluate("[ZEI,Q('.melding').length]"))
     page.context.close()
     andr = "window.DEED=[];window.Android={zeg:t=>DEED.push(['zeg',t]),zegIn:(t,l)=>DEED.push(['zegIn',t,l]),stil:()=>{},taal:t=>DEED.push(['taal',t]),stem:t=>t==='pt-BR'?1:0,wakker:()=>{},achter:()=>{},nacht:()=>false};"
     page = start(locale='pt-BR', extra=andr)
@@ -191,6 +191,35 @@ with sync_playwright() as p:
     check('The quiz remembers its questions per language', sorted(r) == ['Algemeen', 'en:Algemeen', 'pt:Algemeen'], r)
     page = again(page)
     check('and still knows them the next time', sorted(page.evaluate("Object.keys(S.qz)")) == ['Algemeen', 'en:Algemeen', 'pt:Algemeen'])
+    page.context.close()
+
+    # ---------- Which language does the child learn? ----------
+    page = start(saved={'lvl': 3, 'naam': 'Emma', 'taal': 'en-US'})
+    leert = {'nl-NL': 'Engels|English|ingl[êe]s', 'pt-BR': 'Engels|English|ingl[êe]s', 'en-US': 'Spaans|Spanish|espanhol', 'en-GB': 'Spaans|Spanish|espanhol'}
+    mis = {}
+    for lang, word in leert.items():
+        page.evaluate('l=>taalKies(l)', lang)
+        t = page.evaluate("""()=>{const V=LEER[vaardig('wordsen')],U=UITLEG.Engels;SPEL('Engels',3,0);const zin=[Q('.stage h2').map(e=>e.innerText).join(' '),ZEI.length?ZEI[ZEI.length-1][1]:''].join(' ');
+            return {doel:U[0],vaardigheid:V.naam,...Object.fromEntries(V.stap.map(s=>[s.id,s.t+' / '+s.zin])),vraag:zin,zelfde:U[0]===V.naam,stand:U[2][0]==='Plaatje naar Engels'?'':U[2].slice(0,2).join(' / ')}}""")
+        same = t.pop('zelfde')
+        wrong = {k: v for k, v in t.items() if v and not re.search(word, v, re.I)}
+        if wrong or not same:
+            mis[lang] = wrong or t
+    check('Help, skill, diplomas and questions name the language that the child learns', not mis, mis)
+
+    # ---------- Words inside the drawings of the tiles ----------
+    letters = "()=>{const u={};GAMES.concat(MEER).forEach(l=>l.forEach(G=>{const t=(tegelPlaat(G).match(/>[^<>]*[a-zà-ÿ][^<>]*</gi)||[]).map(x=>x.slice(1,-1)).join('');if(t)u[G.name]=t}));return u}"
+    page.evaluate("taalKies('nl-NL')")
+    dutch = page.evaluate(letters)
+    for lang in LANGS:
+        page.evaluate('l=>taalKies(l)', lang)
+        r = page.evaluate(letters)
+        same = {k for k in dutch if r.get(k) == dutch[k]} - {'Geheimschrift', 'Letterregen', 'Letterwoorden'} - ({'Engels'} if lang == 'pt-BR' else set())
+        check(f'{lang}: no Dutch word in the drawing of a tile', not same and {k: len(v) for k, v in r.items() if k not in ('Boskrant', 'Engels')} == {k: len(v) for k, v in dutch.items() if k not in ('Boskrant', 'Engels')}, [same, r])
+
+    # ---------- The name in front of a sentence ----------
+    r = page.evaluate("""()=>{const uit={},kans=Math.random;Math.random=()=>.1;for(const l of ['nl-NL','en-US','en-GB','pt-BR']){taalKies(l);begroet=S.naam;uit[l]=metNaam(isNl()?'Hoeveel zie je er?':'I spy with my little eye.')}Math.random=kans;return uit}""")
+    check('The name goes in front of a sentence without breaking its capital', r == {'nl-NL': 'Emma, hoeveel zie je er?', **{k: 'Emma! I spy with my little eye.' for k in LANGS}}, r)
     page.context.close()
 
     # ---------- Numbers, clock and money ----------

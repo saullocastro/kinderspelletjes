@@ -4,7 +4,7 @@ ZINNEN('pt-BR', {
   'Jullie zijn aan de beurt!': 'É a vez de vocês!',
   'Nog {0} voor jullie': 'Na frente de vocês: {0}',
   'Goede reis!': 'Boa viagem!',
-  'Wacht, jij staat nog bij het lint.': 'Espere, você ainda está na faixa.',
+  'Wacht, jij staat nog bij het lint.': 'Espere, você ainda está perto da faixa.',
   'Louis staat netjes bij jou. Wacht maar rustig.': 'O Louis está quietinho com você. É só esperar.',
   'O nee, Louis rent weg!': 'Ah, não! O Louis fugiu!',
   'Hé Louis, waar ga je heen?': 'Ei, Louis, aonde você vai?',

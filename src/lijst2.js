@@ -33,4 +33,6 @@ OOK(0, 4, 3, 'Bijenveld'); OOK(0, 4, 3, 'Engels');
 GAMES.concat(MEER, [[KLEED]]).forEach(l => l.forEach(G => zinnenIn(G, 'say lijst')));
 zinnenIn(AGE, 'zeg'); zinnenIn(LOF); zinnenIn(RKPROC); zinnenIn(UITLEG); zinnenIn(GZGROEP); zinnenIn(SLES, 'kort naam uitleg nee'); zinnenIn(SLES0, 'lijst'); zinnenIn(BADGE, 't uit');
 [DIF, REKENK, KLOKK, KLOKW2, GELDK, BREUKK].forEach(l => zinnenIn(l)); [PAD, ROB, FIG].forEach(l => zinnenIn(l, 't tip')); zinnenIn(LEER, 'naam ken t zin zinz');
+// Het spel Engels leert in elke taal een andere taal. Het doel in de uitleg is daar de naam van die leerlijn, dus altijd dezelfde taal als op het diploma
+if (TALENAAN) { const doel = Object.getOwnPropertyDescriptor(UITLEG.Engels, 0).get; Object.defineProperty(UITLEG.Engels, 0, { get: () => isNl() ? doel() : LEER[vaardig('wordsen')].naam, enumerable: true, configurable: true }); }
 taalBegin(EERDER); BEGONNEN = true; TAALVRAAG ? open(TAALK) : home();

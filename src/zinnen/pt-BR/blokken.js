@@ -5,7 +5,7 @@ ZINNEN('pt-BR', {
   'Tik op de pijlen': 'Toque nas setas',
   'Er ligt nog een bes. Pak eerst alle bessen en ga dan naar huis.': 'Ainda tem uma amora no caminho. Primeiro pegue todas as amoras e depois vá para casa.',
   'Je bent er nog niet. Leg er nog een pijl bij.': 'Você ainda não chegou. Ponha mais uma seta.',
-  'Oeps, daar kan de Wiebel niet lopen. Tik op de pijl met de rode rand om hem weg te halen.': 'Opa, o Wiebel não pode andar aí. Toque na seta com a borda vermelha para tirar.',
+  'Oeps, daar kan de Wiebel niet lopen. Tik op de pijl met de rode rand om hem weg te halen.': 'Ops, o Wiebel não pode andar aí. Toque na seta com a borda vermelha para tirar.',
   'rechts': 'para a direita',
   'omlaag': 'para baixo',
   'links': 'para a esquerda',
@@ -102,7 +102,7 @@ ZINNEN('pt-BR', {
   'Nog niet thuis. Welk blok mist er?': 'Ainda não chegou em casa. Que bloco está faltando?',
   /* FIG */
   'Teken 100, draai rechts 90 graden, teken weer 100.': 'Desenhe 100, vire à direita 90 graus e desenhe mais 100.',
-  'Een vierkant heeft vier zijden en hoeken van 90 graden.': 'Um quadrado tem quatro lados e cantos de 90 graus.',
+  'Een vierkant heeft vier zijden en hoeken van 90 graden.': 'Um quadrado tem quatro lados e ângulos de 90 graus.',
   'Draai om de beurt naar rechts en naar links.': 'Vire uma vez à direita, uma vez à esquerda, e assim por diante.',
   'Draai bij elke punt 120 graden.': 'Em cada ponta, vire 120 graus.',
   'Vier keer: tekenen en draaien.': 'Quatro vezes: desenhar e virar.',

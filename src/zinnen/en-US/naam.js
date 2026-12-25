@@ -95,6 +95,7 @@ ZINNEN('en-US', {
   '{0} weghalen? {1}': 'Remove {0}? {1}',
   'Verander de naam': 'Change the name',
   'spatie': 'space',
+  'streepje': 'hyphen',
   'gewone letters': 'regular letters',
   'letters met een teken': 'letters with accents',
   'letter weghalen': 'delete letter',

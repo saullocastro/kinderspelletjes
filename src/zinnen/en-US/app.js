@@ -68,7 +68,7 @@ ZINNEN('en-US', {
   'Bijna! Tel de bessen maar.': 'Almost! Try counting the berries.',
   /* tafels = Tafels */
   'Welke tafel wil je oefenen?': 'Which times table do you want to practice?',
-  'Hoeveel keer {0} is samen {1}?': 'How many times {0} makes {1}?',
+  'Hoeveel keer {0} is samen {1}?': 'What number times {0} is {1}?',
   'Hoeveel is {0} keer {1}?': 'How much is {0} times {1}?',
   'Tafel van {0}, die ken je': '{0} times table, you know this one',
   'Tafel van {0}': '{0} times table',
@@ -77,6 +77,7 @@ ZINNEN('en-US', {
   'Ik kan dit al!': 'I can do this already!',
   /* puzzel = Puzzel */
   'De plaat is door elkaar. Tik op twee stukjes, dan ruilen ze van plek.': 'The picture is all mixed up. Tap two pieces and they trade places.',
+  'puzzelstukje {0}': 'puzzle piece {0}',
   /* woorden = Woorden */
   'Welk woord is dit? {0}': 'What word is this? {0}',
   'Maak het woord: {0}': 'Make the word: {0}',
@@ -232,7 +233,7 @@ ZINNEN('en-US', {
   'Bessen: {0} &nbsp; Gebotst: {1}': 'Berries: {0} &nbsp; Bumps: {1}',
   'Tik om te springen!': 'Tap to jump!',
   /* breuken = Breuken */
-  'Welk deel is gekleurd?': 'Which part is colored?',
+  'Welk deel is gekleurd?': 'What fraction is colored?',
   'Welke breuk is het grootst?': 'Which fraction is the biggest?',
   'Vereenvoudig de breuk': 'Simplify the fraction',
   'Welke breuk is even groot, maar met kleinere getallen?': 'Which fraction is just as big, but with smaller numbers?',
@@ -288,6 +289,7 @@ ZINNEN('en-US', {
   'Rood begint. Wie heeft het eerst vier bessen op een rij?': 'Red goes first. Who will be the first to get four berries in a row?',
   'Leg vier bessen op een rij, voordat de Wiebel dat doet.': 'Get four berries in a row before the Wobblekin does.',
   /* lichtjes = Vuurvliegjes */
+  'vuurvliegje': 'firefly',
   'Laat alle vuurvliegjes schijnen &nbsp; {0}/{1}': 'Light up all the fireflies &nbsp; {0}/{1}',
   'Laat alle vuurvliegjes schijnen. Als je er één aantikt, veranderen de buren mee!': 'Light up all the fireflies. When you tap one, its neighbors change too!',
   /* bijen = Bijenveld */
@@ -307,7 +309,7 @@ ZINNEN('en-US', {
   'Kraak de geheime code van {0} plaatjes. Groen: goed plaatje op de goede plek. Geel: goed plaatje, maar op een andere plek. Een plaatje kan ook twee keer in de code zitten.': 'Crack the secret code of {0} pictures. Green: right picture in the right spot. Yellow: right picture, but in another spot. A picture can be in the code twice.',
   'goede plek &nbsp;': 'right spot &nbsp;',
   'andere plek': 'other spot',
-  'Wis': 'Clear',
+  'Wis': 'Delete',
   'Kijk na': 'Check',
   'Dit was de code.': 'This was the code.',
   /* omdraaiBord */
@@ -342,7 +344,7 @@ ZINNEN('en-US', {
   'Er komt steeds {0} bij.': 'Each time you add {0}.',
   'Er gaat steeds {0} af.': 'Each time you take away {0}.',
   'Elk getal is {0} keer zo groot als het vorige.': 'Each number is {0} times the one before it.',
-  'Om de beurt {0} erbij en {1} eraf.': 'Take turns: add {0}, then take away {1}.',
+  'Om de beurt {0} erbij en {1} eraf.': 'First add {0}, then take away {1}, and so on.',
   'Eerst {0} erbij, dan {1}, dan {2}: steeds {3} meer.': 'First add {0}, then {1}, then {2}: {3} more each time.',
   'Elk getal is de som van de twee getallen ervoor.': 'Each number is the sum of the two numbers before it.',
   'Kwadraten met {0} erbij: {1} × {2} + {3}, {4} × {5} + {6}…': 'Square numbers plus {0}: {1} × {2} + {3}, {4} × {5} + {6}…',
@@ -380,7 +382,7 @@ ZINNEN('en-US', {
   'Vul alle cijfers in.': 'Fill in all the numbers.',
   'Kraak de geheime code.': 'Crack the secret code.',
   'Draai de bessen van de Wiebel om.': 'Flip the Wobblekin’s berries.',
-  'Ontcijfer het geheime bericht.': 'Solve the secret message.',
+  'Ontcijfer het geheime bericht.': 'Decode the secret message.',
   'Reken het uit.': 'Work it out.',
   'Zoek je weg in het donker. Schuif met je vinger.': 'Find your way in the dark. Slide with your finger.',
   'Prik alleen de priemgetallen!': 'Pop only the prime numbers!',

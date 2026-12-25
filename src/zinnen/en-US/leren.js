@@ -55,7 +55,7 @@ ZINNEN('en-US', {
   'Deze oefenen we nog even. {0}': 'Let’s practice these a little more. {0}',
   /* tweeKeer */
   'Eén van de twee keer gelukt': 'Passed one out of two times',
-  'Nog geen van de twee keer gelukt': 'Not passed yet, zero out of two times',
+  'Nog geen van de twee keer gelukt': 'Not passed yet',
   /* DIPLOMA */
   'Diploma': 'Diploma',
   /* diplomaTek */
@@ -103,7 +103,7 @@ ZINNEN('en-US', {
   '<b>Goed om samen te oefenen:</b> {0}.': '<b>Good to practice together:</b> {0}.',
   '<b>Goed om samen te oefenen:</b> {0}. In het spel komen deze vanzelf vaker terug.': '<b>Good to practice together:</b> {0}. These will come back more often in the game.',
   '<b>Goed om samen te oefenen:</b> {0}. In het spel komt dit vanzelf vaker terug.': '<b>Good to practice together:</b> {0}. This will come back more often in the game.',
-  'Er is op dit moment niets dat steeds misgaat.': 'Right now, nothing keeps going wrong.',
+  'Er is op dit moment niets dat steeds misgaat.': 'There are no trouble spots right now.',
   'Vandaag geoefend.': 'Practiced today.',
   'Gisteren voor het laatst geoefend.': 'Last practiced yesterday.',
   '{0} dagen geleden voor het laatst geoefend.': 'Last practiced {0} days ago.',

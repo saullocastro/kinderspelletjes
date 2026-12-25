@@ -36,8 +36,15 @@ function vreemd(api) {
   paren(api, l, { v, id: p => id.get(p), stem: T.stem, h: p => d === 0 ? `<div class="groot">${stSvg(p[0])}</div>` : `<h2>${vulV(d === 1 ? T.naar : T.uit, `<em>${p[0]}</em>`)}</h2>`, s: p => d === 0 ? T.dit : d === 1 ? vulV(T.naar, p[0]) : vt('Wat betekent dit woord?'), klinkt: p => p[d < 2 ? 1 : 0] });
 }
 const leerEs = () => !isNl() && leerTaal() === 'es';
-// Op twee tegels staat een woord in de tekening
-const tegelPlaat = G => isNl() ? G.icon : G.name === 'Boskrant' ? G.icon.replace('KRANT', vt('KRANT')) : leerEs() && G.name === 'Engels' ? G.icon.replace('Hi!', '¡Sí!') : G.icon;
+// Op sommige tegels staat een woord in de tekening. Hier de letters in de volgorde van de tekening: bij de kruiswoorden eerst de rij, dan boven en onder
+const TEGEL = {
+  en: { Woorden: 'fox', Kruiswoordjes: 'toyfx', Woordzoeker: 'kavoakreg', 'Raad het woord': 'rs', Kruiswoord: 'owlto', Woordenbos: 'oak', Letterdoolhof: 'sun', Boskrant: ['th'] },
+  pt: { Woorden: 'sol', Kruiswoordjes: 'golsl', Woordzoeker: 'cavipêreg', 'Raad het woord': 'fo', Kruiswoord: 'melri', Woordenbos: 'ipê', Letterdoolhof: 'sol', Boskrant: ['nh'] }
+};
+const tegelPlaat = G => {
+  if (isNl()) return G.icon; const l = (TEGEL[TAAL.slice(0, 2)] || {})[G.name]; let i = 0, p = G.icon; if (l) p = p.replace(/>[a-z]{1,2}</g, m => l[i] ? `>${l[i++]}<` : m);
+  return G.name === 'Boskrant' ? p.replace('KRANT', vt('KRANT')) : leerEs() && G.name === 'Engels' ? p.replace('Hi!', '¡Sí!') : p;
+};
 // Kaartjes: de delen van het eigen land, en de landen van de wereld
 const landKaarten = d => d ? landen()[d].map(p => [`<b>${p[0]}</b><small>${vt('Wat is de hoofdstad?')}</small>`, `<b>${p[1]}</b>`, vulV(inh('land').hoofd, p.van), p[1], ['places', p.c]])
   : Object.keys(streken()).filter(c => streken()[c][1]).map(c => { const r = streken()[c], v = vaardig('placesnl'); return [`<b>${r[0]}</b><small>${vt('Wat is de hoofdstad?')}</small>`, `<b>${r[1]}</b>`, vulV(inh('regio').hoofd, streekVan(c)), r[1], [v, v.slice(-2) + '-' + c]]; });

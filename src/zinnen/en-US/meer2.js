@@ -29,8 +29,8 @@ ZINNEN('en-US', {
   'Kastanjes: {0}': 'Chestnuts: {0}',
   'De kastanjes zijn op. De gouden eikel hangt nog in de boom.': 'You’re out of chestnuts. The golden acorn is still in the tree.',
   'De kastanjes zijn op. Je raakte {0} van de {1} gouden eikels.': 'You’re out of chestnuts. You hit {0} of the {1} golden acorns.',
-  'Raak! De gouden eikel is van jou.': 'Hit! The golden acorn is yours.',
-  'Raak! Alle gouden eikels zijn van jou.': 'Hit! All the golden acorns are yours.',
+  'Raak! De gouden eikel is van jou.': 'You hit it! The golden acorn is yours.',
+  'Raak! Alle gouden eikels zijn van jou.': 'You hit them! All the golden acorns are yours.',
   'Met minder kastanjes krijg je meer sterren.': 'Use fewer chestnuts to get more stars.',
   'Richt met je vinger en laat los. Kun jij de gouden eikels raken?': 'Aim with your finger and let go. Can you hit the golden acorns?',
   /* boterkaas = Boter-kaas-en-eieren */
@@ -62,6 +62,9 @@ ZINNEN('en-US', {
   'Verwijder foto': 'Delete photo',
   'Afspelen': 'Play',
   'vorige': 'previous',
+  'Landschappen': 'Landscapes',
+  'Wiebels': 'Wobblekins',
+  'volgende': 'next',
   'Albums': 'Albums',
   'Zeker weten?': 'Are you sure?'
 });

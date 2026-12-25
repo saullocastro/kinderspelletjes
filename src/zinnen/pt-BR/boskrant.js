@@ -3,9 +3,9 @@ ZINNEN('pt-BR', {
   /* boskrant = Boskrant */
   'Uil, geef een tip': 'Coruja, dê uma dica',
   'Verbetering': 'Correção',
-  'De regen heeft letters weggespoeld. Zet jij ze terug?': 'A chuva apagou algumas letras. Você coloca de volta?',
-  'Welke letters horen hier?': 'Que letras ficam aqui?',
-  'De regen heeft letters uit de Boskrant gespoeld. Zet jij ze terug?': 'A chuva apagou letras do Jornal da floresta. Você coloca de volta?',
+  'De regen heeft letters weggespoeld. Zet jij ze terug?': 'A chuva apagou algumas letras. Vamos colocar de volta?',
+  'Welke letters horen hier?': 'Que letras faltam aqui?',
+  'De regen heeft letters uit de Boskrant gespoeld. Zet jij ze terug?': 'A chuva apagou letras do Jornal da floresta. Vamos colocar de volta?',
   'Druk de pagina': 'Imprimir a página',
   'Deze pagina is weer heel.': 'Esta página está inteira de novo.',
   'Deze pagina is weer heel. Druk maar!': 'Esta página está inteira de novo. Pode imprimir!',

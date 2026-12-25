@@ -11,7 +11,7 @@ ZINNEN('pt-BR', {
   'Baan {0}/3 &nbsp; Slagen: {1}': 'Pista {0}/3 &nbsp; Tacadas: {1}',
   'Trek naar achteren en laat los om de eikel te schieten. Hoe minder slagen, hoe beter!': 'Puxe para trás e solte para lançar a bolota. Quanto menos tacadas, melhor!',
   /* bessenveld = Bessenveld, Bessenveld */
-  'Sleep je schijf en sla de bes tegen de muur.': 'Arraste seu disco e jogue a amora contra a parede.',
+  'Sleep je schijf en sla de bes tegen de muur.': 'Arraste seu disco e rebata a amora contra a parede.',
   'Sleep je schijf en sla de bes weg. Wie het eerst {0} punten heeft, wint.': 'Arraste seu disco e rebata a amora. Quem fizer {0} pontos primeiro ganha.',
   'Geraakt: {0}/20 &nbsp; Ballen: {1}': 'Acertos: {0}/20 &nbsp; Bolas: {1}',
   'Rood': 'Vermelho',

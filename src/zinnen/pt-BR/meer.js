@@ -3,10 +3,10 @@ ZINNEN('pt-BR', {
   /* kaarten */
   'kaart': 'carta',
   /* geluidmemory = Geluidenmemory */
-  'Tik op een kaart en luister goed. Zoek de kaart met hetzelfde geluid.': 'Toque em uma carta e escute bem. Ache a carta com o mesmo som.',
+  'Tik op een kaart en luister goed. Zoek de kaart met hetzelfde geluid.': 'Toque em uma carta e ouça bem. Ache a carta com o mesmo som.',
   /* wiehoorje = Wie hoor je? */
   'luister nog een keer': 'ouvir de novo',
-  'Dat is een ander geluid. Luister nog eens.': 'Esse é outro som. Escute de novo.',
+  'Dat is een ander geluid. Luister nog eens.': 'Esse é outro som. Ouça de novo.',
   /* watanders = Wat is er anders? */
   'Spiek': 'Espiar',
   'Dat plaatje was er al. Kijk nog eens goed.': 'Essa figura já estava aí. Olhe bem de novo.',
@@ -20,7 +20,7 @@ ZINNEN('pt-BR', {
   'Zo was het eerst.': 'Antes era assim.',
   /* hoortbij = Wat hoort bij elkaar? */
   '{0} en {1} beginnen hetzelfde.': '{0} e {1} começam com o mesmo som.',
-  'Welke twee woorden beginnen hetzelfde? Tik op een plaatje en luister goed.': 'Que palavras começam com o mesmo som? Toque em uma figura e escute bem.',
+  'Welke twee woorden beginnen hetzelfde? Tik op een plaatje en luister goed.': 'Que palavras começam com o mesmo som? Toque em uma figura e ouça bem.',
   'Zoek twee dezelfde plaatjes.': 'Ache duas figuras iguais.',
   'Wat hoort bij elkaar? Tik op twee plaatjes die bij elkaar passen.': 'O que combina? Toque em duas figuras que combinam.',
   'Zoek bij elk plaatje de letter waarmee het begint.': 'Ache a primeira letra do nome de cada figura.',
@@ -28,7 +28,7 @@ ZINNEN('pt-BR', {
   'Zoek het Spaanse woord bij het plaatje.': 'Ache a palavra em espanhol de cada figura.',
   'Zoek het Engelse woord bij het plaatje.': 'Ache a palavra em inglês de cada figura.',
   'Zoek bij elke som het antwoord.': 'Ache a resposta de cada conta.',
-  'Luister goed naar het begin van het woord.': 'Escute bem o começo da palavra.',
+  'Luister goed naar het begin van het woord.': 'Ouça bem o começo da palavra.',
   'Die twee horen niet bij elkaar. Kijk nog eens.': 'Essas duas não combinam. Olhe de novo.',
   'Zoek twee plaatjes die hetzelfde zijn.': 'Ache duas figuras que são iguais.',
   /* onthoud = Getallen onthouden */

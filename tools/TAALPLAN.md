@@ -57,11 +57,11 @@ When all files of a language are there: `python3 build.py`, `python3 tests/taalm
 
 | Writer | Files (sentences) | Sentences | Words |
 |---|---|---|---|
-| 1 | `app.js` 315, `naam.js` 100, `profiel.js` 42, `stickers.js` 31, `lijst2.js` 13, `taal.js` 3, `louis.js` 30 | 534 | 3383 |
+| 1 | `app.js` 317, `naam.js` 101, `profiel.js` 42, `stickers.js` 31, `lijst2.js` 13, `taal.js` 3, `louis.js` 30 | 537 | 3387 |
 | 2 | `uitleg.js` 385 | 385 | 4056 |
-| 3 | `leerstof.js` 354, `leren.js` 87, `rekenen.js` 57, `quiz.js` 32 | 530 | 3552 |
-| 4 | `open.js` 140, `blokken.js` 108, `meer.js` 69, `meer2.js` 54, `taalspel.js` 54, `avontuur.js` 38, `gazelle.js` 22, `boskrant.js` 13, `muziek.js` 3 | 501 | 3475 |
-| **Together** | each sentence once | **1950** | **14466** |
+| 3 | `leerstof.js` 354, `leren.js` 87, `rekenen.js` 57, `quiz.js` 31 | 529 | 3551 |
+| 4 | `open.js` 140, `blokken.js` 108, `meer.js` 69, `meer2.js` 58, `taalspel.js` 54, `avontuur.js` 38, `gazelle.js` 22, `boskrant.js` 13, `muziek.js` 3 | 505 | 3479 |
+| **Together** | each sentence once | **1956** | **14473** |
 
 Take care, per file (`--mens` gives the lines):
 
@@ -89,7 +89,6 @@ Take care, per file (`--mens` gives the lines):
 ## Still open, small
 
 - At 740x360 the Portuguese *Hora de arrumar* fills its tile up to the round corners: give long names two lines there, or a shorter name.
-- The tiles of Kruiswoord and Kruiswoordjes have Dutch letters in the drawing (*bal*, *man*).
 - Boskrant: choices of eight letters or with a space (*por quê*) at 390 wide: look at it when the sentences are there.
 - The album in Fotoalbum has the name Wiebelwoud, as has the app: one name in every language, or not (*Wobblekin* was an idea).
 

@@ -31,8 +31,8 @@ ZINNEN('pt-BR', {
   /* SPAANST */
   'Spaanse woorden': 'Palavras em espanhol',
   'Dieren in het Spaans': 'Animais em espanhol',
-  '{n} kent de dieren in het Spaans.': '{n} já sabe os animais em espanhol.',
-  'Jij kent de dieren in het Spaans.': 'Você já sabe os animais em espanhol.',
+  '{n} kent de dieren in het Spaans.': '{n} já sabe os nomes dos animais em espanhol.',
+  'Jij kent de dieren in het Spaans.': 'Você já sabe os nomes dos animais em espanhol.',
   'Eten en natuur in het Spaans': 'Comida e natureza em espanhol',
   '{n} kent eten en natuur in het Spaans.': '{n} já sabe falar de comida e natureza em espanhol.',
   'Jij kent eten en natuur in het Spaans.': 'Você já sabe falar de comida e natureza em espanhol.',

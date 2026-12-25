@@ -63,11 +63,11 @@ ZINNEN('en-US', {
   /* letterwoorden = Letterwoorden */
   'Bedenk {0} woorden die beginnen met de {1}.': 'Think of {0} words that start with {1}.',
   /* draaifles = Draaifles, Draaifles */
-  'Draai de fles!': 'Spin the bottle!',
+  'Draai de fles!': 'Give the bottle a spin!',
   'Nog {0}': '{0} to go',
   'Draai!': 'Spin!',
   '{0}, met een {1}': '{0}, starting with {1}',
-  'Draai de fles. Noem dan dingen die met de letter beginnen.': 'Spin the bottle. Then name things that start with the letter.',
+  'Draai de fles. Noem dan dingen die met de letter beginnen.': 'Give the bottle a spin. Then name things that start with the letter.',
   /* kaartjes = Kaartjes */
   'Welk woord hoort bij dit plaatje?': 'Which word goes with this picture?',
   '<b>{0}</b><small>Wat is het tegenovergestelde?</small>': '<b>{0}</b><small>What is the opposite?</small>',

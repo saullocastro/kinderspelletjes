@@ -390,7 +390,7 @@ function puzzel(api) {
   for (let i = 0; i < n; i++) t.push(btn('pz', '', api.stage, () => {
     if (done) return; if (sel === null) { sel = i; t[i].classList.add('sel'); tick(); return; }
     t[sel].classList.remove('sel'); if (sel !== i) { const a = ord.indexOf(sel), b = ord.indexOf(i);[ord[a], ord[b]] = [ord[b], ord[a]]; moves++; fits(a) || fits(b) ? good() : tick(); size(); if (ord.every((v, k) => fits(k))) { done = true; api.later(() => t.forEach(e => e.classList.add('done')), 250); api.later(() => api.win(moves <= n ? 3 : moves <= n * 1.6 ? 2 : 1), 1900); } } sel = null;
-  }, 'puzzelstukje ' + (i + 1)));
+  }, vt`puzzelstukje ${i + 1}`));
   const size = () => {
     const sw = api.stage.clientWidth - 28, sh = api.stage.clientHeight - 28; W = Math.min(sw, sh * 1.5); H = W / 1.5; ox = (sw - W) / 2 + 14; oy = (sh - H) / 2 + 14; const w = W / c, h = H / r;
     ord.forEach((p, at) => { const s = t[p].style; s.width = w + 'px'; s.height = h + 'px'; s.left = ox + (at % c) * w + 'px'; s.top = oy + Math.floor(at / c) * h + 'px'; s.backgroundImage = bg; s.backgroundOrigin = 'border-box'; s.backgroundSize = W + 'px ' + H + 'px'; s.backgroundPosition = -(p % c) * w + 'px ' + -Math.floor(p / c) * h + 'px'; });
@@ -973,7 +973,7 @@ function vierBord(api, samen) {
 function lichtjes(api) {
   const n = [3, 4, 5][api.d], pr = [3, 6, 10][api.d], b = bord(api, n, n, { top: 60, max: 130, cls: 'licht' }), zet = pil(api, ''), g = Array(n * n).fill(true); let k = 0, klaar = false; const druk = i => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(v => { const x = i % n + v[0], y = Math.floor(i / n) + v[1]; if (x >= 0 && y >= 0 && x < n && y < n) g[y * n + x] = !g[y * n + x]; });
   const op = shuf(range(n * n)).slice(0, pr); op.forEach(druk); if (g.every(Boolean)) { druk(0); op.push(0); } api.stage.op = op; const vuur = svg(E(34, 34, 20, 11, '#d6f1f7', 35) + E(66, 34, 20, 11, '#d6f1f7', -35) + E(50, 58, 17, 28, '#ffd24a') + C(50, 32, 13, K) + eye(45, 30, 4) + eye(55, 30, 4), 100, 100);
-  const cel = g.map((_, i) => btn('', vuur, b.e, () => { if (klaar) return; druk(i); k++; tick(); draw(); if (g.every(Boolean)) { klaar = true; good(); api.later(() => api.win(starsFor(k, pr * 2, pr * 5)), 900); } }, 'vuurvliegje')); const draw = () => { cel.forEach((c, i) => c.classList.toggle('aan', g[i])); zet(vt`Laat alle vuurvliegjes schijnen &nbsp; ${g.filter(Boolean).length}/${n * n}`); }; draw(); api.say = vt('Laat alle vuurvliegjes schijnen. Als je er één aantikt, veranderen de buren mee!'); return b;
+  const cel = g.map((_, i) => btn('', vuur, b.e, () => { if (klaar) return; druk(i); k++; tick(); draw(); if (g.every(Boolean)) { klaar = true; good(); api.later(() => api.win(starsFor(k, pr * 2, pr * 5)), 900); } }, vt('vuurvliegje'))); const draw = () => { cel.forEach((c, i) => c.classList.toggle('aan', g[i])); zet(vt`Laat alle vuurvliegjes schijnen &nbsp; ${g.filter(Boolean).length}/${n * n}`); }; draw(); api.say = vt('Laat alle vuurvliegjes schijnen. Als je er één aantikt, veranderen de buren mee!'); return b;
 }
 function bijen(api) {
   const d = api.d, [c, r, m] = [[6, 6, 5], [8, 8, 10], [10, 10, 18]][d], b = bord(api, c, r, { top: 58, bot: 84, max: 76, cls: 'bijen' }), zet = pil(api, ''), o = onder(api), N = c * r, bij = new Set(), open = new Set(), vl = new Set(); let au = 0, vlag = false, klaar = false;

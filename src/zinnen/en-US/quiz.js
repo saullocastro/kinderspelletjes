@@ -17,7 +17,7 @@ ZINNEN('en-US', {
   'Schrijf het goede antwoord op.': 'Write the right answer.',
   'Schrijf ook een fout antwoord op.': 'Write a wrong answer too.',
   'Twee antwoorden zijn hetzelfde.': 'Two answers are the same.',
-  'Let op: deze vraag kan niet worden bewaard, want de opslag is vol of uitgeschakeld. Hij werkt alleen tot je het spel sluit.': 'Please note: this question can’t be saved, because the storage is full or turned off. It will only work until you close the game.',
+  'Let op: deze vraag kan niet worden bewaard, want de opslag is vol of uitgeschakeld. Hij werkt alleen tot je het spel sluit.': 'Heads up: this question can’t be saved, because the storage is full or turned off. It will only work until you close the game.',
   'Weg': 'Remove',
   'Speel 1 vraag': 'Play 1 question',
   'Speel {0} vragen': 'Play {0} questions',

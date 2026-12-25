@@ -12,8 +12,8 @@ ZINNEN('en-US', {
   '{n} kent staten en hun hoofdsteden.': '{n} knows states and their capitals.',
   'Jij kent staten en hun hoofdsteden.': 'You know states and their capitals.',
   'Steden en de staat waar ze liggen': 'Cities and their states',
-  '{n} weet in welke staat steden liggen.': '{n} knows which state cities are in.',
-  'Jij weet in welke staat steden liggen.': 'You know which state cities are in.',
+  '{n} weet in welke staat steden liggen.': '{n} knows which states many cities are in.',
+  'Jij weet in welke staat steden liggen.': 'You know which states many cities are in.',
   'Mijn land: het Verenigd Koninkrijk': 'My country: the United Kingdom',
   'Hoofdsteden in het Verenigd Koninkrijk': 'Capitals in the United Kingdom',
   '{n} kent de hoofdsteden in het Verenigd Koninkrijk.': '{n} knows the capitals in the United Kingdom.',
@@ -26,8 +26,8 @@ ZINNEN('en-US', {
   '{n} kent staten van Brazilië en hun hoofdsteden.': '{n} knows Brazilian states and their capitals.',
   'Jij kent staten van Brazilië en hun hoofdsteden.': 'You know Brazilian states and their capitals.',
   'Steden in Brazilië en hun staat': 'Brazilian cities and their states',
-  '{n} weet in welke staat steden van Brazilië liggen.': '{n} knows which state Brazilian cities are in.',
-  'Jij weet in welke staat steden van Brazilië liggen.': 'You know which state Brazilian cities are in.',
+  '{n} weet in welke staat steden van Brazilië liggen.': '{n} knows which states Brazilian cities are in.',
+  'Jij weet in welke staat steden van Brazilië liggen.': 'You know which states Brazilian cities are in.',
   /* SPAANST */
   'Spaanse woorden': 'Spanish words',
   'Dieren in het Spaans': 'Animals in Spanish',
@@ -59,6 +59,6 @@ ZINNEN('en-US', {
   '{n} kent nog meer Engelse woorden.': '{n} knows even more English words.',
   'Jij kent nog meer Engelse woorden.': 'You know even more English words.',
   /*  */
-  '{n} schrijft deze woorden goed: {0}.': '{n} is good at these spelling words: {0}.',
-  'Jij schrijft deze woorden goed: {0}.': 'You’re good at these spelling words: {0}.'
+  '{n} schrijft deze woorden goed: {0}.': '{n} is good at spelling: {0}.',
+  'Jij schrijft deze woorden goed: {0}.': 'You’re good at spelling: {0}.'
 });

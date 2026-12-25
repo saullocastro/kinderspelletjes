@@ -108,7 +108,7 @@ ZINNEN('pt-BR', {
   /* zingna = Zing na */
   'Luister goed...': 'Ouça com atenção...',
   'Nu jij!': 'Agora é você!',
-  'Oeps! Luister nog een keer': 'Opa! Ouça mais uma vez',
+  'Oeps! Luister nog een keer': 'Ops! Ouça mais uma vez',
   'Goed zo!': 'Isso mesmo!',
   'Luister en zing na': 'Ouça e repita',
   /* bewaren */
@@ -149,7 +149,7 @@ ZINNEN('pt-BR', {
   /* opruimen = Opruimen */
   'Leg dezelfde kleuren bij elkaar. De vorm maakt niet uit.': 'Junte as cores iguais. A forma não importa.',
   'Leg nu dezelfde vormen bij elkaar. De kleur maakt niet uit.': 'Agora junte as formas iguais. A cor não importa.',
-  'Waar hoort dit bij? Sleep het naar de goede mand.': 'De que grupo é isto? Arraste para a cesta certa.',
+  'Waar hoort dit bij? Sleep het naar de goede mand.': 'Onde isto vai? Arraste para a cesta certa.',
   'Sleep alles naar de mand met dezelfde kleur en vorm.': 'Arraste tudo para a cesta com a mesma cor e a mesma forma.',
   'Kijk alleen naar de kleur.': 'Olhe só para a cor.',
   'Kijk alleen naar de vorm.': 'Olhe só para a forma.',
@@ -161,7 +161,7 @@ ZINNEN('pt-BR', {
   'Gekieteld: {0}/{1}': 'Cócegas: {0}/{1}',
   'Kietel de Wiebels, maar raak de slak niet aan!': 'Faça cócegas nos Wiebels, mas não toque no caracol!',
   'Zie je een Wiebel? Tik er snel op, dan kietel je hem.': 'Apareceu um Wiebel? Toque nele bem depressa para fazer cócegas.',
-  'Oeps, dat was de slak! Kietel alleen de Wiebels.': 'Opa, esse era o caracol! Faça cócegas só nos Wiebels.',
+  'Oeps, dat was de slak! Kietel alleen de Wiebels.': 'Ops, esse era o caracol! Faça cócegas só nos Wiebels.',
   'holletje': 'toca',
   /* verschil = Verschillen */
   'Wat is er anders? Zoek {0} verschillen en tik erop.': 'O que está diferente? Encontre {0} diferenças e toque nelas.',
@@ -195,6 +195,7 @@ ZINNEN('pt-BR', {
   'Bijna! Kijk nog eens goed.': 'Quase! Olhe bem mais uma vez.',
   /* schuif = Schuifpuzzel */
   'stukje {0}': 'peça {0}',
+  'puzzelstukje {0}': 'peça do quebra-cabeça {0}',
   /* rups = Hongerige rups */
   'Blaadjes: {0}/{1}': 'Folhinhas: {0}/{1}',
   'Veeg om te beginnen': 'Deslize o dedo para começar',
@@ -289,6 +290,7 @@ ZINNEN('pt-BR', {
   'Leg vier bessen op een rij, voordat de Wiebel dat doet.': 'Faça uma linha de quatro amoras antes do Wiebel.',
   /* lichtjes = Vuurvliegjes */
   'Laat alle vuurvliegjes schijnen &nbsp; {0}/{1}': 'Acenda todos os vaga-lumes &nbsp; {0}/{1}',
+  'vuurvliegje': 'vaga-lume',
   'Laat alle vuurvliegjes schijnen. Als je er één aantikt, veranderen de buren mee!': 'Acenda todos os vaga-lumes. Quando você toca em um, os vizinhos mudam também!',
   /* bijen = Bijenveld */
   'Bijen: {0} &nbsp; Prikken: {1}/3': 'Abelhas: {0} &nbsp; Picadas: {1}/3',

@@ -2,7 +2,7 @@
 ZINNEN('pt-BR', {
   /* quiz10 = Quiz */
   'Reken uit. Eerst wat tussen haakjes staat.': 'Calcule. Primeiro o que está entre parênteses.',
-  'Reken uit. Keer en gedeeld door gaan voor plus en min.': 'Calcule. Vezes e dividir vêm antes de mais e menos.',
+  'Reken uit. Keer en gedeeld door gaan voor plus en min.': 'Calcule. Multiplicar e dividir vêm antes de somar e tirar.',
   'Wat zie je hier van heel dichtbij?': 'O que é isto, visto bem de perto?',
   'Welke melodie hoor je?': 'Que música é esta?',
   'speel nog een keer': 'tocar de novo',
