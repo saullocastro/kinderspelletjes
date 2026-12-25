@@ -246,6 +246,19 @@ with sync_playwright() as p:
     check('No errors in all this', not page.errors, page.errors)
     page.context.close()
 
+    # ---------- A sticker in the book is called by its name in this language ----------
+    page = start(locale='pt-BR', voices=['pt-BR'])
+    page.evaluate("()=>{taalKies('pt-BR');S.snd=true;S.boek=[{bg:'leeg',l:[{n:'hond',x:300,y:200,s:1,r:0,f:1}]}];open(BOEK)}")
+    page.wait_for_timeout(500)
+    page.locator('.stage .blz img').click()
+    page.wait_for_timeout(500)
+    b = page.locator('.plak .sheet svg').bounding_box()
+    page.evaluate('ZEI.length=0')
+    page.mouse.click(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2)
+    r = page.evaluate("[ZEI,plaatNaam('hond')]")
+    check('A sticker in the book is called by its name in this language', len(r[0]) == 1 and r[0][0][1] == r[1] != 'hond', r)
+    page.context.close()
+
     # ---------- The language screen fits ----------
     r = {}
     for size in ((1180, 800), (740, 360), (390, 760), (320, 568)):
