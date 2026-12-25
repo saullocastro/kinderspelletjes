@@ -225,6 +225,7 @@ GitHub Actions runs these checks after every change:
 - the web version still works without a connection
 - bugs that were found earlier stay fixed, and the newer games and levels do what the explanation says (`tests/regressions*.py`)
 - every child keeps its own progress, also with old or damaged data and with full storage, and no game shows anything of another child (`tests/regressions_children.py`)
+- the Wiebel party is shared by all children and never loses a task, also with two windows, damaged data and an older version of the app; its lock has one solution, its games exist at every age, and every screen fits in every language (`tests/regressions_feest.py`)
 - saved drawings are valid SVG files and look the same as on the screen
 - in the dark screen every text is easy to read on its background (contrast of at least 3 to 1, `tests/contrast.js`): on every screen, at the start of every game on every difficulty, and while every game is played on the easiest difficulty. Other checks make sure the colours that matter for playing stay the same, such as right answers, shadows, maze floors and board squares
 - every puzzle of *Gazellesprong* can be solved in exactly the number of moves that is shown, checked with a separate solver
