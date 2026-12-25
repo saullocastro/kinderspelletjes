@@ -59,7 +59,7 @@ with sync_playwright() as p:
             spec['viewport'] = {'width': EXTRA[d][0], 'height': EXTRA[d][1]}
         if '--chromium' in sys.argv:
             spec.pop('default_browser_type', None)
-        context = browser.new_context(**spec)
+        context = browser.new_context(**spec, locale='nl-NL')
         page = context.new_page()
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
@@ -112,7 +112,7 @@ with sync_playwright() as p:
     spec = dict(p.devices[d])
     if '--chromium' in sys.argv:
         spec.pop('default_browser_type', None)
-    context = browser.new_context(**spec)
+    context = browser.new_context(**spec, locale='nl-NL')
     page = context.new_page()
     page.goto(URL)
     klaar = page.evaluate("'serviceWorker' in navigator ? Promise.race([navigator.serviceWorker.ready.then(()=>1), new Promise(r=>setTimeout(()=>r(0),10000))]) : 0")

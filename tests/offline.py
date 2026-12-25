@@ -18,7 +18,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(ROOT / 'docs')))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 with sync_playwright() as p:
-    page = p.chromium.launch().new_page()
+    page = p.chromium.launch().new_page(locale='nl-NL')
     page.goto(f'http://127.0.0.1:{server.server_port}/')
     page.evaluate('navigator.serviceWorker.ready.then(()=>true)')
     server.shutdown()

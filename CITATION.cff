@@ -2,15 +2,16 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "Wiebelwoud"
 type: software
-version: "3.15"
-date-released: 2026-12-24
+version: "3.16"
+date-released: 2026-12-25
 license: BSD-3-Clause
 authors:
   - name: "Claude (Anthropic)"
   - given-names: "Lis"
     family-names: "Isler Castro"
 abstract: >-
-  Original offline Dutch-language games for children aged 4 to 12 and up.
+  Original offline games for children aged 4 to 12 and up, in Dutch,
+  English and Brazilian Portuguese.
   Written by Claude and Lis Isler Castro (requirements and testing), with
   contributions by Saullo G. P. Castro (conceptualisation, definition of
   requirements, game and music curation).

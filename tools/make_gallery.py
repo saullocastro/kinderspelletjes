@@ -20,7 +20,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch()
 
     def start(w=1280, h=800, seed=11):
-        page = browser.new_page(viewport={'width': w, 'height': h})
+        page = browser.new_page(viewport={'width': w, 'height': h}, locale='nl-NL')
         page.add_init_script(SEED % seed)
         page.goto((ROOT / 'release/Wiebelwoud.html').as_uri())
         page.evaluate("S.snd=false;S.ster=[46,62,38,30,52]")
@@ -141,4 +141,14 @@ with sync_playwright() as p:
     home(page, 1)
     shot(page, 'donker')
     page.evaluate("S.donker=false;donkerZet()")
+    # the same games in other languages
+    page.evaluate("taalKies('pt-BR')")
+    home(page, 0)
+    shot(page, 'start-pt')
+    page.evaluate("taalKies('en-US')")
+    go(page, 'Boskrant', 2, 0)
+    shot(page, 'boskrant-en')
+    page.evaluate("open(TAALK)")
+    page.wait_for_timeout(500)
+    shot(page, 'talen')
 print(len(list(OUT.glob('*.png'))), 'pictures,', sum(f.stat().st_size for f in OUT.glob('*.png')) // 1024, 'kB')

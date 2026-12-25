@@ -41,8 +41,14 @@ with sync_playwright() as p:
         return page
 
     def laad(page, saved, extra=None):
-        page.evaluate("([s,x])=>{localStorage.clear();localStorage.setItem('wiebelwoud1',typeof s==='string'?s:JSON.stringify(s));for(const k in x||{})localStorage.setItem(k,x[k])}", [saved, extra])
-        page.reload()
+        """Directly after a reload Chromium sometimes still shows the old, empty storage of a file. EERDER tells whether the app found something."""
+        for _ in range(8):
+            page.evaluate("([s,x])=>{localStorage.clear();localStorage.setItem('wiebelwoud1',typeof s==='string'?s:JSON.stringify(s));for(const k in x||{})localStorage.setItem(k,x[k])}", [saved, extra])
+            page.wait_for_timeout(60)
+            page.reload()
+            if page.evaluate('EERDER'):
+                return
+        raise RuntimeError('the saved data never arrived')
 
     def tik(page, tekst):
         page.wait_for_timeout(800 if 'weghalen' in tekst or 'opnieuw' in tekst or 'terug' in tekst.lower() else 360)
@@ -148,7 +154,7 @@ with sync_playwright() as p:
     def kaal(tekst):
         delen = tekst.rsplit('|', 1)
         s = json.loads(delen[1])
-        for k in ('prof', 'stars', 'namen'):
+        for k in ('prof', 'stars', 'namen', 'taal'):
             s.pop(k, None)
         return delen[0] + json.dumps(s, sort_keys=True)
     r = [k for k in eerst if k not in wissels and kaal(eerst[k]) != kaal(daarna[k])]

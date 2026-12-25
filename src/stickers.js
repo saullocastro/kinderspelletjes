@@ -124,9 +124,9 @@ const ACHTER = {
 // ---------- Stickers bekijken ----------
 const telSt = a => Math.min(stikkers(a).length, Math.floor(S.ster[a] / PER)), alleSt = () => [...new Set([].concat(...range(5).map(a => stikkers(a).slice(0, telSt(a)))))];
 function stickers(api) {
-  const l = stikkers(S.lvl), n = telSt(S.lvl), s = el('div', 'stkp', '', api.stage), k = el('div', 'stkk', '', s), g = el('div', 'stk', '', s); api.say = n < l.length ? `Je hebt ${n} ${n === 1 ? 'sticker' : 'stickers'}. Speel spelletjes om er meer te verdienen! Tik op het boek om ermee te plakken.` : 'Je hebt alle stickers! Tik op het boek om ermee te plakken.';
-  btn('naarboek', `<i>${svg(BOEK.icon, 100, 100)}</i>Stickerboek`, k, () => { tick(); open(BOEK); }); btn('naardip', `<i>${IC.diploma}</i>Diploma’s`, k, () => { tick(); open(DIPLOMAS); }); el('p', '', `<b>${n}</b> van ${l.length} stickers`, k);
-  l.slice(0, n + 12).forEach((p, i) => { const b = btn(i < n ? '' : 'lk', stSvg(p), g, () => i < n ? (tick(), zeg(p)) : bad(), i < n ? p : 'nog niet verdiend'); if (i < n) el('small', '', p, b); });
+  const l = stikkers(S.lvl), n = telSt(S.lvl), s = el('div', 'stkp', '', api.stage), k = el('div', 'stkk', '', s), g = el('div', 'stk', '', s); api.say = n < l.length ? n === 1 ? vt('Je hebt 1 sticker. Speel spelletjes om er meer te verdienen! Tik op het boek om ermee te plakken.') : vt`Je hebt ${n} stickers. Speel spelletjes om er meer te verdienen! Tik op het boek om ermee te plakken.` : vt('Je hebt alle stickers! Tik op het boek om ermee te plakken.');
+  btn('naarboek', vt`<i>${svg(BOEK.icon, 100, 100)}</i>Stickerboek`, k, () => { tick(); open(BOEK); }); btn('naardip', vt`<i>${IC.diploma}</i>Diploma’s`, k, () => { tick(); open(DIPLOMAS); }); el('p', '', vt`<b>${n}</b> van ${l.length} stickers`, k);
+  l.slice(0, n + 12).forEach((p, i) => { const b = btn(i < n ? '' : 'lk', stSvg(p), g, () => i < n ? (tick(), zeg(plaatNaam(p))) : bad(), i < n ? plaatNaam(p) : vt('nog niet verdiend')); if (i < n) el('small', '', plaatNaam(p), b); });
 }
 
 // ---------- Stickerboek ----------
@@ -137,17 +137,17 @@ const plakG = t => t.n === 'wiebel' ? at(wiebel(t.w.k, t.w), 8, 0, .42) : tekeni
 const bladSvg = p => svg(ACHTER[p.bg]() + p.l.map(t => `<g transform="${plakT(t)}">${plakG(t)}</g>`).join(''), 600, 400).replace(/ class="k"/g, '');
 function boek(api) {
   S.boek = heelBoek(S.boek); let melding = false; const OUD = new Map();
-  const bewaar = () => { if (S.boek.some(p => p.l.length > 2)) leerBadge('maker'); if (!save() && !melding) { melding = true; meld(api, 'Let op: het boek kan niet worden bewaard, want de opslag is vol of uitgeschakeld.'); } }, ruim = () => { S.boek = S.boek.filter(p => p.l.length); };
+  const bewaar = () => { if (S.boek.some(p => p.l.length > 2)) leerBadge('maker'); if (!save() && !melding) { melding = true; meld(api, vt('Let op: het boek kan niet worden bewaard, want de opslag is vol of uitgeschakeld.')); } }, ruim = () => { S.boek = S.boek.filter(p => p.l.length); };
   const leeg = () => { rust(); api.stage.innerHTML = ''; api.stage.kijk = null; app.querySelectorAll('.geest').forEach(g => g.remove()); return el('div', 'stkp boekl', '', api.stage); };
   const zegt = t => { api.say = t; zeg(t); };
-  const vraag = (t, ja) => { rust(); const v = el('div', 'hulp', '', api.stage), k = el('div', 'hulpk', `<h2>${t}</h2>`, v), a = el('div', 'acties', '', k); zeg(t); btn('big b2', 'Nee', a, () => { rust(); tick(); v.remove(); }); btn('big weg2', 'Ja', a, () => { rust(); v.remove(); ja(); }); };
+  const vraag = (t, ja) => { rust(); const v = el('div', 'hulp', '', api.stage), k = el('div', 'hulpk', `<h2>${t}</h2>`, v), a = el('div', 'acties', '', k); zeg(t); btn('big b2', vt('Nee'), a, () => { rust(); tick(); v.remove(); }); btn('big weg2', vt('Ja'), a, () => { rust(); v.remove(); ja(); }); };
   // Alle bladzijden
   const overzicht = () => {
-    ruim(); const s = leeg(), g = el('div', 'blz', '', s), vol = S.boek.length >= PAGS; zegt(S.boek.length ? 'Kies een bladzijde, of tik op de plus voor een nieuwe.' : 'Tik op de plus om een nieuwe bladzijde te maken.');
-    btn('nieuwb' + (vol ? ' vol' : ''), svg(C(50, 50, 40, '#4c8a2e') + line('M50 28 V72 M28 50 H72', 12, '#fff'), 100, 100), g, () => { if (vol) { bad(); return meld(api, 'Het boek is vol. Gooi eerst een bladzijde weg.'); } tick(); kies4(bg => { S.boek.push({ bg, l: [] }); plak(S.boek.length - 1); }); }, 'Nieuwe bladzijde');
-    S.boek.map((p, i) => i).reverse().forEach(i => { const d = el('div', '', '', g), b = btn('', '', d, () => { tick(); plak(i); }, 'Bladzijde ' + (i + 1)), m = new Image(); m.alt = ''; m.src = uri(bladSvg(S.boek[i])); b.appendChild(m); btn('weg3', svg(line('M28 28 L72 72 M72 28 L28 72', 14, '#fff'), 100, 100), d, () => vraag('Deze bladzijde weggooien?', () => { S.boek.splice(i, 1); bewaar(); overzicht(); }), `Bladzijde ${i + 1} weggooien`); });
+    ruim(); const s = leeg(), g = el('div', 'blz', '', s), vol = S.boek.length >= PAGS; zegt(S.boek.length ? vt('Kies een bladzijde, of tik op de plus voor een nieuwe.') : vt('Tik op de plus om een nieuwe bladzijde te maken.'));
+    btn('nieuwb' + (vol ? ' vol' : ''), svg(C(50, 50, 40, '#4c8a2e') + line('M50 28 V72 M28 50 H72', 12, '#fff'), 100, 100), g, () => { if (vol) { bad(); return meld(api, vt('Het boek is vol. Gooi eerst een bladzijde weg.')); } tick(); kies4(bg => { S.boek.push({ bg, l: [] }); plak(S.boek.length - 1); }); }, vt('Nieuwe bladzijde'));
+    S.boek.map((p, i) => i).reverse().forEach(i => { const d = el('div', '', '', g), b = btn('', '', d, () => { tick(); plak(i); }, vt`Bladzijde ${i + 1}`), m = new Image(); m.alt = ''; m.src = uri(bladSvg(S.boek[i])); b.appendChild(m); btn('weg3', svg(line('M28 28 L72 72 M72 28 L28 72', 14, '#fff'), 100, 100), d, () => vraag(vt('Deze bladzijde weggooien?'), () => { S.boek.splice(i, 1); bewaar(); overzicht(); }), vt`Bladzijde ${i + 1} weggooien`); });
   };
-  const kies4 = klaar => { const s = leeg(); el('h2', '', 'Kies een achtergrond', s); const g = el('div', 'blz', '', s); zegt('Kies een achtergrond.'); Object.keys(ACHTER).forEach(k => { const d = el('div', '', '', g), b = btn('', '', d, () => { tick(); klaar(k); }, k === 'leeg' ? 'leeg blad' : k), m = new Image(); m.alt = ''; m.src = uri(svg(ACHTER[k](), 600, 400)); b.appendChild(m); }); };
+  const kies4 = klaar => { const s = leeg(); el('h2', '', vt('Kies een achtergrond'), s); const g = el('div', 'blz', '', s); zegt(vt('Kies een achtergrond.')); Object.keys(ACHTER).forEach(k => { const d = el('div', '', '', g), b = btn('', '', d, () => { tick(); klaar(k); }, !isNl() ? inh('achter')[k] : k === 'leeg' ? 'leeg blad' : k), m = new Image(); m.alt = ''; m.src = uri(svg(ACHTER[k](), 600, 400)); b.appendChild(m); }); };
   // Eén bladzijde plakken
   const plak = nr => {
     leeg().remove(); const p = S.boek[nr], s = el('div', 'plak', '', api.stage), vel = el('div', 'sheet', '', s), tl = el('div', 'ptl', '', s), bak = el('div', 'sbak', '', s), oud = OUD.get(p) || []; OUD.set(p, oud); let kies = null, vast = new Map();
@@ -158,12 +158,12 @@ function boek(api) {
     const ring = () => { kr.forEach(c => { c.style.display = kies ? '' : 'none'; }); if (kies) zetT(kies); tl.classList.toggle('uit2', !kies); };
     const teken = () => { ag.innerHTML = ACHTER[p.bg](); pl.innerHTML = ''; G.clear(); p.l.forEach(t => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = plakG(t); pl.appendChild(g); G.set(t, g); zetT(t); }); if (p.l.indexOf(kies) < 0) kies = null; ring(); };
     const foto = () => { oud.push(JSON.stringify(p)); if (oud.length > 40) oud.shift(); };
-    const leg = (t, x, y) => { if (p.l.length >= PERP) { bad(); return meld(api, 'Deze bladzijde is vol. Maak een nieuwe bladzijde.'); } foto(); const q = Object.assign({ x, y, s: .9, r: 0, f: 1 }, t); p.l.push(q); kies = q; teken(); note(620, 0, .08); bewaar(); };
+    const leg = (t, x, y) => { if (p.l.length >= PERP) { bad(); return meld(api, vt('Deze bladzijde is vol. Maak een nieuwe bladzijde.')); } foto(); const q = Object.assign({ x, y, s: .9, r: 0, f: 1 }, t); p.l.push(q); kies = q; teken(); note(620, 0, .08); bewaar(); };
     // Slepen met één vinger, met twee vingers groter maken en draaien
     const raak2 = a => { for (let i = p.l.length - 1; i >= 0; i--) { const t = p.l[i]; if (Math.hypot(a[0] - t.x, a[1] - t.y) < Math.max(22, 46 * t.s)) return t; } return null; };
     vg.addEventListener('pointerdown', e => {
       const a = punt(e); let t = raak2(a); const bezig = [...vast.values()]; if (!t && bezig.length) t = bezig[0].t; if (bezig.filter(q => q.t === t).length > 1) return;
-      if (!t) { kies = null; return ring(); } e.preventDefault(); try { vg.setPointerCapture(e.pointerId); } catch (x) { } vast.set(e.pointerId, { t, a, weg: 0 }); if (kies !== t) { kies = t; tick(); if (t.n !== 'wiebel') zeg(t.n); } ring();
+      if (!t) { kies = null; return ring(); } e.preventDefault(); try { vg.setPointerCapture(e.pointerId); } catch (x) { } vast.set(e.pointerId, { t, a, weg: 0 }); if (kies !== t) { kies = t; tick(); if (t.n !== 'wiebel') zeg(plaatNaam(t.n)); } ring();
     });
     vg.addEventListener('pointermove', e => {
       const v = vast.get(e.pointerId); if (!v) return; const a = punt(e), t = v.t, o = [...vast.entries()].find(q => q[0] !== e.pointerId && q[1].t === t); if (!v.weg) { v.weg = Math.hypot(a[0] - v.a[0], a[1] - v.a[1]) > 4; if (!v.weg) return; if (!o || !o[1].weg) foto(); }
@@ -171,28 +171,28 @@ function boek(api) {
       t.x = Math.max(0, Math.min(600, t.x)); t.y = Math.max(0, Math.min(400, t.y)); v.a = a; zetT(t);
     });
     ['pointerup', 'pointercancel'].forEach(n => vg.addEventListener(n, e => { const v = vast.get(e.pointerId); if (!v) return; vast.delete(e.pointerId); if (v.weg) bewaar(); }));
-    const iets = f => () => { if (!kies) { bad(); return meld(api, 'Tik eerst op een sticker.'); } foto(); f(kies); teken(); tick(); bewaar(); }, k = (naam, ic2, f, cls) => btn(cls || '', svg(ic2, 100, 100), tl, f, naam);
-    k('Kleiner', C(42, 42, 28, '#fff') + RING(42, 42, 28, 8, K) + line('M30 42 H54 M64 64 L88 88', 9), iets(t => { t.s = Math.max(.3, t.s / 1.2); }));
-    k('Groter', C(42, 42, 28, '#fff') + RING(42, 42, 28, 8, K) + line('M30 42 H54 M42 30 V54 M64 64 L88 88', 9), iets(t => { t.s = Math.min(4, t.s * 1.2); }));
-    k('Naar links draaien', line('M24 40 Q40 14 66 24 Q90 38 82 64 Q70 88 44 82 M14 20 L22 44 L46 36', 10), iets(t => { t.r = (t.r - 15) % 360; }));
-    k('Naar rechts draaien', line('M76 40 Q60 14 34 24 Q10 38 18 64 Q30 88 56 82 M86 20 L78 44 L54 36', 10), iets(t => { t.r = (t.r + 15) % 360; }));
-    k('Spiegelen', P('M42 18 V82 L8 82Z', '#4a9fbe') + P('M58 18 V82 L92 82Z', '#c9d8dc') + line('M50 8 V92', 5), iets(t => { t.f = -t.f; }));
-    k('Naar voren', R(10, 10, 50, 50, '#c9d8dc', 8) + R(36, 36, 54, 54, '#f2b134', 8), iets(t => { p.l.splice(p.l.indexOf(t), 1); p.l.push(t); }));
-    k('Sticker weghalen', line('M16 28 H84 M40 28 V14 H60 V28 M26 28 L32 88 H68 L74 28 M44 44 V72 M56 44 V72', 8, '#c2386b'), iets(t => { p.l.splice(p.l.indexOf(t), 1); kies = null; }));
-    k('Stap terug', line('M34 22 L14 44 L36 64 M16 44 H62 Q88 46 86 70 Q84 86 64 86', 10), () => { const o = oud.pop(); if (!o) return bad(); const q = JSON.parse(o), i = kies ? p.l.indexOf(kies) : -1; p.bg = q.bg; p.l = q.l; kies = i >= 0 ? p.l[i] || null : null; teken(); tick(); bewaar(); }, 'vrij');
-    k('Andere achtergrond', R(8, 18, 84, 64, '#bfe8ee', 8) + P('M8 74 L34 42 L52 62 L66 48 L92 74 V76 Q90 82 84 82 H16 Q8 82 8 74Z', '#6cab3f') + C(70, 34, 7, '#ffd24a') + `<rect x="8" y="18" width="84" height="64" rx="8" fill="none" stroke="${K}" stroke-width="7"/>`, () => { tick(); kies4(bg => { if (bg !== p.bg) foto(); p.bg = bg; bewaar(); plak(nr); }); }, 'vrij');
-    k('Bladzijde bewaren als plaatje', PIJL().replace(/^<svg[^>]*>|<\/svg>$/g, ''), bewaren(api, () => p.l.length ? bladSvg(p) : ''), 'vrij');
-    k('Alle bladzijden', R(10, 10, 36, 36, K, 6) + R(54, 10, 36, 36, K, 6) + R(10, 54, 36, 36, K, 6) + R(54, 54, 36, 36, K, 6), () => { tick(); overzicht(); }, 'vrij');
+    const iets = f => () => { if (!kies) { bad(); return meld(api, vt('Tik eerst op een sticker.')); } foto(); f(kies); teken(); tick(); bewaar(); }, k = (naam, ic2, f, cls) => btn(cls || '', svg(ic2, 100, 100), tl, f, naam);
+    k(vt('Kleiner'), C(42, 42, 28, '#fff') + RING(42, 42, 28, 8, K) + line('M30 42 H54 M64 64 L88 88', 9), iets(t => { t.s = Math.max(.3, t.s / 1.2); }));
+    k(vt('Groter'), C(42, 42, 28, '#fff') + RING(42, 42, 28, 8, K) + line('M30 42 H54 M42 30 V54 M64 64 L88 88', 9), iets(t => { t.s = Math.min(4, t.s * 1.2); }));
+    k(vt('Naar links draaien'), line('M24 40 Q40 14 66 24 Q90 38 82 64 Q70 88 44 82 M14 20 L22 44 L46 36', 10), iets(t => { t.r = (t.r - 15) % 360; }));
+    k(vt('Naar rechts draaien'), line('M76 40 Q60 14 34 24 Q10 38 18 64 Q30 88 56 82 M86 20 L78 44 L54 36', 10), iets(t => { t.r = (t.r + 15) % 360; }));
+    k(vt('Spiegelen'), P('M42 18 V82 L8 82Z', '#4a9fbe') + P('M58 18 V82 L92 82Z', '#c9d8dc') + line('M50 8 V92', 5), iets(t => { t.f = -t.f; }));
+    k(vt('Naar voren'), R(10, 10, 50, 50, '#c9d8dc', 8) + R(36, 36, 54, 54, '#f2b134', 8), iets(t => { p.l.splice(p.l.indexOf(t), 1); p.l.push(t); }));
+    k(vt('Sticker weghalen'), line('M16 28 H84 M40 28 V14 H60 V28 M26 28 L32 88 H68 L74 28 M44 44 V72 M56 44 V72', 8, '#c2386b'), iets(t => { p.l.splice(p.l.indexOf(t), 1); kies = null; }));
+    k(vt('Stap terug'), line('M34 22 L14 44 L36 64 M16 44 H62 Q88 46 86 70 Q84 86 64 86', 10), () => { const o = oud.pop(); if (!o) return bad(); const q = JSON.parse(o), i = kies ? p.l.indexOf(kies) : -1; p.bg = q.bg; p.l = q.l; kies = i >= 0 ? p.l[i] || null : null; teken(); tick(); bewaar(); }, 'vrij');
+    k(vt('Andere achtergrond'), R(8, 18, 84, 64, '#bfe8ee', 8) + P('M8 74 L34 42 L52 62 L66 48 L92 74 V76 Q90 82 84 82 H16 Q8 82 8 74Z', '#6cab3f') + C(70, 34, 7, '#ffd24a') + `<rect x="8" y="18" width="84" height="64" rx="8" fill="none" stroke="${K}" stroke-width="7"/>`, () => { tick(); kies4(bg => { if (bg !== p.bg) foto(); p.bg = bg; bewaar(); plak(nr); }); }, 'vrij');
+    k(vt('Bladzijde bewaren als plaatje'), PIJL().replace(/^<svg[^>]*>|<\/svg>$/g, ''), bewaren(api, () => p.l.length ? bladSvg(p) : ''), 'vrij');
+    k(vt('Alle bladzijden'), R(10, 10, 36, 36, K, 6) + R(54, 10, 36, 36, K, 6) + R(10, 54, 36, 36, K, 6) + R(54, 54, 36, 36, K, 6), () => { tick(); overzicht(); }, 'vrij');
     // De bak met stickers: tikken of naar het blad slepen
     const mijn = { n: 'wiebel', w: { k: S.me.k } }; KLEREN.forEach(q => { if (S.me[q]) mijn.w[q] = S.me[q]; });
     [mijn].concat(KIND.map((q, i) => ({ n: 'wiebel', w: { k: i } })), alleSt().reverse().map(n => ({ n }))).forEach((t, i) => {
-      let a = null, geest = null, klik = true; const naam = i === 0 ? 'jouw Wiebel' : t.n === 'wiebel' ? KIND[t.w.k].n : t.n, b = btn('', svg(plakG(t), 100, 100), bak, () => { if (!klik) return; leg(t, 300 + rnd(160) - 80, 200 + rnd(100) - 50); zeg(naam); }, naam), weg = () => { if (geest) geest.remove(); geest = a = null; };
+      let a = null, geest = null, klik = true; const naam = i === 0 ? vt('jouw Wiebel') : t.n === 'wiebel' ? wiebelNaam(t.w.k) : plaatNaam(t.n), b = btn('', svg(plakG(t), 100, 100), bak, () => { if (!klik) return; leg(t, 300 + rnd(160) - 80, 200 + rnd(100) - 50); zeg(naam); }, naam), weg = () => { if (geest) geest.remove(); geest = a = null; };
       b.addEventListener('pointerdown', e => { weg(); klik = true; a = [e.clientX, e.clientY]; });
       b.addEventListener('pointermove', e => { if (!a) return; if (!geest && Math.hypot(e.clientX - a[0], e.clientY - a[1]) > 14) { klik = false; try { b.setPointerCapture(e.pointerId); } catch (x) { } geest = el('div', 'geest', b.innerHTML, app); } if (geest) { geest.style.left = e.clientX - 45 + 'px'; geest.style.top = e.clientY - 45 + 'px'; } });
       b.addEventListener('pointerup', e => { if (geest) { const r = vg.getBoundingClientRect(), q = punt(e); if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom && q[0] >= 0 && q[0] <= 600 && q[1] >= 0 && q[1] <= 400) { leg(t, q[0], q[1]); zeg(naam); } } weg(); });
       b.addEventListener('pointercancel', weg);
     });
-    teken(); zegt('Tik op een sticker of sleep hem naar het blad.'); api.stage.kijk = () => p;
+    teken(); zegt(vt('Tik op een sticker of sleep hem naar het blad.')); api.stage.kijk = () => p;
   };
   overzicht(); return { end: () => { ruim(); save(); app.querySelectorAll('.geest').forEach(g => g.remove()); } };
 }

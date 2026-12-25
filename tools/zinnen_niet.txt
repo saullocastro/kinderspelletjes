@@ -1,0 +1,60 @@
+# Texts that look like Dutch and are not a sentence for a child, or are only for the Dutch app: FILE|TEXT
+app.js|kort
+app.js|nu
+blokken.js|t(Er(r v)(Ev(v)(l)))
+leerstof.js|Hello
+lijst2.js|say lijst
+lijst2.js|kort naam uitleg nee
+lijst2.js|t uit
+lijst2.js|t tip
+lijst2.js|naam ken t zin zinz
+louis.js|muts
+meer.js|Bosnië en Herzegovina
+naam.js|{0} is aan de beurt
+naam.js|{0} wint
+naam.js|{0} heeft gewonnen
+naam.js|{0} mag nog een keer
+profiel.js|-voor-profiel
+profiel.js|-na-profiel
+quiz.js|en:
+lijst2.js|KRANT
+rekenen.js| euro
+rekenen.js| en 
+rekenen.js| cent
+taalspel.js|en-US en-GB
+meer2.js|<img alt="" src="{0}"><b>Wiebelwoud</b>
+open.js|<h2>Wiebelwoud</h2><p>{0}</p><p>{1}</p><h3>{2}</h3><p>{3}<wbr>saullocastro/<wbr>kinderspelletjes/<wbr>releases.</p><p>{4}<wbr>{5}</p><p>{6}</p><p>{7}</p><p>{8}</p>{9}
+leerstof.js|plus
+leerstof.js|min
+leerstof.js|dubbel
+leerstof.js|tien
+leerstof.js|erbij
+leerstof.js|eraf
+leerstof.js|over
+leerstof.js|terug
+leerstof.js|part
+leerstof.js|order
+leerstof.js|square
+taalspel.js|¡Hola!
+leerstof.js|Groningen
+leerstof.js|Utrecht
+app.js|Groningen
+app.js|divide
+app.js|punthoed
+app.js| stroke-dasharray="3 3"
+app.js|times
+art.js| transform="rotate({0} {1} {2})"
+blokken.js|currentColor
+leerstof.js|listcent
+leerstof.js|listeuro
+leren.js|kaartjes 
+leren.js|say
+meer.js|Centraal-Afrikaanse Republiek
+meer.js|Tegenstellingen
+meer2.js|Wiebelwoud
+naam.js|éèëêáàäâãíìïîóòöôõúùüûçñåøæœß
+open.js|4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1
+quiz.js|Plaatjes
+taal.js|Nederlands
+taal.js|Português (Brasil)
+taalspel.js|cavipêreg

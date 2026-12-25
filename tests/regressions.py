@@ -25,7 +25,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch()
 
     def start(w=1280, h=800, saved=None, scheme='light'):
-        context = browser.new_context(viewport={'width': w, 'height': h}, has_touch=True, color_scheme=scheme)
+        context = browser.new_context(viewport={'width': w, 'height': h}, has_touch=True, color_scheme=scheme, locale='nl-NL')
         page = context.new_page()
         page.errors = []
         page.on('pageerror', lambda e: page.errors.append(str(e)))
