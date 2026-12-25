@@ -44,10 +44,10 @@ const feestPop = id => { const q = feestKind(id); return wSvg(q.me.k, q.me); }, 
 // Alles volgt uit z en r, zodat er bijna niets bewaard hoeft te worden en elk venster hetzelfde ziet
 const feestDobbel = z => { let q = z % 2147483646 + 1; range(5).forEach(() => { q = q * 16807 % 2147483647; }); return n => { q = q * 16807 % 2147483647; return Math.floor(q / 2147483647 * n); }; };
 const feestHussel = (l, d) => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = d(i + 1), t = l[i]; l[i] = l[j]; l[j] = t; } return l; };
-// In welke volgorde de vrienden komen: de eerste twee staan er meteen, de eerste wijst naar de derde, de tweede naar de vierde, en die twee allebei naar de vijfde
+// In welke volgorde de vrienden komen: de eerste twee staan er meteen (ook als twee vensters elk een eigen begin maakten, anders loopt het verhaal vast), de eerste wijst naar de derde, de tweede naar de vierde, en die twee allebei naar de vijfde
 const feestRij = F => feestHussel(range(5), feestDobbel(F.z)), feestDoel = (F, k) => { const l = feestRij(F), i = [2, 3, 4, 4, -1][l.indexOf(k)]; return i < 0 ? -1 : l[i]; };
 const feestAf = (F, i) => F.h[i].length > 0, feestTel = (F, k) => (feestAf(F, 2 * k) ? 1 : 0) + (feestAf(F, 2 * k + 1) ? 1 : 0), feestSchat = (F, k) => feestTel(F, k) === 2, feestHart = (F, i) => F.h[i].length > 1 || !!(F.s >> i & 1);
-const feestGevonden = (F, k) => !!(F.v >> k & 1), feestWijs = F => range(5).filter(k => !feestGevonden(F, k) && range(5).some(q => feestTel(F, q) && feestDoel(F, q) === k)), feestVol = F => range(5).every(k => feestSchat(F, k));
+const feestGevonden = (F, k) => !!F.v && (!!(F.v >> k & 1) || feestRij(F).indexOf(k) < 2), feestWijs = F => range(5).filter(k => !feestGevonden(F, k) && range(5).some(q => feestTel(F, q) && feestDoel(F, q) === k)), feestVol = F => range(5).every(k => feestSchat(F, k));
 // Per leeftijd en per klusje de spellen die erbij passen. Geen spellen met een eigen kaart, geen lange partijen en geen spellen zonder einde
 const FSPEL = [
   ['Tellen,Opruimen,Wat hoort bij elkaar?', 'Schaduw,Opruimen,Wat is er anders?', 'Letterregen,Wat hoort bij elkaar?,Schaduw', 'Pijlenpad,Doolhof,Louis de ontsnapper', 'Puzzel,Legpuzzel', 'Bubbels,Vissenvijver,Kiekeboe', 'Wie hoor je?,Zing na', 'Memory,Geluidenmemory,Wat is er anders?', 'Kiekeboe,Boter-kaas-en-eieren,Vissenvijver', 'Wat is er anders?,Schaduw,Louis de ontsnapper'],
@@ -128,9 +128,9 @@ function feestKlaar(i, api, n) {
   FNA = { i, r, was, hart: !had && feestHart(F, i), schat: telde < 2 && feestSchat(F, i >> 1) }; api.slot = [api.slot, feestVul(vt('Het klusje voor {0} is klaar!'), feestNaam(i >> 1))].filter(Boolean).join(' ');
 }
 function feestSpeel(i, n) {
-  const a = S.lvl, G = feestG(a, n), kl = feestKleur(a, G);
+  const a = S.lvl, G = feestG(a, n), kl = feestKleur(a, G), ronde = S.fst.r;
   open(Object.assign({}, G, { L: G.L, color: kl[0], dark: kl[1], feest: () => open(FST), go: api => {
-    const w = api.win; let klaar = false; api.win = q => { if (!klaar && api.ok() && !api.stage.querySelector('.win') && S.fst) { klaar = true; feestKlaar(i, api, q); } w(q); }; const o = G.go(api) || {}, t = o.terug; o.terug = () => t && t() || (open(FST), true); return o;
+    const w = api.win; let klaar = false; api.win = q => { if (!klaar && api.ok() && !api.stage.querySelector('.win') && S.fst && S.fst.r === ronde) { klaar = true; feestKlaar(i, api, q); } w(q); }; const o = G.go(api) || {}, t = o.terug; o.terug = () => t && t() || (open(FST), true); return o;
   } }));
 }
 
@@ -145,7 +145,7 @@ const FICOON = n => R(4, 4, 92, 92, '#2c2a66', 14) + [[16, 16], [84, 14], [50, 1
 
 // ---------- Het scherm ----------
 function wiebelfeest(api) {
-  let terug = null, scherm = null; const jong = S.lvl < 2, weg = () => { if (scherm) scherm.remove(); const s = scherm = el('div', 'wf', '', api.stage); return s; }, zegt = t => { api.say = t; }, praat = t => { zegt(t); zeg(t); };
+  let terug = null, scherm = null; const weg = () => { if (scherm) scherm.remove(); const s = scherm = el('div', 'wf', '', api.stage); return s; }, zegt = t => { api.say = t; }, praat = t => { zegt(t); zeg(t); };
   if (!S.fst) S.fst = feestLeeg(); if (FNA && FNA.r !== S.fst.r) FNA = null;
   // Het begin van het verhaal
   const begin = (n, stem) => {
