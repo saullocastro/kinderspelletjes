@@ -95,7 +95,7 @@ const FT = {
     }],
   begin: ['Vanavond is het Wiebelfeest, in de grote feestboom! Maar o jee, de deur zit op slot.', 'In het slot passen vijf schatten. Vijf vrienden bewaren er elk één. Maar de vrienden hebben het nog veel te druk.', 'Help jij de vrienden? Dan krijg je hun schatten. Twee vrienden wachten al op jou. De anderen moet je zoeken.'],
   weer: ['Het vorige feest was zo leuk dat er weer een komt! De vrienden hebben nieuwe plannen, en het slot is veranderd.', 'Er passen weer vijf schatten in. Help de vrienden met hun klusjes. Twee staan er al klaar, de anderen moet je zoeken.'],
-  slot: { links: '{0} ligt helemaal links.', rechts: '{0} ligt helemaal rechts.', midden: '{0} ligt precies in het midden.', voor: '{0} ligt meteen links {1}.', eerder: '{0} ligt ergens links {1}.', naast: '{0} ligt {1}.', niet: '{0} ligt niet {1}.', rand: '{0} ligt niet aan de rand.', tussen: '{0} ligt ergens tussen {1} en {2}.' }
+  slot: { links: '{0} ligt helemaal links.', rechts: '{0} ligt helemaal rechts.', midden: '{0} ligt precies in het midden.', voor: '{0} ligt meteen links {1}.', eerder: '{0} ligt links {1}, maar niet meteen ernaast.', naast: '{0} ligt {1}.', niet: '{0} ligt niet {1}.', rand: '{0} ligt niet aan de rand.', tussen: '{0} ligt ergens tussen {1} en {2}.' }
 };
 const feestVul = (t, ...v) => t.replace(/\{(\d)\}/g, (m, i) => v[i]), feestHoofd = t => t.charAt(0).toUpperCase() + t.slice(1), feestNaam = k => avT2('baas')[k];
 const feestDing = k => [AVP.iP, PIC2.diamant, PIC2.schelp, AVP.iQ, PIC.ster][k];
