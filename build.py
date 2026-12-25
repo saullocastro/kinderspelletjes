@@ -7,26 +7,24 @@ css = "@font-face{font-family:Grandstander;font-weight:700;src:url(data:font/wof
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / 'tools'))
 import donker  # noqa: E402
 css += donker.maak(r('style.css'))  # the dark mode
+# What each part is for, is in src/open.js (LICWAT)
 LICENSES = [
-    ('Wiebelwoud', 'BSD-3-Clause', 'LICENSE'),
-    ('Grandstander', 'lettertype, SIL Open Font License', 'src/licenses/grandstander.txt'),
-    ('chess.js', 'spelregels van Schaken, BSD-2-Clause', 'src/licenses/chess.js.txt'),
-    ('rapid-draughts', 'spelregels en tegenstander van Dammen, MIT', 'src/licenses/rapid-draughts.txt'),
-    ('mancala.js', 'spelregels van Mancala, MIT', 'src/licenses/mancala.js.txt'),
-    ('tobiishi', 'spelregels van Springstenen, MIT', 'src/licenses/tobiishi.txt'),
-    ('monkey-nonogram', 'controle van de Japanse puzzel, MIT', 'src/licenses/monkey-nonogram.txt'),
-    ('cwg', 'maakt de kruiswoordpuzzels, MIT', 'src/licenses/cwg.txt'),
-    ('Blockly', 'blokken van Wiebelpad, Tekenwiebel en Bessenrobot, Apache License 2.0', 'src/licenses/blockly.txt'),
-    ('Muziek', 'bladmuziek, CC0 1.0 en CC BY 4.0', 'src/licenses/muziek.txt'),
-    ('OpenTaal', 'woorden van Woordenbos en Letterwoorden, BSD-3-Clause of CC BY 3.0', 'src/licenses/opentaal.txt'),
+    ('Wiebelwoud', 'LICENSE'),
+    ('Grandstander', 'src/licenses/grandstander.txt'),
+    ('chess.js', 'src/licenses/chess.js.txt'),
+    ('rapid-draughts', 'src/licenses/rapid-draughts.txt'),
+    ('mancala.js', 'src/licenses/mancala.js.txt'),
+    ('tobiishi', 'src/licenses/tobiishi.txt'),
+    ('monkey-nonogram', 'src/licenses/monkey-nonogram.txt'),
+    ('cwg', 'src/licenses/cwg.txt'),
+    ('Blockly', 'src/licenses/blockly.txt'),
+    ('Muziek', 'src/licenses/muziek.txt'),
+    ('OpenTaal', 'src/licenses/opentaal.txt'),
 ]
-LICENSES_TALEN = [
-    ('SCOWL', 'Engelse woorden van Woordenbos en Letterwoorden, eigen vrije licentie', 'src/licenses/scowl.txt'),
-    ('VERO', 'Portugese woorden van Woordenbos en Letterwoorden, MPL 2.0', 'src/licenses/vero.txt'),
-]
-licenses = lambda met: 'const LICENTIES = ' + json.dumps([[n, k, (B / f).read_text(encoding='utf-8')] for n, k, f in LICENSES + (LICENSES_TALEN if met else [])], ensure_ascii=False).replace('</', '<\\/') + ';\n'
+LICENSES_TALEN = [('SCOWL', 'src/licenses/scowl.txt'), ('VERO', 'src/licenses/vero.txt')]
+licenses = lambda met: 'const LICENTIES = ' + json.dumps([[n, (B / f).read_text(encoding='utf-8')] for n, f in LICENSES + (LICENSES_TALEN if met else [])], ensure_ascii=False).replace('</', '<\\/') + ';\n'
 # The other languages (tools/TAALPLAN.md). The translated sentences are in src/zinnen/, one file per language and source file.
-# While TALENKLAAR in src/taal.js is false, the app stays as it was: the content only goes into release/Wiebelwoud-talen.html, for translators and tests
+# With TALENKLAAR = true in src/taal.js they are in the app. With false the app has Dutch only, and they are in release/Wiebelwoud-talen.html, for translators and tests
 KLAAR = 'const TALENKLAAR = true' in r('taal.js')
 TALEN = ''.join(r(f'{f}.js') for f in 'inhoud_en inhoud_engb inhoud_pt woorden_en woorden_pt blokwoorden'.split()) + ''.join(f.read_text(encoding='utf-8') for f in sorted((B / 'src/zinnen').glob('*/*.js')))
 script = lambda met: ('window.WWTALEN = 1;\n' if met and not KLAAR else '') + r('taal.js') + r('inhoud.js') + (TALEN if met else '') + r('art.js') + r('stickers.js') + r('vendor.js') + licenses(met) + r('woorden.js') + r('app.js') + r('rekenen.js') + r('boskrant.js') + r('leerstof.js') + r('leren.js') + r('muziek-noten.js') + r('muziek.js') + r('naam.js') + r('profiel.js') + r('louis.js') + r('open.js') + r('blokken.js') + r('meer.js') + r('meer2.js') + r('quiz.js') + r('gazellen.js') + r('gazelle.js') + r('avontuur-regels.js') + r('avonturen.js') + r('avontuur.js') + r('uitleg.js') + r('taalspel.js') + r('lijst2.js')
@@ -41,7 +39,7 @@ def page(head='', tail='', met=KLAAR):
             + script(met) + '</script>' + tail + '</body></html>')
 for d in ('docs', 'release', 'android/assets'): (B / d).mkdir(parents=True, exist_ok=True)
 for f in ('release/Wiebelwoud.html', 'android/assets/index.html'): (B / f).write_text(page(), encoding='utf-8')
-if not KLAAR: (B / 'release/Wiebelwoud-talen.html').write_text(page(met=True), encoding='utf-8')
+(B / 'release/Wiebelwoud-talen.html').write_text(page(met=True), encoding='utf-8')
 (B / 'docs/index.html').write_text(page(
     '<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Wiebelwoud">',
     '<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script>'), encoding='utf-8')

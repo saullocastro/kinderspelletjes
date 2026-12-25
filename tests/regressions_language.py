@@ -1,5 +1,5 @@
-"""Checks for the other languages. While TALENKLAAR in src/taal.js is false, nobody sees them in the app itself: they are only
-in release/Wiebelwoud-talen.html, which python3 build.py makes for translators and for this test.
+"""Checks for the other languages. They are in the app itself; with TALENKLAAR = false in src/taal.js they are only
+in release/Wiebelwoud-talen.html, which python3 build.py always makes, for translators and tests.
 
 Usage: python3 tests/regressions_language.py              all checks
        python3 tests/regressions_language.py --rest pt-BR  a list of Dutch that is left outside vt() and the content, per game
@@ -12,7 +12,8 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-APP, URL = (ROOT / 'release/Wiebelwoud.html').as_uri(), (ROOT / 'release/Wiebelwoud-talen.html').as_uri()
+APP = (ROOT / 'release/Wiebelwoud.html').as_uri()
+URL = APP if 'const TALENKLAAR = true' in (ROOT / 'src/taal.js').read_text(encoding='utf-8') else (ROOT / 'release/Wiebelwoud-talen.html').as_uri()
 LANGS = ['en-US', 'en-GB', 'pt-BR']
 bad = 0
 
@@ -80,6 +81,13 @@ with sync_playwright() as p:
                         uit.setdefault(name, set()).update(left)
                     if odd:
                         raar[f'{name} {age} {level}'] = odd
+        for screen in ['home', 'TAALK', 'WIE', 'OVER', 'OUDERS', 'DIPLOMAS', 'KANAL', 'STK', 'KLEED', 'BOEK', "PROEF('times1')", "PROEF('clock2')"]:
+            page.evaluate("n=>{ZEI=[];S.lvl=2;n==='home'?home():open(eval(n))}", screen)
+            page.clock.run_for(1500)
+            namen = 'português hola draughts grandstander kinderspelletjes nonogram opentaal releases saullocastro tobiishi'.split()     # names, web addresses
+            left = page.evaluate("()=>REST(ZIE()+'\\n'+ZEI.map(z=>z[1]).join('\\n'))")
+            if set(left) - set(namen):
+                uit[screen] = set(left) - set(namen)
         mist = page.evaluate("[...GEMIST].filter(k=>/^[a-z]+: /.test(k))")
         errors = page.errors
         page.context.close()

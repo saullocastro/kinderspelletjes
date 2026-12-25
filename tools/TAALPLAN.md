@@ -1,8 +1,8 @@
 # From one language to four
 
-The ground is ready (steps 1 to 3 below, December 2026). **Now: the translations.** Until they are complete the languages are hidden: `TALENKLAAR = false` in `src/taal.js`. The app and the web version then hold no other language at all, only the same Dutch texts as before, so they can be released at any moment.
+Steps 1 to 5 below are done (December 2026): all sentences are translated and read, and `TALENKLAAR = true` in `src/taal.js` shows the languages. **Now: the proof (step 6).** With `false` everything is hidden again: the app and the web version then hold no other language at all, only Dutch.
 
-    python3 build.py                          also makes release/Wiebelwoud-talen.html: the app with all languages, for writers and tests
+    python3 build.py                          also makes release/Wiebelwoud-talen.html: the app with all languages, whatever TALENKLAAR says
     node tools/taalzinnen.mjs                 how far is every file
     node tools/taalzinnen.mjs open.js         all sentences of a file: line, spoken or on a button, which game, what {0} is
     node tools/taalzinnen.mjs --mens open.js  what needs extra care: a value that is a word or a piece of a sentence, and loose words
@@ -39,7 +39,7 @@ The ground is ready (steps 1 to 3 below, December 2026). **Now: the translations
 
 `tests/zelfde.py` played every Dutch game before and after with the same chance and the same clock. Everything that comes on the screen or is said is the same. There is one difference with 3.15, made on purpose: harmless secret messages in Geheimschrift, and more countries in Draaifles.
 
-### 4. The translations (now)
+### 4. The translations: done
 
 1. **en-US and pt-BR at the same time**, each divided over four writers by file, as in the table. Nobody works in the file of someone else. A sentence that is in more files belongs to one of them only.
 2. **en-GB after en-US is ready**, by one writer. British takes the American sentence with the words of `anders` in `inhoud_engb.js` (color, colour). Read all American sentences, and write in `src/zinnen/en-GB/` only those that are still not right (*recess*, *math*, *store*). First see if a word in `anders` solves it everywhere.
@@ -60,8 +60,8 @@ When all files of a language are there: `python3 build.py`, `python3 tests/taalm
 | 1 | `app.js` 317, `naam.js` 101, `profiel.js` 42, `stickers.js` 31, `lijst2.js` 13, `taal.js` 3, `louis.js` 30 | 537 | 3387 |
 | 2 | `uitleg.js` 385 | 385 | 4056 |
 | 3 | `leerstof.js` 354, `leren.js` 87, `rekenen.js` 57, `quiz.js` 31 | 529 | 3551 |
-| 4 | `open.js` 140, `blokken.js` 108, `meer.js` 69, `meer2.js` 58, `taalspel.js` 54, `avontuur.js` 38, `gazelle.js` 22, `boskrant.js` 13, `muziek.js` 3 | 505 | 3479 |
-| **Together** | each sentence once | **1956** | **14473** |
+| 4 | `open.js` 152, `blokken.js` 108, `meer.js` 69, `meer2.js` 58, `taalspel.js` 54, `avontuur.js` 38, `gazelle.js` 22, `boskrant.js` 13, `muziek.js` 3 | 517 | 3555 |
+| **Together** | each sentence once | **1968** | **14549** |
 
 Take care, per file (`--mens` gives the lines):
 
@@ -74,11 +74,11 @@ Take care, per file (`--mens` gives the lines):
 - `blokken.js`: loose words such as *rechts*, *anders* stand on a block between other blocks. The rest of the text on blocks (delete, copy) is Blockly's own, in `src/blokwoorden.js`.
 - Plurals are always two whole sentences (`n === 1 ? vt('Nog één stuk') : vt`Nog ${n} stukken``).
 
-### 5. Visible
+### 5. Visible: done
 
-`TALENKLAAR = true`. That is all: the flag on the start screen, the language screen, a flag next to each name in "Wie speelt er nu?" and the first question on a new device are ready. Then the tests need `locale='nl-NL'`, otherwise they start in English.
+`TALENKLAAR = true`. That is all: the flag on the start screen, the language screen, a flag next to each name in "Wie speelt er nu?" and the first question on a new device are ready. The tests of the Dutch app start with `locale='nl-NL'`, otherwise they start in English.
 
-### 6. Proof, then release
+### 6. Proof, then release (now)
 
 - The bot plays every game in all four languages at every level, with the same tests: about four times as long, so in four jobs next to each other.
 - `window.WWPROEFTAAL = 1` before the app starts puts ⟦ ⟧ around every translated sentence and makes it a third longer. So at 390x760, 740x360 and 1180x800: no text outside a button, no Dutch left. Then look at the screenshots of the real languages.

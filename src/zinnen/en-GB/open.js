@@ -12,5 +12,7 @@ ZINNEN('en-GB', {
   'Gemaakt door <b>Claude</b> (Anthropic) en <b>Lis Isler Castro</b> (eisen en testen), met een bijdrage van <b>Saullo G. P. Castro</b>: conceptualisering, eisen, en de keuze van spellen en muziek.': 'Made by <b>Claude</b> (Anthropic) and <b>Lis Isler Castro</b> (requirements and testing), with a contribution from <b>Saullo G. P. Castro</b>: concept, requirements and the choice of games and music.',
   'kinderspelletjes in Safari, tik op Deel en kies Zet op beginscherm. Zie je Deel niet, tik dan eerst op •••. Open het één keer met internet, daarna werkt het ook zonder.': 'kinderspelletjes in Safari, tap Share and choose Add to Home Screen. If you don’t see Share, tap ••• first. Open it once with an internet connection. After that, it works without one.',
   'Elke naam heeft een eigen Wiebel, leeftijd, sterren, stickers en stickerboek. Foto\'s en eigen vragen zijn van het hele gezin. Alles blijft alleen op dit toestel.': 'Each name has its own Wobblekin, age, stars, stickers and sticker book. Photos and your own quiz questions are shared by the whole family. Everything stays on this device only.',
-  'Sla alle groene stenen.': 'Take all the green pieces.'
+  'Sla alle groene stenen.': 'Take all the green pieces.',
+  'spelregels en tegenstander van Dammen, MIT': 'rules and computer player of Draughts, MIT',
+  'Engelse woorden van Woordenbos en Letterwoorden, eigen vrije licentie': 'English words of Word forest and Word starters, its own free licence'
 });

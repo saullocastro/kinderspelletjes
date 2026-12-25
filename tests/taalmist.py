@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 from zelfde import COPIES, RICH, ROOT, SAVED
 
 LANG, AGES = sys.argv[1], [int(a) for a in sys.argv[2:]] or range(5)
-FILE = (ROOT.parent / 'release/Wiebelwoud-talen.html').as_uri()
+FILE = (ROOT.parent / 'release/Wiebelwoud-talen.html').as_uri()   # python3 build.py always makes it
 TAPS = re.search(r'window\.AAP = \(\) => \{.*?\n  \};', (ROOT / 'zelfde.js').read_text(), re.S)[0]
 MENUS = ['home', 'STK', 'KLEED', 'BOEK'] + COPIES
 OPEN = """([n, age, l, lang]) => {

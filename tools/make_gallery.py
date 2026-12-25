@@ -20,7 +20,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch()
 
     def start(w=1280, h=800, seed=11):
-        page = browser.new_page(viewport={'width': w, 'height': h})
+        page = browser.new_page(viewport={'width': w, 'height': h}, locale='nl-NL')
         page.add_init_script(SEED % seed)
         page.goto((ROOT / 'release/Wiebelwoud.html').as_uri())
         page.evaluate("S.snd=false;S.ster=[46,62,38,30,52]")

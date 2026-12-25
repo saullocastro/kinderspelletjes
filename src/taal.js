@@ -3,9 +3,9 @@
 // Wat nog niet vertaald is, blijft Nederlands; tools/taalzinnen.mjs --sleutels wijst dat aan. Hoe het werkt, staat in tools/TAALPLAN.md.
 // Van taal wisselen gaat zonder opnieuw laden, want elk kind heeft een eigen taal. Daarom maakt niets hier bij het begin al een vertaalde tekst.
 //
-// TALENKLAAR = false: iedereen speelt in het Nederlands en ziet niets van de andere talen. Pas true als alle vertalingen er zijn.
-// Tot die tijd staan de talen alleen in release/Wiebelwoud-talen.html, voor vertalers en tests; build.py zet daar WWTALEN aan.
-const TALENKLAAR = false, TALENAAN = TALENKLAAR || !!window.WWTALEN;
+// TALENKLAAR = true: de vlag en alle talen zijn te zien. Met false speelt iedereen in het Nederlands en ziet niemand iets van de andere talen;
+// dan staan die alleen in release/Wiebelwoud-talen.html, voor vertalers en tests. build.py zet daar WWTALEN aan.
+const TALENKLAAR = true, TALENAAN = TALENKLAAR || !!window.WWTALEN;
 const TALEN = { 'nl-NL': { n: 'Nederlands', v: 'nl' }, 'en-US': { n: 'English (US)', v: 'us' }, 'en-GB': { n: 'English (UK)', v: 'gb' }, 'pt-BR': { n: 'Português (Brasil)', v: 'br' } };
 let TAAL = 'nl-NL', ZIN = {};
 const heeftTaal = k => typeof k === 'string' && Object.prototype.hasOwnProperty.call(TALEN, k), isNl = () => TAAL === 'nl-NL';

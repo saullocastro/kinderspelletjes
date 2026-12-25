@@ -118,7 +118,7 @@ def free_play(page, tap, name):
 
 
 with sync_playwright() as p:
-    page = p.chromium.launch().new_context(viewport=size, has_touch=True).new_page()
+    page = p.chromium.launch().new_context(viewport=size, has_touch=True, locale='nl-NL').new_page()
     page.on('pageerror', lambda e: problems.append(f'script error: {e}'))
     page.on('request', lambda r: r.url.startswith('http') and problems.append(f'internet request: {r.url}'))
     if DONKER:

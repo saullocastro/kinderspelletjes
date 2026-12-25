@@ -318,11 +318,27 @@ function kruis(api, pl) {
 }
 
 // ---------- Over dit spel ----------
+// Waar elk onderdeel van anderen voor dient. build.py zet de namen en de licenties zelf in LICENTIES
+const LICWAT = () => ({
+  Wiebelwoud: 'BSD-3-Clause',
+  Grandstander: vt('lettertype, SIL Open Font License'),
+  'chess.js': vt('spelregels van Schaken, BSD-2-Clause'),
+  'rapid-draughts': vt('spelregels en tegenstander van Dammen, MIT'),
+  'mancala.js': vt('spelregels van Mancala, MIT'),
+  tobiishi: vt('spelregels van Springstenen, MIT'),
+  'monkey-nonogram': vt('controle van de Japanse puzzel, MIT'),
+  cwg: vt('maakt de kruiswoordpuzzels, MIT'),
+  Blockly: vt('blokken van Wiebelpad, Tekenwiebel en Bessenrobot, Apache License 2.0'),
+  Muziek: vt('bladmuziek, CC0 1.0 en CC BY 4.0'),
+  OpenTaal: vt('woorden van Woordenbos en Letterwoorden, BSD-3-Clause of CC BY 3.0'),
+  SCOWL: vt('Engelse woorden van Woordenbos en Letterwoorden, eigen vrije licentie'),
+  VERO: vt('Portugese woorden van Woordenbos en Letterwoorden, MPL 2.0')
+});
 function over(api) {
   const c = el('div', 'over', '', api.stage), esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const mz = el('div', 'nuspeelt', '', c), toon = () => { const q = muziekNu(); mz.firstChild.textContent = !S.muz ? vt('De muziek staat uit.') : q ? vt`Nu hoor je: ${isNl() ? q[1] : inh('muziek')[q[1]] || q[1]} (${muziekMaker(q[0])})` : vt('Zo begint er een muziekstuk.'); }; el('span', '', '', mz); btn('big', vt('Volgend stuk'), mz, () => { tick(); if (!S.muz) { S.muz = true; save(); api.knop(); } muziekVolgend(1); muziekAan(); api.later(toon, 900); }); const kijk = () => { toon(); api.later(kijk, 1500); }; kijk();
   ouderKnop(c, vt('Voor ouders: zo gaat het leren')).classList.add('knop');
-  el('div', '', `<h2>Wiebelwoud</h2><p>${vt('Gemaakt door <b>Claude</b> (Anthropic) en <b>Lis Isler Castro</b> (eisen en testen), met een bijdrage van <b>Saullo G. P. Castro</b>: conceptualisering, eisen, en de keuze van spellen en muziek.')}</p><p>${vt`De app speelt ${MUZIEK.length} klassieke stukken. De noten komen van het Mutopia Project en van The Fryderyk Chopin Institute (Chopin First Editions, CC BY 4.0).`}</p><h3>${vt('Op een andere tablet of telefoon')}</h3><p>${vt('<b>Android:</b> zet het bestand dat eindigt op <i>-Android.apk</i> erop, uit de nieuwste versie op github.com/')}<wbr>saullocastro/<wbr>kinderspelletjes/<wbr>releases.</p><p>${vt('<b>iPhone en iPad:</b> open saullocastro.github.io/')}<wbr>${vt('kinderspelletjes in Safari, tik op Deel en kies Zet op beginscherm. Zie je Deel niet, tik dan eerst op •••. Open het één keer met internet, daarna werkt het ook zonder.')}</p><p>${vt('<b>Computer:</b> download op dezelfde GitHub-pagina het bestand dat eindigt op <i>.html</i> en open het in een browser.')}</p><p>${vt`Elke naam heeft een eigen Wiebel, leeftijd, sterren, stickers en stickerboek. Foto's en eigen vragen zijn van het hele gezin. Alles blijft alleen op dit toestel.`}</p><p>${vt('Dit spel is open software. Het gebruikt ook open software en een lettertype van anderen. Hieronder staan alle licenties.')}</p>${LICENTIES.map(l => `<details><summary>${esc(l[0])} <small>${esc(l[1])}</small></summary><pre>${esc(l[2])}</pre></details>`).join('')}`, c); kopieen(api, c.lastChild, c.querySelector('details'));
+  el('div', '', `<h2>Wiebelwoud</h2><p>${vt('Gemaakt door <b>Claude</b> (Anthropic) en <b>Lis Isler Castro</b> (eisen en testen), met een bijdrage van <b>Saullo G. P. Castro</b>: conceptualisering, eisen, en de keuze van spellen en muziek.')}</p><p>${vt`De app speelt ${MUZIEK.length} klassieke stukken. De noten komen van het Mutopia Project en van The Fryderyk Chopin Institute (Chopin First Editions, CC BY 4.0).`}</p><h3>${vt('Op een andere tablet of telefoon')}</h3><p>${vt('<b>Android:</b> zet het bestand dat eindigt op <i>-Android.apk</i> erop, uit de nieuwste versie op github.com/')}<wbr>saullocastro/<wbr>kinderspelletjes/<wbr>releases.</p><p>${vt('<b>iPhone en iPad:</b> open saullocastro.github.io/')}<wbr>${vt('kinderspelletjes in Safari, tik op Deel en kies Zet op beginscherm. Zie je Deel niet, tik dan eerst op •••. Open het één keer met internet, daarna werkt het ook zonder.')}</p><p>${vt('<b>Computer:</b> download op dezelfde GitHub-pagina het bestand dat eindigt op <i>.html</i> en open het in een browser.')}</p><p>${vt`Elke naam heeft een eigen Wiebel, leeftijd, sterren, stickers en stickerboek. Foto's en eigen vragen zijn van het hele gezin. Alles blijft alleen op dit toestel.`}</p><p>${vt('Dit spel is open software. Het gebruikt ook open software en een lettertype van anderen. Hieronder staan alle licenties.')}</p>${LICENTIES.map(l => `<details><summary>${esc(l[0] === 'Muziek' ? vt('Muziek') : l[0])} <small>${esc(LICWAT()[l[0]])}</small></summary><pre>${esc(l[1])}</pre></details>`).join('')}`, c); kopieen(api, c.lastChild, c.querySelector('details'));
 }
 const OVER = { name: 'Over dit spel', go: over, say: '', vrij: 1, color: '#24544a' };
 
