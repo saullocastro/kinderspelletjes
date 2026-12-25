@@ -72,6 +72,16 @@ if __name__ == '__main__':
         form = lambda b: re.sub(r'[A-V]', lambda c, d={}: d.setdefault((b, c.group()), chr(65 + len([k for k in d if k[0] == b]))), b)
         if len(items) != 60 or moves != sorted(moves) or moves[0] < 2 or len({min(form(b), form(flip(b))) for b, _ in items}) != 60:
             bad.append(f'{n}x{n}: not sixty different car parks in order')
+        # Fixed things and upside down do not count: two car parks must really have other cars
+        def lanes(b):
+            out = []
+            for c in set(b) - {'m', '.'}:
+                q = [k for k, v in enumerate(b) if v == c]
+                down = q[1] - q[0] == n
+                out.append((down, q[0] % n if down else q[0] // n, len(q)))
+            return min(sorted(out), sorted((d, lane if d else n - 1 - lane, size) for d, lane, size in out))
+        if len({tuple(lanes(b)) for b, _ in items}) != 60:
+            bad.append(f'{n}x{n}: two car parks have the same cars')
         jobs += [(n, i, b, m) for i, (b, m) in enumerate(items)]
         print(f'{n}x{n}: {len(items)} car parks, {moves[0]} to {moves[-1]} moves; phases', ', '.join(f'{moves[k]}-{moves[k + 11]}' for k in range(0, len(moves) - 11, 12)), flush=True)
     with multiprocessing.Pool() as pool:

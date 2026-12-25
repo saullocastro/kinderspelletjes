@@ -150,11 +150,11 @@ Jullie staan op het vliegveld in de rij om de koffer af te geven. Kleine Louis r
 - **Leeftijd:** 4-5, 6-7, 8-9, 10-11, 12+ jaar
 - **Je oefent:** vooruitdenken
 
-De parkeerplaats staat vol. Help Wiebel in de gele auto naar de uitgang, rechts bij de pijlen. Sleep de andere auto’s aan de kant, of tik op een auto en dan op een stip. Een auto rijdt alleen vooruit en achteruit, zo ver als er plek is, en kan niet draaien. Elke keer rijden is één zet, hoe ver de auto ook gaat. Bomen en andere dingen blijven staan. Bij elk bord horen vijf plekken, van het bos tot in de sneeuw, en ze worden steeds moeilijker. Boven het bord staat in hoeveel zetten het kan. Lukt dat zonder tip, dan krijg je drie sterren.
+De parkeerplaats staat vol. Help Wiebel in de gele auto naar de uitgang, rechts bij de pijlen. Sleep de andere auto’s aan de kant, of tik op een auto en dan op een stip. Een auto rijdt alleen vooruit en achteruit, zo ver als er plek is, en kan niet draaien. Elke keer rijden is één zet, hoe ver de auto ook gaat. Bomen en andere dingen blijven staan. Bij elke bordmaat horen vijf plekken, van het bos tot in de sneeuw, en ze worden steeds moeilijker. Boven het bord staat in hoeveel zetten het kan. Lukt dat zonder tip, dan krijg je drie sterren.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|
-| 4-5 | Borden van 5 bij 5 | Borden van 6 bij 6 | Borden van 7 bij 7 |
+| 4-5 | Borden van 4 bij 4 | Borden van 5 bij 5 | Borden van 6 bij 6 |
 | 6-7 | Borden van 5 bij 5 | Borden van 6 bij 6 | Borden van 7 bij 7 |
 | 8-9 | Borden van 5 bij 5 | Borden van 6 bij 6 | Borden van 7 bij 7 |
 | 10-11 | Borden van 5 bij 5 | Borden van 6 bij 6 | Borden van 7 bij 7 |

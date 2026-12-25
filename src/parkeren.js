@@ -24,15 +24,18 @@ const pkWiebel = () => PKLIJF(2, '#ffd24a') + R(28, 23, 124, 54, '#7a4526', 18) 
 // De vijf plekken: naam, grond, rand, en wat er vaststaat
 const PKPLEK = [['Bij het bos', '#b4bfbb', '#5f9a3a', () => PIC.boom], ['Bij het strand', '#ead6a2', '#4fa9c4', () => PIC2.palmboom], ['Bij de boerderij', '#d3b48c', '#b0573a', () => PIC2.zonnebloem], ['Bij de kermis', '#d8c6e6', '#a8418a', () => PIC2.tent], ['In de sneeuw', '#d9e6ee', '#7fa6c4', () => PIC2.sneeuwpop]], PKFASE = 12;
 const pkDefs = () => `<svg style="position:absolute;width:0;height:0" aria-hidden="true">${PKK.map(k => `<symbol id="pk${k}" viewBox="0 0 200 100">${PKKORT[k]()}</symbol>`).join('') + PKL.map(k => `<symbol id="pk${k}" viewBox="0 0 300 100">${PKLANG[k]()}</symbol>`).join('')}<symbol id="pkW" viewBox="0 0 200 100">${pkWiebel()}</symbol></svg>`;
-// Welke auto het is hangt van de naam en de plek af, zodat een puzzel er altijd hetzelfde uitziet. Twee dezelfde naast elkaar komt bijna niet voor
-const pkSoort = (b, i) => { if (!i) return 'W'; const q = b.a[i], l = q.l > 2 ? PKL : PKK, nr = b.a.slice(1, i).filter(v => v.l === q.l).length; return l[(nr + b.a[0].b * 3 + b.a.length) % l.length]; };
-const pkUse = (b, i, x, y) => { const q = b.a[i], w = q.l * 100, om = i && (i + q.b) % 2, u = t => `<use xlink:href="#pk${pkSoort(b, i)}" width="${w}" height="100" transform="${t}"/>`; return q.d ? u(om ? `translate(${x} ${y + w}) rotate(-90)` : `translate(${x + 100} ${y}) rotate(90)`) : u(om ? `translate(${x + w} ${y + 100}) rotate(180)` : `translate(${x} ${y})`); };
+// Welke auto het is staat vast per puzzel (b.k). Naast een auto staat nooit dezelfde, als dat kan
+function pkSoorten(b, p) {
+  const v = pkVol(b, p), n = b.n, k = ['W']; for (let i = 1; i < b.a.length; i++) { const q = b.a[i], l = q.l > 2 ? PKL : PKK, naast = {}, w = b.a.slice(1, i).filter(x => x.l === q.l).length + b.a[0].b * 3 + b.a.length; v.forEach((a, c) => { if (a === i + 1) [c % n ? c - 1 : c, c % n < n - 1 ? c + 1 : c, c - n, c + n].forEach(d => { const j = v[d]; if (j && j < i + 1) naast[k[j - 1]] = 1; }); }); const o = range(l.length).map(x => l[(w + x) % l.length]); k.push(o.find(x => !naast[x]) || o[0]); }
+  return k;
+}
+const pkUse = (b, i, x, y) => { const q = b.a[i], w = q.l * 100, om = i && (i + q.b) % 2, u = t => `<use xlink:href="#pk${b.k[i]}" width="${w}" height="100" transform="${t}"/>`; return q.d ? u(om ? `translate(${x} ${y + w}) rotate(-90)` : `translate(${x + 100} ${y}) rotate(90)`) : u(om ? `translate(${x + w} ${y + 100}) rotate(180)` : `translate(${x} ${y})`); };
 const pkStuk = (b, i) => { const q = b.a[i]; return `<svg viewBox="0 0 ${q.d ? 100 : q.l * 100} ${q.d ? q.l * 100 : 100}">${pkUse(b, i, 0, 0)}</svg>`; };
 // Van tekst naar parkeerplaats: W Wiebel, A-Q andere auto's, m iets wat vaststaat. Per auto: d = rijdt op en neer, b = in welke rij of kolom, l = hoe lang. p = hoe ver elke auto staat
 function pkLees(t) {
   const n = Math.sqrt(t.length), w = {}, vast = new Set(); [...t].forEach((c, i) => { if (c === 'm') vast.add(i); else if (c !== '.') (w[c] = w[c] || []).push(i); });
   const a = [], p = []; Object.keys(w).sort((x, y) => (y === 'W') - (x === 'W') || (x < y ? -1 : 1)).forEach(c => { const l = w[c], d = l[1] - l[0] > 1; a.push({ d, b: d ? l[0] % n : Math.floor(l[0] / n), l: l.length }); p.push(d ? Math.floor(l[0] / n) : l[0] % n); });
-  return { n, vast, a, p };
+  const b = { n, vast, a, p }; b.k = pkSoorten(b, p); return b;
 }
 const pkCel = (b, i, o) => b.a[i].d ? o * b.n + b.a[i].b : b.a[i].b * b.n + o;
 const pkVol = (b, p) => { const v = new Int8Array(b.n * b.n); b.vast.forEach(c => { v[c] = 99; }); b.a.forEach((q, i) => { for (let k = 0; k < q.l; k++) v[pkCel(b, i, p[i] + k)] = i + 1; }); return v; };
@@ -55,9 +58,9 @@ function parkeren(api) {
   const galerij = () => { api.say = vt('Kies een parkeerplaats. Help Wiebel naar de uitgang!'); puzzelLijst(api, { n, L, ster, defs: pkDefs(), plaat: i => pkBord(L[i][0], fase(i)), start: speel, groep: fase, kop: f => { const l = van(f), a = L[l[0]][1], z = L[l[l.length - 1]][1]; return vt`${PKPLEK[f][0]}<small>${a === z ? vt`${a} zetten` : vt`${a} tot en met ${z} zetten`} · ${l.filter(ster).length} van ${l.length} opgelost</small>`; } }); };
   const speel = i => {
     const [t, min] = L[i], f = fase(i), b = pkLees(t); let p = b.p.slice(), oud = [], tel = 0, kies = -1, hulp = 0, klaar = false, sleep = null, slik = false;
-    el('div', '', pkDefs(), api.stage); const V = B2 = bord(api, n, n, { top: 64, bot: 84, max: 132, cls: 'pk pk' + f }), kop = pil(api, ''), o = onder(api); o.classList.add('gzo');
-    const cel = range(n * n).map(c => btn('', b.vast.has(c) ? svg(PKPLEK[f][3](), 100, 100) : c === pkCel(b, 0, n - 1) ? svg(pkPijl('#fff'), 100, 100) : '', V.e, () => { if (slik) { slik = false; return; } tik(c); }, vt('vakje')));
-    const uit = el('div', 'uit', svg(pkPijl('#e0479b'), 100, 100), V.e); uit.style.top = b.a[0].b * 100 / n + '%'; uit.style.height = 100 / n + '%';
+    el('div', '', pkDefs(), api.stage); const V = B2 = bord(api, n, n, { top: 64, bot: 84, max: 132, uit: 26, cls: 'pk pk' + f }), kop = pil(api, ''), o = onder(api); o.classList.add('gzo');
+    const cel = range(n * n).map(c => btn('', b.vast.has(c) ? svg(PKPLEK[f][3](), 100, 100) : c === pkCel(b, 0, n - 1) ? svg(pkPijl('#fff'), 100, 100) : '', V.e, () => { if (sleep) return; if (slik) { slik = false; return; } tik(c); }, vt('vakje')));
+    const uit = el('div', 'uit', `<svg viewBox="24 22 60 56">${pkPijl('#e0479b')}</svg>`, V.e); uit.style.top = b.a[0].b * 100 / n + '%'; uit.style.height = 100 / n + '%';
     const as = b.a.map((q, k) => { const e = el('div', k ? 'st' : 'st w', pkStuk(b, k), V.e); e.style.width = (q.d ? 1 : q.l) * 100 / n + '%'; e.style.height = (q.d ? q.l : 1) * 100 / n + '%'; return e; });
     const zet1 = (k, v) => { const q = b.a[k]; as[k].style.left = (q.d ? q.b : v) * 100 / n + '%'; as[k].style.top = (q.d ? v : q.b) * 100 / n + '%'; }, wie = c => pkVol(b, p)[c], mag = () => kies >= 0 && !klaar ? pkZetten(b, p).filter(z => z.i === kies) : [], toet = () => { note(392, 0, .1, 'square', .08); note(392, .15, .16, 'square', .08); };
     const teken = () => { p.forEach((v, k) => { zet1(k, v); as[k].classList.toggle('kies', kies === k); }); const m = mag(); cel.forEach((e, c) => { e.classList.toggle('mag', m.some(z => z.vak === c)); e.classList.remove('wenk'); }); kop(vt`Puzzel&nbsp;${i + 1} &nbsp; Zetten:&nbsp;${tel} &nbsp; Het&nbsp;kan&nbsp;in&nbsp;${min}`); };
@@ -68,9 +71,9 @@ function parkeren(api) {
       G2.na = { t: i + 1 < L.length ? vt('Volgende puzzel') : '', f: () => { pkStart = [n, i + 1]; open(G2); } }; G2.weer = { t: vt('Opnieuw'), f: () => { pkStart = [n, i]; open(G2); } };
       api.later(() => { api.slot = [k > min ? vt`Jij deed ${k} zetten. Het kan in ${min}.` : hulp ? vt('Zonder tip krijg je drie sterren.') : '', !was && van(f).every(ster) ? vt`${PKPLEK[f][0]}: alles opgelost!` : ''].filter(Boolean).join(' '); api.win(w); }, 1350);
     };
-    const tik = c => { if (klaar || (sleep && slik)) return; const z = mag().find(q => q.vak === c); if (z) return doe(z); const w = wie(c); kies = w && w < 99 ? w - 1 : -1; teken(); if (kies >= 0) mag().length ? tick() : toet(); };
+    const tik = c => { if (klaar) return; const z = mag().find(q => q.vak === c); if (z) return doe(z); const w = wie(c); kies = w && w < 99 ? w - 1 : -1; teken(); if (kies >= 0) mag().length ? tick() : toet(); };
     // Slepen: de auto rijdt met je vinger mee, tot hij ergens tegenaan komt
-    V.e.addEventListener('pointerdown', e => { slik = false; if (klaar || sleep) return; const r = V.e.getBoundingClientRect(), g = v => Math.min(n - 1, Math.max(0, Math.floor(v / V.s))), w = wie(g(e.clientX - r.left) + n * g(e.clientY - r.top)); if (w && w < 99) sleep = { i: w - 1, x: e.clientX, y: e.clientY, id: e.pointerId, p: 0 }; });
+    V.e.addEventListener('pointerdown', e => { if (klaar || sleep) return; slik = false; const r = V.e.getBoundingClientRect(), g = v => Math.min(n - 1, Math.max(0, Math.floor(v / V.s))), w = wie(g(e.clientX - r.left) + n * g(e.clientY - r.top)); if (w && w < 99) sleep = { i: w - 1, x: e.clientX, y: e.clientY, id: e.pointerId, p: 0 }; });
     const beweeg = e => {
       if (!sleep || e.pointerId !== sleep.id) return; const dx = e.clientX - sleep.x, dy = e.clientY - sleep.y, k = sleep.i; if (!slik) { if (Math.hypot(dx, dy) < V.s * .15) return; slik = true; kies = k; teken(); sleep.m = mag().map(z => z.naar - p[k]); if (!sleep.m.length) toet(); }
       sleep.p = Math.max(Math.min(0, ...sleep.m), Math.min(Math.max(0, ...sleep.m), (b.a[k].d ? dy : dx) / V.s)); as[k].classList.add('vrij'); zet1(k, p[k] + sleep.p);

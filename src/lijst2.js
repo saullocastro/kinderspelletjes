@@ -31,7 +31,7 @@ OOK(0, 3, 2, 'Boskrant', [3, 4, 5]); OOK(1, 2, 1, 'Sommen', [3, 4, 5]); OOK(1, 3
 OOK(0, 4, 3, 'Bijenveld'); OOK(0, 4, 3, 'Engels');
 // De lijsten van hierboven blijven Nederlands. Wat eruit op het scherm komt of gezegd wordt, wordt vertaald als iemand het leest (taal.js)
 GAMES.concat(MEER, [[KLEED]]).forEach(l => l.forEach(G => zinnenIn(G, 'say lijst')));
-zinnenIn(AGE, 'zeg'); zinnenIn(LOF); zinnenIn(RKPROC); zinnenIn(UITLEG); zinnenIn(GZGROEP); zinnenIn(PKPLEK); zinnenIn(FT); zinnenIn(SLES, 'kort naam uitleg nee'); zinnenIn(SLES0, 'lijst'); zinnenIn(BADGE, 't uit');
+zinnenIn(AGE, 'zeg'); zinnenIn(LOF); zinnenIn(RKPROC); zinnenIn(UITLEG); zinnenIn(GZGROEP); PKPLEK.forEach(q => zinnenIn(q, '0')); zinnenIn(FT); zinnenIn(SLES, 'kort naam uitleg nee'); zinnenIn(SLES0, 'lijst'); zinnenIn(BADGE, 't uit');
 [DIF, REKENK, KLOKK, KLOKW2, GELDK, BREUKK].forEach(l => zinnenIn(l)); [PAD, ROB, FIG].forEach(l => zinnenIn(l, 't tip')); zinnenIn(LEER, 'naam ken t zin zinz');
 // Het spel Engels leert in elke taal een andere taal. Het doel in de uitleg is daar de naam van die leerlijn, dus altijd dezelfde taal als op het diploma
 if (TALENAAN) { const doel = Object.getOwnPropertyDescriptor(UITLEG.Engels, 0).get; Object.defineProperty(UITLEG.Engels, 0, { get: () => isNl() ? doel() : LEER[vaardig('wordsen')].naam, enumerable: true, configurable: true }); }

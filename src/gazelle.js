@@ -48,7 +48,7 @@ function gazelle(api) {
   const speel = i => {
     const [t, min] = L[i], b = gzLees(t); let g = b.g.slice(), l = b.l.slice(), oud = [], tel = 0, kies = null, hulp = 0, klaar = false, sleep = null, slik = false;
     el('div', '', gzDefs(), api.stage); const V = B2 = bord(api, n, n, { top: 58, bot: 84, max: 132, cls: 'gz' }), kop = pil(api, ''), o = onder(api); o.classList.add('gzo');
-    const cel = range(n * n).map(c => btn((c % n + Math.floor(c / n)) % 2 ? 'dk' : '', b.water.has(c) ? gzPlaat('o') : b.vast.has(c) ? gzPlaat('m') : '', V.e, () => { if (slik) { slik = false; return; } tik(c); }, vt('vakje')));
+    const cel = range(n * n).map(c => btn((c % n + Math.floor(c / n)) % 2 ? 'dk' : '', b.water.has(c) ? gzPlaat('o') : b.vast.has(c) ? gzPlaat('m') : '', V.e, () => { if (sleep) return; if (slik) { slik = false; return; } tik(c); }, vt('vakje')));
     const stuk = (k, h) => { const e = el('div', 'st ' + k, h, V.e); e.style.width = GZMAAT[k][0] * 100 / n + '%'; e.style.height = GZMAAT[k][1] * 100 / n + '%'; return e; }, ls = l.map((_, k) => stuk(b.as[k] === 1 ? 'h' : 'v', gzPlaat(b.as[k] === 1 ? 'h' : 'v'))), gs = g.map(() => stuk('g', gzPlaat('g')));
     const zet1 = (e, a) => { e.style.left = a % n * 100 / n + '%'; e.style.top = Math.floor(a / n) * 100 / n + '%'; }, wie = c => { const p = g.indexOf(c); if (p >= 0) return { t: 'g', i: p }; const q = l.findIndex((a, k) => a === c || a + b.as[k] === c); return q >= 0 ? { t: 'l', i: q } : null; }, mag = () => kies && !klaar ? gzZetten(b, g, l).filter(z => z.t === kies.t && z.i === kies.i) : [];
     const teken = () => {
@@ -62,7 +62,7 @@ function gazelle(api) {
     };
     const tik = c => { if (klaar || (sleep && slik)) return; const z = mag().find(q => q.vak === c); if (z) return doe(z); const w = wie(c); kies = w; if (w) tick(); teken(); };
     // Slepen: een gazelle springt in de richting van je vinger, een leeuw schuift mee
-    V.e.addEventListener('pointerdown', e => { slik = false; if (klaar || sleep) return; const r = V.e.getBoundingClientRect(), c = Math.min(n - 1, Math.max(0, Math.floor((e.clientX - r.left) / V.s))) + n * Math.min(n - 1, Math.max(0, Math.floor((e.clientY - r.top) / V.s))), w = wie(c); if (w) sleep = { w, x: e.clientX, y: e.clientY, id: e.pointerId, p: 0 }; });
+    V.e.addEventListener('pointerdown', e => { if (klaar || sleep) return; slik = false; const r = V.e.getBoundingClientRect(), c = Math.min(n - 1, Math.max(0, Math.floor((e.clientX - r.left) / V.s))) + n * Math.min(n - 1, Math.max(0, Math.floor((e.clientY - r.top) / V.s))), w = wie(c); if (w) sleep = { w, x: e.clientX, y: e.clientY, id: e.pointerId, p: 0 }; });
     const beweeg = e => {
       if (!sleep || e.pointerId !== sleep.id) return; const dx = e.clientX - sleep.x, dy = e.clientY - sleep.y, w = sleep.w; if (!slik && Math.hypot(dx, dy) < V.s * .3) return; if (!slik) { slik = true; kies = w; teken(); }
       if (w.t === 'g') { const s = Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) : Math.sign(dy) * n, z = mag().find(q => q.s === s); sleep = null; return z ? doe(z) : bad(); }

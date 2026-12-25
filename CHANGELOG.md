@@ -5,7 +5,7 @@
 A new puzzle game about a full car park:
 
 - New: *Uitparkeren*, for every age. Wiebel sits in a yellow car and wants to leave a full car park. Slide the other cars, lorries, tractors and buses out of the way until the road to the exit is free
-- 240 car parks. The board grows with the level: 5 by 5, 6 by 6 and 7 by 7 squares, and for ages 4-5 it starts at 4 by 4. Each size has five places that get harder: the woods, the beach, the farm, the fair and the snow. The easiest takes 2 moves, the hardest 45
+- 240 car parks. The board grows with the level: 5 by 5, 6 by 6 and 7 by 7 squares, and for ages 4-5 it starts at 4 by 4. Each size has five places that get harder: the woods, the beach, the farm, the fair and the snow. The easiest takes 2 moves, the hardest 49
 - Every car park shows the smallest possible number of moves, as in *Gazellesprong*. Reach it without a hint for three stars
 - *Gazellesprong*: the buttons under the board fit on small phones in every language
 - *Hoofdsteden*: with a keyboard, the marker on the map is easy to see in the dark screen

@@ -53,8 +53,12 @@ with sync_playwright() as p:
         (z||[]).forEach(q=>{ok=ok&&pkZetten(b,p).some(v=>v.i===q.i&&v.naar===q.naar)&&!pkKlaar(b,p);p[q.i]=q.naar});if(!ok||!pkKlaar(b,p))bad.push([n,i])}));return [bad,most]}""")
     check('the hint knows the shortest way for all 240, and is fast', r[0] == [] and r[1] < 1500, r)
     r = page.evaluate("""()=>{const f=[];Object.keys(PARKEER).forEach(n=>PARKEER[n].forEach(([t],i)=>{const b=pkLees(t),v=pkVol(b,b.p);if([...v].filter(c=>c===99).length!==(t.match(/m/g)||[]).length||[...t].some((c,k)=>(c==='.')!==(v[k]===0)||(c==='W')!==(v[k]===1)))f.push([n,i]);
-        const s=b.a.map((q,k)=>pkSoort(b,k));if(s.filter(x=>x==='W').length!==1)f.push([n,i,'W'])}));return f}""")
+        const s=b.k;if(s.length!==b.a.length||s.filter(x=>x==='W').length!==1||s.some((x,j)=>j&&!(b.a[j].l>2?PKLANG:PKKORT)[x]))f.push([n,i,'W']);
+        if([...v].some((c,k)=>[k%n<n-1?k+1:-1,k+ +n].some(d=>c&&c<99&&v[d]&&v[d]<99&&v[d]!==c&&s[c-1]===s[v[d]-1])))f.push([n,i,'twins'])}));return f}""")
     check('every vehicle is read and drawn in its place', r == [], r)
+
+    r = page.evaluate("[0,1,4].map(a=>NIV(MEER[a].find(g=>g.name==='Uitparkeren')).map(t=>t.match(/\\d/)[0]).join(''))")
+    check('the explanation names the right boards', r == ['456', '567', '567'], r)
 
     # ---------- Playing: a car park of our own. Wiebel in row 2, a long truck in his way, a tree above it ----------
     page.evaluate("()=>{window.OUD=PARKEER[5][0];PARKEER[5][0]=['..m..'+'..A..'+'WWA..'+'..A..'+'BB...',2];S.park={};SPEEL(2,0,0)}")
@@ -134,6 +138,12 @@ with sync_playwright() as p:
     voor = k()
     page.evaluate("()=>{const e=document.querySelector('.pk'),r=e.getBoundingClientRect(),f=(t,id,x)=>e.dispatchEvent(new PointerEvent(t,{pointerId:id,clientX:r.left+x,clientY:r.top+30,bubbles:true}));f('pointerdown',1,30);f('pointerdown',2,90);f('pointermove',2,300);f('pointerup',2,300);f('pointercancel',1,30)}")
     check('a second finger moves nothing', k()['p'] == voor['p'], k())
+    page.evaluate("()=>{window.OUD=PARKEER[5][0];PARKEER[5][0]=['.....'+'..A..'+'WWA..'+'.....'+'BB...',2];SPEEL(2,0,0)}")
+    wacht(600)
+    r = page.evaluate("""()=>{const e=document.querySelector('.pk'),r=e.getBoundingClientRect(),s=r.width/5,f=(t,id,x,y)=>e.dispatchEvent(new PointerEvent(t,{pointerId:id,clientX:r.left+x*s,clientY:r.top+y*s,bubbles:true}));
+        f('pointerdown',1,.5,4.5);f('pointermove',1,1.6,4.5);f('pointerdown',2,3.5,.5);f('pointerup',2,3.5,.5);Q('.pk>button')[3].click();const vast=document.querySelector('.pk .vrij')!==null;f('pointermove',1,2.6,4.5);f('pointerup',1,2.6,4.5);PARKEER[5][0]=OUD;return [vast,KIJK().p,KIJK().zetten]}""")
+    check('a second finger during a drag does not matter', r == [True, [0, 1, 2], 1], r)
+    wacht(300)
     page.get_by_text('Alle puzzels', exact=True).click()
     wacht(500)
     check('back to the list', page.locator('.gzk button').count() == 60 and page.locator('.pk').count() == 0)
@@ -163,6 +173,7 @@ with sync_playwright() as p:
                 page.evaluate("([a,d])=>SPEEL(a,d,14)", [a, d])
                 wacht(90)
                 r = page.evaluate("""()=>{const f=[],st=document.querySelector('.stage').getBoundingClientRect(),b=document.querySelector('.pk').getBoundingClientRect(),h=document.querySelector('.hint span').getBoundingClientRect(),k=Q('.gzo .wis').map(e=>e.getBoundingClientRect());
+                    const u=document.querySelector('.uit svg').getBoundingClientRect();if(u.width<20||u.right>innerWidth||u.left<b.right||k.some(q=>q.left<u.right&&q.right>u.left&&q.top<u.bottom&&q.bottom>u.top))f.push('exit '+Math.round(u.right));
                     if(b.left<st.left+4||b.right>innerWidth-4||b.top<st.top||b.bottom>innerHeight)f.push('board outside');if(b.width/Math.sqrt(Q('.pk>button').length)<30)f.push('small '+b.width);
                     k.forEach(q=>{if(q.left<0||q.right>innerWidth||q.bottom>innerHeight||q.height<36)f.push('button outside');if(q.left<b.right&&q.right>b.left&&q.top<b.bottom+6&&q.bottom>b.top)f.push('button over the board')});
                     if(h.left<b.right&&h.right>b.left&&h.bottom>b.top-4&&h.top<b.bottom)f.push('text over the board '+Math.round(h.bottom-b.top));return f}""")

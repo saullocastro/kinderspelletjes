@@ -682,7 +682,7 @@ function kies(api, total, make) {
 const terzij = api => { const z = api.stage.clientWidth > api.stage.clientHeight * 1.45 && api.stage.clientHeight < 580; api.stage.classList.toggle('zij', z); return z; }, kant = (api, W, b) => api.stage.style.setProperty('--zij', Math.floor((W - b) / 2 - 22) + 'px');
 function bord(api, c, r, o) {
   o = o || {}; const e = el('div', 'bord ' + (o.cls || ''), '', api.stage), b = { e, s: 0, c, r };
-  b.size = () => { const n = o.naast && o.naast(), W = api.stage.clientWidth * (n ? .56 : 1), H = api.stage.clientHeight, z = !n && terzij(api), t = n || z ? 0 : o.top || 0, u = n || z ? 0 : o.bot || 0, s0 = Math.floor(Math.min((W - 20 - (z ? 320 : 0)) / c, (H - t - u - 20) / r, o.max || 120)); const zs = Math.max(24, Math.min(40, s0 * .45)); b.naast = !!o.rand && (z || (W - s0 * c) / 2 - 24 >= zs + 10 * 14);
+  b.size = () => { const n = o.naast && o.naast(), W = api.stage.clientWidth * (n ? .56 : 1) - (o.uit || 0), H = api.stage.clientHeight, z = !n && terzij(api), t = n || z ? 0 : o.top || 0, u = n || z ? 0 : o.bot || 0, s0 = Math.floor(Math.min((W - 20 - (z ? 320 - (o.uit || 0) : 0)) / c, (H - t - u - 20) / r, o.max || 120)); const zs = Math.max(24, Math.min(40, s0 * .45)); b.naast = !!o.rand && (z || (W - s0 * c) / 2 - 24 >= zs + 10 * 14);
     // Een bord met rand (Schaken) kiest de plek voor de geslagen stukken die het grootste bord geeft: ernaast in rijen (b.naast),
     // in een smalle kolom links (b.kolom), of erboven en eronder. Bij gelijke maat gaat erboven en eronder voor.
     const sB = Math.floor(Math.min((W - 20 - (z ? 320 : 0)) / c, (H - t - u - 20 - 2 * (o.rand || 0)) / r, o.max || 120)), sK = Math.floor(Math.min((W - 20 - 44) / c, (H - t - u - 24) / r, o.max || 120));
