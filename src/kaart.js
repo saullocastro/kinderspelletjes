@@ -94,7 +94,7 @@ function kaart(vak, o) {
         const v = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key]; if (!v && ev.key !== 'Enter' && ev.key !== ' ') return; ev.preventDefault(); if (ev.repeat && !v) return;
         // Na een fout staat het kruisje op de goede plek, dus dan is Enter genoeg
         if (v) kruis(vizier ? [vizier[0] + v[0] * 10 / W, vizier[1] + v[1] * 10 / H] : [.5, .5]); else if (!vizier) kruis([.5, .5]); else { f(lees(vizier[0] * W, vizier[1] * H)); if (stand === 'kijk') { const m = B.p(L.mid[o.c]); kruis([m[0] / W, m[1] / H]); } }
-      }); if (TOETS) { e.focus({ preventScroll: true }); kruis([.5, .5]); }
+      }); if (TOETS) { kruis([.5, .5]); setTimeout(() => { if (e.isConnected && TOETS) e.focus({ preventScroll: true }); }); }
     } };
 }
 let KMEET; const kaartBreed = (t, f) => { KMEET = KMEET || document.createElement('canvas').getContext('2d'); KMEET.font = `700 ${f}px Grandstander,sans-serif`; return KMEET.measureText(t).width; };
