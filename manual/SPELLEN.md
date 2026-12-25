@@ -656,7 +656,7 @@ Kies het goede antwoord.
 - **Leeftijd:** 10-11 jaar
 - **Je oefent:** aardrijkskunde
 
-Kies het goede antwoord.
+Kies het goede antwoord. De kaart helpt je. Soms zoek je een plek zelf: tik dan op de kaart.
 
 | Leeftijd | Makkelijk | Gewoon | Moeilijk |
 |---|---|---|---|

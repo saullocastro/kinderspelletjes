@@ -58,7 +58,7 @@ jobs:
           pip install playwright==1.63.0
           playwright install --with-deps chromium
       - name: Shared screens and the games of every age group
-        run: bad=0; for f in shared children age4 age6 age8 age10 learning spelling; do echo "== $f"; python tests/regressions_$f.py || bad=1; done; exit $bad
+        run: bad=0; for f in shared children age4 age6 age8 age10 map learning spelling; do echo "== $f"; python tests/regressions_$f.py || bad=1; done; exit $bad
 
   languages:
     name: Languages (${{ matrix.lang }})

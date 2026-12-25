@@ -58,3 +58,7 @@ quiz.js|Plaatjes
 taal.js|Nederlands
 taal.js|Português (Brasil)
 taalspel.js|cavipêreg
+kaart.js|ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_
+kaart.js|goed
+kaart.js|kijk
+app.js|goed

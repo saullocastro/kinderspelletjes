@@ -163,6 +163,25 @@ def maak(css):
                'html.ww-donker .vang:not(:empty){background:rgba(239,230,207,.9);border-radius:12px}'
                # a thin light edge keeps the game tiles apart from a dark sky
                'html.ww-donker .home .tile{outline:2px solid rgba(255,246,224,.28);outline-offset:-2px}'
+               # the map: land must stay lighter than the sea, and the country that is asked must stand out
+               'html.ww-donker .kaart svg{background:#17394a}'
+               'html.ww-donker .kwater{fill:#17394a;stroke:#2f6076}'
+               'html.ww-donker .kkader{fill:#17394a;stroke:#5c8b9e}'
+               'html.ww-donker .kland,html.ww-donker .kander.ook{fill:#4d6b4c;stroke:#86a67c}'
+               'html.ww-donker .kander:not(.ook){fill:#3a4a4c;stroke:#5a6d70}'
+               'html.ww-donker .kdik{stroke:#c9deb9}'
+               'html.ww-donker .kvlak{fill:#e8912b;stroke:#fff6e0}'
+               'html.ww-donker .kvlak.goed{fill:#7fce55}'
+               'html.ww-donker .kvlak.mis{fill:#8a4640;stroke:#ffb3a8}'
+               'html.ww-donker .kring{stroke:#fff6e0}'
+               'html.ww-donker .kring.mis,html.ww-donker .kkruis{stroke:#ffb3a8}'
+               'html.ww-donker .kaart .kbord rect{fill:#0f2a31;stroke:#fff6e0;stroke-width:1}'
+               'html.ww-donker .kaart .kbord text{fill:#fff6e0}'
+               'html.ww-donker .kaart .kbord.st rect{fill:#fff6e0;stroke:#0f2a31}'
+               'html.ww-donker .kaart .kbord.st text{fill:#173b42}'
+               'html.ww-donker .kaart .kbord.mis rect{fill:#7d2a2a;stroke:#ffb3a8}'
+               'html.ww-donker .kaart .kbord.mis text{fill:#fff}'
+               'html.ww-donker .kaart .kdeel{fill:#e6efe0;stroke:#17394a}'
                # the block editor draws its own light areas
                'html.ww-donker .blocklyMainBackground{fill:#1d3035!important}'
                'html.ww-donker .blocklyFlyoutBackground{fill:#2b4046!important;fill-opacity:1!important}')

@@ -171,6 +171,7 @@ ZINNEN('pt-BR', {
   'Vereenvoudigen en vergelijken': 'simplificar e comparar',
   'Optellen en omzetten naar procenten': 'somar e transformar em porcentagem',
   'Aardrijkskunde': 'geografia',
+  'Kies het goede antwoord. De kaart helpt je. Soms zoek je een plek zelf: tik dan op de kaart.': 'Escolha a resposta certa. O mapa ajuda você. Às vezes você mesmo procura um lugar: toque nele no mapa.',
   'Provincies, hun hoofdsteden en andere plaatsen in Nederland': 'estados do Brasil, suas capitais e outros lugares',
   'Europa': 'Europa',
   'De wereld, ook andersom': 'o mundo, também ao contrário',
