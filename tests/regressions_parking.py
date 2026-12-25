@@ -147,11 +147,11 @@ with sync_playwright() as p:
         const e=document.querySelector('.pk'),r=e.getBoundingClientRect(),s=r.width/5,f=(t,id,x,y)=>e.dispatchEvent(new PointerEvent(t,{pointerId:id,clientX:r.left+x*s,clientY:r.top+y*s,bubbles:true})),uit=[];
         // a thumb rests on Wiebel's car: a tap and a drag with another finger still work
         f('pointerdown',1,.5,2.5);f('pointerdown',2,.5,4.5);f('pointerup',2,.5,4.5);Q('.pk>button')[20].click();f('pointerdown',2,3.5,4.5);f('pointerup',2,3.5,4.5);Q('.pk>button')[23].click();uit.push(KIJK().p);
-        f('pointerdown',2,2.5,4.5);f('pointermove',2,1.5,4.5);f('pointerup',2,1.5,4.5);uit.push(KIJK().p);f('pointerup',1,.5,2.5);
+        f('pointerdown',2,2.5,4.5);f('pointermove',2,1.5,4.5);f('pointerup',2,1.5,4.5);uit.push(KIJK().p);f('pointerup',1,.5,2.5);f('pointerdown',1,.5,2.5);Q('.gzo .wis')[0].click();uit.push(KIJK().p);Q('.gzo .wis')[2].click();uit.push(Q('.pk .wenk').length);Q('.gzo .wis')[1].click();uit.push(KIJK().p);f('pointerup',1,.5,2.5);
         // two drags right after each other
-        f('pointerdown',1,1.5,4.5);f('pointermove',1,2.6,4.5);f('pointerup',1,2.6,4.5);f('pointerdown',1,2.5,4.5);f('pointermove',1,3.6,4.5);await new Promise(d=>setTimeout(d,200));f('pointerup',1,3.6,4.5);
+        f('pointerdown',1,.5,4.5);f('pointermove',1,2.6,4.5);f('pointerup',1,2.6,4.5);f('pointerdown',1,2.5,4.5);f('pointermove',1,3.6,4.5);await new Promise(d=>setTimeout(d,200));f('pointerup',1,3.6,4.5);
         uit.push(KIJK().p,document.querySelectorAll('.pk .vrij').length);PARKEER[5][0]=OUD;return uit}""")
-    check('a resting thumb and two quick drags', r == [[0, 1, 2], [0, 1, 1], [0, 1, 3], 0], r)
+    check('a resting thumb and two quick drags', r == [[0, 1, 2], [0, 1, 1], [0, 1, 2], 1, [0, 1, 0], [0, 1, 3], 0], r)
     wacht(300)
     page.get_by_text('Alle puzzels', exact=True).click()
     wacht(500)
