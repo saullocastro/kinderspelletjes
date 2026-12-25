@@ -3,13 +3,18 @@
 const GOBES = { x: C(50, 50, 45, '#1d2733') + C(50, 50, 43, 'none').replace('/>', ' stroke="#8ea3b8" stroke-width="4"/>') + P('M50 30 L56 43 L70 44 L59 53 L63 67 L50 59 L37 67 L41 53 L30 44 L44 43Z', '#5f7690') + C(50, 50, 6, '#1d2733') + E(32, 27, 11, 6, 'rgba(255,255,255,.35)'), o: C(50, 50, 45, '#fffdf2') + C(50, 50, 43, 'none').replace('/>', ' stroke="#8f6b43" stroke-width="4"/>') + line('M50 14 Q34 34 40 52 M50 14 Q66 34 60 52 M50 14 V50', 3, '#e2d2b0') + E(50, 70, 9, 7, '#7a5433') };
 const goBes = k => svg(GOBES[k], 100, 100), GOX = 'ABCDEFGHJKLMN', goNaam = (n, i) => GOX[i % n] + (n - Math.floor(i / n));
 // De lijnen van het bord, met een stip waar je op een groot bord houvast aan hebt
-const goLijn = n => { let d = ''; range(n).forEach(i => { const v = i * 100 + 50; d += `M50 ${v} H${n * 100 - 50} M${v} 50 V${n * 100 - 50}`; }); const s = n > 8 ? [n > 12 ? 3 : 2, (n - 1) / 2, n > 12 ? 9 : 6] : [(n - 1) / 2]; return svg(line(d, 4, '#7a5230') + [].concat(...s.map(x => s.filter(y => n > 12 || n < 9 || (x === 4) === (y === 4)).map(y => C(x * 100 + 50, y * 100 + 50, 10, '#7a5230')))).join(''), n * 100, n * 100); };
+const goLijn = n => { let d = ''; range(n).forEach(i => { const v = i * 100 + 50; d += `M50 ${v} H${n * 100 - 50} M${v} 50 V${n * 100 - 50}`; }); const s = n > 8 ? [n > 12 ? 3 : 2, (n - 1) / 2, n > 12 ? 9 : 6] : n % 2 ? [(n - 1) / 2] : []; return svg(line(d, 4, '#7a5230') + [].concat(...s.map(x => s.filter(y => n > 12 || n < 9 || (x === 4) === (y === 4)).map(y => C(x * 100 + 50, y * 100 + 50, 10, '#7a5230')))).join(''), n * 100, n * 100); };
 // Een klein bordje als plaatje: x en o zijn stenen, de rest is leeg
 const goPlaat = r => { const n = r.length; return svg(R(0, 0, n * 100, n * 100, '#e9c88c', 30) + goLijn(n).replace(/^<svg[^>]*>|<\/svg>$/g, '') + r.map((l, y) => [...l].map((k, x) => /[xo]/i.test(k) ? at(GOBES[k.toLowerCase()], x * 100 + 4, y * 100 + 4, .92) : '').join('')).join(''), n * 100, n * 100); };
 function goVeld(api, n, tik, o) {
-  o = Object.assign({ top: 62, bot: 82, max: 104, uit: 16, cls: 'gob' }, o); const b = bord(api, n, n, o), sz = b.size, zeg0 = pil(api, ''), p = api.stage.querySelector('.hint span');
-  // Lange tekst: naast het bord worden de letters kleiner tot het past, erboven schuift het bord omlaag
-  b.size = () => { p.style.fontSize = ''; sz(); if (api.stage.classList.contains('zij')) { for (let f = 17; f > 11 && p.offsetHeight > api.stage.clientHeight - 12; f--) p.style.fontSize = f + 'px'; } else if (p.offsetHeight + 24 > o.top) { o.top = p.offsetHeight + 24; sz(); } }; b.zet = t => { zeg0(t); b.size(); }; el('div', 'gol', goLijn(n), b.e); const kr = [el('div', 'gokr', '', b.e), el('div', 'gokr op', '', b.e)];
+  o = Object.assign({ top: 62, bot: 82, max: 104, uit: 16, cls: 'gob' }, o); const b = bord(api, n, n, o), sz = b.size, zeg0 = pil(api, ''), p = api.stage.querySelector('.hint span'); p.className = 'gohint';
+  const top0 = o.top; let maat = '', lang = []; const laag = () => api.stage.clientHeight < 480, lucht = () => laag() ? 14 : 24;
+  // Lange tekst krijgt kleinere letters tot hij past: naast het bord in de hoogte, erboven in een vijfde van het scherm
+  const pas = () => { const h = api.stage.clientHeight, zij = api.stage.classList.contains('zij'), max = zij ? h - 12 : Math.max(50, h * .2); p.style.fontSize = ''; for (let f = Math.ceil(parseFloat(getComputedStyle(p).fontSize)) - 1; f > (zij ? 11 : 13) && p.offsetHeight > max; f--) p.style.fontSize = f + 'px'; };
+  // Erboven houden we meteen plek vrij voor de langste zin, zodat het bord niet verspringt
+  const ruim = () => { const m = api.stage.clientWidth + 'x' + api.stage.clientHeight, nu = p.innerHTML; if (m === maat) return; maat = m; o.top = top0; if (!api.stage.classList.contains('zij')) lang.concat(nu).forEach(t => { p.innerHTML = t; pas(); o.top = Math.max(o.top, p.offsetHeight + lucht()); }); p.innerHTML = nu; };
+  b.ruim = l => { lang = l; maat = ''; b.size(); };
+  b.size = () => { o.bot = laag() ? 76 : 82; sz(); ruim(); pas(); if (!api.stage.classList.contains('zij')) o.top = Math.max(o.top, p.offsetHeight + lucht()); sz(); b.e.style.left = parseFloat(b.e.style.left) + o.uit / 2 + 'px'; b.e.classList.toggle('gokl', b.s < 36); }; b.zet = t => { zeg0(t); b.size(); }; el('div', 'gol', goLijn(n), b.e); const kr = [el('div', 'gokr', '', b.e), el('div', 'gokr op', '', b.e)];
   b.cel = range(n * n).map(i => btn('', '<i></i>', b.e, () => tik(i), goNaam(n, i)));
   // g = het bord als tekst, m = wat er bij een plek hoort: { klasse: [plekken] }
   b.teken = (g, m) => b.cel.forEach((e, i) => { const k = g[i]; if (e.k !== k) { e.k = k; e.firstChild.innerHTML = GOBES[k] ? goBes(k) : ''; e.setAttribute('aria-label', goNaam(n, i) + (k === 'x' ? ', ' + vt('zwart') : k === 'o' ? ', ' + vt('wit') : '')); } e.className = (k === 'x' ? 'z' : k === 'o' ? 'w' : 'l') + Object.keys(m).map(q => m[q].indexOf(i) >= 0 ? ' ' + q : '').join(''); });
@@ -29,33 +34,37 @@ function goPartij(api, samen) {
   const draw = () => { const k = kies >= 0 ? s.g.slice(0, kies) + kl() + s.g.slice(kies + 1) : s.g; V.teken(tel.g || k, Object.assign({ net: !tel.g && s.net >= 0 ? [s.net] : [], kies: [kies], wenk: [wenk], letop: gevaar(), dood, vrij: toon ? toon.vrij : [], groep: toon ? toon.st : [] }, tel.m)); V.kruis(kies); const weg = vraag || klaar; knop.style.display = V.s < 36 && !weg ? '' : 'none'; knop.disabled = kies < 0; pasK.style.display = doel || weg ? 'none' : ''; [terugK, tipK].forEach(b => { b.style.display = weg ? 'none' : ''; }); };
   const stand = () => samen ? vt`Zwart: ${s.pak[1]} van ${doel} &nbsp; Wit: ${s.pak[2]} van ${doel}` : vt`Jij: ${s.pak[1]} van ${doel} &nbsp; Wiebel: ${s.pak[2]} van ${doel}`;
   const beurtT = () => { const w = samen ? (s.beurt === 1 ? vt('Zwart is aan de beurt') : vt('Wit is aan de beurt')) : vt('Jij bent aan de beurt'); return doel ? samen ? w + '<br>' + stand() : stand() : w; };
+  // Bij een andere zin staat er klein onder wie er aan de beurt is, en bij het pakspel de stand. Die tweede regel wordt niet voorgelezen
+  const regel2 = () => samen || doel ? `<small>${beurtT()}</small>` : '', zet2 = t => zet(t + regel2()), zegt2 = t => { zet2(t); zeg(persoonlijk(t)); };
+  // De gewone regel. Heeft de ander net gepast, dan hoort dat erbij, want dan telt Pas meteen
+  const regel = praat => { if (!s.pas) return zet(beurtT()); const t = samen ? vt('De ander past. Pas jij ook, dan tellen we de punten.') : vt('De Wiebel past. Pas jij ook, dan tellen we de punten.'); praat ? zegt2(t) : zet2(t); };
   // Beide spelers moeten altijd iets kunnen doen dat niet hun eigen oog vult. Bij het pakspel is het anders afgelopen
   const kan = () => range(n * n).some(i => s.g[i] === '.' && !goOog(n, s.g, i, kl()) && !goZet(s, i).fout);
   const uitslag = v => { klaar = true; draw(); const w = v > 0, gl = !v; if (samen) api.duo = gl ? vt('Gelijkspel!') : w ? vt('Zwart wint!') : vt('Wit wint!'); else api.tegen = 1; api.later(() => api.win(samen ? 1 : w ? 3 : gl ? 2 : 0), tel.g ? 2600 : 1500); };
   const verder = () => {
     denkt = false; if (doel) { if (s.pak[1] >= doel || s.pak[2] >= doel) { const w = s.pak[1] >= doel; zet(samen ? (w ? vt('Zwart heeft genoeg stenen!') : vt('Wit heeft genoeg stenen!')) : w ? vt('Jij hebt genoeg stenen!') : vt('De Wiebel heeft genoeg stenen.')); return uitslag(w ? 1 : -1); } if (!kan()) { zegt(vt('Het bord is vol. Wie de meeste stenen pakte, wint.')); return uitslag(s.pak[1] - s.pak[2]); } }
     else if (s.pas > 1) return slot();
-    if (!ik()) { denkt = true; zet(vt('De Wiebel denkt na…')); draw(); return api.later(denk, 350); }
-    draw(); const l = gevaar(), sl = l.join(); if (l.length && sl !== gewaarschuwd) { gewaarschuwd = sl; return zegt(l.length > 1 && goGroep(n, s.g, l[0]).st.length > 1 ? vt('Pas op! Deze stenen hebben samen nog maar één vrijheid.') : vt('Pas op! Deze steen heeft nog maar één vrijheid.')); } if (!l.length) gewaarschuwd = '';
-    if (s.pas) return zegt(samen ? vt('De ander past. Pas jij ook, dan tellen we de punten.') : vt('De Wiebel past. Pas jij ook, dan tellen we de punten.')); zet(beurtT());
+    if (!ik()) { denkt = true; zet2(vt('De Wiebel denkt na…')); draw(); return api.later(denk, 350); }
+    draw(); const l = gevaar(), sl = l.join(); if (l.length && sl !== gewaarschuwd) { gewaarschuwd = sl; return zegt2(l.length > 1 && goGroep(n, s.g, l[0]).st.length > 1 ? vt('Pas op! Deze stenen hebben samen nog maar één vrijheid.') : vt('Pas op! Deze steen heeft nog maar één vrijheid.')); } if (!l.length) gewaarschuwd = '';
+    regel(true);
   };
   const doe = r => { oud.push(s); const w = s.beurt === 1; s = r; kies = wenk = -1; toon = null; beurtNr++; if (r.net >= 0) { note(w ? 440 : 330, 0, .09); if (r.weg.length) note(w ? 660 : 250, .09, .14); } else tick(); verder(); };
   // Denkt in korte stukjes, zodat het scherm blijft werken. Na ruim een seconde speelt hij het beste dat hij dan weet
   const reken = (w, ms, na) => { const nu = beurtNr, my = () => api.ok() && nu === beurtNr && !klaar; let eind = Date.now() + ms; const stap = () => { if (!my()) return; if (PAUZE) { eind += 120; return setTimeout(stap, 120); } if (w.stap(18) || Date.now() >= eind) return na(); setTimeout(stap, 0); }; stap(); };
   const denk = () => { const w = goWiebel(s, L, zaad++); reken(w, 1000, () => { const i = w.zet(); doe(i < 0 ? goPas(s) : goZet(s, i)); }); };
   const tik = i => {
-    if (klaar || denkt || vraag) return; wenk = -1; toon = null; if (s.g[i] !== '.') { kies = -1; toon = goGroep(n, s.g, i); tick(); zet(toon.vrij.length === 1 ? vt('Hier is nog maar één vrijheid.') : vt`Hier zijn ${toon.vrij.length} vrijheden.`); return draw(); }
-    const r = goZet(s, i); if (r.fout) { kies = -1; bad(); draw(); return zegt(GOFOUT(r.fout)); }
+    if (klaar || denkt || vraag) return; wenk = -1; toon = null; if (s.g[i] !== '.') { kies = -1; toon = goGroep(n, s.g, i); tick(); zet2(toon.vrij.length === 1 ? vt('Hier is nog maar één vrijheid.') : vt`Hier zijn ${toon.vrij.length} vrijheden.`); return draw(); }
+    const r = goZet(s, i); if (r.fout) { kies = -1; bad(); draw(); return zegt2(GOFOUT(r.fout)); }
     // Op een klein bord kies je eerst een plek. Nog een keer tikken, of de knop, zet de steen echt neer
-    if (V.s < 36 && kies !== i) { kies = i; tick(); if (!oud.length) zet(vt('Tik nog een keer, of tik op Zet hier.')); return draw(); } doe(r);
+    if (V.s < 36 && kies !== i) { kies = i; tick(); if (oud.length) regel(); else zet2(vt('Tik nog een keer, of tik op Zet hier.')); return draw(); } doe(r);
   };
   // Voor de tip denkt de Wiebel goed na, ook op Makkelijk, en zegt erbij waarom als dat duidelijk is
   const reden = i => { if (i < 0) return vt('Er valt niet veel meer te halen. Je mag passen.'); const r = goZet(s, i), b = goBuren(n, i); if (r.weg.length) return r.weg.length > 1 ? vt`Hier pak je ${r.weg.length} stenen.` : vt('Hier pak je een steen.'); if (b.some(j => s.g[j] === kl() && goGroep(n, s.g, j).vrij.length === 1) && goGroep(n, r.g, i).vrij.length > 1) return vt('Hier red je je steen.'); if (b.some(j => s.g[j] !== '.' && s.g[j] !== kl() && goGroep(n, r.g, j).vrij.length === 1)) return vt('Zo heeft de ander hier nog maar één vrijheid.'); return vt('Dit is een goede plek.'); };
-  const tip = () => { if (klaar || denkt || vraag) return; tick(); denkt = true; kies = -1; toon = null; zet(vt('Even kijken…')); draw(); const w = goWiebel(s, { sim: Math.max(600, L.sim), mis: 0, doel, komi: L.komi }, zaad++); reken(w, 1000, () => { denkt = false; const i = w.zet(doel ? .15 : .05); wenk = i; draw(); zegt(reden(i)); }); };
+  const tip = () => { if (klaar || denkt || vraag) return; tick(); denkt = true; kies = -1; toon = null; zet2(vt('Even kijken…')); draw(); const w = goWiebel(s, { sim: Math.max(600, L.sim), mis: 0, doel, komi: L.komi }, zaad++); reken(w, 1000, () => { denkt = false; const i = w.zet(doel ? .15 : .05); wenk = i; draw(); zegt2(reden(i)); }); };
   const passen = () => { if (klaar || denkt || vraag) return; doe(goPas(s)); };
   // Twee keer gepast: welke stenen zijn verloren? De app laat het zien, en wie het er niet mee eens is, speelt verder
   const slot = () => { denkt = true; zet(vt('Even kijken…')); draw(); const p = goPeil(s); reken(p, 1500, () => { denkt = false; dood = goDood(s, p.van()); if (!dood.length) return telling(); vraag = true; draw(); zegt(vt('De stenen met een kruis kun je niet meer redden. Klopt dat?')); jaK.style.display = neeK.style.display = ''; }); };
-  const antwoord = ja => { if (!vraag || klaar) return; vraag = false; jaK.style.display = neeK.style.display = 'none'; tick(); beurtNr++; if (ja) return telling(); dood = []; s = Object.assign({}, s, { pas: 0, beurt: samen ? s.beurt : 1 }); draw(); zegt(vt('Speel maar verder. Pas als je klaar bent.')); };
+  const antwoord = ja => { if (!vraag || klaar) return; vraag = false; jaK.style.display = neeK.style.display = 'none'; tick(); beurtNr++; if (ja) return telling(); dood = []; s = Object.assign({}, s, { pas: 0, rij: [0, 0, 0], beurt: samen ? s.beurt : 1 }); draw(); zegt2(vt('Speel maar verder. Pas als je klaar bent.')); };
   // Tellen: eerst zwart, dan wit. Elke plek krijgt een stip en telt voor een punt
   const telling = () => {
     klaar = true; const t = goTel(n, s.g, dood), g = [...s.g].map((k, i) => dood.indexOf(i) >= 0 ? '.' : k).join(''); dood = []; tel = { g, m: { t1: [], t2: [] } }; draw(); const per = Math.ceil(n * n / 40);
@@ -63,11 +72,11 @@ function goPartij(api, samen) {
     kleur(1, () => kleur(2, () => { const w = t.wit + L.komi, v = t.zwart - w; const tk = vt`Zwart: ${t.zwart} punten.<br>Wit: ${t.wit} en ${L.komi} extra, dat is ${w}.`; zet(tk); zeg(tk.replace('<br>', ' ')); api.slot = vt`Zwart heeft ${t.zwart} punten en wit heeft er ${w}.`; api.uitslag = v; uitslag(v); }));
   };
   const knop = btn('wis gozet', vt('Zet hier'), o, () => { if (kies < 0 || klaar || denkt || vraag) return; doe(goZet(s, kies)); }), pasK = btn('wis', vt('Pas'), o, eens(passen));
-  const terugK = btn('wis', vt('Zet terug'), o, () => { if (klaar || denkt || vraag || !oud.length) return; do s = oud.pop(); while (!samen && s.beurt !== 1 && oud.length); beurtNr++; kies = wenk = -1; toon = null; tick(); draw(); zet(beurtT()); }), tipK = btn('wis', vt('Tip'), o, eens(tip)), jaK = btn('wis goja', vt('Ja, tel de punten'), o, () => antwoord(true)), neeK = btn('wis', vt('Nee, speel verder'), o, () => antwoord(false)); jaK.style.display = neeK.style.display = 'none';
+  const terugK = btn('wis', vt('Zet terug'), o, () => { if (klaar || denkt || vraag || !oud.length) return; do s = oud.pop(); while (!samen && s.beurt !== 1 && oud.length); beurtNr++; kies = wenk = -1; toon = null; tick(); draw(); regel(true); }), tipK = btn('wis', vt('Tip'), o, eens(tip)), jaK = btn('wis goja', vt('Ja, tel de punten'), o, () => antwoord(true)), neeK = btn('wis', vt('Nee, speel verder'), o, () => antwoord(false)); jaK.style.display = neeK.style.display = 'none';
   // voor de tests: een eigen stand en vast toeval
-  api.stage.laad = (g, q) => { g = g.replace(/[^xo.]/g, ''); s = Object.assign({ n, g, beurt: 1, pak: [0, 0, 0], pas: 0, oud: [g] }, q); oud = []; kies = -1; dood = []; klaar = denkt = vraag = false; beurtNr++; verder(); }; api.stage.zaai = z => { zaad = z; }; api.stage.go = () => ({ s, kies, wenk, klaar, denkt, vraag, dood, tel, doel, L, klein: V.s < 36 });
+  api.stage.laad = (g, q) => { g = g.replace(/[^xo.]/g, ''); s = Object.assign({ n, g, beurt: 1, pak: [0, 0, 0], pas: 0, rij: [0, 0, 0], oud: [g] }, q); oud = []; kies = -1; dood = []; klaar = denkt = vraag = false; beurtNr++; verder(); }; api.stage.zaai = z => { zaad = z; }; api.stage.go = () => ({ s, kies, wenk, klaar, denkt, vraag, dood, tel, doel, L, klein: V.s < 36 });
   api.say = doel ? (samen ? (doel > 1 ? vt`Zwart begint. Wie pakt het eerst ${doel} stenen?` : vt('Zwart begint. Wie pakt het eerst een steen?')) : doel > 1 ? vt`Jij speelt met zwart. Wie pakt het eerst ${doel} stenen?` : vt('Jij speelt met zwart. Wie pakt het eerst een steen?')) : (samen ? vt('Zwart begint.') : vt('Jij speelt met zwart en begint.')) + ' ' + vt`Daarom krijgt wit ${L.komi} punten extra. Wie heeft aan het eind het grootste gebied?`;
-  draw(); zet(doel ? (samen ? stand() : doel > 1 ? vt`Pak ${doel} stenen van de Wiebel` : vt('Pak een steen van de Wiebel')) : vt`Zwart begint. Wit krijgt ${L.komi} punten extra.`); const sz = V.size; V.size = () => { sz(); draw(); }; return V;
+  draw(); zet(doel ? (samen ? stand() : doel > 1 ? vt`Pak ${doel} stenen van de Wiebel` : vt('Pak een steen van de Wiebel')) : vt`Zwart begint. Wit krijgt ${L.komi} punten extra.`); const sz = V.size; V.size = () => { sz(); draw(); }; V.ruim([GOFOUT('vrij'), GOFOUT('ko'), vt('Pas op! Deze stenen hebben samen nog maar één vrijheid.')].map(t => t + regel2())); return V;
 }
 
 // ---------- Leer Go: korte lessen met een paar kleine borden ----------
@@ -117,7 +126,7 @@ function goles(api) {
       const r = goZet(s, i); if (r.fout) return mis(GOFOUT(r.fout)); if (g.indexOf(i) < 0) return mis(b.n || l.nee);
       wijs = []; s = Object.assign(r, { beurt: 1 }); note(440, 0, .09); if (r.weg.length) note(660, .09, .14); draw(); if (st === q.stappen.length - 1) goed(); else wit(() => { });
     };
-    btn('wis', vt('Tip'), o, eens(() => { if (dicht) return; miss++; tick(); wijs = goede().filter(i => raak.indexOf(i) < 0).slice(0, 1); draw(); })); btn('wis', vt('Alle lessen'), o, () => { tick(); goLesOpen(); }); const tel = el('span', '', '', o); begin(); api.say = taak(); api.stage.goles = () => ({ k, st, dicht, goed: dicht ? [] : goede().filter(i => raak.indexOf(i) < 0), s, doen: doen() });
+    btn('wis', vt('Tip'), o, eens(() => { if (dicht) return; miss++; tick(); wijs = goede().filter(i => raak.indexOf(i) < 0).slice(0, 1); draw(); })); btn('wis', vt('Alle lessen'), o, () => { tick(); goLesOpen(); }); const tel = el('span', '', '', o); V.ruim([].concat(l.uitleg, l.nee, l.goed, GOFOUT('ko'), ...l.b.map(x => [x.t, x.n, x.j].concat((x.s || []).map(z => z[2])))).filter(Boolean)); begin(); api.say = taak(); api.stage.goles = () => ({ k, st, dicht, goed: dicht ? [] : goede().filter(i => raak.indexOf(i) < 0), s, doen: doen() });
   };
   if (l) les(); else menu(); return { size: () => nu && nu.size(), terug: () => { if (menuOpen) open(goSpel()); else goLesOpen(); return true; } };
 }

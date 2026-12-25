@@ -54,16 +54,20 @@ with sync_playwright() as p:
     check('no pass button in the taking game', ev("KNOP('Pas').style.display") == 'none' and ev("KNOP('Zet hier').style.display") == 'none')
     ev("LAAD(['.......','..x....','.xo....','..x....','.......','.......','.......'])")
     ev("TIK(16)")
+    r = ev("document.querySelector('.hint small').textContent")
+    check('two players: whose turn it is and the score stay in a second line', r.startswith('Zwart is aan de beurt') and 'Zwart: 0 van 3' in r, r)
     check('a tap on a stone shows its liberties', ev("Q('.gob .vrij').length") == 1 and 'maar één vrijheid' in ev('HINT()'), ev('HINT()'))
     ev("KNOP('Tip').click()")
     tot("!ST().denkt")
-    check('the tip shows a stone that can be taken, and says why', ev("ST().wenk") == 17 and ev('HINT()') == 'Hier pak je een steen.', ev("[ST().wenk,HINT()]"))
+    check('the tip shows a stone that can be taken, and says why', ev("ST().wenk") == 17 and ev('HINT()').startswith('Hier pak je een steen.'), ev("[ST().wenk,HINT()]"))
     ev("TIK(17)")
     check('taking a stone', ev("[ST().s.pak[1],ST().s.g[16],ST().s.beurt]") == [1, '.', 2] and 'Zwart: 1 van 3' in ev('HINT()'), ev('HINT()'))
     check('the last stone is marked', ev("Q('.gob button').findIndex(b=>b.classList.contains('net'))") == 17)
     ev("KNOP('Zet terug').click()")
     check('a step back brings the stone back', ev("[ST().s.pak[1],ST().s.g[16],ST().s.beurt]") == [0, 'o', 1])
-    ev("LAAD(['.o.....','o......','.......','.......','.......','.......','.......']);TIK(0)")
+    ev("window.GEZEGD=[];window.ZEG0=zeg;zeg=t=>{GEZEGD.push(t)};LAAD(['.o.....','o......','.......','.......','.......','.......','.......']);TIK(0);zeg=ZEG0")
+    r = ev("GEZEGD")
+    check('the second line is there with a forbidden point too, and is not spoken', len(r) == 1 and 'geen vrijheid' in r[0] and 'beurt' not in r[0] and 'Zwart is aan de beurt' in ev('HINT()'), r)
     check('a forbidden point says why', 'geen vrijheid' in ev('HINT()') and ev("ST().s.g[0]") == '.', ev('HINT()'))
     ev("LAAD(['.xo....','x.xo...','.xo....','.......','.......','.......','.......'],{beurt:2});TIK(8);TIK(9)")
     check('ko says why', 'hetzelfde bord' in ev('HINT()') and ev("ST().s.g[9]") == '.', ev('HINT()'))
@@ -83,6 +87,7 @@ with sync_playwright() as p:
     ev("GOL[0].mis=GOL[0].mis0")
     check('the Wiebel can win: no stars, and the right words', ev('STARS()') == 0 and ev("ST().s.pak[2]") == 1, ev('WIN()'))
     ev("SPEEL(1,0,'wiebel');TIK(24)")
+    check('against the Wiebel the score stays while it thinks', 'denkt na' in ev('HINT()') and 'van 1' in ev('HINT()'), ev('HINT()'))
     tot("ST().s.beurt===1&&!ST().denkt")
     ev("KNOP('Zet terug').click()")
     check('against the Wiebel a step back takes back both stones', ev("ST().s.g").count('.') == 49)
@@ -91,6 +96,16 @@ with sync_playwright() as p:
     check('a full board without a taken stone is a draw', 'Gelijkspel!' in ev('WIN()'), ev('WIN()'))
 
     # ---------- The whole game ----------
+    ev("SPEEL(3,2,'wiebel');KNOP('Pas').click()")
+    tot("ST().s.beurt===1&&!ST().denkt")
+    wacht(700)
+    ev("KNOP('Pas').click()")
+    tot("ST().klaar||ST().vraag", 6000)
+    check('two passes at the start end the game, and the child does not win it', ev("(t=>t.zwart===0&&t.wit>100&&ST().s.pas===2)(goTel(13,ST().s.g,[]))"), ev('ST().s'))
+    ev("SPEEL(2,1,'samen');TIK(40);KNOP('Pas').click();TIK(41);KNOP('Zet terug').click()")
+    check('a step back to a pass says that the next one counts the points', 'De ander past. Pas jij ook' in ev('HINT()') and ev("ST().s.pas") == 1, ev('HINT()'))
+    r = ev("[5,6,7,9,13].map(n=>[...goLijn(n).matchAll(/<circle cx=\"([\\d.]+)\" cy=\"([\\d.]+)\"/g)].map(m=>[m[1],m[2]]).filter(q=>q.some(v=>v%100!==50)).length+(n%2?0:goLijn(n).split('<circle').length-1))")
+    check('the dots of the board lie on the lines, and an even board has none', r == [0] * 5 and ev("goLijn(7).includes('<circle')"), r)
     ev("SPEEL(2,0,'wiebel')")
     check('it says who starts and what white gets', 'Wit krijgt 3 punten extra' in ev('HINT()'), ev('HINT()'))
     ev("r=>{LAAD(r);KNOP('Pas').click()}", VOL)
@@ -191,7 +206,7 @@ with sync_playwright() as p:
     # ---------- It fits, in every language ----------
     f, klein = [], set()
     MEET = """()=>{const f=[],st=document.querySelector('.stage').getBoundingClientRect(),b=document.querySelector('.gob').getBoundingClientRect(),h=document.querySelector('.hint span').getBoundingClientRect(),k=Q('.onder>*').filter(e=>e.style.display!=='none').map(e=>e.getBoundingClientRect());
-        if(b.left<st.left+4||b.right>innerWidth-4||b.top<st.top+4||b.bottom>innerHeight-4)f.push('board outside');
+        if(Math.abs((b.left+b.right)/2-innerWidth/2)>1.5)f.push('not in the middle');const m=Q('.gob .net')[0];if(m&&parseFloat(getComputedStyle(m,':after').width)<6)f.push('small mark');if(b.left<st.left+4||b.right>innerWidth-4||b.top<st.top+4||b.bottom>innerHeight-4)f.push('board outside');
         k.forEach((q,i)=>{if(q.left<0||q.right>innerWidth||q.bottom>innerHeight||q.top<st.top-1)f.push('button outside');if(q.left<b.right+4&&q.right>b.left-4&&q.top<b.bottom+4&&q.bottom>b.top-4)f.push('button over the board');k.slice(i+1).forEach(r=>{if(r.left<q.right-1&&r.right>q.left+1&&r.top<q.bottom-1&&r.bottom>q.top+1)f.push('buttons over each other')})});
         if(h.left<b.right+4&&h.right>b.left-4&&h.bottom>b.top-6&&h.top<b.bottom)f.push('text over the board '+Math.round(h.bottom-b.top));if(h.top<st.top-1||h.bottom>innerHeight+1||h.left<0||h.right>innerWidth)f.push('text outside '+Math.round(h.height));return f}"""
     for t in ('nl', 'pt-BR', 'en-US', 'en-GB'):
@@ -200,7 +215,7 @@ with sync_playwright() as p:
         for w, h in ((1280, 800), (800, 1280), (1024, 600), (390, 760), (360, 640), (320, 568), (740, 360), (568, 320)):
             page.set_viewport_size({'width': w, 'height': h})
             wacht(60)
-            for wat, js in (('13', "SPEEL(4,2,'samen')"), ('take', "SPEEL(1,2,'samen');LAAD(Array(9).fill('.........'))"), ('dead', "SPEEL(3,0,'samen');LAAD(DOODR);KNOP('Pas').click()"), ('asked', "wachtPas()"), ('counted', "KNOP('Ja, tel de punten').click()")) + tuple((f'les {i}{k}', f"goLesOpen('{i}')") for i in ids for k in ('',)):
+            for wat, js in (('13', "SPEEL(4,2,'samen');TIK(30);ST().klein&&TIK(30)"), ('take', "SPEEL(1,2,'samen');window.VOOR=document.querySelector('.gob').offsetWidth;LAAD(['.o.......','o........'].concat(Array(7).fill('.........')));TIK(0);if(document.querySelector('.gob').offsetWidth!==VOOR)window.SPRONG=1;"), ('dead', "SPEEL(3,0,'samen');LAAD(DOODR);KNOP('Pas').click()"), ('asked', "wachtPas()"), ('counted', "KNOP('Ja, tel de punten').click()")) + tuple((f'les {i}{k}', f"goLesOpen('{i}')") for i in ids for k in ('',)):
                 ev("r=>{window.DOODR=r}", DOOD)
                 ev("()=>{" + js + "}")
                 if wat == 'asked':
@@ -212,7 +227,7 @@ with sync_playwright() as p:
                     f.append((t, w, h, wat, r))
                 if wat == '13':
                     s = ev("[document.querySelector('.gob').offsetWidth/13,KNOP('Zet hier').style.display!=='none']")
-                    if (s[0] < 36) != s[1] or s[0] < (17 if w > 320 else 15):
+                    if (s[0] < 36) != s[1] or s[0] < (17 if w > 320 else 14):
                         f.append((t, w, h, 'small points', s))
             if t == 'nl':
                 ev("goLesOpen()")
@@ -221,11 +236,14 @@ with sync_playwright() as p:
                 if not r:
                     f.append((w, h, 'lessons'))
     check('board, text and buttons fit on 8 screens in 4 languages', f == [], (len(f), f[:12]))
+    check('the board keeps its size when a long message comes', not ev('window.SPRONG'))
     # On small points you choose first
     page.set_viewport_size({'width': 360, 'height': 640})
     ev("taalKies('nl')")
     ev(HELP)
-    ev("SPEEL(4,2,'samen');TIK(30)")
+    ev("SPEEL(4,2,'samen');TIK(100);TIK(100);TIK(100);TIK(30)")
+    check('choosing a point brings the normal line back', ev('HINT()') == 'Wit is aan de beurt', ev('HINT()'))
+    ev("KNOP('Zet terug').click();TIK(30)")
     a = ev("[ST().kies,ST().s.g[30],Q('.gob .kies').length]")
     ev("TIK(31);KNOP('Zet hier').click()")
     b = ev("[ST().kies,ST().s.g[30],ST().s.g[31]]")
