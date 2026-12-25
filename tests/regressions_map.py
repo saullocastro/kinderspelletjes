@@ -68,6 +68,17 @@ def shapes(browser, check):
     r = page.evaluate("()=>{const f=[],P=[[6.1,49.75],[9.55,47.15],[1.55,42.55],[20.9,42.6],[35.75,33],[45.4,39.2],[35.25,32],[47.7,29.3]],Q2=[[28.3,-29.5],[27.7,-30.35],[33.65,21.9],[28.4,9.7],[-73.3,-49.5],[-56,-31],[31.5,-26.5],[121,23.8]];P.forEach(p=>['eu','w'].forEach(k=>{if(IN(k,...p).length!==1)f.push([k,p,IN(k,...p)])}));Q2.forEach(p=>{if(IN('w',...p).length!==1)f.push(['w',p,IN('w',...p)])});return f}")
     check('small land between other land is not a hole, and no two shapes lie on top of each other', r == [], r)
 
+    r = page.evaluate("()=>{const een=(k,x,y)=>{const l=IN(k,x,y);return l.length===1?l[0]:-1};return ['eu','w'].map(k=>[[34.35,31.4],[34.5,31.53],[35.25,32],[34.9,31.3],[33.8,31]].map(p=>een(k,...p))).concat([kaartLees('w').codes.length,kaartLees('eu').codes.length])}")
+    check('Gaza is land, one area with the West Bank, and not Israel or Egypt', all(g[0] >= n and g[0] == g[1] == g[2] and len(set(g[2:])) == 3 and -1 not in g for g, n in ((r[0], r[3]), (r[1], r[2]))), r)
+    r = page.evaluate("""()=>{taalKies('nl-NL');const W=kaartLees('w'),T=IN('w',-57.5,2.6),M=IN('w',-54.3,2.36),ander=[[-56,4],[-59,5],[-53,4],[-60,0]].map(p=>IN('w',...p)[0]);
+        const BR=(x,y)=>{const r=Math.PI/180,d=(x+54)*r,s=Math.sin(y*r),c=Math.cos(y*r),a=Math.sin(-14.5*r),b=Math.cos(-14.5*r),k=6371*Math.sqrt(2/(1+a*s+b*c*Math.cos(d))),q=[(k*c*Math.sin(d)+2300)/2.2,(-k*(b*s-a*c*Math.cos(d))+2250)/2.2];return kaartLees('br').vorm.map((v,i)=>kaartIn(v,q[0],q[1])?i:-1).filter(i=>i>=0)};
+        const b=[BR(-57.5,2.6),BR(-54.3,2.36)].concat([[-56,4],[-59,5],[-53,4]].map(p=>BR(...p))),f=[];
+        // Look for Suriname: a tap in the middle of an area is not wrong and not right; when Peru is asked it is a mistake as everywhere else
+        ['sr','pe'].forEach(c=>[[-57.5,2.6],[-54.3,2.36]].forEach(p=>{SPEEL(2,api=>kies(api,2,()=>kaartVraag(2,c)));const k=document.querySelector('.stage').kaart,r=document.querySelector('.kaart svg').getBoundingClientRect(),q=k.kk.venster.p([p[0]*40,p[1]*40]);
+          f.push(k.kk.lees(q[0],q[1]));if(c==='pe')return;if(!TIK(r.left+q[0],r.top+q[1]))f.push('no tap');const n=document.querySelectorAll('.kvlak').length;f.push(c+n);const g=k.doel();TIK(g[0],g[1]);f.push(document.querySelectorAll('.kvlak.goed').length)}));
+        return [T.length===1&&M.length===1&&T[0]>=W.codes.length&&M[0]>=W.codes.length&&new Set(ander.concat(T,M)).size===6,b.every(l=>l.length===1)&&new Set([].concat(...b)).size===5&&b.every(l=>l[0]>=kaartLees('br').codes.length),f]}""")
+    check('the two areas that Suriname claims belong to nobody, and a tap there is not a mistake for Suriname', r[:2] == [True, True] and r[2] == ['?', 'sr0', 1, '?', 'sr0', 1, '-', '-'], r)
+
     # The name above a part of the world is that of the continent of the country. The middle of the country decides, roughly
     r = page.evaluate("""()=>{const L=kaartLees('w'),uit=new Set(),D={ca:'na',us:'na',cu:'ma',ht:'ma',jm:'ma',tr:'mo',ir:'mo',iq:'mo',sa:'mo',jo:'mo',lb:'mo'};let n=0;
       const deel=c=>{const [x,y]=L.mid[c].map(v=>v/40);return D[c]||(x<-30?'sa':x>110&&y<-9?'oc':x<52?'af':'as')};

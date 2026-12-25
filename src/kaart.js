@@ -14,7 +14,7 @@ function kaartLees(k) {
   const nr = {}; codes.forEach((c, i) => { nr[c] = i; });
   // Een grens tussen twee van de vier delen van het Verenigd Koninkrijk is dikker dan die tussen twee streken van Engeland
   const dik = []; if (k === 'gb') { const van = {}; ringen.forEach((l, i) => l.forEach(s => s.forEach(b => { (van[b >> 1] = van[b >> 1] || []).push(codes[i]); }))); Object.keys(van).forEach(b => { if (van[b].length > 1 && van[b].some(c => ['sc', 'wa', 'ni'].indexOf(c) >= 0)) dik.push(boog[b]); }); }
-  return KKLAAR[k] = { codes, nr, vorm, mid, stad, water, dik, v: D.v, k: D.k || [] };
+  return KKLAAR[k] = { codes, nr, vorm, mid, stad, water, dik, v: D.v, k: D.k || [], b: D.b || {} };
 }
 // De delen van de wereld: het midden in lengte en breedte, hoeveel kilometer breed en hoog, en onder welke naam. De eerste is de hele wereld.
 // Een X in de naam van een venster: daar staat maar één land goed in beeld. Dat verklapt het bij zoeken op de kaart, dus dan doet zo'n venster niet mee
@@ -74,9 +74,10 @@ function kaart(vak, o) {
     if (deel) s += `<text class="kdeel" x="12" y="${f + 5}" font-size="${f}">${deel}</text>`;
     const t = vt`Kaart: ${kaartNaam(o.k, B.v)}.` + (stand ? ' ' + vt`Gekleurd: ${o.naam}.` : ''); e.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:${W}px;height:${H}px" role="img" aria-label="${esc(t)}">${s}</svg>`; svgE = e.firstChild;
   };
+  // Betwist land dat van niemand is (L.b) geeft een '?': bij het land dat er aanspraak op maakt is dat niet goed en niet fout.
   // Welk land bedoelt het kind? Een klein land heeft ruimte om zich heen, maar midden in een ander land tikken is altijd dat andere land. In zee telt het land vlakbij; ver in zee telt niet
   const lees = (x, y) => {
-    const d = px(o.c), g = Math.sqrt(d.reduce((a, r) => a + kaartOpp(r), 0)), i = range(L.vorm.length).find(n => kaartIn(px(n), x, y)), c = i === undefined ? null : L.codes[i] || '-', ver = p => Math.hypot(p[0] - x, p[1] - y); if (c === o.c) return o.c;
+    const d = px(o.c), g = Math.sqrt(d.reduce((a, r) => a + kaartOpp(r), 0)), i = range(L.vorm.length).find(n => kaartIn(px(n), x, y)), c = i === undefined ? null : L.codes[i] || '-', ver = p => Math.hypot(p[0] - x, p[1] - y); if (c === o.c) return o.c; if (c && (L.b[o.c] || []).indexOf(i) >= 0) return '?';
     if (kaartVer(d, x, y) <= (c ? Math.max(8, 26 - g / 3) : 26) && !(c && c !== '-' && ver(B.p(L.mid[c])) < ver(B.p(L.mid[o.c])))) return o.c; if (c) return c;
     let best = null, m = 24; L.codes.forEach(q => { const a = kaartVer(px(q), x, y); if (a < m) { m = a; best = q; } }); return best;
   };
@@ -91,7 +92,7 @@ let KMEET; const kaartBreed = (t, f) => { KMEET = KMEET || document.createElemen
 function kaartZoek(c, kk, o, klaar, fout) {
   const zin = t => { c.querySelector('.kzin').innerHTML = t; }; let al = false, af = false;
   kk.op(x => {
-    if (af) return; if (x === o.c) { af = true; zin(o.stad ? vt`Goed zo! ${o.stad[1]} is de hoofdstad.` : vt('Goed zo!')); kk.zet('goed'); klaar(); return; } if (al) return; if (!x) { zin(vt('Tik op het land.')); return; }
+    if (af) return; if (x === o.c) { af = true; zin(o.stad ? vt`Goed zo! ${o.stad[1]} is de hoofdstad.` : vt('Goed zo!')); kk.zet('goed'); klaar(); return; } if (al) return; if (x === '?') { zin(vt('Tik op de kaart.')); return; } if (!x) { zin(vt('Tik op het land.')); return; }
     al = true; const t = vt`Kijk, hier is het: ${o.naam}.`; zin(`${t} ${vt('Tik erop.')}`); kk.zet('kijk', x, o.heet(x)); fout(`${t} ${vt('Tik erop.')}`);
   });
 }

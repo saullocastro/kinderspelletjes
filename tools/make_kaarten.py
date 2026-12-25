@@ -8,13 +8,15 @@ How: every map is a set of shapes that share their borders. The shapes are cut i
 arc, and an arc is simplified once (Visvalingam: the point that matters least goes first). So neighbours always fit.
 Then all coordinates become small whole numbers, and the differences between them letters: see lees() in src/kaart.js.
 
-Borders. This is a children's app for families in the Netherlands, Brazil, the USA and the UK. It follows what the Netherlands
-and the United Nations recognise, and it writes no name on an area that is disputed:
+Borders. The maps mostly follow who governs an area now, as Natural Earth draws it. They do not say who is right, and there is no
+name on an area that is disputed. The exceptions, where the map does not follow who governs:
   - Crimea is Ukraine; Cyprus is the whole island; Somaliland is Somalia, and Abkhazia and South Ossetia are Georgia
-  - Western Sahara and Kosovo are areas of their own: never part of Morocco or Serbia, never asked, no name
-  - Taiwan, Palestine and the Falkland Islands also are areas of their own: never asked, no name, not coloured with another country
-  - Kashmir and the border of India and China follow the lines of control, as on maps of the UN, and so do the borders of Suriname
-  - Abyei, the Golan, the Ilemi triangle and Bir Tawil are land that belongs to nobody on the map
+  - Western Sahara is one area of its own, also the part that Morocco governs
+  - the Golan, and the two areas that Suriname claims (Tigri, governed by Guyana, and Marouini, governed by France) belong to nobody.
+    A tap there is never a mistake when Suriname is asked
+  - Abyei, the Ilemi triangle, Bir Tawil and the ice between Chile and Argentina also belong to nobody
+Kosovo, Taiwan, Palestine (the West Bank and Gaza) and the Falkland Islands are areas of their own. All these areas are never asked and
+have no name. Kashmir and the border of India and China follow the lines of control.
 """
 import heapq
 import json
@@ -221,7 +223,8 @@ def getal(n):
             return t
 
 
-BINNEN = re.compile(r'-(li|ad|brt|niemand)')     # small land with other land all around: left out, it would look like a lake
+BINNEN = re.compile(r'-(li|ad|brt|niemand|betwist)')     # small land with other land all around: left out, it would look like a lake
+BETWIST = {'-betwist-tigri': 'B15', '-betwist-marouini': 'B14'}     # governed by Guyana and by France, claimed by Suriname: land of nobody
 
 
 def kaart(naam, delen, water=(), *, om, km=lambda p: p, drempel, eiland, ruw=lambda c, p: 1, plaats, vensters, los=frozenset()):
@@ -290,7 +293,7 @@ def kaart(naam, delen, water=(), *, om, km=lambda p: p, drempel, eiland, ruw=lam
     for c in codes:
         t = [(s, pl(s)) for s in uit[c]]
         gr = [abs(opp([km(p) for p in r])) if len(r) > 2 else 0 for s, r in t]
-        t = [q for q, g in zip(t, gr) if g >= eiland * min(ruw(c, None), 3) or (c[0] != '-' or BINNEN.match(c)) and g == max(gr) > 0]
+        t = [q for q, g in zip(t, gr) if g >= eiland * min(ruw(c, None), 3) or (c[0] != '-' or BINNEN.match(c)) and g == max(gr) > 0 or c == '-ps' and g > 0]     # Gaza is small, but never left out
         houd[c], heel[c] = [q[0] for q in t], [q[1] for q in t]
         if not t and c[0] != '-':
             sys.exit(f'{naam}: {c} is gone')
@@ -342,6 +345,9 @@ def kaart(naam, delen, water=(), *, om, km=lambda p: p, drempel, eiland, ruw=lam
     if watertekst:
         d['w'], d['wn'] = watertekst, len(water)
     print(f'{naam}: {len(vraag)} asked, {len(codes) - len(vraag)} other, {len(nr)} arcs, {punten} points, {len(json.dumps(d, ensure_ascii=False).encode()) / 1000:.1f} kB, {kruis} borders that cross')
+    open_ = [i for i, c in enumerate(codes) if c in BETWIST]
+    if open_ and 'sr' in vraag:
+        d['b'] = {'sr': open_}
     return d
 
 
@@ -429,6 +435,18 @@ def deel(a3, code):
     return uit
 
 
+def betwist(delen, voor=''):
+    """Takes the areas of BETWIST out of the country that governs them. Only the ring with that area changes."""
+    for c, a in BETWIST.items():
+        vlak = unary_union([shape(f['geometry']) for f in lees('twist') if f['properties']['BRK_A3'] == a])
+        raak = [(k, r) for k, rr in delen.items() for r in rr if opp(r) > 0 and Polygon(r).buffer(0).contains(vlak.representative_point())]
+        if vlak.is_empty or len(raak) != 1:
+            sys.exit(f'{c}: not found')
+        k, r = raak[0]
+        delen[k] = [q for q in delen[k] if q is not r] + list(ringen(mapping(Polygon(r).difference(vlak))))
+        delen[voor + c[1:]] = list(ringen(mapping(vlak)))
+
+
 def kader(delen, rand):
     """Cuts all shapes at a box of longitude and latitude."""
     uit = {}
@@ -496,6 +514,7 @@ UIT['us']['k'] = [[20, 1195, 460, 420], [490, 1375, 330, 240]]
 
 # ---------- Brazil ----------
 d = deel({'BRA', 'ARG', 'URY', 'PRY', 'BOL', 'PER', 'COL', 'ECU', 'VEN', 'GUY', 'SUR', 'FRA', 'CHL', 'PAN', 'TTO', 'CRI', 'NIC'}, lambda p: '-' + p['adm0_a3'].lower() if p['adm0_a3'] != 'BRA' else p['iso_3166_2'][3:].lower())
+betwist(d, '-')
 P = laea(-54, -14.5)
 UIT['br'] = kaart('br', kader(d, (-86, -42, -33, 14)), om=rooster(P, 2.2, -2300, -2250), km=lambda p: (p[0] * 2.2, p[1] * 2.2), drempel=55, eiland=400,
                   ruw=lambda c, p: 6 if c[0] == '-' else 1, plaats=streek('inhoud_pt.js', 'br', 'BRA', NAAM['BRA']),
@@ -533,6 +552,7 @@ for i, h in enumerate(h for p in heel.geoms for h in p.interiors if Polygon(h).a
             print('nobody:', [round(q, 1) for q in g.representative_point().coords[0]], round(g.area, 3))
             land[f'niemand{i}'] += list(ringen(mapping(g)))
 land['nl'] = zonder(land['nl'], 'IJsselmeer')
+betwist(land)
 HOOFD = {a: None for a in EU + WE}
 for f in lees('plaats'):
     p = f['properties']
@@ -552,6 +572,7 @@ def meren(namen, om):
     return uit
 
 
+gaza = lambda c, p: c == '-ps' and p and p[0] < 34.7      # finer than the rest
 P = laea(12, 52)
 d = {c if c in EU else '-' + c: [[p for p in r] for r in rr] for c, rr in land.items()}
 for c in ('es', 'pt'):                  # islands far out in the ocean, off this map
@@ -559,7 +580,7 @@ for c in ('es', 'pt'):                  # islands far out in the ocean, off this
 d = kader(d, (-80, 20, 95, 84))
 om = rooster(P, 1.6, -1900, -2300)
 UIT['eu'] = kaart('eu', d, meren({'Vänern', 'Vättern', 'Lake Ladoga', 'Lake Onega', 'Lake Peipus', 'Lake Geneva'}, om), om=om, km=lambda p: (p[0] * 1.6, p[1] * 1.6), drempel=35, eiland=250,
-                  ruw=lambda c, p: (3 if c == '-tr' else 15 if c in ('-ca', '-gl') else 8) if c[0] == '-' and c not in ('-xk', '-lu') else 5 if p and p[1] > 66 else 1,
+                  ruw=lambda c, p: .5 if gaza(c, p) else (3 if c == '-tr' else 15 if c in ('-ca', '-gl') else 8) if c[0] == '-' and c not in ('-xk', '-lu') else 5 if p and p[1] > 66 else 1,
                   plaats={c: (c, HOOFD[c][1]) for c in EU},
                   vensters={'eu': [0, 0, 2620, 2660], 'eun': [950, 70, 1170, 1200], 'euw': [370, 870, 1010, 1010], 'eug': [225, 880, 560, 640], 'eui': [120, 1860, 680, 600], 'euf': [400, 1450, 700, 760],
                             'euo': [1040, 1180, 860, 860], 'eub': [1240, 1560, 900, 1010], 'eua': [1230, 1780, 560, 520], 'eum': [900, 1760, 700, 820], 'euc': [1960, 2140, 600, 440],
@@ -575,12 +596,12 @@ kmw = lambda p: (p[0] / W * 111.2 * max(.15, math.cos(rad(p[1] / W))), -p[1] / W
 ver = {'-ru', '-gl', '-fr', '-no', '-is'}
 om = lambda p: (p[0] * W, p[1] * W)
 UIT['w'] = kaart('w', d, meren({'Lake Superior', 'Lake Michigan', 'Lake Huron', 'Lake Erie', 'Lake Ontario', 'Lake Winnipeg', 'Great Bear Lake', 'Great Slave Lake', 'Lake Victoria', 'Lake Tanganyika', 'Lake Malawi', 'Lake Baikal', 'Lago Titicaca', 'Lake Ladoga', 'Lake Onega', 'Lake Volta', 'Lago de Nicaragua'}, om),
-                 om=om, km=kmw, drempel=220, eiland=700, ruw=lambda c, p: 8 if p and abs(p[1]) > 60 or c in ver else 3 if c[0] == '-' and c not in ('-eh', '-ps', '-il', '-tw', '-kw', '-lk', '-do', '-sy') else 1,
+                 om=om, km=kmw, drempel=220, eiland=700, ruw=lambda c, p: .2 if gaza(c, p) else 1 if c in BETWIST else 8 if p and abs(p[1]) > 60 or c in ver else 3 if c[0] == '-' and c not in ('-eh', '-ps', '-il', '-tw', '-kw', '-lk', '-do', '-sy') else 1,
                  plaats={c: (c, HOOFD[c][1]) for c in WE}, vensters={})
 
 js = ('// Gemaakt door tools/make_kaarten.py uit Natural Earth (publiek domein, www.naturalearthdata.com). Niet met de hand veranderen.\n'
       '// Per kaart: c = de vormen die gevraagd worden, m = een punt midden in elk, p = de grenslijnen, r = welke lijnen samen een vorm zijn, n = hoeveel vormen (de rest is ander land),\n'
-      '// s = plaatsen, v = vensters [x, y, breed, hoog], w = meren (wn = hoeveel), k = kaders voor Alaska en Hawaii. De wereld staat in lengte en breedte maal 40. src/kaart.js leest het\n'
+      '// s = plaatsen, v = vensters [x, y, breed, hoog], w = meren (wn = hoeveel), k = kaders voor Alaska en Hawaii, b = land van niemand waar een tik niet fout is als dit land gevraagd wordt. De wereld staat in lengte en breedte maal 40. src/kaart.js leest het\n'
       'const KAARTEN = {\n' + ',\n'.join(f'  {n}: {{ ' + ', '.join(f'{k}: ' + (json.dumps(v, ensure_ascii=False) if '"' not in str(v) and k != 's' else json.dumps(v, ensure_ascii=False)) for k, v in q.items()) + ' }' for n, q in UIT.items()) + '\n};\n')
 (HIER / 'src/kaarten.js').write_text(js, encoding='utf-8')
 print(f'src/kaarten.js: {len(js.encode()) / 1000:.1f} kB')
