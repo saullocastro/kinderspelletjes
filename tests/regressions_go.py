@@ -75,6 +75,8 @@ with sync_playwright() as p:
     check('no warning with two liberties', ev("Q('.gob .letop').length") == 0)
     ev("LAAD(['.......','..oo...','.oxx...','..oo...','.......','.......','.......'],{beurt:1})")
     check('a warning for a group with one liberty', ev("Q('.gob .letop').length") == 2 and 'Pas op! Deze stenen' in ev('HINT()'), ev('HINT()'))
+    r = ev("""()=>{SPEEL(2,0,'samen');const oud=window.zeg,l=[];window.zeg=zeg=t=>l.push(t);LAAD(['.......','..oo...','.oxx...','..oo...','.......','.......','.......'],{beurt:1,pas:1});const h=HINT();window.zeg=zeg=oud;SPEEL(1,1,'samen');return [l,h]}""")
+    check('a pass and a warning at once: both are spoken, the pass is on the screen', len(r[0]) == 1 and 'Pas op!' in r[0][0] and 'past' in r[0][0] and 'past' in r[1], r)
     ev("LAAD(['.......','..x....','.xo....','..x....','.......','.......','.......'],{pak:[0,2,0]});TIK(17)")
     tot("document.querySelector('.win')")
     check('three stones: black wins, one star with two players', 'Zwart wint!' in ev('WIN()') and ev('STARS()') == 1, ev('WIN()'))
@@ -170,6 +172,15 @@ with sync_playwright() as p:
         if(l.id==='gebied'&&!b.zet&&!is(leeg.filter(i=>goTel(n,q.g,[]).van[i]===1),q.plek.a))f.push([l.id,k]);
         if(l.id==='gebied'&&b.zet&&!leeg.every(i=>(goTel(n,goZet(s,i).g||q.g,[]).van[i?0:1]===1)===q.plek.a.concat(q.plek.b).includes(i)))f.push([l.id,k])}));return f}""")
     check('every lesson board has exactly the right answers', r == [], r)
+    # Only the two ringed points can be tapped on the third board of the forbidden move
+    ev("()=>{S.lvl=2;goLesOpen('nee')}")
+    for k in range(2):
+        tot(f"LES().k==={k}&&!LES().dicht")
+        wacht(600)
+        ev("TIK(LES().goed[0])")
+    tot("LES().k===2&&!LES().dicht")
+    r = ev("()=>{const h=HINT(),q=goLees(GOLES.find(l=>l.id==='nee').b[2]),vrij=[...q.g].map((c,i)=>c==='.'?i:-1).filter(i=>i>=0&&i!==q.plek.a[0]&&i!==q.plek.b[0]);vrij.forEach(TIK);const z=HINT()===h&&LES().k===2;TIK(q.plek.b[0]);return [vrij.length,z,HINT()!==h]}")
+    check('a tap beside the two ringed points does nothing', r[0] > 3 and r[1:] == [True, True], r)
     ev("()=>{delete S.gol;S.lvl=1;goLesOpen()}")
     a = ev("Q('.lessen .ans').length")
     ev("()=>{S.lvl=2;goLesOpen()}")

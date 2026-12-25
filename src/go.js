@@ -37,7 +37,7 @@ function goPartij(api, samen) {
   // Bij een andere zin staat er klein onder wie er aan de beurt is, en bij het pakspel de stand. Die tweede regel wordt niet voorgelezen
   const regel2 = () => samen || doel ? `<small>${beurtT()}</small>` : '', zet2 = t => zet(t + regel2()), zegt2 = t => { zet2(t); zeg(persoonlijk(t)); };
   // De gewone regel. Heeft de ander net gepast, dan hoort dat erbij, want dan telt Pas meteen
-  const regel = praat => { if (!s.pas) return zet(beurtT()); const t = samen ? vt('De ander past. Pas jij ook, dan tellen we de punten.') : vt('De Wiebel past. Pas jij ook, dan tellen we de punten.'); praat ? zegt2(t) : zet2(t); };
+  const regel = (praat, let1) => { if (!s.pas) return let1 ? zegt2(let1) : zet(beurtT()); const t = samen ? vt('De ander past. Pas jij ook, dan tellen we de punten.') : vt('De Wiebel past. Pas jij ook, dan tellen we de punten.'); zet2(t); if (praat) zeg(persoonlijk((let1 ? let1 + ' ' : '') + t)); };
   // Beide spelers moeten altijd iets kunnen doen dat niet hun eigen oog vult. Bij het pakspel is het anders afgelopen
   const kan = () => range(n * n).some(i => s.g[i] === '.' && !goOog(n, s.g, i, kl()) && !goZet(s, i).fout);
   const uitslag = v => { klaar = true; draw(); const w = v > 0, gl = !v; if (samen) api.duo = gl ? vt('Gelijkspel!') : w ? vt('Zwart wint!') : vt('Wit wint!'); else api.tegen = 1; api.later(() => api.win(samen ? 1 : w ? 3 : gl ? 2 : 0), tel.g ? 2600 : 1500); };
@@ -45,7 +45,7 @@ function goPartij(api, samen) {
     denkt = false; if (doel) { if (s.pak[1] >= doel || s.pak[2] >= doel) { const w = s.pak[1] >= doel; zet(samen ? (w ? vt('Zwart heeft genoeg stenen!') : vt('Wit heeft genoeg stenen!')) : w ? vt('Jij hebt genoeg stenen!') : vt('De Wiebel heeft genoeg stenen.')); return uitslag(w ? 1 : -1); } if (!kan()) { zegt(vt('Het bord is vol. Wie de meeste stenen pakte, wint.')); return uitslag(s.pak[1] - s.pak[2]); } }
     else if (s.pas > 1) return slot();
     if (!ik()) { denkt = true; zet2(vt('De Wiebel denkt na…')); draw(); return api.later(denk, 350); }
-    draw(); const l = gevaar(), sl = l.join(); if (l.length && sl !== gewaarschuwd) { gewaarschuwd = sl; return zegt2(l.length > 1 && goGroep(n, s.g, l[0]).st.length > 1 ? vt('Pas op! Deze stenen hebben samen nog maar één vrijheid.') : vt('Pas op! Deze steen heeft nog maar één vrijheid.')); } if (!l.length) gewaarschuwd = '';
+    draw(); const l = gevaar(), sl = l.join(); if (l.length && sl !== gewaarschuwd) { gewaarschuwd = sl; return regel(true, l.length > 1 && goGroep(n, s.g, l[0]).st.length > 1 ? vt('Pas op! Deze stenen hebben samen nog maar één vrijheid.') : vt('Pas op! Deze steen heeft nog maar één vrijheid.')); } if (!l.length) gewaarschuwd = '';
     regel(true);
   };
   const doe = r => { oud.push(s); const w = s.beurt === 1; s = r; kies = wenk = -1; toon = null; beurtNr++; if (r.net >= 0) { note(w ? 440 : 330, 0, .09); if (r.weg.length) note(w ? 660 : 250, .09, .14); } else tick(); verder(); };
@@ -122,7 +122,7 @@ function goles(api) {
     const goed = () => { dicht = true; good(); praat(b.j || l.goed); draw(); api.later(() => { if (++k < l.b.length) begin(); else klaar(starsFor(miss, 1, 4)); }, 2300); };
     const mis = t => { miss++; bad(); praat(t); };
     const tik = i => {
-      if (dicht || s.g[i] !== '.') return; const g = goede(); if (doen()) { if (raak.indexOf(i) >= 0) return tick(); if (g.indexOf(i) < 0) return mis(b.n || l.nee); raak = raak.concat(i); wijs = []; note(520 + raak.length * 40, 0, .1); draw(); if (raak.length === g.length) goed(); return; }
+      if (dicht || s.g[i] !== '.' || (b.ring && ![...b.ring].some(a => q.plek[a].indexOf(i) >= 0))) return; const g = goede(); if (doen()) { if (raak.indexOf(i) >= 0) return tick(); if (g.indexOf(i) < 0) return mis(b.n || l.nee); raak = raak.concat(i); wijs = []; note(520 + raak.length * 40, 0, .1); draw(); if (raak.length === g.length) goed(); return; }
       const r = goZet(s, i); if (r.fout) return mis(GOFOUT(r.fout)); if (g.indexOf(i) < 0) return mis(b.n || l.nee);
       wijs = []; s = Object.assign(r, { beurt: 1 }); note(440, 0, .09); if (r.weg.length) note(660, .09, .14); draw(); if (st === q.stappen.length - 1) goed(); else wit(() => { });
     };

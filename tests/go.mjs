@@ -52,6 +52,19 @@ const w0 = reeks(GOL[0], wil, wieb(GOL[0]), 60), w4 = reeks(GOL[4], wil, wieb(GO
 check(`who plays at random sometimes wins the first level (${Math.round(w0 * 100)}%), and never a high one`, w0 > .01 && w0 < .4 && w7 === 0, [w0, w4, w7]);
 const w9 = reeks(GOL[9], wil, wieb(GOL[9]), 10); check(`and not the best one on a small board (${Math.round(w9 * 100)}%)`, w9 < .15, w9);
 const o1 = reeks(GOL[3], wieb(GOL[6]), wieb(GOL[3]), 12), o2 = reeks(GOL[4], wieb(GOL[7]), wieb(GOL[4]), 6); check(`a higher level beats a lower one (${Math.round(o1 * 100)}% and ${Math.round(o2 * 100)}%)`, o1 > .6 && o2 > .6, [o1, o2]);
+// Every level against the one an age lower, with its own strength but all on 7 by 7, so that it stays quick
+const op7 = i => Object.assign({}, GOL[i], { n: 7, doel: 0, komi: 5 });
+[[8, 5, 10], [10, 7, 10], [11, 8, 8]].forEach(([h, l, n]) => { const w = 1 - reeks(op7(h), wieb(op7(l)), wieb(op7(h)), n); check(`level ${h} beats level ${l} (${Math.round(w * 100)}%)`, w > .6, w); });
+// A small child: takes a stone when it sees one, saves none, and otherwise plays next to another stone
+const kind = s => { const l = [...s.g].map((c, i) => i).filter(i => s.g[i] === '.' && !goOog(s.n, s.g, i, '.xo'[s.beurt]) && !goZet(s, i).fout), pak = l.filter(i => goZet(s, i).weg.length), bij = l.filter(i => goBuren(s.n, i).some(j => s.g[j] !== '.')); const k = pak.length && rnd(10) < 8 ? pak : bij.length && rnd(10) < 8 ? bij : l; return k.length ? k[rnd(k.length)] : -1; };
+[[0, .3], [1, .2]].forEach(([i, min]) => { const w = reeks(GOL[i], kind, wieb(GOL[i]), 80); check(`a small child can win level ${i} (${Math.round(w * 100)}%)`, w > min, w); });
+// Komi: with two equal players both colours must be able to win
+[[6, 20], [9, 14]].forEach(([i, n]) => { const w = reeks(GOL[i], wieb(GOL[i]), wieb(GOL[i]), n); check(`komi of level ${i} is fair (black wins ${Math.round(w * 100)}%)`, w > .15 && w < .85, w); });
+check('komi fits the board', GOL.every(L => L.doel ? !L.komi : L.komi >= 2 && L.komi <= 7));
+{ // White is behind on the board and ahead with komi: after two passes of black it passes too.
+  const rij = ['xxxxooo', '.xxxoo.', 'xxxxooo', '.xxxooo', 'xxxxoo.', 'xxxxooo', '.x.xooo'], z = komi => zet(Object.assign(bord(rij, 2), { pas: 1, rij: [0, 2, 0] }), Object.assign({}, GOL[6], { komi, mis: 0 }), 3), open = ['..x.o..', '..x.o..', '..x.o..', '.......', '..x.o..', '..x.o..', '..x.o..'];
+  const t = goTel(7, rij.join(''), []); check('the area decides together with komi', t.zwart - t.wit > 0 && t.zwart - t.wit < 9 && z(9) === -1, [t, z(9)]);
+  check('it does not pass while there is still area to divide', GOL.slice(3).filter(L => L.n === 7).every((L, i) => [1, 2, 3].every(k => zet(Object.assign(bord(open, 2), { pas: 1 }), L, i * 3 + k) !== -1))); }
 check('in all these games it never filled an eye of its own', ogen === 0, ogen);
 // Wie steeds past: de Wiebel stopt zodra hij voorstaat, op elk niveau, en anders na een paar keer
 const passer = (s, L) => { let k = 0; while (s.pas < 2 && k < 60) { if (s.beurt === 1) { k++; s = goPas(s); } else { const i = zet(s, L, k + 3); s = i < 0 ? goPas(s) : goZet(s, i); } } const t = goTel(s.n, s.g, goDood(s, af(goPeil(s)).van())); return [k, t.zwart - t.wit - L.komi]; };
