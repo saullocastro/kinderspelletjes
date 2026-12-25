@@ -145,6 +145,8 @@ function kindVanToen(n) {
   // Diploma's en wat het kind heeft geoefend, zijn van het kind zelf en blijven: die waren er toen nog niet
   // Diploma's en oefening uit de kopie zijn alleen van het kind dat toen speelde
   if (v.naam !== n) delete o.leer;
+  // De taal van nu blijft ook: die kan intussen veranderd zijn
+  if (mijn && mijn.taal) o.taal = mijn.taal;
   if (mijn && mijn.leer) o.leer = o.leer ? leerSamen(o.leer, mijn.leer) : kopie(mijn.leer);
   if (min) prof.weg = [{ n, t: Date.now(), o: mijn, r: 1 }].concat(prof.weg).slice(0, WEGN); prof.oud = zonder(prof.oud, n); let nw; if (nu) nw = metEigen(o, prof, n); else { prof[k] = o; nw = Object.assign({}, S, { prof }); telBij(nw, k); } nw.namen = S.namen; return wordt(nw, null, 0, min);
 }

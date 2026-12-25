@@ -2,7 +2,7 @@
 const KEY = 'wiebelwoud1';
 let S = { lvl: 0, stars: 0, snd: true, me: { k: 0, hat: 'bloemen', bg: 0 } };
 let EERDER = false; // speelde hier al iemand?
-try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); EERDER = localStorage.getItem(KEY) !== null; if (o && typeof o === 'object' && !Array.isArray(o)) S = Object.assign(S, o); } catch (e) { }
+try { EERDER = localStorage.getItem(KEY) !== null; const o = JSON.parse(localStorage.getItem(KEY) || '{}'); if (o && typeof o === 'object' && !Array.isArray(o)) S = Object.assign(S, o); } catch (e) { }
 // Opgeslagen gegevens kunnen oud of beschadigd zijn: alles wat niet klopt, krijgt een veilige waarde. Ook voor elk kind in S.prof (profiel.js).
 const NAKIJK = []; // wat de spellen zelf nakijken, met elkKind()
 const schoon = S => {

@@ -170,6 +170,24 @@ with sync_playwright() as p:
     page.evaluate("S.snd=true;ZEI=[];zeg('Oi!')")
     page.wait_for_timeout(1900)
     check('Without a voice for the language the app is silent and tells the parents once', page.evaluate("ZEI.length===0&&Q('.melding.vol').length===1&&[1,2].map(stemUitleg).indexOf(Q('.melding.vol')[0].textContent)>=0"), page.evaluate("[ZEI,Q('.melding').length]"))
+    gezegd = page.evaluate("localStorage.getItem('wiebelwoud-stem')")
+    page.context.close()
+    page = start(locale='pt-BR', voices=('nl-NL', 'en-US'), saved={'taal': 'pt-BR'}, extra=f"localStorage.setItem('wiebelwoud-stem',{json.dumps(gezegd)});")
+    page.wait_for_timeout(1900)
+    r = page.evaluate("Q('.melding.vol').length")
+    page.evaluate("taalKies('en-GB');taalKies('pt-BR')")
+    page.wait_for_timeout(1500)
+    check('... not again at the next start, but again for who chooses the language', gezegd == 'pt-BR' and r == 0 and page.evaluate("Q('.melding.vol').length") == 1, [gezegd, r])
+    page.context.close()
+    page = start(locale='pt-BR', saved=None, extra="if(!localStorage.getItem('wiebelwoud1'))localStorage.setItem('wiebelwoud1','{\"lvl\":3,');")
+    check('A device with data that cannot be read any more keeps Dutch', page.evaluate('TAAL') == 'nl-NL')
+    page.context.close()
+
+    # ---------- What parents read ----------
+    page = start(locale='pt-BR', saved={'taal': 'pt-BR', 'naam': 'Ana', 'namen': ['Ana']})
+    r = page.evaluate("""()=>{S.leer={i:{places:{hu:leerIn({d:leerDag(),k:0,h:4})},divide:{'7x5':leerIn({d:leerDag(),k:0,h:4})},readnl:{vis:leerIn({d:leerDag(),k:0,h:4})},readpt:{},placesbr:{'br-xx':leerIn({d:leerDag(),k:0,h:4})}},d:{readnl1:leerDag()},b:{},t:{},p:{},v:{},s:[]};open(OUDERS);
+      const t=document.querySelector('.over').textContent,h=Q('.over .oud').map(e=>e.textContent).find(x=>x.indexOf('Nederlands')>=0)||'';return [t.indexOf('Hungria: Budapeste')>=0,t.indexOf('35 ÷ 5')>=0,h.indexOf('vis')<0&&h.indexOf('Diploma')>=0,/Hongarije|35 : 5/.test(t)]}""")
+    check('Voor ouders names places and sums in the chosen language, and of another language only the diploma', r == [True, True, True, False] and not page.errors, [r, page.errors])
     page.context.close()
     andr = "window.DEED=[];window.Android={zeg:t=>DEED.push(['zeg',t]),zegIn:(t,l)=>DEED.push(['zegIn',t,l]),stil:()=>{},taal:t=>DEED.push(['taal',t]),stem:t=>t==='pt-BR'?1:0,wakker:()=>{},achter:()=>{},nacht:()=>false};"
     page = start(locale='pt-BR', extra=andr)

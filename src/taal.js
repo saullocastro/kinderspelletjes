@@ -80,10 +80,11 @@ function stemStand(taal) {
   taal = taal || TAAL; try { if (window.Android && Android.zeg) return Android.stem ? Android.stem(taal) : 0; } catch (e) { return 0; }
   const s = stemVoor(taal); return s === undefined ? -1 : s ? 0 : 2;
 }
-let STEMGEZEGD = {};
+// Op dit apparaat al gezegd? Dan niet bij elk begin opnieuw, wel als iemand deze taal net zelf kiest
+let STEMGEZEGD = {}; const stemOoit = k => { try { const l = (localStorage.getItem('wiebelwoud-stem') || '').split(' '), was = l.indexOf(k) >= 0; if (!was) localStorage.setItem('wiebelwoud-stem', l.concat(k).filter(q => heeftTaal(q)).join(' ')); return was; } catch (e) { return false; } };
 function stemNood(nu) {
-  if (isNl() || !S.snd || STEMGEZEGD[TAAL]) return; const k = TAAL, kijk = n => { if (TAAL !== k || STEMGEZEGD[k]) return; const s = stemStand(); if (s < 0 && n) return void setTimeout(() => kijk(n - 1), 700); if (s < 1) return; STEMGEZEGD[k] = 1; const m = el('div', 'melding vol', stemUitleg(s), document.body); m.setAttribute('role', 'status'); setTimeout(() => m.remove(), 12000); };
-  setTimeout(() => kijk(5), nu ? 900 : 1500);
+  if (isNl() || !S.snd || STEMGEZEGD[TAAL]) return; const k = TAAL, kijk = n => { if (TAAL !== k || STEMGEZEGD[k]) return; let s = stemStand(); if (s < 0 && n) return void setTimeout(() => kijk(n - 1), 700); if (s < 0 && window.Android) s = 2; if (s < 1) return; if (stemOoit(k) && !nu) return; STEMGEZEGD[k] = 1; const m = el('div', 'melding vol', stemUitleg(s), document.body); m.setAttribute('role', 'status'); setTimeout(() => m.remove(), 12000); };
+  setTimeout(() => kijk(window.Android ? 14 : 5), nu ? 900 : 1500);
 }
 const stemUitleg = s => s === 1 ? vt('Voor ouders: de stem voor deze taal staat nog niet op dit apparaat. Je kunt hem ophalen bij de instellingen van het apparaat, bij tekst-naar-spraak. Tot die tijd is het spel stil, maar alles is te lezen.') : vt('Voor ouders: dit apparaat heeft geen stem voor deze taal. Misschien kun je er een ophalen bij de instellingen van het apparaat, bij tekst-naar-spraak. Tot die tijd is het spel stil, maar alles is te lezen.');
 
