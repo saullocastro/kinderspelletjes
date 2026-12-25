@@ -43,12 +43,14 @@ const wil = s => { const l = [...s.g].map((c, i) => i).filter(i => s.g[i] === '.
 s = bord(['.......', '..x....', '.xo....', '..x....', '.......', '.....o.', '.......']); check('the same seed gives the same move', zet(s, GOL[7], 5) === zet(s, GOL[7], 5));
 check('it takes a stone in the taking game', [1, 2, 3].every(z => zet(s, Object.assign({}, GOL[0], { mis: 0 }), z) === 17), zet(s, GOL[0], 1));
 s = bord(['.o.oxx.', 'ooooxxx', 'xxxxxx.', '.xxxxxx', 'xxxxxxx', 'x.xxxxx', 'xxxxxxx'], 2); check('it never fills its own last eye', GOL.slice(3).every((L, i) => zet(Object.assign({}, s), L, i + 1) !== 0 && zet(s, L, i + 1) !== 2));
+s = bord(['xxxxxxx', 'xxxoxox', 'xooooox', 'xx.oxxx', 'xxxooox', 'xxoooxx', 'xooxxxx'], 2); check('it does not pass while a big group hangs on one point', GOL.slice(3).filter(L => L.n === 7).every((L, i) => zet(s, L, i + 1) === 23));
 s = bord(['.x.xo.o', 'xxxxooo', 'xxxxooo', 'xxxxooo', 'xxxxooo', 'xxxxooo', 'xxxxooo'], 2); check('it passes when nothing is left', GOL.slice(3).filter(L => L.n === 7).every((L, i) => zet(s, L, i + 1) === -1));
 const partij = (L, z, w) => { let s = goBegin(L.n), k = 0, eigen = 0; while (k++ < L.n * L.n * 3) { const wit = s.beurt === 2, i = (wit ? w : z)(s); if (i < 0) { s = goPas(s); if (s.pas > 1) break; continue; } if (wit && goOog(s.n, s.g, i, 'o')) eigen++; s = goZet(s, i); if (s.fout) return { fout: s.fout }; if (L.doel && (s.pak[1] >= L.doel || s.pak[2] >= L.doel)) return { m: s.pak[1] >= L.doel ? 1 : -1, eigen }; }
   if (L.doel) return { m: Math.sign(s.pak[1] - s.pak[2]), eigen }; const p = af(goPeil(s)), t = goTel(s.n, s.g, goDood(s, p.van())); return { m: Math.sign(t.zwart - t.wit - L.komi), eigen, uit: s.pas > 1 }; };
 let ogen = 0; const reeks = (L, z, w, n) => { let p = 0; for (let i = 0; i < n; i++) { const u = partij(L, z, w); if (u.fout) { bad++; console.log('FAIL', u.fout); } ogen += u.eigen; p += (u.m + 1) / 2; } return p / n; };
 const w0 = reeks(GOL[0], wil, wieb(GOL[0]), 60), w4 = reeks(GOL[4], wil, wieb(GOL[4]), 12), w7 = reeks(GOL[7], wil, wieb(GOL[7]), 6);
 check(`who plays at random sometimes wins the first level (${Math.round(w0 * 100)}%), and never a high one`, w0 > .01 && w0 < .4 && w7 === 0, [w0, w4, w7]);
+const w9 = reeks(GOL[9], wil, wieb(GOL[9]), 10); check(`and not the best one on a small board (${Math.round(w9 * 100)}%)`, w9 < .15, w9);
 const o1 = reeks(GOL[3], wieb(GOL[6]), wieb(GOL[3]), 12), o2 = reeks(GOL[4], wieb(GOL[7]), wieb(GOL[4]), 6); check(`a higher level beats a lower one (${Math.round(o1 * 100)}% and ${Math.round(o2 * 100)}%)`, o1 > .6 && o2 > .6, [o1, o2]);
 check('in all these games it never filled an eye of its own', ogen === 0, ogen);
 console.log(bad ? bad + ' failed' : 'all good'); process.exit(bad ? 1 : 0);
