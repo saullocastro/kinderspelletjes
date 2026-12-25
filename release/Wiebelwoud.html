@@ -500,6 +500,15 @@ html:not([lang="nl"]) .grid.meer .tile{padding-left:6px;padding-right:6px}
 @media (orientation:landscape){.metk{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto minmax(0,1fr);grid-column-gap:18px}.metk .kaart,.metk.zoek .kaart{grid-column:1;grid-row:1/6}.metk .prog,.metk .vraag,.metk .ansr{grid-column:2}.metk .prog{grid-row:2}.metk .vraag{grid-row:3}.metk .ansr{grid-row:4;grid-template-columns:1fr}.metk.zoek{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr)}.metk .prog{flex-wrap:wrap}}
 @media (max-height:480px),(max-width:480px){.metk{padding:6px 8px;grid-column-gap:10px}.metk .prog i{width:10px;height:10px;margin:0 2px 3px}.metk .ansr{grid-gap:7px;margin-top:6px}.metk .ansr .ans{min-height:46px;padding:4px 6px;border-radius:16px;font-size:clamp(16px,4.6vmin,20px)}.metk .vraag h2{margin:0 0 4px;font-size:clamp(17px,5.4vmin,23px)}.metk .kzin{margin:0 0 4px;font-size:16px;min-height:2.4em}.kaart svg{border-radius:14px}}
 @media (orientation:landscape) and (max-height:345px){.metk{padding:3px 8px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.metk .prog{margin-bottom:1px}.metk .prog i{margin-bottom:1px}.metk .vraag h2{font-size:16px;margin:0 0 2px;line-height:1.08}.metk .ansr{grid-gap:4px;margin-top:2px}.metk .ansr .ans{min-height:44px;font-size:16px;line-height:1}}
+/* Go */
+.gost{font-style:normal;white-space:nowrap}.hint .gohint{flex-wrap:wrap;justify-content:center}.gohint small{display:block;flex:1 0 100%;font-size:.78em;line-height:1.15;opacity:.95}.gob{background:#e9c88c;border-radius:10px;box-shadow:0 0 0 8px #8a5a35;touch-action:manipulation}.gob .gol{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}.gob .gol svg{display:block;width:100%;height:100%}.gob button{position:relative;padding:0;min-width:0;min-height:0;border-radius:50%;background:none;display:flex;align-items:center;justify-content:center}.gob i{display:block;width:95%;height:95%;border-radius:50%;pointer-events:none}.gob i svg{display:block;width:100%;height:100%}
+.gokr{position:absolute;left:0;top:0;width:100%;height:3px;margin-top:-1px;background:#c2386b;opacity:.75;pointer-events:none}.gokr.op{width:3px;height:100%;margin:0 0 0 -1px}
+.gob button:after{content:"";position:absolute;pointer-events:none;display:none;box-sizing:border-box;border-radius:50%}.gob .net:after{display:block;width:36%;height:36%;background:#ff7a2f;border:2px solid #fff}.gob .w.net:after{border-color:#5a2a10}.gob.gokl .net:after{width:56%;height:56%;border-width:1.5px}
+.gob .kies i{opacity:.72;box-shadow:0 0 0 3px #c2386b}.gob .groep i{box-shadow:0 0 0 4px #2f8fd0}.gob .ring i{box-shadow:0 0 0 4px #c2386b}.gob .l.ring i{width:70%;height:70%;box-shadow:0 0 0 4px #c2386b,inset 0 0 0 50px rgba(255,255,255,.35)}.gob .letop i{box-shadow:0 0 0 4px #e02a1c,0 0 0 6px #fff}
+.gob .vrij:after{display:block;width:36%;height:36%;background:#2f8fd0;border:2px solid #fff}.gob .wenk:after{display:block;width:46%;height:46%;background:#c2386b;border:3px solid #fff;animation:klop .6s infinite alternate}@media (prefers-reduced-motion:reduce){.gob .wenk:after{animation:none}}
+.gob .dood i{opacity:.5}.gob .dood:after{display:block;width:64%;height:64%;border-radius:0;background:linear-gradient(45deg,transparent 42%,#e02a1c 42%,#e02a1c 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,#e02a1c 42%,#e02a1c 58%,transparent 58%)}
+.gob .t1:after,.gob .t2:after{display:block;width:34%;height:34%;border-radius:5px;background:#1d2733;border:2px solid #8ea3b8}.gob .t2:after{background:#fffdf2;border-color:#8f6b43}.gob .z.t1 i,.gob .w.t2 i{box-shadow:0 0 0 3px #ffd24a}.gob .z.t1:after,.gob .w.t2:after{display:none}
+.gob button:focus-visible{outline:4px solid #2f8fd0;outline-offset:-2px}.onder .gozet:not([disabled]),.onder .goja{background:#e6623f;color:#173b42}.onder .gozet[disabled]{opacity:.45}
 
 /* donker */
 html.ww-donker body{color:#dfeaec;background:#2e4348}
@@ -974,6 +983,24 @@ html.ww-donker .kaart .kbord.st text{fill:#dfeaec}
 html.ww-donker .kaart .kbord.mis rect{fill:#a8323a}
 html.ww-donker .kaart .kbord.mis text{fill:#182325}
 html.ww-donker .kaart .kdeel{fill:#e0ebe8;stroke:#223135}
+html.ww-donker .gob{background:#e9c88c;box-shadow:0 0 0 8px #8a5a35}
+html.ww-donker .gob button{background:none}
+html.ww-donker .gokr{background:#c2386b}
+html.ww-donker .gob .net:after{background:#ff7a2f;border:2px solid #fff}
+html.ww-donker .gob .w.net:after{border-color:#5a2a10}
+html.ww-donker .gob .kies i{box-shadow:0 0 0 3px #c2386b}
+html.ww-donker .gob .groep i{box-shadow:0 0 0 4px #2f8fd0}
+html.ww-donker .gob .ring i{box-shadow:0 0 0 4px #c2386b}
+html.ww-donker .gob .l.ring i{box-shadow:0 0 0 4px #c2386b,inset 0 0 0 50px rgba(255,255,255,.35)}
+html.ww-donker .gob .letop i{box-shadow:0 0 0 4px #e02a1c,0 0 0 6px #fff}
+html.ww-donker .gob .vrij:after{background:#2f8fd0;border:2px solid #fff}
+html.ww-donker .gob .wenk:after{background:#c2386b;border:3px solid #fff}
+html.ww-donker .gob .dood:after{background:linear-gradient(45deg,transparent 42%,#e02a1c 42%,#e02a1c 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,#e02a1c 42%,#e02a1c 58%,transparent 58%)}
+html.ww-donker .gob .t1:after,html.ww-donker .gob .t2:after{background:#1d2733;border:2px solid #8ea3b8}
+html.ww-donker .gob .t2:after{background:#fffdf2;border-color:#8f6b43}
+html.ww-donker .gob .z.t1 i,html.ww-donker .gob .w.t2 i{box-shadow:0 0 0 3px #ffd24a}
+html.ww-donker .gob button:focus-visible{outline:4px solid #2f8fd0}
+html.ww-donker .onder .gozet:not([disabled]),html.ww-donker .onder .goja{background:#e6623f;color:#173b42}
 html.ww-donker{color-scheme:dark}html.ww-donker .krw .in small,html.ww-donker .krw .sel small{color:#5a6f73}html.ww-donker .krw .in.v,html.ww-donker .krw .sel.v,html.ww-donker .krw .in .v,html.ww-donker .krw .sel .v{color:#2f6b1c}html.ww-donker .sud .gel.vast,html.ww-donker .sud .sel.vast{color:#173b42}html.ww-donker .sud .gel:not(.vast),html.ww-donker .sud .sel:not(.vast){color:#c2386b}html.ww-donker .sud .zelf{background:#2b4a52}html.ww-donker .toets.wkb .wis{color:#173b42}html.ww-donker .zwart{background:#efe6cf;border-radius:18px}html.ww-donker .ans.yes .zwart{background:#bfe3a2}html.ww-donker .vang:not(:empty){background:rgba(239,230,207,.9);border-radius:12px}html.ww-donker .home .tile{outline:2px solid rgba(255,246,224,.28);outline-offset:-2px}html.ww-donker .kaart svg{background:#17394a}html.ww-donker .kwater{fill:#17394a;stroke:#2f6076}html.ww-donker .kkader{fill:#17394a;stroke:#5c8b9e}html.ww-donker .kland,html.ww-donker .kander.ook{fill:#4d6b4c;stroke:#86a67c}html.ww-donker .kander:not(.ook){fill:#3a4a4c;stroke:#5a6d70}html.ww-donker .kdik{stroke:#c9deb9}html.ww-donker .kvlak{fill:#e8912b;stroke:#fff6e0}html.ww-donker .kvlak.goed{fill:#7fce55}html.ww-donker .kvlak.mis{fill:#8a4640;stroke:#ffb3a8}html.ww-donker .kring{stroke:#fff6e0}html.ww-donker .kring.mis,html.ww-donker .kkruis{stroke:#ffb3a8}html.ww-donker .kaart .kbord rect{fill:#0f2a31;stroke:#fff6e0;stroke-width:1}html.ww-donker .kaart .kbord text{fill:#fff6e0}html.ww-donker .kaart .kbord.st rect{fill:#fff6e0;stroke:#0f2a31}html.ww-donker .kaart .kbord.st text{fill:#173b42}html.ww-donker .kaart .kbord.mis rect{fill:#7d2a2a;stroke:#ffb3a8}html.ww-donker .kaart .kbord.mis text{fill:#fff}html.ww-donker .kaart .kdeel{fill:#e6efe0;stroke:#17394a}html.ww-donker .blocklyMainBackground{fill:#1d3035!important}html.ww-donker .blocklyFlyoutBackground{fill:#2b4046!important;fill-opacity:1!important}
 </style></head><body><div id="app"></div><script>var BLK=(()=>{var eT=Object.create;var dl=Object.defineProperty;var iT=Object.getOwnPropertyDescriptor;var oT=Object.getOwnPropertyNames;var sT=Object.getPrototypeOf,nT=Object.prototype.hasOwnProperty;var __=(n,et)=>()=>(et||n((et={exports:{}}).exports,et),et.exports),wu=(n,et)=>{for(var gt in et)dl(n,gt,{get:et[gt],enumerable:!0})},T_=(n,et,gt,ve)=>{if(et&&typeof et=="object"||typeof et=="function")for(let ge of oT(et))!nT.call(n,ge)&&ge!==gt&&dl(n,ge,{get:()=>et[ge],enumerable:!(ve=iT(et,ge))||ve.enumerable});return n};var E_=(n,et,gt)=>(gt=n!=null?eT(sT(n)):{},T_(et||!n||!n.__esModule?dl(gt,"default",{value:n,enumerable:!0}):gt,n)),rT=n=>T_(dl({},"__esModule",{value:!0}),n);var I_=__((Mu,f_)=>{(function(n,et){typeof define=="function"&&define.amd?define([],et):typeof Mu=="object"?f_.exports=et():n.Blockly=et()})(Mu,function(){var n={},et,gt,ve,ge,an,B,$t,J,as,me,vo,hs,x,Di,Ft,hn,gl,cn,Ut,bt,qe,y,un,pl,_l,Tl,ct,dn,N,El,V,O,mo,So,fl,pe,E,S,gn,Y,pn,tt,cs,_n,Pi,Bi,us,Tn,En,Il,fn,ci,ds,ye,In,ui,di,Cl,Cn,vl,gs,ps,gi,pi,ml,xi,_s,Fu,Sl,Ts,Es,Al,qt,Ne,Ol,vn,Rl,Uu,Ll,Ao,Hu,kl,_e,bl,yl,Nl,wl,mn,Sn,An,On,we,fs,Oo,Is,Rn,Gu,Vu,Cs,Me,_i,Ml,Ln,Ro,Dl,Pl,Ze,Wu,Bl,kn,bn,xl,Fl,Ti,Ei,Ul,Fi,Qe,Hl,Xu,Gl,Vl,Wl,Ku,yn,zu,Yu,ju,Xl,Ju,$u,qu,Nn,Lo,wn,Kl,Mn,zl,Yl,jl,Jl,$l,ql,Zl,Ql,vs,Dn,ms,De,ta,ea,Ss,ia,oa,Pn,sa,ko,na,ra,As,Os,Zu,Qu,la,aa,Pe,ha,ca,ua,Ui,Rs,Bn,xn,Hi,da,Fn,ga,it,bo,pa,_a,Un,Gi,Vi,Ls,Ta,Ea,fa,yo,td,ed,id,ks,Ia,od,Ca,Hn,Gn,va,ma,Sa,fi,Aa,No,Oa,Wi,Ra,sd,La,Vn,nd,wo,ka,Wn,Xn,Kn,ba,Mo,zn,rd,ya,Na,ld,ad,Xi,Yn,Do,jn,ie,wa,Po,ti,Ma,hd,Da,Be,Ki,Jn,bs,$n,qn,Zn,Pa,Ba,Qn,ys,xa,tr,cd,Ns,oe,k,Zt,yt,ut,xe,Bo,b,pt,ud,Fa,er,Ua,Ha,Ga,Va,xo,dd,gd,pd,ws,Wa,ir,se,Xa,ne,or,ei,zi,Ka,Ii,sr,nr,za,Ya,rr,ja,Ja,_d,$a,Ms,qa,Za,Qa,th,lr,ar,hr,cr,ur,Fe,eh,ih,Fo,oh,sh,Ds,nh,rh,lh,ah,hh,ch,uh,dh,gh,ph,_h,Th,Eh,fh,Ih,Ch,vh,mh,Sh,Ah,Oh,Rh,Lh,kh,bh,yh,Nh,Td,Ed,wh,Mh,Dh,Ph,Bh,xh,Fh,Uh,fd,Hh,Gh,Vh,Wh,Xh,Kh,zh,Yh,dr,Ps,jh,Jh,$h,qh,Zh,Qh,tc,ec,ic,oc,sc,nc,Id,Cd,vd,md,Sd,rc,lc,h;et=function(t,e){gt(),gr=setTimeout(function(){e&&e.handleRightClick(t)},750)},gt=function(){gr&&(clearTimeout(gr),gr=0)},ve=function(t){return!t.type.startsWith("pointer")||t instanceof PointerEvent&&an(t)},ge=function(t){return`${t.pointerId}`},an=function(t){var e=ge(t);return Ht?Ht===e:t.type==="pointerdown"?(Ht=e,!0):!1},B=function(t,e,i,o,s,r){function l(u){(s||ve(u))&&(i?o.call(i,u):o(u))}var a=[];if(e in Yi)for(let u=0;u<Yi[e].length;u++){let T=Yi[e][u];t.addEventListener(T,l,Object.assign({},{capture:!1},r)),a.push([t,T,l])}else t.addEventListener(e,l,Object.assign({},{capture:!1},r)),a.push([t,e,l]);return a},$t=function(t,e,i,o,s){function r(a){i?o.call(i,a):o(a)}var l=[];if(e in Yi)for(let a=0;a<Yi[e].length;a++){let u=Yi[e][a];t.addEventListener(u,r,Object.assign({},{capture:!1},s)),l.push([t,u,r])}else t.addEventListener(e,r,Object.assign({},{capture:!1},s)),l.push([t,e,r]);return l},J=function(t){for(var e=t[t.length-1][2];t.length;){let[i,o,s]=t.pop();i.removeEventListener(o,s,!1)}return e},as=function(t){if(t.target instanceof HTMLElement){if(t.target.isContentEditable||t.target.getAttribute("data-is-text-input")==="true")return!0;if(t.target instanceof HTMLInputElement)return t=t.target,t.type==="text"||t.type==="number"||t.type==="email"||t.type==="password"||t.type==="search"||t.type==="tel"||t.type==="url";if(t.target instanceof HTMLTextAreaElement)return!0}return!1},me=function(t){return t.ctrlKey&&Uo?!0:t.button===2},vo=function(t,e,i){var o=e.createSVGPoint();return o.x=t.clientX,o.y=t.clientY,i||(i=e.getScreenCTM().inverse()),o.matrixTransform(i)},hs=function(t){switch(t.deltaMode){default:return{x:t.deltaX,y:t.deltaY};case 1:return{x:t.deltaX*40,y:t.deltaY*40};case 2:return{x:t.deltaX*125,y:t.deltaY*125}}},x=function(t,e,i,o){if(!(t instanceof f)&&typeof t!="string"||`${t}`.trim()==="")throw Error('Invalid type "'+t+'". The type must be a non-empty string or a Blockly.registry.Type.');if(t=`${t}`.toLowerCase(),typeof e!="string"||e.trim()==="")throw Error('Invalid name "'+e+'". The name must be a non-empty string.');var s=e.toLowerCase();if(!i)throw Error("Can not register a null value");var r=Ci[t],l=Er[t];switch(r||(r=Ci[t]=Object.create(null),l=Er[t]=Object.create(null)),t){case String(f.FIELD):if(typeof i.fromJson!="function")throw Error('Type "'+t+'" must have a fromJson function')}if(!o&&r[s]&&r[s]!==i)throw Error('Name "'+s+'" with type "'+t+'" already registered.');r[s]=i,l[s]=e},Di=function(t,e){t=`${t}`.toLowerCase(),e=e.toLowerCase();var i=Ci[t];i&&i[e]?(delete Ci[t][e],delete Er[t][e]):console.warn("Unable to unregister ["+e+"]["+t+"] from the registry.")},Ft=function(t,e,i){t=`${t}`.toLowerCase(),e=e.toLowerCase();var o=Ci[t];if(!o||!o[e]){if(e="Unable to find ["+e+"]["+t+"] in the registry.",i)throw Error(e+" You must require or register a "+t+" plugin.");return console.warn(e),null}return o[e]},hn=function(t,e){return t=`${t}`.toLowerCase(),e=e.toLowerCase(),(t=Ci[t])?!!t[e]:!1},gl=function(t,e,i){return Ft(t,e,i)},cn=function(t,e,i){t=`${t}`.toLowerCase();var o=Ci[t];if(!o){if(o=`Unable to find [${t}] in the registry.`,i)throw Error(`${o} You must require or register a ${t} plugin.`);return console.warn(o),null}if(!e)return o;t=Er[t],i=Object.create(null);for(let s of Object.keys(o))i[t[s]]=o[s];return i},Ut=function(t,e,i){return e=e.plugins[String(t)]||"default",typeof e=="function"?e:Ft(t,e,i)},bt=function(){return"blockly-"+(R_++).toString(36)},qe=function(){return Pd.genUid()},y=function(t){gc.fireInternal(t)},un=function(){var t=_l(Ue);Ue.length=0;for(let e of t){if(!e.workspaceId)continue;let i;(i=ui(e.workspaceId))==null||i.fireChangeListener(e)}},pl=function(t){if(t.type===p.BLOCK_CHANGE&&t.element==="mutation"){let e;for(e=Ue.length;e>0;e--){let i=Ue[e-1];if(i.group!==t.group||i.workspaceId!==t.workspaceId||i.type!==p.BLOCK_MOVE||i.newParentId!==t.blockId)break}Ue.splice(e,0,t)}else Ue.push(t)},_l=function(t){var e=[];for(let i of t)if(t=e[e.length-1],!i.isNull())if(!t||t.workspaceId!==i.workspaceId||t.group!==i.group)e.push(i);else if(i.type===p.BLOCK_MOVE&&t.type===p.BLOCK_MOVE&&i.blockId===t.blockId){if(t.newParentId=i.newParentId,t.newInputName=i.newInputName,t.newCoordinate=i.newCoordinate,t.reason||i.reason){let o,s;t.reason=Array.from(new Set(((o=t.reason)!=null?o:[]).concat((s=i.reason)!=null?s:[])))}}else i.type===p.BLOCK_CHANGE&&t.type===p.BLOCK_CHANGE&&i.blockId===t.blockId&&i.element===t.element&&i.name===t.name?t.newValue=i.newValue:i.type===p.VIEWPORT_CHANGE&&t.type===p.VIEWPORT_CHANGE?(t.viewTop=i.viewTop,t.viewLeft=i.viewLeft,t.scale=i.scale,t.oldScale=i.oldScale):(i.type!==p.CLICK||t.type!==p.BUBBLE_OPEN)&&(i.type===p.SELECTED&&t.type===p.SELECTED&&t.newElementId===void 0?(t.newElementId=i.newElementId,t.oldElementId===t.newElementId&&e.pop()):e.push(i));return t=e.filter(i=>!i.isNull())},Tl=function(){for(let t=0,e;e=Ue[t];t++)e.recordUndo=!1},ct=function(){return n.Ka===0},n.r=function(t){gc.setGroupInternal(t)},dn=function(t){var e=[];t=t.getDescendants(!1);for(let i=0,o;o=t[i];i++)e[i]=o.id;return e},N=function(t){var e=Ft(f.EVENT,t,void 0);if(!e)throw Error(`Event type ${t} not found in registry.`);return e},El=function(t){t.removeAttribute("role")},V=function(t,e){e?t.setAttribute("role",e):El(t)},O=function(t,e,i){Array.isArray(i)&&(i=i.join(" ")),t.setAttribute("aria-"+e,`${i}`)},mo=function(t,e){t.removeAttribute("aria-"+e)},So=function(t,e){return(t=t.getAttribute("aria-"+e))?t:null},fl=function(t){if(!Fs||!document.contains(Fs)){var e=document.createElement("div");e.textContent="",e.id="blocklyAriaAnnounce",S(e,"hiddenForAria"),O(e,m.LIVE,zt.POLITE),V(e,Bd),O(e,m.ATOMIC,!0),t.appendChild(e),Fs=e}},pe=function(t,e){if(!Fs)throw Error("ARIA live region not initialized.");var i=Fs,{assertiveness:o=zt.POLITE,role:s=Bd}=e||{};_c.push(t),xs=o===zt.ASSERTIVE||xs===zt.ASSERTIVE?zt.ASSERTIVE:o===zt.POLITE||xs===zt.POLITE?zt.POLITE:zt.OFF,clearTimeout(xd),xd=setTimeout(()=>{i.replaceChildren(),O(i,m.LIVE,xs),V(i,s);var r=document.createElement("span");r.textContent=_c.join(`
 `)+(Tc?" ":""),Tc=!Tc,i.appendChild(r),_c.length=0,xs=zt.OFF},10)},E=function(t,e,i){var o=document.createElementNS("http://www.w3.org/2000/svg",`${t}`);t!==g.SVG.toString()&&t!==g.G.toString()&&o.tagName!==g.SVG.toString()&&o.tagName!==g.G.toString()||V(o,G.NONE);for(let s in e)o.setAttribute(s,`${e[s]}`);return i&&i.appendChild(o),o},S=function(t,e){return e=e.split(" "),e.every(i=>t.classList.contains(i))?!1:(t.classList.add(...e),!0)},gn=function(t,e){t.classList.remove(...e.split(" "))},Y=function(t,e){return e=e.split(" "),e.every(i=>!t.classList.contains(i))?!1:(t.classList.remove(...e),!0)},pn=function(t,e){return t.classList.contains(e)},tt=function(t){return t&&t.parentNode?t.parentNode.removeChild(t):null},cs=function(t,e){var i=e.nextSibling;if(e=e.parentNode,!e)throw Error("Reference node has no parent.");i?e.insertBefore(t,i):e.appendChild(t)},_n=function(t,e){t.style.transform=e,t.style["-webkit-transform"]=e},Pi=function(){Ec++,Ji||(Ji=Object.create(null))},Bi=function(){Ec--,Ec||(Ji=null)},us=function(t){return Tn(t).width},Tn=function(t){var e=window.getComputedStyle(t);return Il(t,e.fontSize,e.fontWeight,e.fontFamily,e.letterSpacing,e.wordSpacing)},En=function(t,e,i,o,s,r){return Il(t,e,i,o,s,r).width},Il=function(t,e,i,o,s,r){var l=t.textContent;t=l+`
@@ -2239,7 +2266,7 @@ INHOUD['en-US'] = {
     'Breuken': 'Fractions', 'Hoofdsteden': 'Capital cities', 'Raad het woord': 'Guess the word', 'Vier bessen': 'Four berries in a row', 'Vuurvliegjes': 'Fireflies', 'Engels': 'Learn a language', 'Bijenveld': 'Bee meadow', 'Nachtrace': 'Night race', 'Schaken': 'Chess', 'Kruiswoord': 'Crossword',
     'Tekenwiebel': 'Wobble doodle', 'Sudoku': 'Sudoku', 'Code kraken': 'Crack the code', 'Omdraaien': 'Flip the berries', 'Geheimschrift': 'Secret messages', 'Getallenreeks': 'Number patterns', 'Boskrant': 'Forest news', 'Hersenkrakers': 'Brain teasers', 'Donker doolhof': 'Dark maze', 'Priembubbels': 'Prime bubbles',
     'Woordenbos': 'Word forest', 'Japanse puzzel': 'Hidden picture', 'Bessenrobot': 'Berry robot', 'Legpuzzel': 'Jigsaw puzzle', 'Wie hoor je?': 'Listen and find', 'Vissenvijver': 'Fish pond', 'Krasplaat': 'Scratch art', 'Geluidenmemory': 'Sound memory', 'Wat hoort bij elkaar?': 'What goes together?', 'Wat is er anders?': 'What changed?',
-    'Wiebelavontuur': 'Wobble adventure', 'Gazellesprong': 'Leaping gazelles', 'Uitparkeren': 'Parked in', 'Louis de ontsnapper': 'Louis the escape artist', 'Letterregen': 'Letter rain', 'Letterdoolhof': 'Letter maze', 'Boter-kaas-en-eieren': 'Tic-tac-toe', 'Eikelgolf': 'Acorn golf', 'Getallen onthouden': 'Remember the numbers', 'Bessenveld': 'Berry hockey', 'Kaartjes': 'Flash cards',
+    'Wiebelavontuur': 'Wobble adventure', 'Gazellesprong': 'Leaping gazelles', 'Uitparkeren': 'Parked in', 'Go': 'Go', 'Louis de ontsnapper': 'Louis the escape artist', 'Letterregen': 'Letter rain', 'Letterdoolhof': 'Letter maze', 'Boter-kaas-en-eieren': 'Tic-tac-toe', 'Eikelgolf': 'Acorn golf', 'Getallen onthouden': 'Remember the numbers', 'Bessenveld': 'Berry hockey', 'Kaartjes': 'Flash cards',
     'Kastanjeboom': 'Chestnut tree', 'Quiz': 'Quiz', 'Letterwoorden': 'Word starters', 'Draaifles': 'Spin and name', 'Fotoalbum': 'Photo album', 'Dagtraining': 'Daily practice', 'Aankleden': 'Dress-up', 'Stickers': 'Stickers', 'Stickerboek': 'Sticker book'
   },
   plaat: {
@@ -3323,7 +3350,7 @@ INHOUD['pt-BR'] = {
     Wiebelpad: 'Caminho do Wiebel', Breuken: 'Frações', Hoofdsteden: 'Capitais', 'Raad het woord': 'Adivinhe a palavra', 'Vier bessen': 'Quatro em linha', Vuurvliegjes: 'Vaga-lumes', Engels: 'Inglês', Bijenveld: 'Campo de abelhas', Nachtrace: 'Corrida noturna', Schaken: 'Xadrez',
     Kruiswoord: 'Palavras cruzadas', Tekenwiebel: 'Wiebel desenhista', Sudoku: 'Sudoku', 'Code kraken': 'Decifre o código', Omdraaien: 'Vira-vira', Geheimschrift: 'Mensagem secreta', Getallenreeks: 'Sequência de números', Boskrant: 'Jornal da floresta', Hersenkrakers: 'Quebra-cuca',
     'Donker doolhof': 'Labirinto escuro', Priembubbels: 'Números primos', Woordenbos: 'Floresta de palavras', 'Japanse puzzel': 'Desenho escondido', Bessenrobot: 'Robô das frutas', Legpuzzel: 'Quebra-cabeça', 'Wie hoor je?': 'Que som é esse?', Vissenvijver: 'Lago dos peixes',
-    Krasplaat: 'Raspe e descubra', Geluidenmemory: 'Memória dos sons', 'Wat hoort bij elkaar?': 'O que combina?', 'Wat is er anders?': 'O que mudou?', Wiebelavontuur: 'Aventura do Wiebel', Gazellesprong: 'Salto das gazelas', Uitparkeren: 'Saindo da vaga', 'Louis de ontsnapper': 'Louis, o fujão',
+    Krasplaat: 'Raspe e descubra', Geluidenmemory: 'Memória dos sons', 'Wat hoort bij elkaar?': 'O que combina?', 'Wat is er anders?': 'O que mudou?', Wiebelavontuur: 'Aventura do Wiebel', Gazellesprong: 'Salto das gazelas', Uitparkeren: 'Saindo da vaga', Go: 'Go', 'Louis de ontsnapper': 'Louis, o fujão',
     Letterregen: 'Chuva de letras', Letterdoolhof: 'Labirinto de letras', 'Boter-kaas-en-eieren': 'Jogo da velha', Eikelgolf: 'Golfe de bolotas', 'Getallen onthouden': 'Memória dos números', Bessenveld: 'Rebata a amora', Kaartjes: 'Cartões', Kastanjeboom: 'Castanheira', Quiz: 'Quiz',
     Letterwoorden: 'Letra inicial', Draaifles: 'Gire a garrafa', Fotoalbum: 'Álbum de fotos', Dagtraining: 'Treino do dia', Aankleden: 'Vista o Wiebel', Stickers: 'Figurinhas', Stickerboek: 'Álbum de figurinhas' },
   plaat: { vis: 'peixe', zon: 'sol', bal: 'bola', ijs: 'sorvete', sok: 'meia', pet: 'boné', bus: 'ônibus', maan: 'lua', ster: 'estrela', boom: 'árvore', huis: 'casa', boot: 'barco', slak: 'caracol', blad: 'folha', peer: 'pera', appel: 'maçã', bloem: 'flor', vlinder: 'borboleta', paddenstoel: 'cogumelo',
@@ -4266,6 +4293,14 @@ ZINNEN('en-GB', {
 ZINNEN('en-GB', {
   'Opnieuw': 'Start again',
   'Een gazelle kan niet lopen, maar springt over leeuwen, bomen en andere gazellen heen.': 'A gazelle can’t walk, but it can jump over lions, trees and other gazelles.'
+});
+// go.js in en-GB: only what is different from en-US after the list anders in inhoud_engb.js
+ZINNEN('en-GB', {
+  'De stenen met een kruis kun je niet meer redden. Klopt dat?': 'The stones with a cross can’t be saved any more. Do you agree?',
+  'Wit mag nu niet meteen terugpakken. Dan komt hetzelfde bord weer terug. Dat heet ko. Wit speelt ergens anders. Zet nu zelf een steen in het gat.': 'White can’t capture back straight away, because the board would be the same as before. That is called ko. White plays somewhere else. Now put a stone in the gap.',
+  'Wit pakt jouw steen. Je mag niet meteen terugpakken. Val eerst de witte steen met een ring aan: geef hem nog maar één vrijheid.': 'White captures your stone. You can’t capture back straight away. First attack the white stone marked with a ring: leave it with only one liberty.',
+  'Nu andersom. Speel op de plek waar wit anders twee ogen maakt.': 'Now the other way round. Play on the spot where white would make two eyes.',
+  'Goed zo! Wit kan geen twee ogen meer maken.': 'Well done! White can’t make two eyes any more.'
 });
 // kaart.js in en-GB: only what differs from en-US. Left Dutch, do not change; right the translation
 ZINNEN('en-GB', {
@@ -5253,6 +5288,122 @@ ZINNEN('en-US', {
   'Help alle gazellen naar het water.': 'Help all the gazelles get to the water.',
   'Een gazelle kan niet lopen, maar springt over leeuwen, bomen en andere gazellen heen.': 'A gazelle can’t walk, but it can jump over lions, trees, and other gazelles.',
   'Leeuwen kun je schuiven.': 'You can slide the lions.'
+});
+// go.js in en-US. Left Dutch, do not change; right the translation. {0} is a value: see node tools/taalzinnen.mjs go.js
+ZINNEN('en-US', {
+  /* GOX */
+  /* goVeld */
+  'Er zijn nog open plekken te verdelen. Speel door, of tik nog een keer op Pas.': 'There are still open spots to share out. Play on, or tap Pass again.',
+  'zwart': 'black',
+  'wit': 'white',
+  /* GOFOUT */
+  'Dat mag niet. Je steen heeft daar geen vrijheid en pakt ook niets.': 'You can’t play there. Your stone has no liberties there, and it doesn’t capture anything.',
+  'Dat mag nu niet. Dan komt hetzelfde bord weer terug. Speel eerst ergens anders.': 'You can’t play there now. The board would be the same as before. Play somewhere else first.',
+  /* go = Go */
+  'Leer Go': 'Learn Go',
+  'Ken je Go nog niet? Begin dan met Leer Go.': 'Is Go new to you? Then start with Learn Go.',
+  /* goPartij */
+  'Zwart: {0} van {1} &nbsp; Wit: {2} van {3}': 'Black: {0} of {1} &nbsp; White: {2} of {3}',
+  'Jij: {0} van {1} &nbsp; Wiebel: {2} van {3}': 'You: {0} of {1} &nbsp; Wobblekin: {2} of {3}',
+  'Zwart is aan de beurt': 'Black’s turn',
+  'Wit is aan de beurt': 'White’s turn',
+  'Zwart wint!': 'Black wins!',
+  'Wit wint!': 'White wins!',
+  'Zwart heeft genoeg stenen!': 'Black has enough stones!',
+  'Wit heeft genoeg stenen!': 'White has enough stones!',
+  'Jij hebt genoeg stenen!': 'You have enough stones!',
+  'De Wiebel heeft genoeg stenen.': 'The Wobblekin has enough stones.',
+  'Het bord is vol. Wie de meeste stenen pakte, wint.': 'The board is full. Whoever captured the most stones wins.',
+  'Pas op! Deze stenen hebben samen nog maar één vrijheid.': 'Watch out! These stones have only one liberty left between them.',
+  'Pas op! Deze steen heeft nog maar één vrijheid.': 'Watch out! This stone has only one liberty left.',
+  'De ander past. Pas jij ook, dan tellen we de punten.': 'The other player passes. If you pass too, we count the points.',
+  'De Wiebel past. Pas jij ook, dan tellen we de punten.': 'The Wobblekin passes. If you pass too, we count the points.',
+  'Hier is nog maar één vrijheid.': 'There is only one liberty left here.',
+  'Hier zijn {0} vrijheden.': 'There are {0} liberties here.',
+  'Tik nog een keer, of tik op Zet hier.': 'Tap again, or tap Play here.',
+  'Er valt niet veel meer te halen. Je mag passen.': 'There isn’t much left to win. You can pass.',
+  'Hier pak je {0} stenen.': 'Here you capture {0} stones.',
+  'Hier pak je een steen.': 'Here you capture a stone.',
+  'Hier red je je steen.': 'Here you save your stone.',
+  'Zo heeft de ander hier nog maar één vrijheid.': 'This leaves the other player only one liberty here.',
+  'Dit is een goede plek.': 'This is a good spot.',
+  'Even kijken…': 'Let’s see…',
+  'De stenen met een kruis kun je niet meer redden. Klopt dat?': 'The stones with a cross can’t be saved anymore. Do you agree?',
+  'Speel maar verder. Pas als je klaar bent.': 'Keep playing. Pass when you’re done.',
+  'Zwart: {0}': 'Black: {0}',
+  'Wit: {0}': 'White: {0}',
+  'Zwart: {0} punten.<br>Wit: {1} en {2} extra, dat is {3}.': 'Black: {0} points.<br>White: {1} plus {2} extra, that makes {3}.',
+  'Zwart heeft {0} punten en wit heeft er {1}.': 'Black has {0} points and white has {1}.',
+  'Zet hier': 'Play here',
+  'Pas': 'Pass',
+  'Zet terug': 'Undo',
+  'Ja, tel de punten': 'Yes, count the points',
+  'Nee, speel verder': 'No, keep playing',
+  'Zwart begint. Wie pakt het eerst {0} stenen?': 'Black goes first. Who will be the first to capture {0} stones?',
+  'Zwart begint. Wie pakt het eerst een steen?': 'Black goes first. Who will be the first to capture a stone?',
+  'Jij speelt met zwart. Wie pakt het eerst {0} stenen?': 'You play black. Who will be the first to capture {0} stones?',
+  'Jij speelt met zwart. Wie pakt het eerst een steen?': 'You play black. Who will be the first to capture a stone?',
+  'Zwart begint.': 'Black goes first.',
+  'Jij speelt met zwart en begint.': 'You play black and go first.',
+  'Daarom krijgt wit {0} punten extra. Wie heeft aan het eind het grootste gebied?': 'That’s why white gets {0} extra points. Who will have the largest area at the end?',
+  'Pak {0} stenen van de Wiebel': 'Capture {0} of the Wobblekin’s stones',
+  'Pak een steen van de Wiebel': 'Capture one of the Wobblekin’s stones',
+  'Zwart begint. Wit krijgt {0} punten extra.': 'Black goes first. White gets {0} extra points.',
+  /* GOLES */
+  'Vrijheden': 'Liberties',
+  'De lege plekken naast een steen heten vrijheden. Alleen recht ernaast telt, niet schuin. Tik op alle vrijheden van de stenen met een ring.': 'The empty spots next to a stone are called liberties. Only straight next to it counts, not diagonally. Tap all the liberties of the stones marked with a ring.',
+  'Dat is geen vrijheid. Zoek de lege plekken recht naast de stenen met een ring.': 'That isn’t a liberty. Look for the empty spots right next to the stones marked with a ring.',
+  'Goed zo! Een steen zonder vrijheden gaat van het bord.': 'Well done! A stone with no liberties leaves the board.',
+  'Een steen pakken': 'Capturing a stone',
+  'Heeft een steen geen vrijheden meer, dan pak je hem. Zet jouw zwarte steen op de laatste vrijheid van de witte steen.': 'When a stone has no liberties left, you capture it. Put your black stone on the white stone’s last liberty.',
+  'Daar pak je niets. Zoek de laatste vrijheid van de witte steen met een ring.': 'That doesn’t capture anything. Look for the last liberty of the white stone marked with a ring.',
+  'Gepakt!': 'Captured!',
+  'Je steen redden': 'Saving your stone',
+  'De zwarte steen met een ring heeft nog maar één vrijheid. Red hem! Zorg dat hij er twee of meer krijgt.': 'The black stone marked with a ring has only one liberty left. Save it! Make sure it gets two or more.',
+  'Dan kan wit je steen nog steeds pakken. Zoek een plek waar hij meer vrijheden krijgt.': 'White can still capture your stone. Look for a spot that gives it more liberties.',
+  'Gered!': 'Saved!',
+  'Weglopen helpt hier niet. Kun je een witte steen pakken?': 'Running away doesn’t help here. Can you capture a white stone?',
+  'Een groep pakken': 'Capturing a group',
+  'Stenen die recht aan elkaar vastzitten, zijn een groep. Ze delen hun vrijheden, en je pakt ze allemaal tegelijk. Pak de witte groep met een ring.': 'Stones that are joined directly along the lines are a group. They share their liberties, and you capture them all at once. Capture the white group marked with a ring.',
+  'Daar pak je de groep niet mee. Zoek de vrijheden van de hele groep.': 'That doesn’t capture the group. Look for the liberties of the whole group.',
+  'De hele groep is van jou!': 'The whole group is yours!',
+  'Deze groep heeft nog twee vrijheden. Je hebt twee zetten nodig.': 'This group still has two liberties. You need two moves.',
+  'Verboden plekken': 'Forbidden spots',
+  'Je mag geen steen zetten op een plek waar hij meteen geen vrijheid heeft. Op welke plek mag zwart niet spelen? Tik hem aan.': 'You can’t put a stone on a spot where it would have no liberties. Where can’t black play? Tap that spot.',
+  'Daar mag zwart wel spelen. Zoek een lege plek met alleen witte stenen eromheen.': 'Black can play there. Look for an empty spot with only white stones around it.',
+  'Goed gezien! Daar mag zwart niet spelen.': 'Well spotted! Black can’t play there.',
+  'Er is één uitzondering: als je iets pakt, mag het wel. Op welke van de twee plekken met een ring mag zwart spelen?': 'There is one exception: if you capture something, you can. On which of the two spots marked with a ring can black play?',
+  'Daar pak je niets. Dan mag het niet.': 'That doesn’t capture anything, so you can’t play there.',
+  'Ja! Je pakt de witte stenen, en dan heeft jouw steen weer vrijheden.': 'Yes! You capture the white stones, and then your stone has liberties again.',
+  'Ko': 'Ko',
+  'Soms kunnen zwart en wit steeds dezelfde steen terugpakken. Dat zou nooit ophouden. Pak de witte steen met een ring.': 'Sometimes black and white could keep capturing back and forth. It would never end. Capture the white stone marked with a ring.',
+  'Kijk nog eens goed. Waar kun je nu het beste spelen?': 'Take another good look. Where is the best place to play now?',
+  'Goed zo! Nu snap je ko.': 'Well done! Now you understand ko.',
+  'Wit mag nu niet meteen terugpakken. Dan komt hetzelfde bord weer terug. Dat heet ko. Wit speelt ergens anders. Zet nu zelf een steen in het gat.': 'White can’t capture back right away, because the board would be the same as before. That is called ko. White plays somewhere else. Now put a stone in the gap.',
+  'Wit pakt jouw steen. Je mag niet meteen terugpakken. Val eerst de witte steen met een ring aan: geef hem nog maar één vrijheid.': 'White captures your stone. You can’t capture back right away. First attack the white stone marked with a ring: leave it with only one liberty.',
+  'Daar is de witte steen met een ring niet van onder de indruk. Speel er recht naast.': 'That doesn’t bother the white stone marked with a ring. Play right next to it.',
+  'Wit redt zijn steen. Het bord is nu veranderd. Pak je steen terug!': 'White saves the stone. Now the board has changed. Take your stone back!',
+  'Twee ogen': 'Two eyes',
+  'Een oog is een lege plek binnen je groep. Een groep met twee ogen kan nooit meer gepakt worden, want de ander kan ze niet tegelijk vullen. Maak twee ogen voor zwart.': 'An eye is an empty spot inside your group. A group with two eyes can never be captured, because the other player can’t fill both at once. Make two eyes for black.',
+  'Dan heeft de groep geen twee losse ogen. Zoek de plek in het midden.': 'Then the group doesn’t have two separate eyes. Look for the spot in the middle.',
+  'Deze groep is voor altijd veilig!': 'This group is safe forever!',
+  'Nu andersom. Speel op de plek waar wit anders twee ogen maakt.': 'Now the other way around. Play on the spot where white would make two eyes.',
+  'Goed zo! Wit kan geen twee ogen meer maken.': 'Well done! White can’t make two eyes anymore.',
+  'Gebied': 'Area',
+  'Aan het eind tel je je punten: al je stenen, en alle lege plekken die alleen bij jouw stenen horen. Tik op alle lege plekken van zwart.': 'At the end you count your points: all your stones, and all the empty spots that only your stones surround. Tap all of black’s empty spots.',
+  'Die plek is niet van zwart. Zoek lege plekken met alleen zwarte stenen eromheen.': 'That spot isn’t black’s. Look for empty spots with only black stones around them.',
+  'Goed geteld! Je stenen tellen ook mee.': 'Good counting! Your stones count too.',
+  'Er zit nog een gat in de muur van zwart. Maak de muur dicht.': 'There is still a gap in black’s wall. Close the wall.',
+  'Dan kan wit nog naar binnen. Maak de muur dicht.': 'White can still get in. Close the wall.',
+  'Goed zo! De muur is dicht. Nu is dit gebied van jou.': 'Well done! The wall is closed. Now this area is yours.',
+  /* goles */
+  'Volgende les': 'Next lesson',
+  'Speel Go': 'Play Go',
+  'Wat wil je leren?': 'What do you want to learn?',
+  '{0}, al gedaan': '{0}, done',
+  'Bord {0} van {1}': 'Board {0} of {1}',
+  /* GOLES0 */
+  'Alle lessen': 'All lessons'
 });
 // kaart.js in en-US. Left Dutch, do not change; right the translation. {0} is a value: see node tools/taalzinnen.mjs kaart.js
 ZINNEN('en-US', {
@@ -6553,6 +6704,19 @@ ZINNEN('en-US', {
 });
 // uitleg.js in en-US. Left Dutch, do not change; right the translation. {0} is a value: see node tools/taalzinnen.mjs uitleg.js
 ZINNEN('en-US', {
+  'Go is een heel oud spel uit China. Om de beurt zet je een steen op een lege plek waar twee lijnen elkaar kruisen. De stenen zijn hier zwarte en witte bessen, en een steen blijft liggen. De lege plekken recht naast een steen heten zijn vrijheden. Heeft een steen of een groep geen vrijheden meer, dan pak je hem. Je mag geen steen zetten die zelf meteen geen vrijheid heeft, behalve als je er iets mee pakt. Ook mag hetzelfde bord niet terugkomen. Bij het gewone spel wint het grootste gebied: je stenen en de lege plekken die alleen bij jouw stenen horen. Zwart mag beginnen, daarom krijgt wit extra punten. Valt er niets meer te halen, dan pas je. Passen jullie allebei, dan telt de app de punten. Tik op een steen om zijn vrijheden te zien. Op een klein scherm tik je eerst op een plek en dan op Zet hier. Bij Leer Go leer je alles stap voor stap.': 'Go is a very old game from China. Take turns putting a stone on an empty spot where two lines cross. Here the stones are black and white berries, and a stone stays where it is. The empty spots right next to a stone are its liberties. When a stone or a group has no liberties left, you capture it. You can’t play a stone that would have no liberties, unless it captures something. The same board can’t come back either. In the full game the largest area wins: your stones and the empty spots that only your stones surround. Black goes first, so white gets extra points. When there is nothing left to win, you pass. When you both pass, the app counts the points. Tap a stone to see its liberties. On a small screen, tap a spot first and then tap Play here. Learn Go teaches you everything step by step.',
+  'Wie pakt het eerst een steen? Het bord is 7 bij 7': 'Who will be the first to capture a stone? The board is 7 by 7',
+  'Wie pakt het eerst drie stenen? Het bord is 7 bij 7': 'Who will be the first to capture three stones? The board is 7 by 7',
+  'Wie pakt het eerst vijf stenen? Het bord is 9 bij 9': 'Who will be the first to capture five stones? The board is 9 by 9',
+  'Gewoon Go op 7 bij 7. De Wiebel let vaak niet op': 'The full game on 7 by 7. The Wobblekin often isn’t paying attention',
+  'Gewoon Go op 9 bij 9. De Wiebel let vaak niet op': 'The full game on 9 by 9. The Wobblekin often isn’t paying attention',
+  'Gewoon Go op 9 bij 9. De Wiebel let beter op': 'The full game on 9 by 9. The Wobblekin pays more attention',
+  'Gewoon Go op 7 bij 7. De Wiebel speelt goed': 'The full game on 7 by 7. The Wobblekin plays well',
+  'Gewoon Go op 9 bij 9. De Wiebel speelt goed': 'The full game on 9 by 9. The Wobblekin plays well',
+  'Gewoon Go op 13 bij 13. De Wiebel speelt goed': 'The full game on 13 by 13. The Wobblekin plays well',
+  'Gewoon Go op 7 bij 7. De Wiebel denkt diep na': 'The full game on 7 by 7. The Wobblekin thinks hard',
+  'Gewoon Go op 9 bij 9. De Wiebel denkt diep na': 'The full game on 9 by 9. The Wobblekin thinks hard',
+  'Gewoon Go op 13 bij 13. De Wiebel denkt diep na': 'The full game on 13 by 13. The Wobblekin thinks hard',
   'De parkeerplaats staat vol. Help Wiebel in de gele auto naar de uitgang, rechts bij de pijlen. Sleep de andere auto’s aan de kant, of tik op een auto en dan op een stip. Een auto rijdt alleen vooruit en achteruit, zo ver als er plek is, en kan niet draaien. Elke keer rijden is één zet, hoe ver de auto ook gaat. Bomen en andere dingen blijven staan. Bij elke bordmaat horen vijf plekken, van het bos tot in de sneeuw, en ze worden steeds moeilijker. Boven het bord staat in hoeveel zetten het kan. Lukt dat zonder tip, dan krijg je drie sterren.': 'The parking lot is full. Help Wobblekin, in the yellow car, get to the exit on the right, by the arrows. Drag the other cars out of the way, or tap a car and then a dot. A car only goes forward and backward, as far as there is room, and it can’t turn. Each time a car moves, that is one move, no matter how far it goes. Trees and other things stay where they are. Every board size has five places, from the woods to the snow, and they get harder and harder. Above the board you can see the fewest moves you need. Do it in that many without a hint, and you get three stars.',
   /* UITLEG */
   'Onthouden': 'Memory skills',
@@ -7716,6 +7880,122 @@ ZINNEN('pt-BR', {
   'Help alle gazellen naar het water.': 'Ajude todas as gazelas a chegar à água.',
   'Een gazelle kan niet lopen, maar springt over leeuwen, bomen en andere gazellen heen.': 'Uma gazela não anda, mas pula por cima de leões, árvores e outras gazelas.',
   'Leeuwen kun je schuiven.': 'Os leões deslizam: é só arrastar.'
+});
+// go.js in pt-BR. Left Dutch, do not change; right the translation. {0} is a value: see node tools/taalzinnen.mjs go.js
+ZINNEN('pt-BR', {
+  /* GOX */
+  /* goVeld */
+  'Er zijn nog open plekken te verdelen. Speel door, of tik nog een keer op Pas.': 'Ainda há lugares abertos para disputar. Continue jogando ou toque em Passar de novo.',
+  'zwart': 'preta',
+  'wit': 'branca',
+  /* GOFOUT */
+  'Dat mag niet. Je steen heeft daar geen vrijheid en pakt ook niets.': 'Aí não pode. Sua pedra fica sem liberdades e não captura nada.',
+  'Dat mag nu niet. Dan komt hetzelfde bord weer terug. Speel eerst ergens anders.': 'Agora não pode. O tabuleiro ficaria igual a antes. Jogue primeiro em outro lugar.',
+  /* go = Go */
+  'Leer Go': 'Aprenda Go',
+  'Ken je Go nog niet? Begin dan met Leer Go.': 'Ainda não conhece o Go? Comece por Aprenda Go.',
+  /* goPartij */
+  'Zwart: {0} van {1} &nbsp; Wit: {2} van {3}': 'Pretas: {0} de {1} &nbsp; Brancas: {2} de {3}',
+  'Jij: {0} van {1} &nbsp; Wiebel: {2} van {3}': 'Você: {0} de {1} &nbsp; Wiebel: {2} de {3}',
+  'Zwart is aan de beurt': 'Vez das pretas',
+  'Wit is aan de beurt': 'Vez das brancas',
+  'Zwart wint!': 'As pretas ganharam!',
+  'Wit wint!': 'As brancas ganharam!',
+  'Zwart heeft genoeg stenen!': 'As pretas já têm pedras suficientes!',
+  'Wit heeft genoeg stenen!': 'As brancas já têm pedras suficientes!',
+  'Jij hebt genoeg stenen!': 'Você já tem pedras suficientes!',
+  'De Wiebel heeft genoeg stenen.': 'O Wiebel já tem pedras suficientes.',
+  'Het bord is vol. Wie de meeste stenen pakte, wint.': 'O tabuleiro está cheio. Ganha quem capturou mais pedras.',
+  'Pas op! Deze stenen hebben samen nog maar één vrijheid.': 'Cuidado! Essas pedras juntas só têm mais uma liberdade.',
+  'Pas op! Deze steen heeft nog maar één vrijheid.': 'Cuidado! Esta pedra só tem mais uma liberdade.',
+  'De ander past. Pas jij ook, dan tellen we de punten.': 'A outra pessoa passou a vez. Se você também passar, contamos os pontos.',
+  'De Wiebel past. Pas jij ook, dan tellen we de punten.': 'O Wiebel passou a vez. Se você também passar, contamos os pontos.',
+  'Hier is nog maar één vrijheid.': 'Aqui só resta uma liberdade.',
+  'Hier zijn {0} vrijheden.': 'Aqui há {0} liberdades.',
+  'Tik nog een keer, of tik op Zet hier.': 'Toque de novo ou toque em Jogar aqui.',
+  'Er valt niet veel meer te halen. Je mag passen.': 'Não há muito mais para ganhar. Você pode passar a vez.',
+  'Hier pak je {0} stenen.': 'Aqui você captura {0} pedras.',
+  'Hier pak je een steen.': 'Aqui você captura uma pedra.',
+  'Hier red je je steen.': 'Aqui você salva sua pedra.',
+  'Zo heeft de ander hier nog maar één vrijheid.': 'Assim, quem joga contra você fica com só uma liberdade aqui.',
+  'Dit is een goede plek.': 'Este é um bom lugar.',
+  'Even kijken…': 'Vamos ver…',
+  'De stenen met een kruis kun je niet meer redden. Klopt dat?': 'As pedras com um X não têm mais salvação. Você concorda?',
+  'Speel maar verder. Pas als je klaar bent.': 'Continue jogando. Passe a vez quando terminar.',
+  'Zwart: {0}': 'Pretas: {0}',
+  'Wit: {0}': 'Brancas: {0}',
+  'Zwart: {0} punten.<br>Wit: {1} en {2} extra, dat is {3}.': 'Pretas: {0} pontos.<br>Brancas: {1} mais {2} extras, total {3}.',
+  'Zwart heeft {0} punten en wit heeft er {1}.': 'As pretas têm {0} pontos e as brancas têm {1}.',
+  'Zet hier': 'Jogar aqui',
+  'Pas': 'Passar',
+  'Zet terug': 'Desfazer',
+  'Ja, tel de punten': 'Sim, contar os pontos',
+  'Nee, speel verder': 'Não, continuar',
+  'Zwart begint. Wie pakt het eerst {0} stenen?': 'As pretas começam. Quem captura {0} pedras primeiro?',
+  'Zwart begint. Wie pakt het eerst een steen?': 'As pretas começam. Quem captura uma pedra primeiro?',
+  'Jij speelt met zwart. Wie pakt het eerst {0} stenen?': 'Você joga com as pretas. Quem captura {0} pedras primeiro?',
+  'Jij speelt met zwart. Wie pakt het eerst een steen?': 'Você joga com as pretas. Quem captura uma pedra primeiro?',
+  'Zwart begint.': 'As pretas começam.',
+  'Jij speelt met zwart en begint.': 'Você joga com as pretas e começa.',
+  'Daarom krijgt wit {0} punten extra. Wie heeft aan het eind het grootste gebied?': 'Por isso, as brancas ganham {0} pontos extras. Quem vai ter a maior área no final?',
+  'Pak {0} stenen van de Wiebel': 'Capture {0} pedras do Wiebel',
+  'Pak een steen van de Wiebel': 'Capture uma pedra do Wiebel',
+  'Zwart begint. Wit krijgt {0} punten extra.': 'As pretas começam. As brancas ganham {0} pontos extras.',
+  /* GOLES */
+  'Vrijheden': 'Liberdades',
+  'De lege plekken naast een steen heten vrijheden. Alleen recht ernaast telt, niet schuin. Tik op alle vrijheden van de stenen met een ring.': 'Os lugares vazios ao lado de uma pedra se chamam liberdades. Só vale em linha reta, não na diagonal. Toque em todas as liberdades das pedras marcadas com um círculo.',
+  'Dat is geen vrijheid. Zoek de lege plekken recht naast de stenen met een ring.': 'Isso não é uma liberdade. Procure os lugares vazios bem ao lado das pedras marcadas com um círculo.',
+  'Goed zo! Een steen zonder vrijheden gaat van het bord.': 'Muito bem! Uma pedra sem liberdades sai do tabuleiro.',
+  'Een steen pakken': 'Capturar uma pedra',
+  'Heeft een steen geen vrijheden meer, dan pak je hem. Zet jouw zwarte steen op de laatste vrijheid van de witte steen.': 'Quando uma pedra fica sem liberdades, ela é capturada. Coloque sua pedra preta na última liberdade da pedra branca.',
+  'Daar pak je niets. Zoek de laatste vrijheid van de witte steen met een ring.': 'Aí você não captura nada. Procure a última liberdade da pedra branca marcada com um círculo.',
+  'Gepakt!': 'Capturada!',
+  'Je steen redden': 'Salvar sua pedra',
+  'De zwarte steen met een ring heeft nog maar één vrijheid. Red hem! Zorg dat hij er twee of meer krijgt.': 'A pedra preta marcada com um círculo só tem mais uma liberdade. Salve essa pedra! Faça com que ela tenha duas ou mais.',
+  'Dan kan wit je steen nog steeds pakken. Zoek een plek waar hij meer vrijheden krijgt.': 'As brancas ainda podem capturar sua pedra. Procure um lugar que dê mais liberdades a ela.',
+  'Gered!': 'Salva!',
+  'Weglopen helpt hier niet. Kun je een witte steen pakken?': 'Fugir não adianta aqui. Dá para capturar uma pedra branca?',
+  'Een groep pakken': 'Capturar um grupo',
+  'Stenen die recht aan elkaar vastzitten, zijn een groep. Ze delen hun vrijheden, en je pakt ze allemaal tegelijk. Pak de witte groep met een ring.': 'Pedras vizinhas ligadas pelas linhas formam um grupo. Elas dividem as liberdades e são capturadas todas juntas. Capture o grupo branco marcado com um círculo.',
+  'Daar pak je de groep niet mee. Zoek de vrijheden van de hele groep.': 'Assim você não captura o grupo. Procure as liberdades do grupo inteiro.',
+  'De hele groep is van jou!': 'O grupo inteiro é seu!',
+  'Deze groep heeft nog twee vrijheden. Je hebt twee zetten nodig.': 'Este grupo ainda tem duas liberdades. Você precisa de duas jogadas.',
+  'Verboden plekken': 'Lugares proibidos',
+  'Je mag geen steen zetten op een plek waar hij meteen geen vrijheid heeft. Op welke plek mag zwart niet spelen? Tik hem aan.': 'Não pode colocar uma pedra onde ela já fica sem liberdades. Em que lugar as pretas não podem jogar? Toque nele.',
+  'Daar mag zwart wel spelen. Zoek een lege plek met alleen witte stenen eromheen.': 'Aí as pretas podem jogar. Procure um lugar vazio com só pedras brancas em volta.',
+  'Goed gezien! Daar mag zwart niet spelen.': 'Isso mesmo! Aí as pretas não podem jogar.',
+  'Er is één uitzondering: als je iets pakt, mag het wel. Op welke van de twee plekken met een ring mag zwart spelen?': 'Há uma exceção: se você captura alguma coisa, pode. Em qual dos dois lugares marcados com um círculo as pretas podem jogar?',
+  'Daar pak je niets. Dan mag het niet.': 'Aí você não captura nada. Então não pode.',
+  'Ja! Je pakt de witte stenen, en dan heeft jouw steen weer vrijheden.': 'Isso! Você captura as pedras brancas, e sua pedra volta a ter liberdades.',
+  'Ko': 'Ko',
+  'Soms kunnen zwart en wit steeds dezelfde steen terugpakken. Dat zou nooit ophouden. Pak de witte steen met een ring.': 'Às vezes, pretas e brancas poderiam ficar se capturando sem parar. Nunca acabaria. Capture a pedra branca marcada com um círculo.',
+  'Kijk nog eens goed. Waar kun je nu het beste spelen?': 'Olhe de novo com calma. Qual é o melhor lugar para jogar agora?',
+  'Goed zo! Nu snap je ko.': 'Muito bem! Agora você entende o ko.',
+  'Wit mag nu niet meteen terugpakken. Dan komt hetzelfde bord weer terug. Dat heet ko. Wit speelt ergens anders. Zet nu zelf een steen in het gat.': 'As brancas não podem recapturar logo em seguida, porque o tabuleiro ficaria igual a antes. Isso se chama ko. Elas jogam em outro lugar. Agora coloque uma pedra no buraco.',
+  'Wit pakt jouw steen. Je mag niet meteen terugpakken. Val eerst de witte steen met een ring aan: geef hem nog maar één vrijheid.': 'As brancas capturam sua pedra. Você não pode recapturar logo em seguida. Primeiro ataque a pedra branca marcada com um círculo: deixe só uma liberdade para ela.',
+  'Daar is de witte steen met een ring niet van onder de indruk. Speel er recht naast.': 'Isso não assusta a pedra branca marcada com um círculo. Jogue bem ao lado dela.',
+  'Wit redt zijn steen. Het bord is nu veranderd. Pak je steen terug!': 'As brancas salvam a pedra. Agora o tabuleiro mudou. Pode recapturar!',
+  'Twee ogen': 'Dois olhos',
+  'Een oog is een lege plek binnen je groep. Een groep met twee ogen kan nooit meer gepakt worden, want de ander kan ze niet tegelijk vullen. Maak twee ogen voor zwart.': 'Um olho é um lugar vazio dentro do seu grupo. Um grupo com dois olhos nunca mais pode ser capturado, porque não dá para preencher os dois ao mesmo tempo. Faça dois olhos para as pretas.',
+  'Dan heeft de groep geen twee losse ogen. Zoek de plek in het midden.': 'Assim o grupo não fica com dois olhos separados. Procure o lugar do meio.',
+  'Deze groep is voor altijd veilig!': 'Este grupo está seguro para sempre!',
+  'Nu andersom. Speel op de plek waar wit anders twee ogen maakt.': 'Agora ao contrário. Jogue no lugar em que as brancas fariam dois olhos.',
+  'Goed zo! Wit kan geen twee ogen meer maken.': 'Muito bem! As brancas não conseguem mais fazer dois olhos.',
+  'Gebied': 'Área',
+  'Aan het eind tel je je punten: al je stenen, en alle lege plekken die alleen bij jouw stenen horen. Tik op alle lege plekken van zwart.': 'No final, você conta seus pontos: todas as suas pedras e todos os lugares vazios cercados só por elas. Toque em todos os lugares vazios das pretas.',
+  'Die plek is niet van zwart. Zoek lege plekken met alleen zwarte stenen eromheen.': 'Esse lugar não é das pretas. Procure lugares vazios com só pedras pretas em volta.',
+  'Goed geteld! Je stenen tellen ook mee.': 'Boa contagem! Suas pedras também valem pontos.',
+  'Er zit nog een gat in de muur van zwart. Maak de muur dicht.': 'Ainda há um buraco no muro das pretas. Feche o muro.',
+  'Dan kan wit nog naar binnen. Maak de muur dicht.': 'Assim as brancas ainda podem entrar. Feche o muro.',
+  'Goed zo! De muur is dicht. Nu is dit gebied van jou.': 'Muito bem! O muro está fechado. Agora esta área é sua.',
+  /* goles */
+  'Volgende les': 'Próxima lição',
+  'Speel Go': 'Jogar Go',
+  'Wat wil je leren?': 'O que você quer aprender?',
+  '{0}, al gedaan': '{0}, lição já feita',
+  'Bord {0} van {1}': 'Tabuleiro {0} de {1}',
+  /* GOLES0 */
+  'Alle lessen': 'Todas as lições'
 });
 // kaart.js in pt-BR. Left Dutch, do not change; right the translation. {0} is a value: see node tools/taalzinnen.mjs kaart.js
 ZINNEN('pt-BR', {
@@ -9019,6 +9299,19 @@ ZINNEN('pt-BR', {
 });
 // uitleg.js in pt-BR. Left Dutch, do not change; right the translation. {0} is a value: see node tools/taalzinnen.mjs uitleg.js
 ZINNEN('pt-BR', {
+  'Go is een heel oud spel uit China. Om de beurt zet je een steen op een lege plek waar twee lijnen elkaar kruisen. De stenen zijn hier zwarte en witte bessen, en een steen blijft liggen. De lege plekken recht naast een steen heten zijn vrijheden. Heeft een steen of een groep geen vrijheden meer, dan pak je hem. Je mag geen steen zetten die zelf meteen geen vrijheid heeft, behalve als je er iets mee pakt. Ook mag hetzelfde bord niet terugkomen. Bij het gewone spel wint het grootste gebied: je stenen en de lege plekken die alleen bij jouw stenen horen. Zwart mag beginnen, daarom krijgt wit extra punten. Valt er niets meer te halen, dan pas je. Passen jullie allebei, dan telt de app de punten. Tik op een steen om zijn vrijheden te zien. Op een klein scherm tik je eerst op een plek en dan op Zet hier. Bij Leer Go leer je alles stap voor stap.': 'O Go é um jogo muito antigo que veio da China. Cada um, na sua vez, coloca uma pedra em um lugar vazio onde duas linhas se cruzam. Aqui as pedras são frutinhas pretas e brancas, e uma pedra não muda de lugar. Os lugares vazios bem ao lado de uma pedra são as liberdades dela. Quando uma pedra ou um grupo fica sem liberdades, é capturado. Não pode colocar uma pedra que já fique sem liberdades, a não ser que ela capture alguma coisa. O mesmo tabuleiro também não pode se repetir. No jogo completo, ganha a maior área: suas pedras e os lugares vazios cercados só por elas. As pretas começam, por isso as brancas ganham pontos extras. Quando não há mais nada para ganhar, passe a vez. Se os dois passarem, o aplicativo conta os pontos. Toque em uma pedra para ver as liberdades dela. Em uma tela pequena, toque primeiro no lugar e depois em Jogar aqui. Em Aprenda Go, você aprende tudo passo a passo.',
+  'Wie pakt het eerst een steen? Het bord is 7 bij 7': 'quem captura uma pedra primeiro? O tabuleiro é 7 por 7',
+  'Wie pakt het eerst drie stenen? Het bord is 7 bij 7': 'quem captura três pedras primeiro? O tabuleiro é 7 por 7',
+  'Wie pakt het eerst vijf stenen? Het bord is 9 bij 9': 'quem captura cinco pedras primeiro? O tabuleiro é 9 por 9',
+  'Gewoon Go op 7 bij 7. De Wiebel let vaak niet op': 'jogo completo em 7 por 7, e o Wiebel muitas vezes se distrai',
+  'Gewoon Go op 9 bij 9. De Wiebel let vaak niet op': 'jogo completo em 9 por 9, e o Wiebel muitas vezes se distrai',
+  'Gewoon Go op 9 bij 9. De Wiebel let beter op': 'jogo completo em 9 por 9, e o Wiebel presta mais atenção',
+  'Gewoon Go op 7 bij 7. De Wiebel speelt goed': 'jogo completo em 7 por 7, e o Wiebel joga bem',
+  'Gewoon Go op 9 bij 9. De Wiebel speelt goed': 'jogo completo em 9 por 9, e o Wiebel joga bem',
+  'Gewoon Go op 13 bij 13. De Wiebel speelt goed': 'jogo completo em 13 por 13, e o Wiebel joga bem',
+  'Gewoon Go op 7 bij 7. De Wiebel denkt diep na': 'jogo completo em 7 por 7, e o Wiebel pensa bastante',
+  'Gewoon Go op 9 bij 9. De Wiebel denkt diep na': 'jogo completo em 9 por 9, e o Wiebel pensa bastante',
+  'Gewoon Go op 13 bij 13. De Wiebel denkt diep na': 'jogo completo em 13 por 13, e o Wiebel pensa bastante',
   'De parkeerplaats staat vol. Help Wiebel in de gele auto naar de uitgang, rechts bij de pijlen. Sleep de andere auto’s aan de kant, of tik op een auto en dan op een stip. Een auto rijdt alleen vooruit en achteruit, zo ver als er plek is, en kan niet draaien. Elke keer rijden is één zet, hoe ver de auto ook gaat. Bomen en andere dingen blijven staan. Bij elke bordmaat horen vijf plekken, van het bos tot in de sneeuw, en ze worden steeds moeilijker. Boven het bord staat in hoeveel zetten het kan. Lukt dat zonder tip, dan krijg je drie sterren.': 'O estacionamento está cheio. Ajude o Wiebel, no carro amarelo, a chegar à saída, à direita, onde estão as setas. Arraste os outros carros para abrir caminho, ou toque em um carro e depois em um ponto. Um carro só anda para a frente e para trás, até onde houver espaço, e não faz curva. Cada vez que um carro anda é uma jogada, não importa a distância. Árvores e outras coisas ficam no lugar. Cada tamanho de tabuleiro tem cinco lugares, do bosque até a neve, cada vez mais difíceis. Acima do tabuleiro aparece em quantas jogadas dá para resolver. Se você conseguir sem usar dica, ganha três estrelas.',
   /* UITLEG */
   'Onthouden': 'memória',
@@ -12213,7 +12506,7 @@ const WIE = { name: 'Wie ben jij?', go: wie, say: '', vrij: 1, color: '#f2b134',
 // van = van wie de losse gegevens zijn, eigen = welke sleutels bij een kind horen, sinds = de dag van de eerste splitsing.
 // oud = namen van vóór de splitsing die nog niet kozen, weg = de laatste weggehaalde kinderen, af = namen die weg zijn en rev = hoe vaak een kind bewaard is (die twee zijn voor een tweede venster).
 // Foto's, eigen vragen, geluid, muziek, het donkere scherm en het Wiebelfeest (fst, zie feest.js) zijn van het hele gezin en blijven waar ze zijn.
-const EIGEN = ['me', 'lvl', 'blad', 'ster', 'dif', 'gd', 'dt', 'dagen', 'boek', 'av', 'gaz', 'park', 'jap', 'vers', 'qz', 'les', 'leer', 'taal', 'fid'], GEZIN = ['naam', 'namen', 'prof', 'snd', 'muz', 'donker', 'eigen', 'stars', 'fst'];
+const EIGEN = ['me', 'lvl', 'blad', 'ster', 'dif', 'gd', 'dt', 'dagen', 'boek', 'av', 'gaz', 'park', 'jap', 'vers', 'qz', 'les', 'gol', 'leer', 'taal', 'fid'], GEZIN = ['naam', 'namen', 'prof', 'snd', 'muz', 'donker', 'eigen', 'stars', 'fst'];
 // KVOOR: alles van vóór de eerste splitsing. KNA: de stand die er was voordat een volwassene een kopie terugzette.
 const KVOOR = KEY + '-voor-profiel', KNA = KEY + '-na-profiel', RUIMTE = 150000, PN = n => 'n:' + n;
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), kopie = o => JSON.parse(JSON.stringify(o)), leesK = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -12268,7 +12561,7 @@ function beide(k, b, w, z) { // allebei veranderd: dan telt alles wat verdiend i
   const meest = (f, o) => { Object.keys(z).forEach(q => { o[q] = o[q] === undefined ? z[q] : f(o[q], z[q]); }); return o; };
   if (w === undefined || z === undefined) return w === undefined ? z : w; if (k === 'ster') return w.map((v, i) => Math.max(v, z[i], b ? z[i] + v - b[i] : 0));
   if (k === 'leer') return leerSamen(w, z); if (k === 'fid') return Math.min(w, z); if (k === 'gaz' || k === 'park') return meest(Math.max, w); if (k === 'av') return meest((x, y) => (x - 1 | y - 1) + 1, w); if (k === 'jap') return w.map((v, i) => v | z[i]);
-  return k === 'les' || k === 'dagen' ? w.concat(z.filter(v => w.indexOf(v) < 0)) : w;
+  return k === 'les' || k === 'gol' || k === 'dagen' ? w.concat(z.filter(v => w.indexOf(v) < 0)) : w;
 }
 function voegSamen(b, z) {
   const w = S, schoonW = leesTekst(alsTekst(S)), B = alleKinderen(b), W = alleKinderen(schoonW), Z = alleKinderen(z), echt = alleKinderen(w), uit = {}, van = w.prof.van, open = !!cur && !!app.querySelector('.ward,.sheet,.blz');
@@ -13815,6 +14108,303 @@ function parkeren(api) {
   return { size: () => B2 && B2.size(), end: () => los && los(), terug: () => !!terug && !app.querySelector('.win') && terug() };
 }
 const park = L => ({ name: 'Uitparkeren', go: parkeren, L, say: 'Kies een parkeerplaats. Help Wiebel naar de uitgang!', lijst: 'Alle puzzels', get icon() { return R(6, 6, 88, 88, '#b4bfbb', 12) + line('M50 8 V92 M8 50 H92', 2.5, '#fff') + at(`<g transform="translate(100 0) rotate(90)">${PKKORT.blauw()}</g>`, 10, 8, .36) + at(pkWiebel(), 12, 52, .42); } });
+// ---------- Go: de spelregels, de telling en de tegenstander ----------
+// Alleen rekenwerk, zonder tekenen of geluid. Daardoor kan tests/go.mjs de regels en de sterkte van de Wiebel los nakijken.
+// Een stand is { n, g, beurt, pak, pas, rij, oud }: g is de tekst van het bord (. leeg, x zwart, o wit), pak = hoeveel stenen zwart en wit pakten,
+// pas = hoe vaak er net achter elkaar gepast is, rij = hoe vaak zwart en wit zelf
+// achter elkaar pasten, ook als de ander ertussen speelde, oud = alle borden die er al waren. Een stand verandert nooit: goZet() geeft een nieuwe.
+const GOK = ['.', 'x', 'o'];
+const goBegin = n => { const g = '.'.repeat(n * n); return { n, g, beurt: 1, pak: [0, 0, 0], pas: 0, rij: [0, 0, 0], oud: [g] }; };
+const goBuren = (n, i) => { const x = i % n, y = Math.floor(i / n), r = []; if (x) r.push(i - 1); if (x < n - 1) r.push(i + 1); if (y) r.push(i - n); if (y < n - 1) r.push(i + n); return r; };
+// De groep van een steen: alle stenen van dezelfde kleur die aan elkaar vastzitten, en hun vrijheden (de lege plekken ernaast)
+function goGroep(n, g, i) {
+  const k = g[i], st = [i], in1 = new Set([i]), vrij = new Set();
+  for (let q = 0; q < st.length; q++) goBuren(n, st[q]).forEach(j => { if (g[j] === '.') vrij.add(j); else if (g[j] === k && !in1.has(j)) { in1.add(j); st.push(j); } });
+  return { st, vrij: [...vrij] };
+}
+// Doet een zet. Mag het niet, dan komt er { fout } terug: 'bezet', 'vrij' (je eigen steen zou geen vrijheid hebben) of 'ko' (hetzelfde bord was er al)
+function goZet(s, i) {
+  if (s.g[i] !== '.') return { fout: 'bezet' };
+  const n = s.n, ik = GOK[s.beurt], a = GOK[3 - s.beurt], b = [...s.g], weg = []; b[i] = ik;
+  goBuren(n, i).forEach(j => { if (b[j] === a) { const q = goGroep(n, b, j); if (!q.vrij.length) q.st.forEach(k => { b[k] = '.'; weg.push(k); }); } });
+  if (!weg.length && !goGroep(n, b, i).vrij.length) return { fout: 'vrij' };
+  const g = b.join(''); if (s.oud.indexOf(g) >= 0) return { fout: 'ko' };
+  const pak = s.pak.slice(); pak[s.beurt] += weg.length; const rij = s.rij.slice(); rij[s.beurt] = 0; return { n, g, beurt: 3 - s.beurt, pak, pas: 0, rij, oud: s.oud.concat(g), net: i, weg };
+}
+const goPas = s => { const rij = s.rij.slice(); rij[s.beurt]++; return Object.assign({}, s, { beurt: 3 - s.beurt, pas: s.pas + 1, rij, net: -1, weg: [] }); };
+// Een eigen oog: een lege plek met alleen eigen stenen eromheen, die niet kapot kan. Die vult niemand graag
+function goOog(n, g, i, k) {
+  if (g[i] !== '.' || goBuren(n, i).some(j => g[j] !== k)) return false; const x = i % n, y = Math.floor(i / n); let mis = 0, rand = 0;
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => { const a = x + q[0], b = y + q[1]; if (a < 0 || b < 0 || a >= n || b >= n) rand = 1; else if (g[b * n + a] !== k && g[b * n + a] !== '.') mis++; }); return mis + rand < 2;
+}
+// Punten: stenen op het bord en de lege plekken die alleen aan die kleur grenzen. dood = stenen die eerst van het bord gaan
+function goTel(n, g, dood) {
+  const b = [...g], van = Array(n * n).fill(0), gezien = {}, p = [0, 0, 0]; (dood || []).forEach(i => { b[i] = '.'; });
+  b.forEach((k, i) => { if (k !== '.') { van[i] = GOK.indexOf(k); return; } if (gezien[i]) return; const q = [i], raakt = {}; gezien[i] = 1; for (let h = 0; h < q.length; h++) goBuren(n, q[h]).forEach(j => { if (b[j] !== '.') raakt[b[j]] = 1; else if (!gezien[j]) { gezien[j] = 1; q.push(j); } }); const w = raakt.x && !raakt.o ? 1 : raakt.o && !raakt.x ? 2 : 0; q.forEach(j => { van[j] = w; }); });
+  van.forEach(w => { p[w]++; }); return { van, zwart: p[1], wit: p[2], niemand: p[0] };
+}
+
+// ---------- De tegenstander ----------
+// De Wiebel speelt het spel heel vaak in gedachten uit, met zetten die een beetje kloppen, en onthoudt welke zetten het vaakst goed aflopen.
+// Hieronder staat het bord in rijen getallen, met een rand eromheen. Zo gaan duizenden partijtjes snel, ook op een oude tablet.
+// k = wat er ligt, h = het hoofd van de groep, v = de volgende steen van de groep, m = hoe groot. pn, ps en pq tellen de vrijheden van een groep:
+// het aantal, de som en de som van de kwadraten. Zijn ze allemaal dezelfde plek, dan is pn * pq gelijk aan ps * ps, en staat de groep op het punt om gepakt te worden.
+function goSnel(n) {
+  const w = n + 2, N = w * w, k = new Uint8Array(N), h = new Int16Array(N), v = new Int16Array(N), m = new Int16Array(N), pn = new Int16Array(N), ps = new Int32Array(N), pq = new Int32Array(N), lg = new Int16Array(N), lp = new Int16Array(N), merk = new Int32Array(N), D = [1, -1, w, -w], S2 = [w + 1, w - 1, -w - 1, 1 - w];
+  const st = { ln: 0, ko: 0, pak: [0, 0, 0] }; let r = 1, mk = 0;
+  const kans = q => { r ^= r << 13; r ^= r >>> 17; r ^= r << 5; return (r >>> 0) % q; }, zaad = z => { r = (z | 0) || 1; }, punt = i => (Math.floor(i / n) + 1) * w + i % n + 1, plek = p => (Math.floor(p / w) - 1) * n + p % w - 1;
+  const erbij = p => { lp[p] = st.ln; lg[st.ln++] = p; }, eraf = p => { const i = lp[p], q = lg[--st.ln]; lg[i] = q; lp[q] = i; };
+  function pakWeg(kop) {
+    let p = kop, t = 0; do { const na = v[p]; k[p] = 0; erbij(p); t++; for (let d = 0; d < 4; d++) { const q = p + D[d]; if (k[q] === 1 || k[q] === 2) { const a = h[q]; pn[a]++; ps[a] += p; pq[a] += p * p; } } p = na; } while (p !== kop); return t;
+  }
+  function zet(p, c) {
+    const a = 3 - c; let weg = 0, wie = 0, kop = p; k[p] = c; h[p] = p; v[p] = p; m[p] = 1; pn[p] = 0; ps[p] = 0; pq[p] = 0; eraf(p); st.ko = 0;
+    for (let d = 0; d < 4; d++) { const q = p + D[d], t = k[q]; if (!t) { pn[kop]++; ps[kop] += q; pq[kop] += q * q; } else if (t < 3) { const b = h[q]; pn[b]--; ps[b] -= p; pq[b] -= p * p; if (t === c && b !== kop) { const g = m[b] >= m[kop] ? b : kop, l = g === b ? kop : b; let x = l; do { h[x] = g; x = v[x]; } while (x !== l); x = v[g]; v[g] = v[l]; v[l] = x; m[g] += m[l]; pn[g] += pn[l]; ps[g] += ps[l]; pq[g] += pq[l]; kop = g; } } }
+    for (let d = 0; d < 4; d++) { const q = p + D[d]; if (k[q] === a && !pn[h[q]]) { weg += pakWeg(h[q]); wie = q; } }
+    if (weg === 1 && m[kop] === 1 && pn[kop] === 1) st.ko = wie; st.pak[c] += weg; return weg;
+  }
+  const wankel = b => pn[b] * pq[b] === ps[b] * ps[b], gat = b => ps[b] / pn[b];
+  const mag = (p, c) => { if (k[p] || p === st.ko) return false; for (let d = 0; d < 4; d++) { const q = p + D[d], t = k[q]; if (!t || t < 3 && (t === c) !== wankel(h[q])) return true; } return false; };
+  const oog = (p, c) => { let mis = 0, rand = 0; for (let d = 0; d < 4; d++) { const q = p + D[d]; if (k[q] !== c && k[q] !== 3) return false; } for (let d = 0; d < 4; d++) { const t = k[p + S2[d]]; if (t === 3) rand = 1; else if (t === 3 - c) mis++; } return mis + rand < 2; };
+  // Hoeveel vrijheden heeft een groep echt, tot en met max?
+  const vrij = (b, max) => { mk++; let t = 0, p = b; do { for (let d = 0; d < 4; d++) { const q = p + D[d]; if (!k[q] && merk[q] !== mk) { merk[q] = mk; if (++t >= max) return t; } } p = v[p]; } while (p !== b); return t; };
+  // Zet je jezelf hier klem? Geeft hoeveel stenen er dan samen nog maar een vrijheid hebben, of 0
+  const klem = (p, c) => {
+    let l = 0, t = 1; mk++; merk[p] = mk; for (let d = 0; d < 4; d++) { const q = p + D[d]; if (!k[q]) { if (merk[q] !== mk) { merk[q] = mk; l++; } } } if (l > 1) return 0;
+    for (let d = 0; d < 4; d++) { const q = p + D[d], b = h[q]; if (k[q] === 3 - c && wankel(b)) { if (m[b] > 1 || l) return 0; l++; } else if (k[q] === c) { let al = 0; for (let e = 0; e < d; e++) if (k[p + D[e]] === c && h[p + D[e]] === b) al = 1; if (al) continue; t += m[b]; let x = b; do { for (let e = 0; e < 4; e++) { const y = x + D[e]; if (!k[y] && merk[y] !== mk) { merk[y] = mk; if (++l > 1) return 0; } } x = v[x]; } while (x !== b); } }
+    return t;
+  };
+  // Een zet voor in gedachten: pak wat gepakt kan worden, red wat bijna gepakt is, en anders zomaar iets
+  function gok(c, net) {
+    const a = 3 - c;
+    if (net) {
+      for (let d = -1; d < 4; d++) { const q = d < 0 ? net : net + D[d]; if (k[q] === a && wankel(h[q]) && kans(10)) { const p = gat(h[q]); if (mag(p, c)) return p; } }
+      for (let d = 0; d < 4; d++) { const q = net + D[d]; if (k[q] === c && wankel(h[q]) && kans(10)) { const b = h[q]; let x = b; do { for (let e = 0; e < 4; e++) { const y = x + D[e]; if (k[y] === a && wankel(h[y])) { const p = gat(h[y]); if (mag(p, c)) return p; } } x = v[x]; } while (x !== b); const p = gat(b); if (mag(p, c) && !klem(p, c)) return p; } }
+      if (kans(4)) { let beste = 0, t = 0; for (let d = 0; d < 8; d++) { const p = net + (d < 4 ? D[d] : S2[d - 4]); if (!k[p] && vorm(p, c) && mag(p, c) && !klem(p, c) && !kans(++t)) beste = p; } if (beste) return beste; }
+    }
+    const L = st.ln; if (!L) return 0; let i = kans(L); for (let q = 0; q < L; q++) { const p = lg[i]; if (!oog(p, c) && mag(p, c)) { const s = klem(p, c); if (!s || s < 4 && !kans(3)) return p; } if (++i === L) i = 0; } return 0;
+  }
+  // Goede vormen vlak bij de laatste zet: de ander de hoek om (hane) of doorsnijden
+  const vorm = (p, c) => { const a = 3 - c; for (let d = 0; d < 4; d++) { const q = p + D[d], z = d < 2 ? w : 1; if (k[q] === a) { if (k[q + z] === c && k[p + z] !== a || k[q - z] === c && k[p - z] !== a) return true; if (k[p - D[d]] === a && (k[p + z] === c || k[p - z] === c)) return true; } } return false; };
+  const leeg = () => { st.ln = 0; st.ko = 0; st.pak = [0, 0, 0]; for (let p = 0; p < N; p++) { const x = p % w, y = Math.floor(p / w); k[p] = x && y && x <= n && y <= n ? 0 : 3; h[p] = p; v[p] = p; m[p] = pn[p] = ps[p] = pq[p] = 0; if (!k[p]) erbij(p); } };
+  const laad = g => { leeg(); for (let i = 0; i < n * n; i++) if (g[i] !== '.') zet(punt(i), g[i] === 'x' ? 1 : 2); };
+  const kopie = () => { const q = [k, h, v, m, pn, ps, pq, lg, lp].map(a => a.slice()), ln = st.ln, ko = st.ko, pk = st.pak.slice(); return () => { k.set(q[0]); h.set(q[1]); v.set(q[2]); m.set(q[3]); pn.set(q[4]); ps.set(q[5]); pq.set(q[6]); lg.set(q[7]); lp.set(q[8]); st.ln = ln; st.ko = ko; st.pak[1] = pk[1]; st.pak[2] = pk[2]; }; };
+  return { n, w, N, k, h, v, m, D, st, zet, mag, oog, vrij, klem, wankel, gat, gok, laad, kopie, kans, zaad, punt, plek, lg };
+}
+
+// Denken in kleine stukjes. s = de stand, o = { sim: hoeveel partijtjes, doel: wie het eerst zoveel stenen pakt wint (0 = gewoon go), komi: punten extra voor wit, zaad, peil: 1 = elke punt telt, ook als de winnaar al vaststaat }
+// stap(ms) denkt even verder en zegt of het klaar is. Daarna geeft zetten() de zetten, de beste vooraan, en van() van wie elke plek meestal wordt (-1 wit, 1 zwart).
+function goDenk(s, o) {
+  const n = s.n, V = n * n, B = goSnel(n), ik = s.beurt, doel = o.doel || 0, komi = o.komi || 0, MAX = V * 2 + 20, eerst = new Int8Array(B.N), eig = new Float64Array(B.N), KW = 1200; let gedaan = 0;
+  B.zaad(o.zaad || 1); B.laad(s.g); B.st.pak[1] = s.pak[1]; B.st.pak[2] = s.pak[2]; const terug = B.kopie(), net0 = s.net >= 0 ? B.punt(s.net) : 0;
+  // Uitslag voor zwart: 1 is gewonnen, met een klein beetje extra voor meer punten. Zo blijft de Wiebel ook netjes spelen als hij ver voor staat
+  const punten = () => { let z = 0; for (let y = 0; y < n; y++) for (let p = (y + 1) * B.w + 1; p <= (y + 1) * B.w + n; p++) { let t = B.k[p]; if (!t) { let e = 0; for (let d = 0; d < 4; d++) { const q = B.k[p + B.D[d]]; if (q === 1) e |= 1; else if (q === 2) e |= 2; } t = e === 3 ? 0 : e; } if (t === 1) { z++; eig[p]++; } else if (t === 2) { z--; eig[p]--; } } return z; };
+  const uitslag = () => { if (doel) { const a = B.st.pak[1], b = B.st.pak[2]; return a >= doel ? 1 : b >= doel ? 0 : .5 + (a - b) * .1; } const z = punten() - komi; if (o.peil) return .5 + z / V / 2; return (z > 0 ? .7 : z < 0 ? 0 : .35) + .3 * Math.max(0, Math.min(1, .5 + z / V / 2)); };
+  const uit = () => doel > 0 && (B.st.pak[1] >= doel || B.st.pak[2] >= doel);
+  // Een knoop: alle zetten van een kleur in een stand. n en w = hoe vaak gedaan en gewonnen, a en b = hetzelfde, maar ook als de zet pas later in het partijtje kwam
+  const knoop = (c, net, l) => {
+    const z = []; if (l) l.forEach(p => z.push(p)); else for (let i = 0; i < B.st.ln; i++) { const p = B.lg[i]; if (B.mag(p, c) && !B.oog(p, c)) z.push(p); }
+    const q = { c, z, n: new Int32Array(z.length), w: new Float64Array(z.length), a: new Float64Array(z.length), b: new Float64Array(z.length), k: [], t: 0 };
+    // Wat je vooraf al weet: pakken is goed, jezelf klem zetten niet, dicht bij de laatste zet spelen vaak wel, en de rand is in het begin weinig waard
+    z.forEach((p, i) => {
+      let a = 10, b = 5; const kl = B.klem(p, c), erop = (v, g) => { a += v; b += v * g; }; if (kl) erop(10 + Math.min(20, kl * 4), 0);
+      for (let d = 0; d < 4; d++) { const r = p + B.D[d], t = B.k[r]; if (t === 3 - c && B.wankel(B.h[r])) erop(12 + Math.min(20, B.m[B.h[r]] * 5), 1); else if (t === c && B.wankel(B.h[r]) && !kl) erop(10 + Math.min(20, B.m[B.h[r]] * 5), B.vrij(B.h[r], 3) && 1); }
+      if (net) { const x = Math.abs(p % B.w - net % B.w), y = Math.abs(Math.floor(p / B.w) - Math.floor(net / B.w)), e = x + y + Math.max(x, y); if (e < 5) erop([0, 0, 12, 9, 7][e], .8); }
+      const x = Math.min(p % B.w, n + 1 - p % B.w), y = Math.min(Math.floor(p / B.w), n + 1 - Math.floor(p / B.w)), r = Math.min(x, y); if (r < 3) { let leeg = 1; for (let e = -B.w; e <= B.w; e += B.w) for (let f = -1; f < 2; f++) { const u = B.k[p + e + f]; if (u && u < 3) leeg = 0; } if (leeg) erop(r === 1 ? 14 : 5, r === 1 ? 0 : .3); } else if (n > 8 && r < 5) erop(4, 1);
+      q.a[i] = a; q.b[i] = b;
+    }); return q;
+  };
+  const mijn = range(V).filter(i => s.g[i] === '.' && !goOog(n, s.g, i, GOK[ik])).filter(i => !goZet(s, i).fout).map(B.punt), wortel = knoop(ik, net0, mijn);
+  function partij() {
+    terug(); eerst.fill(0); let q = wortel, c = ik, net = net0, z = 0, pas = 0; const pad = [];
+    while (q && !uit() && z < MAX) {
+      let bi = -1, bv = -1; for (let i = 0; i < q.z.length; i++) { const an = q.a[i], vn = q.n[i], be = an / (an + vn + an * vn / KW), x = (vn ? (1 - be) * q.w[i] / vn : 0) + be * q.b[i] / an; if (x > bv) { bv = x; bi = i; } }
+      pad.push([q, bi]); if (bi < 0) { net = 0; B.st.ko = 0; if (++pas > 1) break; q = q.p || (q.t > 2 ? q.p = knoop(3 - c, 0) : null); c = 3 - c; continue; }
+      const p = q.z[bi]; pas = 0; B.zet(p, c); if (!eerst[p]) eerst[p] = c; net = p; z++; const kind = q.k[bi]; c = 3 - c; if (kind) q = kind; else { q = q.n[bi] > 1 ? q.k[bi] = knoop(c, net) : null; }
+    }
+    if (pas < 2) for (pas = 0; pas < 2 && z < MAX && !uit(); z++) { const p = B.gok(c, net); if (p) { B.zet(p, c); if (!eerst[p]) eerst[p] = c; pas = 0; } else { pas++; B.st.ko = 0; } net = p; c = 3 - c; }
+    const u = uitslag(); pad.forEach(e => { const q = e[0], r = q.c === 1 ? u : 1 - u; q.t++; if (e[1] >= 0) { q.n[e[1]]++; q.w[e[1]] += r; } for (let i = 0; i < q.z.length; i++) if (eerst[q.z[i]] === q.c) { q.a[i]++; q.b[i] += r; } }); gedaan++;
+  }
+  return {
+    stap: ms => { const tot = Date.now() + ms; while (gedaan < o.sim) { partij(); if (Date.now() >= tot) break; } return gedaan >= o.sim; }, gedaan: () => gedaan,
+    zetten: () => wortel.z.map((p, i) => ({ i: B.plek(p), n: wortel.n[i], w: wortel.n[i] ? wortel.w[i] / wortel.n[i] : wortel.b[i] / wortel.a[i] })).sort((a, b) => b.n - a.n || b.w - a.w || a.i - b.i),
+    van: () => range(V).map(i => gedaan ? eig[B.punt(i)] / gedaan : 0)
+  };
+}
+
+// De niveaus. n = hoe groot het bord is, doel = wie het eerst zoveel stenen pakt wint (0 = gewoon go), komi = punten extra voor wit, want zwart mag beginnen,
+// sim = hoe vaak de Wiebel het uitspeelt in gedachten, mis = hoe vaak hij niet goed oplet
+const GOL = [
+  { n: 7, doel: 1, komi: 0, sim: 30, mis: .72 }, { n: 7, doel: 3, komi: 0, sim: 40, mis: .64 }, { n: 9, doel: 5, komi: 0, sim: 80, mis: .55 },
+  { n: 7, doel: 0, komi: 3, sim: 40, mis: .66 }, { n: 9, doel: 0, komi: 3, sim: 60, mis: .64 }, { n: 9, doel: 0, komi: 5, sim: 100, mis: .45 },
+  { n: 7, doel: 0, komi: 5, sim: 120, mis: .3 }, { n: 9, doel: 0, komi: 6, sim: 160, mis: .25 }, { n: 13, doel: 0, komi: 5, sim: 200, mis: .2 },
+  { n: 7, doel: 0, komi: 5, sim: 400, mis: .1 }, { n: 9, doel: 0, komi: 5, sim: 800, mis: .05 }, { n: 13, doel: 0, komi: 6, sim: 2000, mis: 0 }
+];
+const GOZEKER = .7, GOPEIL = 160, GODOOD = .3, GOGEDULD = 5; // zo vaak dezelfde kleur, dan staat het vast van wie een plek is. En zo vaak van de ander, dan is een steen verloren. Zo vaak achter elkaar passen, en de Wiebel geeft het op
+// Is er nog iets te halen voor wie aan de beurt is? van = goDenk().van()
+const goRest = (s, van) => range(s.n * s.n).filter(i => s.g[i] === '.' && Math.abs(van[i]) < GOZEKER && !goOog(s.n, s.g, i, GOK[s.beurt]) && !goZet(s, i).fout);
+// De zet van de Wiebel, in stukjes: stap(ms) tot hij klaar is, dan zet(): een plek, of -1 als hij past
+function goWiebel(s, L, zaad) {
+  const V = s.n * s.n, vol = [...s.g].filter(k => k !== '.').length, B = goSnel(s.n), ik = s.beurt; B.laad(s.g); B.zaad(zaad * 7919 + 13); B.kans(9); const mis = B.kans(1000) < L.mis * 1000;
+  // Past de ander steeds, dan stopt de Wiebel zodra hij voorstaat bij het tellen, of als hij ver achterstaat, ook met alle open plekken erbij. Anders speelt hij door, maar niet eindeloos
+  const past = s.rij[3 - ik] > 1, uitgemaakt = () => { const van = P.van(), t = goTel(s.n, s.g, goDood(s, van)), k = ik === 1 ? 1 : -1, v = (t.zwart - t.wit - L.komi) * k, w = (van.reduce((a, b) => a + b, 0) - L.komi) * k; return v > 0 || v < 0 && w < -t.niemand / 2; };
+  const D = goDenk(s, { sim: L.sim, doel: L.doel, komi: L.komi, zaad }), P = !L.doel && (s.pas || vol > V * .35) ? past ? goPeil(goPas(s)) : goPeil(s, GOPEIL, zaad) : null; // is alles al verdeeld, wie er ook mag? Dan kan hij passen
+  // Niet opletten: ergens bij de andere stenen, zonder te zien wat er te pakken of te redden valt
+  const slordig = () => { const l = range(V).filter(i => { const p = B.punt(i); if (!B.mag(p, ik) || B.oog(p, ik) || B.klem(p, ik) || goZet(s, i).fout) return false; const x = i % s.n, y = Math.floor(i / s.n); if (goBuren(s.n, i).some(j => s.g[j] !== '.' && s.g[j] !== GOK[ik] && goGroep(s.n, s.g, j).vrij.length < 2)) return false; return !vol || range(V).some(j => s.g[j] !== '.' && Math.abs(j % s.n - x) + Math.abs(Math.floor(j / s.n) - y) < 3); }); return l.length ? l[B.kans(l.length)] : -1; };
+  return {
+    stap: ms => { const t = Date.now(); return (!P || P.stap(ms)) && (mis && !P || Date.now() - t >= ms ? mis : D.stap(ms - (Date.now() - t))); },
+    // marge: neem liever een zet die iets pakt als die bijna even goed is (voor de tip, want dat is goed te begrijpen)
+    zet: marge => { if (P && past && (uitgemaakt() || s.rij[3 - ik] >= GOGEDULD)) return -1; if (P) { const [a, b] = P.elk(); if (!goRest(s, a).length && !goRest(s, b).length && a.every((v, i) => Math.abs(v - b[i]) < GOZEKER)) return -1; } if (mis) { const i = slordig(); if (i >= 0) return i; if (!D.gedaan()) D.stap(20); } const l = D.zetten(), q = marge && l.find(v => v.w > l[0].w - marge && goZet(s, v.i).weg.length); return l.length ? (q || l[0]).i : -1; }
+  };
+}
+// Voor de telling: van wie wordt elke plek, als zwart begint en als wit begint? Het gemiddelde telt, want er is niemand meer aan de beurt
+function goPeil(s, sim, zaad) {
+  const D = [1, 2].map(b => goDenk(Object.assign({}, s, { beurt: b, pas: 0 }), { sim: sim || 250, peil: 1, zaad: 11 * b + (zaad || 0) })); return { stap: ms => D[0].stap(ms) ? D[1].stap(ms) : false, van: () => { const a = D[0].van(), b = D[1].van(); return a.map((v, i) => (v + b[i]) / 2); }, elk: () => D.map(d => d.van()) };
+}
+// Welke stenen kunnen niet meer gered worden? Een hele groep telt als dood als de plek meestal van de ander wordt.
+// En alleen als de stenen dan ook echt in het gebied van de ander liggen. Bij twijfel blijven ze staan
+function goDood(s, van) {
+  const n = s.n, weg = {}, gezien = {}; range(n * n).forEach(i => { if (s.g[i] === '.' || gezien[i]) return; const q = goGroep(n, s.g, i), k = s.g[i] === 'x' ? 1 : -1, t = q.st.reduce((a, j) => a + van[j], 0) / q.st.length * k; q.st.forEach(j => { gezien[j] = 1; if (t < -GODOOD) weg[j] = 1; }); });
+  for (let k = 0; k < 9; k++) { const l = Object.keys(weg).map(Number), t = goTel(n, s.g, l).van, mis = l.filter(i => t[i] !== (s.g[i] === 'x' ? 2 : 1)); if (!mis.length) return l; mis.forEach(i => goGroep(n, s.g, i).st.forEach(j => { delete weg[j]; })); } return [];
+}
+// ---------- Go: het scherm en de lessen (de regels en de tegenstander staan in go-regels.js) ----------
+// De stenen zijn bessen: een zwarte met een kroontje en een witte met een donker puntje. Zo zie je het verschil ook zonder kleur.
+const GOBES = { x: C(50, 50, 45, '#1d2733') + C(50, 50, 43, 'none').replace('/>', ' stroke="#8ea3b8" stroke-width="4"/>') + P('M50 30 L56 43 L70 44 L59 53 L63 67 L50 59 L37 67 L41 53 L30 44 L44 43Z', '#5f7690') + C(50, 50, 6, '#1d2733') + E(32, 27, 11, 6, 'rgba(255,255,255,.35)'), o: C(50, 50, 45, '#fffdf2') + C(50, 50, 43, 'none').replace('/>', ' stroke="#8f6b43" stroke-width="4"/>') + line('M50 14 Q34 34 40 52 M50 14 Q66 34 60 52 M50 14 V50', 3, '#e2d2b0') + E(50, 70, 9, 7, '#7a5433') };
+const goBes = k => svg(GOBES[k], 100, 100), GOX = 'ABCDEFGHJKLMN', goNaam = (n, i) => GOX[i % n] + (n - Math.floor(i / n));
+// De lijnen van het bord, met een stip waar je op een groot bord houvast aan hebt
+const goLijn = n => { let d = ''; range(n).forEach(i => { const v = i * 100 + 50; d += `M50 ${v} H${n * 100 - 50} M${v} 50 V${n * 100 - 50}`; }); const s = n > 8 ? [n > 12 ? 3 : 2, (n - 1) / 2, n > 12 ? 9 : 6] : n % 2 ? [(n - 1) / 2] : []; return svg(line(d, 4, '#7a5230') + [].concat(...s.map(x => s.filter(y => n > 12 || n < 9 || (x === 4) === (y === 4)).map(y => C(x * 100 + 50, y * 100 + 50, 10, '#7a5230')))).join(''), n * 100, n * 100); };
+// Een klein bordje als plaatje: x en o zijn stenen, de rest is leeg
+const goPlaat = r => { const n = r.length; return svg(R(0, 0, n * 100, n * 100, '#e9c88c', 30) + goLijn(n).replace(/^<svg[^>]*>|<\/svg>$/g, '') + r.map((l, y) => [...l].map((k, x) => /[xo]/i.test(k) ? at(GOBES[k.toLowerCase()], x * 100 + 4, y * 100 + 4, .92) : '').join('')).join(''), n * 100, n * 100); };
+function goVeld(api, n, tik, o) {
+  o = Object.assign({ top: 62, bot: 82, max: 104, uit: 16, cls: 'gob' }, o); const b = bord(api, n, n, o), sz = b.size, zeg0 = pil(api, ''), p = api.stage.querySelector('.hint span'); p.className = 'gohint';
+  const top0 = o.top; let maat = '', lang = []; const laag = () => api.stage.clientHeight < 480, lucht = () => laag() ? 14 : 24;
+  // Lange tekst krijgt kleinere letters tot hij past: naast het bord in de hoogte, erboven in een vijfde van het scherm
+  const pas = () => { const h = api.stage.clientHeight, zij = api.stage.classList.contains('zij'), max = zij ? h - 12 : Math.max(50, h * .2); p.style.fontSize = ''; for (let f = Math.ceil(parseFloat(getComputedStyle(p).fontSize)) - 1; f > (zij ? 11 : 13) && p.offsetHeight > max; f--) p.style.fontSize = f + 'px'; };
+  // Erboven houden we meteen plek vrij voor de langste zin, zodat het bord niet verspringt
+  const ruim = () => { const m = api.stage.clientWidth + 'x' + api.stage.clientHeight, nu = p.innerHTML; if (m === maat) return; maat = m; o.top = top0; if (!api.stage.classList.contains('zij')) lang.concat(nu).forEach(t => { p.innerHTML = t; pas(); o.top = Math.max(o.top, p.offsetHeight + lucht()); }); p.innerHTML = nu; };
+  b.ruim = l => { lang = l; maat = ''; b.size(); };
+  b.size = () => { o.bot = laag() ? 76 : 82; sz(); ruim(); pas(); if (!api.stage.classList.contains('zij')) o.top = Math.max(o.top, p.offsetHeight + lucht()); sz(); b.e.style.left = parseFloat(b.e.style.left) + o.uit / 2 + 'px'; b.e.classList.toggle('gokl', b.s < 36); }; b.zet = t => { zeg0(t); b.size(); }; el('div', 'gol', goLijn(n), b.e); const kr = [el('div', 'gokr', '', b.e), el('div', 'gokr op', '', b.e)];
+  b.cel = range(n * n).map(i => btn('', '<i></i>', b.e, () => tik(i), goNaam(n, i)));
+  // g = het bord als tekst, m = wat er bij een plek hoort: { klasse: [plekken] }
+  b.teken = (g, m) => b.cel.forEach((e, i) => { const k = g[i]; if (e.k !== k) { e.k = k; e.firstChild.innerHTML = GOBES[k] ? goBes(k) : ''; e.setAttribute('aria-label', goNaam(n, i) + (k === 'x' ? ', ' + vt('zwart') : k === 'o' ? ', ' + vt('wit') : '')); } e.className = (k === 'x' ? 'z' : k === 'o' ? 'w' : 'l') + Object.keys(m).map(q => m[q].indexOf(i) >= 0 ? ' ' + q : '').join(''); });
+  // Een kruis van lijnen naar de gekozen plek, want die zit op een klein scherm onder je vinger
+  b.kruis = i => kr.forEach((e, k) => { e.style.display = i < 0 ? 'none' : 'block'; if (i >= 0) e.style[k ? 'left' : 'top'] = ((k ? i % n : Math.floor(i / n)) + .5) * 100 / n + '%'; }); b.kruis(-1); return b;
+}
+const goAf = () => Array.isArray(S.gol) ? S.gol : [], goSpel = () => alleSpellen(S.lvl).find(q => q.name === 'Go'), GOFOUT = f => f === 'vrij' ? vt('Dat mag niet. Je steen heeft daar geen vrijheid en pakt ook niets.') : vt('Dat mag nu niet. Dan komt hetzelfde bord weer terug. Speel eerst ergens anders.');
+function go(api) {
+  let B2 = null; const start = samen => { B2 = goPartij(api, samen); zeg(api.say); }, les = goAf().length > 0;
+  const m = [[vt('Tegen de Wiebel'), () => start(false), 'wiebel'], [vt('Met z’n tweeën'), () => start(true), 'samen'], [vt('Leer Go'), () => goLesOpen(), 'les']]; menuK(api, vt('Hoe wil je spelen?'), les ? m : [m[2], m[0], m[1]]);
+  api.say = les ? vt('Hoe wil je spelen? Tegen de Wiebel of met z’n tweeën?') : vt('Ken je Go nog niet? Begin dan met Leer Go.'); return { size: () => B2 && B2.size(), terug: () => B2 && !app.querySelector('.win') ? (open(api.G), true) : false };
+}
+function goPartij(api, samen) {
+  const nr = api.lvl, L = GOL[nr], n = L.n, doel = L.doel, hulp = nr < 5, V = goVeld(api, n, i => tik(i)), o = onder(api), zet = V.zet; o.classList.add('gzo');
+  let s = goBegin(n), oud = [], kies = -1, wenk = -1, klaar = false, denkt = false, vraag = false, dood = [], tel = {}, toon = null, beurtNr = 0, zaad = 1 + rnd(1e8), gewaarschuwd = '', open1 = '';
+  const ik = () => samen || s.beurt === 1, kl = () => GOK[s.beurt], zegt = t => { zet(t); zeg(persoonlijk(t.replace(/&nbsp;/g, ' '))); }, gevaar = () => { const l = []; if (hulp && ik() && !klaar && !vraag) range(n * n).forEach(i => { if (s.g[i] === kl() && l.indexOf(i) < 0) { const q = goGroep(n, s.g, i); if (q.vrij.length === 1) l.push(...q.st); } }); return l; };
+  const draw = () => { const k = kies >= 0 ? s.g.slice(0, kies) + kl() + s.g.slice(kies + 1) : s.g; V.teken(tel.g || k, Object.assign({ net: !tel.g && s.net >= 0 ? [s.net] : [], kies: [kies], wenk: [wenk], letop: gevaar(), dood, vrij: toon ? toon.vrij : [], groep: toon ? toon.st : [] }, tel.m)); V.kruis(kies); const weg = vraag || klaar; knop.style.display = V.s < 36 && !weg ? '' : 'none'; knop.disabled = kies < 0; pasK.style.display = doel || weg ? 'none' : ''; [terugK, tipK].forEach(b => { b.style.display = weg ? 'none' : ''; }); };
+  const stand = () => samen ? vt`Zwart: ${s.pak[1]} van ${doel} &nbsp; Wit: ${s.pak[2]} van ${doel}` : vt`Jij: ${s.pak[1]} van ${doel} &nbsp; Wiebel: ${s.pak[2]} van ${doel}`;
+  const standT = () => stand().split(' &nbsp; ').map(t => `<em class="gost">${t}</em>`).join(' &nbsp; ');
+  const beurtT = () => { const w = samen ? (s.beurt === 1 ? vt('Zwart is aan de beurt') : vt('Wit is aan de beurt')) : vt('Jij bent aan de beurt'); return doel ? samen ? w + '<br>' + standT() : standT() : w; };
+  // Bij een andere zin staat er klein onder wie er aan de beurt is, en bij het pakspel de stand. Die tweede regel wordt niet voorgelezen
+  const regel2 = () => samen || doel ? `<small>${beurtT()}</small>` : '', zet2 = t => zet(t + regel2()), zegt2 = t => { zet2(t); zeg(persoonlijk(t)); };
+  // De gewone regel. Heeft de ander net gepast, dan hoort dat erbij, want dan telt Pas meteen
+  const regel = (praat, let1) => { if (!s.pas) return let1 ? zegt2(let1) : zet(beurtT()); const t = samen ? vt('De ander past. Pas jij ook, dan tellen we de punten.') : vt('De Wiebel past. Pas jij ook, dan tellen we de punten.'); zet2(t); if (praat) zeg(persoonlijk((let1 ? let1 + ' ' : '') + t)); };
+  // Beide spelers moeten altijd iets kunnen doen dat niet hun eigen oog vult. Bij het pakspel is het anders afgelopen
+  const kan = () => range(n * n).some(i => s.g[i] === '.' && !goOog(n, s.g, i, kl()) && !goZet(s, i).fout);
+  const uitslag = v => { klaar = true; draw(); const w = v > 0, gl = !v; if (samen) api.duo = gl ? vt('Gelijkspel!') : w ? vt('Zwart wint!') : vt('Wit wint!'); else api.tegen = 1; api.later(() => api.win(samen ? 1 : w ? 3 : gl ? 2 : 0), tel.g ? 2600 : 1500); };
+  const verder = () => {
+    denkt = false; if (doel) { if (s.pak[1] >= doel || s.pak[2] >= doel) { const w = s.pak[1] >= doel; zet(samen ? (w ? vt('Zwart heeft genoeg stenen!') : vt('Wit heeft genoeg stenen!')) : w ? vt('Jij hebt genoeg stenen!') : vt('De Wiebel heeft genoeg stenen.')); return uitslag(w ? 1 : -1); } if (!kan()) { zegt(vt('Het bord is vol. Wie de meeste stenen pakte, wint.')); return uitslag(s.pak[1] - s.pak[2]); } }
+    else if (s.pas > 1) return slot();
+    if (!ik()) { denkt = true; zet2(vt('De Wiebel denkt na…')); draw(); return api.later(denk, 350); }
+    draw(); const l = gevaar(), sl = l.join(); if (l.length && sl !== gewaarschuwd) { gewaarschuwd = sl; return regel(true, l.length > 1 && goGroep(n, s.g, l[0]).st.length > 1 ? vt('Pas op! Deze stenen hebben samen nog maar één vrijheid.') : vt('Pas op! Deze steen heeft nog maar één vrijheid.')); } if (!l.length) gewaarschuwd = '';
+    regel(true);
+  };
+  const doe = r => { oud.push(s); const w = s.beurt === 1; s = r; kies = wenk = -1; toon = null; beurtNr++; if (r.net >= 0) { note(w ? 440 : 330, 0, .09); if (r.weg.length) note(w ? 660 : 250, .09, .14); } else tick(); verder(); };
+  // Denkt in korte stukjes, zodat het scherm blijft werken. Na ruim een seconde speelt hij het beste dat hij dan weet
+  const reken = (w, ms, na) => { const nu = beurtNr, my = () => api.ok() && nu === beurtNr && !klaar; let eind = Date.now() + ms; const stap = () => { if (!my()) return; if (PAUZE) { eind += 120; return setTimeout(stap, 120); } if (w.stap(18) || Date.now() >= eind) return na(); setTimeout(stap, 0); }; stap(); };
+  const denk = () => { const w = goWiebel(s, L, zaad++); reken(w, 1000, () => { const i = w.zet(); doe(i < 0 ? goPas(s) : goZet(s, i)); }); };
+  const tik = i => {
+    if (klaar || denkt || vraag) return; wenk = -1; toon = null; if (s.g[i] !== '.') { kies = -1; toon = goGroep(n, s.g, i); tick(); zet2(toon.vrij.length === 1 ? vt('Hier is nog maar één vrijheid.') : vt`Hier zijn ${toon.vrij.length} vrijheden.`); return draw(); }
+    const r = goZet(s, i); if (r.fout) { kies = -1; bad(); draw(); return zegt2(GOFOUT(r.fout)); }
+    // Op een klein bord kies je eerst een plek. Nog een keer tikken, of de knop, zet de steen echt neer
+    if (V.s < 36 && kies !== i) { kies = i; tick(); if (oud.length) regel(); else zet2(vt('Tik nog een keer, of tik op Zet hier.')); return draw(); } doe(r);
+  };
+  // Voor de tip denkt de Wiebel goed na, ook op Makkelijk, en zegt erbij waarom als dat duidelijk is
+  const reden = i => { if (i < 0) return vt('Er valt niet veel meer te halen. Je mag passen.'); const r = goZet(s, i), b = goBuren(n, i); if (r.weg.length) return r.weg.length > 1 ? vt`Hier pak je ${r.weg.length} stenen.` : vt('Hier pak je een steen.'); if (b.some(j => s.g[j] === kl() && goGroep(n, s.g, j).vrij.length === 1) && goGroep(n, r.g, i).vrij.length > 1) return vt('Hier red je je steen.'); if (b.some(j => s.g[j] !== '.' && s.g[j] !== kl() && goGroep(n, r.g, j).vrij.length === 1)) return vt('Zo heeft de ander hier nog maar één vrijheid.'); return vt('Dit is een goede plek.'); };
+  const tip = () => { if (klaar || denkt || vraag) return; tick(); denkt = true; kies = -1; toon = null; zet2(vt('Even kijken…')); draw(); const w = goWiebel(s, { sim: Math.max(600, L.sim), mis: 0, doel, komi: L.komi }, zaad++); reken(w, 1000, () => { denkt = false; const i = w.zet(doel ? .15 : .05); wenk = i; draw(); zegt2(reden(i)); }); };
+  // Wie voorstaat maar te vroeg past, kan bij het tellen toch verliezen: open plekken tellen niet mee. Dat zeggen we één keer per stand. Nog een keer Pas, en het gebeurt
+  const passen = () => {
+    if (klaar || denkt || vraag) return; if (doel || samen || open1 === s.g || !goTel(n, s.g, []).niemand) return doe(goPas(s));
+    denkt = true; zet2(vt('Even kijken…')); draw(); const p = goPeil(s); reken(p, 700, () => { denkt = false; const v = p.van(), t = goTel(n, s.g, goDood(s, v)); if (v.reduce((a, b) => a + b, 0) <= L.komi || t.zwart - t.wit > L.komi) return doe(goPas(s)); open1 = s.g; draw(); zegt2(vt('Er zijn nog open plekken te verdelen. Speel door, of tik nog een keer op Pas.')); });
+  };
+  // Twee keer gepast: welke stenen zijn verloren? De app laat het zien, en wie het er niet mee eens is, speelt verder
+  const slot = () => { denkt = true; zet(vt('Even kijken…')); draw(); const p = goPeil(s); reken(p, 1500, () => { denkt = false; dood = goDood(s, p.van()); if (!dood.length) return telling(); vraag = true; draw(); zegt(vt('De stenen met een kruis kun je niet meer redden. Klopt dat?')); jaK.style.display = neeK.style.display = ''; }); };
+  const antwoord = ja => { if (!vraag || klaar) return; vraag = false; jaK.style.display = neeK.style.display = 'none'; tick(); beurtNr++; if (ja) return telling(); dood = []; s = Object.assign({}, s, { pas: 0, rij: [0, 0, 0], beurt: samen ? s.beurt : 1 }); draw(); zegt2(vt('Speel maar verder. Pas als je klaar bent.')); };
+  // Tellen: eerst zwart, dan wit. Elke plek krijgt een stip en telt voor een punt
+  const telling = () => {
+    klaar = true; const t = goTel(n, s.g, dood), g = [...s.g].map((k, i) => dood.indexOf(i) >= 0 ? '.' : k).join(''); dood = []; tel = { g, m: { t1: [], t2: [] } }; draw(); const per = Math.ceil(n * n / 40);
+    const rij = c => range(n * n).filter(i => t.van[i] === c).sort((a, b) => (g[a] === '.') - (g[b] === '.') || a - b), kleur = (c, na) => { const l = rij(c); let k = 0; const stap = () => { k = Math.min(l.length, k + per); tel.m['t' + c] = l.slice(0, k); draw(); note(300 + k * 6, 0, .05, 'sine', .12); zet(c === 1 ? vt`Zwart: ${k}` : vt`Wit: ${k}`); if (k < l.length) api.later(stap, 80); else api.later(na, 900); }; l.length ? stap() : na(); };
+    kleur(1, () => kleur(2, () => { const w = t.wit + L.komi, v = t.zwart - w; const tk = vt`Zwart: ${t.zwart} punten.<br>Wit: ${t.wit} en ${L.komi} extra, dat is ${w}.`; zet(tk); zeg(tk.replace('<br>', ' ')); api.slot = vt`Zwart heeft ${t.zwart} punten en wit heeft er ${w}.`; api.uitslag = v; uitslag(v); }));
+  };
+  const knop = btn('wis gozet', vt('Zet hier'), o, () => { if (kies < 0 || klaar || denkt || vraag) return; doe(goZet(s, kies)); }), pasK = btn('wis', vt('Pas'), o, eens(passen));
+  const terugK = btn('wis', vt('Zet terug'), o, () => { if (klaar || denkt || vraag || !oud.length) return; do s = oud.pop(); while (!samen && s.beurt !== 1 && oud.length); beurtNr++; kies = wenk = -1; toon = null; tick(); draw(); regel(true); }), tipK = btn('wis', vt('Tip'), o, eens(tip)), jaK = btn('wis goja', vt('Ja, tel de punten'), o, () => antwoord(true)), neeK = btn('wis', vt('Nee, speel verder'), o, () => antwoord(false)); jaK.style.display = neeK.style.display = 'none';
+  // voor de tests: een eigen stand en vast toeval
+  api.stage.laad = (g, q) => { g = g.replace(/[^xo.]/g, ''); s = Object.assign({ n, g, beurt: 1, pak: [0, 0, 0], pas: 0, rij: [0, 0, 0], oud: [g] }, q); oud = []; kies = -1; dood = []; klaar = denkt = vraag = false; beurtNr++; verder(); }; api.stage.zaai = z => { zaad = z; }; api.stage.go = () => ({ s, kies, wenk, klaar, denkt, vraag, dood, tel, doel, L, klein: V.s < 36 });
+  api.say = doel ? (samen ? (doel > 1 ? vt`Zwart begint. Wie pakt het eerst ${doel} stenen?` : vt('Zwart begint. Wie pakt het eerst een steen?')) : doel > 1 ? vt`Jij speelt met zwart. Wie pakt het eerst ${doel} stenen?` : vt('Jij speelt met zwart. Wie pakt het eerst een steen?')) : (samen ? vt('Zwart begint.') : vt('Jij speelt met zwart en begint.')) + ' ' + vt`Daarom krijgt wit ${L.komi} punten extra. Wie heeft aan het eind het grootste gebied?`;
+  draw(); zet(doel ? (samen ? stand() : doel > 1 ? vt`Pak ${doel} stenen van de Wiebel` : vt('Pak een steen van de Wiebel')) : vt`Zwart begint. Wit krijgt ${L.komi} punten extra.`); const sz = V.size; V.size = () => { sz(); draw(); }; V.ruim([GOFOUT('vrij'), GOFOUT('ko'), vt('Pas op! Deze stenen hebben samen nog maar één vrijheid.')].map(t => t + regel2())); return V;
+}
+
+// ---------- Leer Go: korte lessen met een paar kleine borden ----------
+// x en o zijn stenen. Een hoofdletter is de steen waar het om gaat. a en b zijn lege plekken: a is goed. Andere letters zijn plekken waar wit speelt.
+// Alle borden van een les zijn even groot. s = de stappen van een bord: [wat zwart mag spelen, waar wit daarna speelt (de eerste plek die nog leeg is), wat er dan gezegd wordt]. Zonder s: speel op een a.
+// tik: hier zet je geen steen, maar tik je alle plekken aan. t = een eigen opdracht voor dit bord, ring = letters die je mag zien.
+const GOLES = [
+  { id: 'vrij', naam: 'Vrijheden', tik: 1, uitleg: 'De lege plekken naast een steen heten vrijheden. Alleen recht ernaast telt, niet schuin. Tik op alle vrijheden van de stenen met een ring.', nee: 'Dat is geen vrijheid. Zoek de lege plekken recht naast de stenen met een ring.', goed: 'Goed zo! Een steen zonder vrijheden gaat van het bord.',
+    b: [{ g: ['.....', '..a..', '.aXa.', '..a..', '.....'] }, { g: ['.....', 'a....', 'Xa...', 'a....', '...o.'] }, { g: ['..a..', '.aXo.', 'aXXa.', '.aa..', '.....'] }] },
+  { id: 'pak', naam: 'Een steen pakken', uitleg: 'Heeft een steen geen vrijheden meer, dan pak je hem. Zet jouw zwarte steen op de laatste vrijheid van de witte steen.', nee: 'Daar pak je niets. Zoek de laatste vrijheid van de witte steen met een ring.', goed: 'Gepakt!',
+    b: [{ g: ['.....', '..x..', '.xOa.', '..x..', '.....'] }, { g: ['.....', 'x....', 'Ox...', 'a....', '..o..'] }, { g: ['...xO', '.x..a', '..ox.', '..x..', '.....'] }] },
+  { id: 'red', naam: 'Je steen redden', uitleg: 'De zwarte steen met een ring heeft nog maar één vrijheid. Red hem! Zorg dat hij er twee of meer krijgt.', nee: 'Dan kan wit je steen nog steeds pakken. Zoek een plek waar hij meer vrijheden krijgt.', goed: 'Gered!',
+    b: [{ g: ['.....', '..o..', '.oXo.', '..a..', '.....'] }, { g: ['..x..', '..ao.', '.oXo.', '..o..', '.....'] }, { g: ['.....', 'o....', 'ox...', 'Xox..', '.a...'], t: 'Weglopen helpt hier niet. Kun je een witte steen pakken?' }] },
+  { id: 'groep', naam: 'Een groep pakken', uitleg: 'Stenen die recht aan elkaar vastzitten, zijn een groep. Ze delen hun vrijheden, en je pakt ze allemaal tegelijk. Pak de witte groep met een ring.', nee: 'Daar pak je de groep niet mee. Zoek de vrijheden van de hele groep.', goed: 'De hele groep is van jou!',
+    b: [{ g: ['.....', '.xx..', 'xOOa.', '.xx..', '.....'] }, { g: ['..xx.', '.xOOx', '.xOx.', '.xOx.', '..a..'] }, { g: ['aOOax', 'xxxx.', '.....', '..o..', '...c.'], t: 'Deze groep heeft nog twee vrijheden. Je hebt twee zetten nodig.', s: [['a', 'c'], ['a']] }] },
+  { id: 'nee', naam: 'Verboden plekken', tik: 1, uitleg: 'Je mag geen steen zetten op een plek waar hij meteen geen vrijheid heeft. Op welke plek mag zwart niet spelen? Tik hem aan.', nee: 'Daar mag zwart wel spelen. Zoek een lege plek met alleen witte stenen eromheen.', goed: 'Goed gezien! Daar mag zwart niet spelen.',
+    b: [{ g: ['.....', '..o..', '.oao.', '..o..', 'x....'] }, { g: ['ao..x', 'o..xo', '..x..', '.....', '..x..'] }, { g: ['aox..', 'ox...', 'x...o', '...ob', '....o'], ring: 'ab', t: 'Er is één uitzondering: als je iets pakt, mag het wel. Op welke van de twee plekken met een ring mag zwart spelen?', n: 'Daar pak je niets. Dan mag het niet.', j: 'Ja! Je pakt de witte stenen, en dan heeft jouw steen weer vrijheden.' }] },
+  { id: 'ko', naam: 'Ko', uitleg: 'Soms kunnen zwart en wit steeds dezelfde steen terugpakken. Dat zou nooit ophouden. Pak de witte steen met een ring.', nee: 'Kijk nog eens goed. Waar kun je nu het beste spelen?', goed: 'Goed zo! Nu snap je ko.',
+    b: [{ g: ['.xo...', 'xOao..', '.xo...', '......', '...c..', '......'], s: [['a', 'c', 'Wit mag nu niet meteen terugpakken. Dan komt hetzelfde bord weer terug. Dat heet ko. Wit speelt ergens anders. Zet nu zelf een steen in het gat.'], [7]] }, { g: ['.xoo..', 'xcxo..', '.xo.a.', '...xOx', '....b.', '......'], t: 'Wit pakt jouw steen. Je mag niet meteen terugpakken. Val eerst de witte steen met een ring aan: geef hem nog maar één vrijheid.', n: 'Daar is de witte steen met een ring niet van onder de indruk. Speel er recht naast.', s: [[0, 'c'], ['ab', 'ab', 'Wit redt zijn steen. Het bord is nu veranderd. Pak je steen terug!'], [8]] }] },
+  { id: 'oog', naam: 'Twee ogen', uitleg: 'Een oog is een lege plek binnen je groep. Een groep met twee ogen kan nooit meer gepakt worden, want de ander kan ze niet tegelijk vullen. Maak twee ogen voor zwart.', nee: 'Dan heeft de groep geen twee losse ogen. Zoek de plek in het midden.', goed: 'Deze groep is voor altijd veilig!',
+    b: [{ g: ['.a.xo', 'xxxxo', 'ooooo', '.....', '.....'] }, { g: ['.a.xo', 'x.xxo', 'xxxoo', 'ooo..', '.....'] }, { g: ['.a.ox', 'oooox', 'xxxxx', '.....', '.....'], t: 'Nu andersom. Speel op de plek waar wit anders twee ogen maakt.', j: 'Goed zo! Wit kan geen twee ogen meer maken.' }] },
+  { id: 'gebied', naam: 'Gebied', tik: 1, uitleg: 'Aan het eind tel je je punten: al je stenen, en alle lege plekken die alleen bij jouw stenen horen. Tik op alle lege plekken van zwart.', nee: 'Die plek is niet van zwart. Zoek lege plekken met alleen zwarte stenen eromheen.', goed: 'Goed geteld! Je stenen tellen ook mee.',
+    b: [{ g: ['aaxo.', 'aaxo.', 'axxo.', 'xxoo.', 'xoo..'] }, { g: ['.oxaa', '.oxxa', 'oooxa', '.ooxa', 'o.oxx'] }, { g: ['..xo.', '..xo.', '.bao.', 'xxxo.', 'oooo.'], zet: 1, s: [['ab']], t: 'Er zit nog een gat in de muur van zwart. Maak de muur dicht.', n: 'Dan kan wit nog naar binnen. Maak de muur dicht.', j: 'Goed zo! De muur is dicht. Nu is dit gebied van jou.' }] }
+];
+const GOLESK = () => S.lvl < 2 ? GOLES.slice(0, 5) : GOLES; // wie nog geen vijf stenen hoeft te pakken, leert eerst de helft
+let goLesNu = ''; const goLesOpen = id => { goLesNu = id || ''; const G = goSpel() || {}; open(Object.assign({}, GOLES0, { color: G.color || '#24807a', dark: G.dark })); };
+elkKind(S => { if (S.gol === undefined) return; S.gol = (Array.isArray(S.gol) ? S.gol : []).filter((v, i, a) => GOLES.some(l => l.id === v) && a.indexOf(v) === i); if (!S.gol.length) delete S.gol; });
+// Van tekst naar bord: de stenen, en waar elke letter staat
+const goLees = b => { const t = b.g.join(''), plek = {}; [...t].forEach((k, i) => { if (k !== '.' && k !== 'x' && k !== 'o') (plek[k] = plek[k] || []).push(i); }); return { n: b.g.length, g: t.replace(/X/g, 'x').replace(/O/g, 'o').replace(/[^xo]/g, '.'), plek, stappen: b.s || [['a']] }; };
+function goles(api) {
+  const G = api.G, id = goLesNu, K = GOLESK(); let nu = null, menuOpen = false; goLesNu = ''; const l = K.find(q => q.id === id);
+  const klaar = n => { S.gol = goAf(); if (S.gol.indexOf(id) < 0) S.gol.push(id); save(); const v = K[K.indexOf(l) + 1]; G.na = { t: v ? vt('Volgende les') : vt('Speel Go'), f: () => v ? goLesOpen(v.id) : open(goSpel()) }; G.weer = { t: vt('Opnieuw'), f: () => goLesOpen(id) }; api.win(n); };
+  const menu = () => {
+    menuOpen = true; api.say = vt('Wat wil je leren?'); const c = el('div', 'center keuze lessen', '', api.stage); el('h2', '', vt('Wat wil je leren?'), c); const p = el('div', 'kz', '', c);
+    K.forEach(k => { const af = goAf().indexOf(k.id) >= 0, b = btn('ans', `<i>${goPlaat(k.b[0].g)}</i><span>${k.naam}</span>${af ? `<u>${IC.star}</u>` : ''}`, p, () => { tick(); goLesOpen(k.id); }, af ? vt`${k.naam}, al gedaan` : k.naam); b.dataset.k = k.id; }); btn('big', vt('Speel Go'), c, () => { tick(); open(goSpel()); });
+  };
+  const les = () => {
+    const n = l.b[0].g.length, V = nu = goVeld(api, n, i => tik(i), { max: 96 }), o = onder(api), zet = V.zet; o.classList.add('gzo'); let k = 0, st = 0, miss = 0, b, q, s, dicht = false, raak = [], wijs = [];
+    const doen = () => l.tik && !b.zet, taak = () => b.t || l.uitleg, goede = () => [].concat(...[].concat(q.stappen[st][0]).map(a => typeof a === 'number' ? [a] : [].concat(...[...a].map(l => q.plek[l] || [])))).filter(i => s.g[i] === '.');
+    const draw = () => { const ring = [].concat(q.plek.X || [], q.plek.O || []).filter(i => s.g[i] !== '.').concat(...[...b.ring || ''].map(a => q.plek[a])); V.teken(s.g, { ring, vrij: raak, wenk: wijs, net: s.net >= 0 ? [s.net] : [] }); tel.textContent = vt`Bord ${k + 1} van ${l.b.length}`; }, praat = t => { zet(t); zeg(persoonlijk(t)); };
+    const wit = na => { const w = q.stappen[st][1]; if (!w) return na(); dicht = true; api.later(() => { s = Object.assign({}, s, { beurt: 2 }); s = goZet(s, [...w].map(a => q.plek[a][0]).find(i => s.g[i] === '.')); note(330, 0, .09); draw(); api.later(() => { dicht = false; const t = q.stappen[st][2]; st++; if (t) praat(t); na(); }, 500); }, 900); };
+    const begin = () => { b = l.b[k]; q = goLees(b); s = Object.assign(goBegin(n), { g: q.g, oud: [q.g] }); st = 0; raak = []; wijs = []; dicht = false; draw(); zet(taak()); if (k) zeg(persoonlijk(taak())); if (!q.stappen[0][0]) wit(draw); };
+    const goed = () => { dicht = true; good(); praat(b.j || l.goed); draw(); api.later(() => { if (++k < l.b.length) begin(); else klaar(starsFor(miss, 1, 4)); }, 2300); };
+    const mis = t => { miss++; bad(); praat(t); };
+    const tik = i => {
+      if (dicht || s.g[i] !== '.' || (b.ring && ![...b.ring].some(a => q.plek[a].indexOf(i) >= 0))) return; const g = goede(); if (doen()) { if (raak.indexOf(i) >= 0) return tick(); if (g.indexOf(i) < 0) return mis(b.n || l.nee); raak = raak.concat(i); wijs = []; note(520 + raak.length * 40, 0, .1); draw(); if (raak.length === g.length) goed(); return; }
+      const r = goZet(s, i); if (r.fout) return mis(GOFOUT(r.fout)); if (g.indexOf(i) < 0) return mis(b.n || l.nee);
+      wijs = []; s = Object.assign(r, { beurt: 1 }); note(440, 0, .09); if (r.weg.length) note(660, .09, .14); draw(); if (st === q.stappen.length - 1) goed(); else wit(() => { });
+    };
+    btn('wis', vt('Tip'), o, eens(() => { if (dicht) return; miss++; tick(); wijs = goede().filter(i => raak.indexOf(i) < 0).slice(0, 1); draw(); })); btn('wis', vt('Alle lessen'), o, () => { tick(); goLesOpen(); }); const tel = el('span', '', '', o); V.ruim([].concat(l.uitleg, l.nee, l.goed, GOFOUT('ko'), ...l.b.map(x => [x.t, x.n, x.j].concat((x.s || []).map(z => z[2])))).filter(Boolean)); begin(); api.say = taak(); api.stage.goles = () => ({ k, st, dicht, goed: dicht ? [] : goede().filter(i => raak.indexOf(i) < 0), s, doen: doen() });
+  };
+  if (l) les(); else menu(); return { size: () => nu && nu.size(), terug: () => { if (menuOpen) open(goSpel()); else goLesOpen(); return true; } };
+}
+const GOLES0 = { name: 'Go', go: goles, say: '', vrij: 1, lijst: 'Alle lessen' };
 // ---------- Wiebelavontuur: de spelregels ----------
 // Alleen rekenwerk, zonder tekenen of geluid, en zonder echt toeval. Daardoor kan tests/avontuur.mjs bewijzen dat elk level te halen is.
 // Een vakje is 1 groot, y loopt omhoog en een stap duurt 1/60 seconde.
@@ -14484,6 +15074,7 @@ const UITLEG = {
   'Wat hoort bij elkaar?': ['Verbanden zien', 'Tik op twee kaarten die bij elkaar horen.', ['3 paren, dezelfde plaatjes', '4 paren die bij elkaar passen, zoals een aap en een banaan', '6 paren, plaatje en beginletter, of twee woorden die hetzelfde beginnen', '8 paren, plaatje en woord', '10 paren, plaatje en Engels woord', '12 paren, som en antwoord']],
   'Wat is er anders?': ['Goed kijken en onthouden', 'Onthoud de plaatjes en tik op Start. Ze gaan even weg. Daarna is er één veranderd. Welke? Met Spiek zie je kort hoe het was. Dat kost sterren.', ['4 plaatjes', '6 plaatjes', '8 plaatjes', '10 plaatjes', '12 plaatjes', '15 plaatjes']],
   Wiebelavontuur: ['Reageren en volhouden', 'De wind heeft de lampionnen van het feest weggeblazen. Zoek ze in vijf werelden. Loop met de pijlen en spring met de grote knop. Houd de knop langer vast om hoger te springen. Spring op dieren om ze weg te jagen, maar niet op stekels en spinnen. Stoot met je hoofd tegen de bloemknoppen. Houd bij klimop de springknop vast om te klimmen, en tik bij een holle boom op de pijl naar beneden. Elke 25 bessen geven een hart terug. Vind in elk level drie gouden eikels. Honing maakt je groot, met dennenappels kun je gooien en met een veer spring je in de lucht nog een keer. Aan het eind van elke wereld wacht een groot dier.', ['5 harten en je mag het altijd opnieuw proberen. Wie valt, begint dichtbij', '4 harten en 5 pogingen per level', '3 harten en 3 pogingen. De dieren zijn sneller en op een groot dier spring je vier keer']],
+  Go: ['Vooruitdenken', 'Go is een heel oud spel uit China. Om de beurt zet je een steen op een lege plek waar twee lijnen elkaar kruisen. De stenen zijn hier zwarte en witte bessen, en een steen blijft liggen. De lege plekken recht naast een steen heten zijn vrijheden. Heeft een steen of een groep geen vrijheden meer, dan pak je hem. Je mag geen steen zetten die zelf meteen geen vrijheid heeft, behalve als je er iets mee pakt. Ook mag hetzelfde bord niet terugkomen. Bij het gewone spel wint het grootste gebied: je stenen en de lege plekken die alleen bij jouw stenen horen. Zwart mag beginnen, daarom krijgt wit extra punten. Valt er niets meer te halen, dan pas je. Passen jullie allebei, dan telt de app de punten. Tik op een steen om zijn vrijheden te zien. Op een klein scherm tik je eerst op een plek en dan op Zet hier. Bij Leer Go leer je alles stap voor stap.', ['Wie pakt het eerst een steen? Het bord is 7 bij 7', 'Wie pakt het eerst drie stenen? Het bord is 7 bij 7', 'Wie pakt het eerst vijf stenen? Het bord is 9 bij 9', 'Gewoon Go op 7 bij 7. De Wiebel let vaak niet op', 'Gewoon Go op 9 bij 9. De Wiebel let vaak niet op', 'Gewoon Go op 9 bij 9. De Wiebel let beter op', 'Gewoon Go op 7 bij 7. De Wiebel speelt goed', 'Gewoon Go op 9 bij 9. De Wiebel speelt goed', 'Gewoon Go op 13 bij 13. De Wiebel speelt goed', 'Gewoon Go op 7 bij 7. De Wiebel denkt diep na', 'Gewoon Go op 9 bij 9. De Wiebel denkt diep na', 'Gewoon Go op 13 bij 13. De Wiebel denkt diep na']],
   Uitparkeren: ['Vooruitdenken', 'De parkeerplaats staat vol. Help Wiebel in de gele auto naar de uitgang, rechts bij de pijlen. Sleep de andere auto’s aan de kant, of tik op een auto en dan op een stip. Een auto rijdt alleen vooruit en achteruit, zo ver als er plek is, en kan niet draaien. Elke keer rijden is één zet, hoe ver de auto ook gaat. Bomen en andere dingen blijven staan. Bij elke bordmaat horen vijf plekken, van het bos tot in de sneeuw, en ze worden steeds moeilijker. Boven het bord staat in hoeveel zetten het kan. Lukt dat zonder tip, dan krijg je drie sterren.', ['Borden van 4 bij 4', 'Borden van 5 bij 5', 'Borden van 6 bij 6', 'Borden van 7 bij 7']],
   Gazellesprong: ['Vooruitdenken', 'Breng alle gazellen naar het water. Een gazelle kan niet lopen, alleen springen: recht over alles wat naast haar staat, ook over meer dingen achter elkaar. Ze landt op het eerste lege vakje. Een leeuw schuift vooruit of achteruit, zo ver als je wilt, maar niet door het water. Bomen blijven staan. Tik op een dier en dan op een stip, of sleep. Elke sprong of schuif is één zet, hoe ver een leeuw ook schuift. Na een puzzel kun je hem met Opnieuw nog eens proberen, in minder zetten. Met het kleinste aantal zetten en zonder tip krijg je drie sterren.', ['Borden van 5 bij 5', 'Borden van 6 bij 6', 'Borden van 7 bij 7']],
   'Louis de ontsnapper': ['Reageren en plannen', 'Jullie staan op het vliegveld in de rij om de koffer af te geven. Kleine Louis rent steeds weg: naar de ijsjes, de duiven of de bagageband. Tik op Louis om erheen te lopen en hem te vangen; daarna loop je vanzelf terug naar jullie plek. Ben je te lang weg, dan gaat er iemand voor jullie. Louis kruipt onder de linten door, maar jij kunt er niet door. Sleep de gele gesp opzij om een lint open te doen, en sleep hem terug naar het paaltje om het dicht te doen. Onder een dicht lint gaat Louis langzamer dan door een open lint. Omlopen kan ook, maar dat duurt langer.', ['3 wachtenden, Louis loopt langzaam en ontsnapt 2 keer', '5 wachtenden, Louis ontsnapt 3 keer', '7 wachtenden; Louis rent weg als je dichtbij komt, tot hij moe is', '9 wachtenden, Louis is sneller en ontsnapt 5 keer', '11 wachtenden, Louis is snel en ontsnapt 6 keer']],
@@ -14778,6 +15369,7 @@ const IK = {
   Kastanjeboom: R(44, 50, 12, 24, '#8a5a35') + C(34, 36, 18, '#e0783a') + C(64, 36, 18, '#f2b134') + C(50, 22, 18, '#b9dc7e') + C(50, 86, 10, '#7a4526'), Quiz: C(50, 50, 42, '#fff') + tx('?', 50, 74, 66, '#e0583a'), Letterwoorden: R(12, 14, 34, 42, '#fff', 6) + tx('B', 29, 46, 32, '#c2386b') + line('M54 24 H90 M54 40 H82 M14 70 H88 M14 86 H70', 7, '#fff'), Draaifles: C(50, 50, 44, '#fff6e0') + `<g transform="rotate(38 50 50) translate(12 12) scale(.76)">${DRINK}</g>`
 };
 IK.Boskrant = R(12, 14, 76, 74, '#fff6e0', 5) + tx('KRANT', 50, 34, 18, K) + line('M20 42 H80', 3, K) + R(20, 50, 28, 28, '#8fd0e0', 3) + at(PIC.paddenstoel || '', 22, 52, .24) + line('M56 54 H80 M56 74 H70', 5, '#c9b78b') + `<g transform="rotate(-10 66 64)">${R(54, 54, 24, 22, '#8a5a35', 4) + tx('ij', 66, 71, 17, '#fff6e0')}</g>`;
+IK.Go = R(8, 8, 84, 84, '#e9c88c', 12) + line('M27 14 V86 M50 14 V86 M73 14 V86 M14 27 H86 M14 50 H86 M14 73 H86', 3, '#7a5230') + at(GOBES.x, 38, 16, .23) + at(GOBES.o, 15, 38, .23) + at(GOBES.x, 38, 38, .23) + at(GOBES.x, 15, 61, .23) + at(GOBES.o, 38, 61, .23) + at(GOBES.o, 61, 38, .23);
 const N_ = (n, go, say, L, vrij) => ({ name: n, go, say, icon: IK[n], L, vrij });
 const legp = L => N_('Legpuzzel', legpuzzel, '', L), hoor = L => N_('Wie hoor je?', wiehoorje, 'Luister goed. Wie of wat hoor je?', L), vijv = L => N_('Vissenvijver', vijver, 'Tik op het netje om vissen te vangen. Tik op de belletjes om rustig te kijken.', L), gel = L => N_('Geluidenmemory', geluidmemory, 'Zoek twee dezelfde geluiden.', L), hbij = L => N_('Wat hoort bij elkaar?', hoortbij, '', L), wand = L => N_('Wat is er anders?', watanders, 'Kijk goed naar de plaatjes en tik dan op Start.', L), lreg = L => N_('Letterregen', letterregen, '', L), ldool = L => N_('Letterdoolhof', letterdoolhof, '', L), eik = L => N_('Eikelgolf', eikelgolf, '', L), onth = L => N_('Getallen onthouden', onthoud, 'Onthoud waar de getallen staan. Tik ze daarna aan van klein naar groot.', L), kastj = L => N_('Kastanjeboom', kastanje, '', L), lwrd = L => N_('Letterwoorden', letterwoorden, '', L), quz = L => N_('Quiz', quiz10, 'Kies een quiz.', L);
 const FOTO = N_('Fotoalbum', fotoalbum, 'Bekijk foto’s.', null, 1), DAG = N_('Dagtraining', dagtraining, 'Vijf kleine spelletjes achter elkaar. Doe je mee?', null, 1), BESV = N_('Bessenveld', bessenveld, 'Sleep je schijf en sla de bes terug.');
@@ -14788,6 +15380,7 @@ const MEER = [
   [gaz(), avont(), park([1, 2, 3]), quz([1, 2, 3]), lwrd([0, 1, 2]), N_('Draaifles', draaifles, ''), onth([2, 3, 4]), N_('Bessenveld', bessenveld, 'Sleep je schijf en sla de bes terug.', [2, 3, 4]), gel([3, 4, 5]), hbij([3, 4, 5]), lreg([3, 4, 5]), FOTO, DAG],
   [gaz(), avont(), park([1, 2, 3]), quz([2, 3, 4]), lwrd([2, 3, 5]), N_('Draaifles', draaifles, '', [1, 2, 3]), onth([3, 4, 5]), wand([3, 4, 5]), kastj([2, 4, 5]), eik([3, 4, 5]), ldool([3, 4, 5]), FOTO, DAG]
 ];
+const go_ = L => N_('Go', go, '', L); MEER[1].splice(4, 0, go_([0, 1, 2])); MEER[2].splice(4, 0, go_([3, 4, 5])); MEER[3].splice(3, 0, go_([6, 7, 8])); MEER[4].splice(3, 0, go_([9, 10, 11]));
 MEER[2].splice(3, 0, SCHAAK); MEER[4].splice(2, 0, SCHAAK);
 // Dezelfde spellen ook voor een leeftijd ernaast, met eigen niveaus
 const OOK = (blz, naar, van, naam, L) => (blz ? MEER : GAMES)[naar].splice(blz ? -2 : 99, 0, Object.assign({}, GAMES[van].concat(MEER[van]).find(g => g.name === naam), { L }));
@@ -14803,7 +15396,7 @@ OOK(0, 3, 2, 'Boskrant', [3, 4, 5]); OOK(1, 2, 1, 'Sommen', [3, 4, 5]); OOK(1, 3
 OOK(0, 4, 3, 'Bijenveld'); OOK(0, 4, 3, 'Engels');
 // De lijsten van hierboven blijven Nederlands. Wat eruit op het scherm komt of gezegd wordt, wordt vertaald als iemand het leest (taal.js)
 GAMES.concat(MEER, [[KLEED]]).forEach(l => l.forEach(G => zinnenIn(G, 'say lijst')));
-zinnenIn(AGE, 'zeg'); zinnenIn(LOF); zinnenIn(RKPROC); zinnenIn(UITLEG); zinnenIn(GZGROEP); PKPLEK.forEach(q => zinnenIn(q, '0')); zinnenIn(FT); zinnenIn(SLES, 'kort naam uitleg nee'); zinnenIn(SLES0, 'lijst'); zinnenIn(BADGE, 't uit');
+zinnenIn(AGE, 'zeg'); zinnenIn(LOF); zinnenIn(RKPROC); zinnenIn(UITLEG); zinnenIn(GZGROEP); PKPLEK.forEach(q => zinnenIn(q, '0')); zinnenIn(FT); zinnenIn(SLES, 'kort naam uitleg nee'); zinnenIn(SLES0, 'lijst'); zinnenIn(GOLES, 'naam uitleg nee goed'); GOLES.forEach(l => l.b.forEach(q => { zinnenIn(q, 't n j'); (q.s || []).forEach(z => zinnenIn(z, '2')); })); zinnenIn(GOLES0, 'lijst'); zinnenIn(BADGE, 't uit');
 [DIF, REKENK, KLOKK, KLOKW2, GELDK, BREUKK].forEach(l => zinnenIn(l)); [PAD, ROB, FIG].forEach(l => zinnenIn(l, 't tip')); zinnenIn(LEER, 'naam ken t zin zinz');
 // Het spel Engels leert in elke taal een andere taal. Het doel in de uitleg is daar de naam van die leerlijn, dus altijd dezelfde taal als op het diploma
 if (TALENAAN) { const doel = Object.getOwnPropertyDescriptor(UITLEG.Engels, 0).get; Object.defineProperty(UITLEG.Engels, 0, { get: () => isNl() ? doel() : LEER[vaardig('wordsen')].naam, enumerable: true, configurable: true }); }

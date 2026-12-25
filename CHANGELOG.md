@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.19 (2026-12-25)
+
+The board game Go:
+
+- New: *Go*, for ages 6 and up, against the Wiebel or with two players on one tablet
+- Ages 6-7 play to capture: whoever takes 1, 3 or 5 stones first wins. From age 8 the largest area wins, on boards of 7 by 7 and 9 by 9, and from age 10 also 13 by 13
+- *Leer Go*: eight short lessons to play, from liberties to two eyes. Ages 6-7 get the first five
+- The Wiebel plays better at each higher level. A tip shows a good move, and a move can be taken back
+- At the end the app shows which stones are dead and counts the points on the board. If you do not agree, you play on
+
 ## 3.18 (2026-12-25)
 
 A new puzzle game about a full car park:

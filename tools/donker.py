@@ -56,7 +56,7 @@ VAST = {'.tile.dark', '.bar.donker'}
 # These keep their own colours: the coloured top bar, the game tiles, the hint pills on the game pictures,
 # the paint toolbar and the dress-up items (dark drawings on them), the board of Bijenveld (fixed number colours),
 # and the chess and draughts boards (the pattern of light and dark squares must stay)
-LAAT = re.compile(r'\s*(\.bar|\.donker|\.rb|\.cnt|\.dif|\.tile|\.hint|\.hint2|\.stage\.zij>\.hint|\.paint|\.bijen|\.row|\.schaak|\.dam|\.kviz|\.pk\d?)(?![\w-])')
+LAAT = re.compile(r'\s*(\.bar|\.donker|\.rb|\.cnt|\.dif|\.tile|\.hint|\.hint2|\.stage\.zij>\.hint|\.paint|\.bijen|\.row|\.schaak|\.dam|\.kviz|\.pk\d?|\.gob)(?![\w-])')
 
 
 def helder(v):

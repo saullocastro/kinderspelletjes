@@ -9,10 +9,10 @@ Bijna elk spel heeft drie niveaus: makkelijk, gewoon en moeilijk. Een paar hebbe
 ## Overzicht per leeftijd
 
 - **4-5 jaar:** Memory, Tellen, Schaduw, Bubbels, Puzzel, Opruimen, Kiekeboe, Kleuren, Pijlenpad, Wiebelavontuur, Louis de ontsnapper, Uitparkeren, Legpuzzel, Wie hoor je?, Vissenvijver, Krasplaat, Geluidenmemory, Wat hoort bij elkaar?, Wat is er anders?, Letterregen, Doolhof, Zing na, Boter-kaas-en-eieren, Fotoalbum, Dagtraining
-- **6-7 jaar:** Sommen, Woorden, Klokkijken, Doolhof, Verschillen, Notenrace, Zing na, Namaken, Mancala, Kruiswoordjes, Memory, Pijlenpad, Dammen, Winkeltje, Schuifpuzzel, Gazellesprong, Wiebelavontuur, Louis de ontsnapper, Uitparkeren, Letterregen, Letterdoolhof, Boter-kaas-en-eieren, Eikelgolf, Getallen onthouden, Bessenveld, Wie hoor je?, Kaartjes, Spiegeltekenen, Fotoalbum, Dagtraining
-- **8-9 jaar:** Tafels, Winkeltje, Schuifpuzzel, Hongerige rups, Woordzoeker, Tafelbubbels, Wiebelsprong, Spiegeltekenen, Dammen, Springstenen, Wiebelpad, Klokkijken, Mancala, Kaartjes, Getallen onthouden, Boskrant, Gazellesprong, Wiebelavontuur, Louis de ontsnapper, Schaken, Uitparkeren, Kastanjeboom, Letterregen, Quiz, Legpuzzel, Letterdoolhof, Eikelgolf, Wat is er anders?, Vissenvijver, Zing na, Sommen, Fotoalbum, Dagtraining
-- **10-11 jaar:** Breuken, Hoofdsteden, Raad het woord, Vier bessen, Vuurvliegjes, Engels, Bijenveld, Nachtrace, Schaken, Kruiswoord, Tekenwiebel, Sudoku, Japanse puzzel, Dammen, Springstenen, Boskrant, Gazellesprong, Wiebelavontuur, Uitparkeren, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Bessenveld, Geluidenmemory, Wat hoort bij elkaar?, Letterregen, Kaartjes, Schuifpuzzel, Wiebelpad, Sommen, Fotoalbum, Dagtraining
-- **12+ jaar:** Sudoku, Code kraken, Omdraaien, Geheimschrift, Getallenreeks, Hersenkrakers, Donker doolhof, Priembubbels, Woordenbos, Japanse puzzel, Bessenrobot, Bijenveld, Engels, Gazellesprong, Wiebelavontuur, Schaken, Uitparkeren, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Wat is er anders?, Kastanjeboom, Eikelgolf, Letterdoolhof, Fotoalbum, Dagtraining
+- **6-7 jaar:** Sommen, Woorden, Klokkijken, Doolhof, Verschillen, Notenrace, Zing na, Namaken, Mancala, Kruiswoordjes, Memory, Pijlenpad, Dammen, Winkeltje, Schuifpuzzel, Gazellesprong, Wiebelavontuur, Louis de ontsnapper, Uitparkeren, Go, Letterregen, Letterdoolhof, Boter-kaas-en-eieren, Eikelgolf, Getallen onthouden, Bessenveld, Wie hoor je?, Kaartjes, Spiegeltekenen, Fotoalbum, Dagtraining
+- **8-9 jaar:** Tafels, Winkeltje, Schuifpuzzel, Hongerige rups, Woordzoeker, Tafelbubbels, Wiebelsprong, Spiegeltekenen, Dammen, Springstenen, Wiebelpad, Klokkijken, Mancala, Kaartjes, Getallen onthouden, Boskrant, Gazellesprong, Wiebelavontuur, Louis de ontsnapper, Schaken, Uitparkeren, Go, Kastanjeboom, Letterregen, Quiz, Legpuzzel, Letterdoolhof, Eikelgolf, Wat is er anders?, Vissenvijver, Zing na, Sommen, Fotoalbum, Dagtraining
+- **10-11 jaar:** Breuken, Hoofdsteden, Raad het woord, Vier bessen, Vuurvliegjes, Engels, Bijenveld, Nachtrace, Schaken, Kruiswoord, Tekenwiebel, Sudoku, Japanse puzzel, Dammen, Springstenen, Boskrant, Gazellesprong, Wiebelavontuur, Uitparkeren, Go, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Bessenveld, Geluidenmemory, Wat hoort bij elkaar?, Letterregen, Kaartjes, Schuifpuzzel, Wiebelpad, Sommen, Fotoalbum, Dagtraining
+- **12+ jaar:** Sudoku, Code kraken, Omdraaien, Geheimschrift, Getallenreeks, Hersenkrakers, Donker doolhof, Priembubbels, Woordenbos, Japanse puzzel, Bessenrobot, Bijenveld, Engels, Gazellesprong, Wiebelavontuur, Schaken, Uitparkeren, Go, Quiz, Letterwoorden, Draaifles, Getallen onthouden, Wat is er anders?, Kastanjeboom, Eikelgolf, Letterdoolhof, Fotoalbum, Dagtraining
 
 ## De spellen
 
@@ -448,6 +448,20 @@ Breng alle gazellen naar het water. Een gazelle kan niet lopen, alleen springen:
 | 8-9 | Borden van 5 bij 5 | Borden van 6 bij 6 | Borden van 7 bij 7 |
 | 10-11 | Borden van 5 bij 5 | Borden van 6 bij 6 | Borden van 7 bij 7 |
 | 12+ | Borden van 5 bij 5 | Borden van 6 bij 6 | Borden van 7 bij 7 |
+
+### Go
+
+- **Leeftijd:** 6-7, 8-9, 10-11, 12+ jaar
+- **Je oefent:** vooruitdenken
+
+Go is een heel oud spel uit China. Om de beurt zet je een steen op een lege plek waar twee lijnen elkaar kruisen. De stenen zijn hier zwarte en witte bessen, en een steen blijft liggen. De lege plekken recht naast een steen heten zijn vrijheden. Heeft een steen of een groep geen vrijheden meer, dan pak je hem. Je mag geen steen zetten die zelf meteen geen vrijheid heeft, behalve als je er iets mee pakt. Ook mag hetzelfde bord niet terugkomen. Bij het gewone spel wint het grootste gebied: je stenen en de lege plekken die alleen bij jouw stenen horen. Zwart mag beginnen, daarom krijgt wit extra punten. Valt er niets meer te halen, dan pas je. Passen jullie allebei, dan telt de app de punten. Tik op een steen om zijn vrijheden te zien. Op een klein scherm tik je eerst op een plek en dan op Zet hier. Bij Leer Go leer je alles stap voor stap.
+
+| Leeftijd | Makkelijk | Gewoon | Moeilijk |
+|---|---|---|---|
+| 6-7 | Wie pakt het eerst een steen? Het bord is 7 bij 7 | Wie pakt het eerst drie stenen? Het bord is 7 bij 7 | Wie pakt het eerst vijf stenen? Het bord is 9 bij 9 |
+| 8-9 | Gewoon Go op 7 bij 7. De Wiebel let vaak niet op | Gewoon Go op 9 bij 9. De Wiebel let vaak niet op | Gewoon Go op 9 bij 9. De Wiebel let beter op |
+| 10-11 | Gewoon Go op 7 bij 7. De Wiebel speelt goed | Gewoon Go op 9 bij 9. De Wiebel speelt goed | Gewoon Go op 13 bij 13. De Wiebel speelt goed |
+| 12+ | Gewoon Go op 7 bij 7. De Wiebel denkt diep na | Gewoon Go op 9 bij 9. De Wiebel denkt diep na | Gewoon Go op 13 bij 13. De Wiebel denkt diep na |
 
 ### Letterdoolhof
 

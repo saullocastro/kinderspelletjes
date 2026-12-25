@@ -21,6 +21,8 @@ leren.js OUDERUIT
 naam.js LOF
 open.js SLES
 open.js SLES0
+go.js GOLES
+go.js GOLES0
 profiel.js VOLK
 rekenen.js RKPROC
 uitleg.js UITLEG

@@ -70,6 +70,11 @@ window.BOT=()=>{ const q=s=>[...document.querySelectorAll(s)],$=s=>document.quer
  if(n==='Japanse puzzel'){ const c=q('.jap button'),i=c.findIndex((e,k)=>st.sol[k]&&!e.classList.contains('vol')); if(i>=0)c[i].click(); return }
  if(n==='Kruiswoord'||n==='Kruiswoordjes'){ const l=st.volgende(); if(l)$(`.kb [data-l="${l}"]`).click(); return }
  if(n==='Woordenbos'){ const al=q('.onder2 span').map(x=>kaal(x.textContent)),w=st.goed.find(x=>!al.includes(kaal(x))); if(q('.prog i:not(.on)').length===0)return; [...w].forEach(l=>{const b=q('.lets button:not(.weg)').find(x=>x.dataset.l===l); if(!b)wrong('letter '+l+' ontbreekt voor '+w); else b.click()}); q('.acties .big').pop().click(); return }
+ // Go: een paar zetten op goed geluk, daarna een stand die bijna klaar is: de laatste steen pakken, of passen en tellen
+ if(n==='Go'){ if(menu(window.GD===1?'samen':'wiebel'))return; if(!st.go)return; const k=st.go(),N=k.s.n; if(k.klaar||k.denkt)return; if(k.vraag){ $('.goja').click(); return } const z=i=>{ const c=q('.gob button'); c[i].click(); if(st.go().kies===i)$('.gozet').click() };
+   if(!st.fase&&k.s.oud.length<9){ const l=q('.gob .l'); z(q('.gob button').indexOf(l[rnd(l.length)])); return }
+   if(!st.fase){ st.fase=1; if(k.doel){ const g=Array(N*N).fill('.'),m=2*N+2; g[m]='o'; [m-1,m+1,m-N].forEach(i=>{ g[i]='x' }); st.laad(g.join(''),{pak:[0,k.doel-1,0]}); z(m+N); if(st.go().s.pak[1]!==k.doel)wrong('de steen is niet gepakt') } else st.laad(Array(N*N).fill('.').map((v,i)=>i===0||i===2*N||i===N-1||i===3*N-1?v:i%N<N-2?'x':'o').join('')); return }
+   if(!k.doel)q('.onder .wis').find(b=>b.textContent===vt('Pas')).click(); return }
  if(n==='Omdraaien'){ if(menu(window.GD===1?'samen':'wiebel'))return; const m=q('.omd .mag'); if(m.length)m[rnd(m.length)].click(); return }
 };
 setInterval(window.BOT,110);
