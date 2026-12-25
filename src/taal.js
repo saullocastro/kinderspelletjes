@@ -96,7 +96,9 @@ const VLAG = () => ({
 });
 const vlag = k => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40" class="vlag" aria-hidden="true">${VLAG()[TALEN[k].v]}</svg>`;
 // Naast elke naam bij Wie speelt er nu?: de vlag van de taal van dat kind
-const taalVlag = q => { if (!TALENAAN) return ''; const o = q === S.naam ? S : S.prof[PN(q)] || {}; return vlag(heeftTaal(o.taal) ? o.taal : 'nl-NL'); };
+// De vlag naast een naam staat er pas als niet alle kinderen in dezelfde taal spelen
+const taalBij = q => { const o = q === S.naam ? S : S.prof[PN(q)] || {}; return heeftTaal(o.taal) ? o.taal : 'nl-NL'; };
+const taalVlag = q => !TALENAAN || S.namen.every(n => taalBij(n) === taalBij(S.namen[0])) ? '' : vlag(taalBij(q));
 // De naam van elke taal staat in die taal zelf, zodat iedereen de eigen taal vindt
 function taalScherm(api) {
   const c = el('div', 'center talen', '', api.stage); el('div', 'talenw', wSvg(S.me.k, S.me), c); const g = el('div', 'taalg', '', c); api.say = '';
