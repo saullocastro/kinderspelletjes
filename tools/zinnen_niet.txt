@@ -61,4 +61,5 @@ taalspel.js|cavipêreg
 kaart.js|ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_
 kaart.js|goed
 kaart.js|kijk
+kaart.js|bd cn in jp kp kr mn my np ph pk th vn
 app.js|goed
