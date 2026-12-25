@@ -60,6 +60,38 @@ jobs:
       - name: Shared screens and the games of every age group
         run: for f in shared children age4 age6 age8 age10 learning spelling; do echo "== $f"; python tests/regressions_$f.py || exit 1; done
 
+  languages:
+    name: Languages (${{ matrix.lang }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [en-US, en-GB, pt-BR]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install the test browser
+        run: |
+          pip install playwright==1.63.0
+          playwright install --with-deps chromium
+      - name: Every Dutch sentence is in the lists of the translators
+        run: |
+          npm install --no-save --no-package-lock acorn@8.19.2 acorn-walk@8.3.5
+          node tests/taalzinnen.mjs && node tools/taalzinnen.mjs --kaal && node tools/taalzinnen.mjs --sleutels
+          node tests/inhoud_nl.mjs && node tests/woordenlijst.mjs
+      - name: Build the version with all languages
+        run: python build.py
+      - name: Every sentence has a translation
+        run: python tests/taalmist.py ${{ matrix.lang }}
+      - name: No Dutch is left on the screen
+        run: python tests/regressions_language.py --rest ${{ matrix.lang }}
+      - name: Choosing a language, voices and content
+        if: matrix.lang == 'pt-BR'
+        run: python tests/regressions_language.py
+
   games:
     name: Play games (${{ matrix.name }})
     runs-on: ubuntu-24.04
