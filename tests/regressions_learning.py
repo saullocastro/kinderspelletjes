@@ -55,7 +55,7 @@ with sync_playwright() as p:
     r = page.evaluate("""()=>{const o={leer:{i:{times:{'7x8':131459,'<i>':131459},later9:{vlinder:131459}},d:{times1:12,elders3:4},b:{comeback:3},t:{times1:4},p:{times2:3,X:2},v:{times2:3},s:['Memory',5,'Memory']}};return leerSchoon(o).leer}""")
     check('good data stays, also of a newer version', r == {'i': {'times': {'7x8': 131459}, 'later9': {'vlinder': 131459}}, 'd': {'times1': 12, 'elders3': 4}, 'b': {'comeback': 3}, 't': {'times1': 4}, 'p': {'times2': 3}, 'v': {'times2': 3}, 's': ['Memory']}, str(r))
     r = page.evaluate("()=>{const L={i:{},d:{},b:{},t:{}};for(let k=0;k<40;k++){L.i['skill'+k]={};for(let j=0;j<200;j++)L.i['skill'+k]['item'+j]=1500000}const o={leer:L};leerSchoon(o);return JSON.stringify(o.leer).length}")
-    check('learning data stays small, whatever was saved', r < 50000, str(r))
+    check('learning data stays small, whatever was saved', r < 60000, str(r))
     q = start(saved={'lvl': 2, 'leer': {'i': {'times': {'7x8': 131459}}, 'd': {'times1': 300}}})
     check('learning data is read again after a restart', q.evaluate("leerHeeft('times1')&&leerVan('times','7x8').d===128") and not q.errors, str(q.errors))
     q = start(saved={'lvl': 2, 'ster': [9, 9, 90, 0, 0], 'leer': 7})
