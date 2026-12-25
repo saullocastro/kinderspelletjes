@@ -1,0 +1,35 @@
+// louis.js in en-US. Left Dutch, do not change; right the translation. {0} is a value: see node tools/taalzinnen.mjs louis.js
+ZINNEN('en-US', {
+  /* louis */
+  'Jullie zijn aan de beurt!': 'It’s your turn!',
+  'Nog {0} voor jullie': '{0} ahead of you',
+  'Goede reis!': 'Have a nice trip!',
+  'Wacht, jij staat nog bij het lint.': 'Wait, you’re still next to the rope.',
+  'Louis staat netjes bij jou. Wacht maar rustig.': 'Louis is standing nicely next to you. Now just wait.',
+  'O nee, Louis rent weg!': 'Oh no, Louis is running away!',
+  'Hé Louis, waar ga je heen?': 'Hey Louis, where are you going?',
+  'Daar gaat Louis weer!': 'There goes Louis again!',
+  'Hebbes!': 'Gotcha!',
+  'Gevangen!': 'Caught you!',
+  'Daar ben je!': 'There you’re!',
+  '{0} Terug naar de rij.': '{0} Back to the line.',
+  'Er gaat iemand voor jullie staan.': 'Someone is stepping in front of you.',
+  'Jullie plek was even leeg. Er gaat iemand voor.': 'Your spot was empty for a moment. Someone goes ahead of you.',
+  'Blijf maar bij mij, Louis.': 'Stay with me now, Louis.',
+  'Zo, daar staan we weer.': 'Okay, here we are again.',
+  'Hand vast, Louis!': 'Hold my hand, Louis!',
+  'Louis is moe en gaat even zitten.': 'Louis is tired and sits down for a moment.',
+  'Jullie zijn aan de beurt! De koffer gaat op de band. Goede reis!': 'It’s your turn! The suitcase goes on the belt. Have a nice trip!',
+  'Er ging 1 reiziger voor jullie.': '1 traveler went ahead of you.',
+  'Er gingen {0} reizigers voor jullie.': '{0} travelers went ahead of you.',
+  'Niemand ging voor jullie!': 'Nobody went ahead of you!',
+  'De balie is net dicht. De volgende keer zijn jullie op tijd!': 'The counter just closed. Next time you’ll make it!',
+  'Sleep de gele gesp opzij. Dan gaat het lint open.': 'Drag the yellow buckle to the side. That opens the rope.',
+  'Dicht': 'Closed',
+  'Bagage': 'Bags',
+  'Vang Louis en breng hem terug naar de rij.': 'Catch Louis and bring him back to the line.',
+  'Louis rent steeds weg! Tik op Louis, dan ga je hem halen.': 'Louis keeps running away! Tap Louis to go and get him.',
+  'Jullie staan in de rij om de koffer af te geven, maar Louis rent steeds weg! Tik op Louis om erheen te lopen en hem te vangen. Is er een lint in de weg? Sleep de gele gesp opzij, dan gaat het open. Ben je te lang weg, dan gaat er iemand voor jullie.': 'You’re waiting in line to check your suitcase, but Louis keeps running away! Tap Louis to walk over and catch him. Is a rope in the way? Drag the yellow buckle to the side to open it. If you’re gone too long, someone goes ahead of you.',
+  /* LOUIS */
+  'Vang Louis!': 'Catch Louis!'
+});

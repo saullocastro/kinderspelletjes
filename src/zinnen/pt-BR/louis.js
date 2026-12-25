@@ -1,0 +1,35 @@
+// louis.js in pt-BR. Left Dutch, do not change; right the translation. {0} is a value: see node tools/taalzinnen.mjs louis.js
+ZINNEN('pt-BR', {
+  /* louis */
+  'Jullie zijn aan de beurt!': 'É a vez de vocês!',
+  'Nog {0} voor jullie': 'Na frente de vocês: {0}',
+  'Goede reis!': 'Boa viagem!',
+  'Wacht, jij staat nog bij het lint.': 'Espere, você ainda está na faixa.',
+  'Louis staat netjes bij jou. Wacht maar rustig.': 'O Louis está quietinho com você. É só esperar.',
+  'O nee, Louis rent weg!': 'Ah, não! O Louis fugiu!',
+  'Hé Louis, waar ga je heen?': 'Ei, Louis, aonde você vai?',
+  'Daar gaat Louis weer!': 'Lá vai o Louis de novo!',
+  'Hebbes!': 'Peguei!',
+  'Gevangen!': 'Te achei!',
+  'Daar ben je!': 'Aí está você!',
+  '{0} Terug naar de rij.': '{0} De volta para a fila.',
+  'Er gaat iemand voor jullie staan.': 'Alguém entrou na frente de vocês.',
+  'Jullie plek was even leeg. Er gaat iemand voor.': 'O lugar de vocês ficou vazio. Alguém entrou na frente.',
+  'Blijf maar bij mij, Louis.': 'Fique aqui comigo, Louis.',
+  'Zo, daar staan we weer.': 'Pronto, estamos de volta.',
+  'Hand vast, Louis!': 'Me dá a mão, Louis!',
+  'Louis is moe en gaat even zitten.': 'O Louis cansou e vai sentar um pouquinho.',
+  'Jullie zijn aan de beurt! De koffer gaat op de band. Goede reis!': 'É a vez de vocês! A mala vai para a esteira. Boa viagem!',
+  'Er ging 1 reiziger voor jullie.': '1 pessoa passou na frente de vocês.',
+  'Er gingen {0} reizigers voor jullie.': '{0} pessoas passaram na frente de vocês.',
+  'Niemand ging voor jullie!': 'Ninguém passou na frente de vocês!',
+  'De balie is net dicht. De volgende keer zijn jullie op tijd!': 'O balcão acabou de fechar. Da próxima vez, vocês chegam a tempo!',
+  'Sleep de gele gesp opzij. Dan gaat het lint open.': 'Arraste a fivela amarela para o lado. Assim, a faixa abre.',
+  'Dicht': 'Fechado',
+  'Bagage': 'Malas',
+  'Vang Louis en breng hem terug naar de rij.': 'Pegue o Louis e leve de volta para a fila.',
+  'Louis rent steeds weg! Tik op Louis, dan ga je hem halen.': 'O Louis foge toda hora! Toque nele para ir buscar.',
+  'Jullie staan in de rij om de koffer af te geven, maar Louis rent steeds weg! Tik op Louis om erheen te lopen en hem te vangen. Is er een lint in de weg? Sleep de gele gesp opzij, dan gaat het open. Ben je te lang weg, dan gaat er iemand voor jullie.': 'Vocês estão na fila para entregar a mala, mas o Louis foge toda hora! Toque nele para ir até lá e pegar. Tem uma faixa no caminho? Arraste a fivela amarela para o lado, e a faixa abre. Se você demorar muito, alguém entra na frente de vocês.',
+  /* LOUIS */
+  'Vang Louis!': 'Pegue o Louis!'
+});

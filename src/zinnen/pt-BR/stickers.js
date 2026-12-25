@@ -1,0 +1,36 @@
+// stickers.js in pt-BR. Left Dutch, do not change; right the translation. {0} is a value: see node tools/taalzinnen.mjs stickers.js
+ZINNEN('pt-BR', {
+  /* stickers */
+  'Je hebt 1 sticker. Speel spelletjes om er meer te verdienen! Tik op het boek om ermee te plakken.': 'Você tem 1 figurinha. Jogue para ganhar mais! Toque no álbum para colar.',
+  'Je hebt {0} stickers. Speel spelletjes om er meer te verdienen! Tik op het boek om ermee te plakken.': 'Você tem {0} figurinhas. Jogue para ganhar mais! Toque no álbum para colar.',
+  'Je hebt alle stickers! Tik op het boek om ermee te plakken.': 'Você tem todas as figurinhas! Toque no álbum para colar.',
+  '<i>{0}</i>Stickerboek': '<i>{0}</i>Álbum de figurinhas',
+  '<i>{0}</i>Diploma’s': '<i>{0}</i>Diplomas',
+  '<b>{0}</b> van {1} stickers': '<b>{0}</b> de {1} figurinhas',
+  'nog niet verdiend': 'ainda falta ganhar',
+  /* boek */
+  'Let op: het boek kan niet worden bewaard, want de opslag is vol of uitgeschakeld.': 'Atenção: não dá para salvar o álbum, porque a memória está cheia ou desligada.',
+  'Kies een bladzijde, of tik op de plus voor een nieuwe.': 'Escolha uma página ou toque no sinal de mais para criar uma nova.',
+  'Tik op de plus om een nieuwe bladzijde te maken.': 'Toque no sinal de mais para criar uma página nova.',
+  'Het boek is vol. Gooi eerst een bladzijde weg.': 'O álbum está cheio. Apague uma página primeiro.',
+  'Nieuwe bladzijde': 'Nova página',
+  'Bladzijde {0}': 'Página {0}',
+  'Deze bladzijde weggooien?': 'Apagar esta página?',
+  'Bladzijde {0} weggooien': 'Apagar a página {0}',
+  'Kies een achtergrond': 'Escolha um fundo',
+  'Kies een achtergrond.': 'Escolha um fundo.',
+  'Deze bladzijde is vol. Maak een nieuwe bladzijde.': 'Esta página está cheia. Crie uma nova.',
+  'Tik eerst op een sticker.': 'Primeiro, toque em uma figurinha.',
+  'Kleiner': 'Diminuir',
+  'Groter': 'Aumentar',
+  'Naar links draaien': 'Girar para a esquerda',
+  'Naar rechts draaien': 'Girar para a direita',
+  'Spiegelen': 'Espelhar',
+  'Naar voren': 'Trazer para a frente',
+  'Sticker weghalen': 'Tirar a figurinha',
+  'Andere achtergrond': 'Outro fundo',
+  'Bladzijde bewaren als plaatje': 'Salvar a página como imagem',
+  'Alle bladzijden': 'Todas as páginas',
+  'jouw Wiebel': 'seu Wiebel',
+  'Tik op een sticker of sleep hem naar het blad.': 'Toque em uma figurinha ou arraste para a página.'
+});

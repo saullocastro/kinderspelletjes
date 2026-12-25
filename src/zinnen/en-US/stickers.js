@@ -1,0 +1,36 @@
+// stickers.js in en-US. Left Dutch, do not change; right the translation. {0} is a value: see node tools/taalzinnen.mjs stickers.js
+ZINNEN('en-US', {
+  /* stickers */
+  'Je hebt 1 sticker. Speel spelletjes om er meer te verdienen! Tik op het boek om ermee te plakken.': 'You have 1 sticker. Play games to earn more! Tap the book to use your sticker.',
+  'Je hebt {0} stickers. Speel spelletjes om er meer te verdienen! Tik op het boek om ermee te plakken.': 'You have {0} stickers. Play games to earn more! Tap the book to use your stickers.',
+  'Je hebt alle stickers! Tik op het boek om ermee te plakken.': 'You have all the stickers! Tap the book to use them.',
+  '<i>{0}</i>Stickerboek': '<i>{0}</i>Sticker book',
+  '<i>{0}</i>Diploma’s': '<i>{0}</i>Diplomas',
+  '<b>{0}</b> van {1} stickers': '<b>{0}</b> of {1} stickers',
+  'nog niet verdiend': 'not earned yet',
+  /* boek */
+  'Let op: het boek kan niet worden bewaard, want de opslag is vol of uitgeschakeld.': 'Heads up: the book can’t be saved, because the storage is full or turned off.',
+  'Kies een bladzijde, of tik op de plus voor een nieuwe.': 'Choose a page, or tap the plus sign for a new one.',
+  'Tik op de plus om een nieuwe bladzijde te maken.': 'Tap the plus sign to make a new page.',
+  'Het boek is vol. Gooi eerst een bladzijde weg.': 'The book is full. Throw away a page first.',
+  'Nieuwe bladzijde': 'New page',
+  'Bladzijde {0}': 'Page {0}',
+  'Deze bladzijde weggooien?': 'Throw away this page?',
+  'Bladzijde {0} weggooien': 'Throw away page {0}',
+  'Kies een achtergrond': 'Choose a background',
+  'Kies een achtergrond.': 'Choose a background.',
+  'Deze bladzijde is vol. Maak een nieuwe bladzijde.': 'This page is full. Make a new page.',
+  'Tik eerst op een sticker.': 'Tap a sticker first.',
+  'Kleiner': 'Smaller',
+  'Groter': 'Bigger',
+  'Naar links draaien': 'Turn left',
+  'Naar rechts draaien': 'Turn right',
+  'Spiegelen': 'Flip',
+  'Naar voren': 'Bring to front',
+  'Sticker weghalen': 'Remove sticker',
+  'Andere achtergrond': 'Other background',
+  'Bladzijde bewaren als plaatje': 'Save page as a picture',
+  'Alle bladzijden': 'All pages',
+  'jouw Wiebel': 'your Wobblekin',
+  'Tik op een sticker of sleep hem naar het blad.': 'Tap a sticker or drag it to the page.'
+});
