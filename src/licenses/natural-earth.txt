@@ -8,4 +8,4 @@ All versions of Natural Earth raster + vector map data found on this website are
 
 No permission is needed to use Natural Earth. Crediting the authors is unnecessary.
 
-Changed for Wiebelwoud: the shapes are much simpler, some are joined, and small islands are left out. On disputed borders the maps follow what the Netherlands and the United Nations recognise. Places that Natural Earth does not have were added by hand.
+Changed for Wiebelwoud: the shapes are much simpler, some are joined, and small islands are left out. The maps mostly follow who governs an area now, with some exceptions: Crimea is part of Ukraine, Cyprus is one island, Somaliland is part of Somalia, Abkhazia and South Ossetia are part of Georgia, and Western Sahara is one area of its own. The Golan, two areas that Suriname claims (Tigri and Marouini), Abyei, the Ilemi triangle, Bir Tawil and the ice between Chile and Argentina belong to nobody on the maps. No disputed area has a name or a question. Places that Natural Earth does not have were added by hand.
