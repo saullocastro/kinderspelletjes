@@ -52,7 +52,7 @@ with sync_playwright() as p:
         page.set_viewport_size({'width': w, 'height': h})
         fout += page.evaluate('''()=>{const uit=[],oG=GAMES[2],oM=MEER[2],keer=oM.concat(oM).slice(0,16).map(G=>Object.assign({},G));
             for(const b of [0,1]){S.lvl=2;S.blad=b;GAMES[2]=keer;MEER[2]=keer;home();const t=[...document.querySelectorAll('.grid .tile')],q=t.map(e=>e.getBoundingClientRect());
-              if(t.length!==(b?18:17))uit.push('count '+t.length);if(q.some(r=>r.left<0||r.top<0||r.right>innerWidth+1||r.bottom>innerHeight+1||r.height<40))uit.push('outside');if(t.some(e=>!e.style.background))uit.push('colour');if(new Set(t.map(e=>e.style.background)).size<t.length)uit.push('same colour twice');
+              if(t.length!==18)uit.push('count '+t.length);if(q.some(r=>r.left<0||r.top<0||r.right>innerWidth+1||r.bottom>innerHeight+1||r.height<40))uit.push('outside');if(t.some(e=>!e.style.background))uit.push('colour');if(new Set(t.map(e=>e.style.background)).size<t.length)uit.push('same colour twice');
               t.forEach(e=>{if(e.scrollWidth>e.clientWidth+2)uit.push('wide '+e.textContent)})}GAMES[2]=oG;MEER[2]=oM;return uit.map(x=>innerWidth+'x'+innerHeight+' '+x)}''')
     check('a page of the start screen has room for 16 games', not fout and not page.errors, '; '.join(fout[:8] + page.errors[:2]))
     r = page.evaluate('''()=>[0,1,2,3,4].map(a=>{S.lvl=a;S.blad=1;home();const c=getComputedStyle([...document.querySelectorAll('.tile')].find(e=>e.textContent==='Stickers')).backgroundColor.match(/\\d+/g).map(Number);
