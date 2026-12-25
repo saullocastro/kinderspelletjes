@@ -44,9 +44,11 @@ const kaartRand = (k, v) => k === 'w' && v !== 'w' ? 26 : 0;
 const kaartPad = l => l.map(r => 'M' + r.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z').join('');
 const kaartIn = (l, x, y) => { let c = false; l.forEach(r => r.forEach((a, i) => { const b = r[(i + 1) % r.length]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; })); return c; };
 const kaartVer = (l, x, y) => { let m = 1e9; l.forEach(r => r.forEach((a, i) => { const b = r[(i + 1) % r.length], dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); m = Math.min(m, Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy)); })); return m; };
+// Zo lang (in milliseconden) telt een tik op een nieuwe kaart nog niet
+let KWACHT = 400;
 // Teken een kaart in vak. o: { k = welke kaart, c = het land waar het om gaat, naam, stad = [sleutel, naam], toon = het land is meteen gekleurd, tik = het kind zoekt het zelf }
 function kaart(vak, o) {
-  const L = kaartLees(o.k), e = el('div', 'kaart k-' + o.k, '', vak); let B, vak0 = '', svgE, stand = o.toon ? 'vraag' : '', mis = null, bij = null, punten = {}, W = 0, H = 0;
+  const L = kaartLees(o.k), e = el('div', 'kaart k-' + o.k, '', vak); let B, vak0 = '', svgE, stand = o.toon ? 'vraag' : '', mis = null, bij = null, punten = {}, W = 0, H = 0, vizier = null;
   const px = c => punten[c] || (punten[c] = B.ring(L.vorm[typeof c === 'number' ? c : L.nr[c]]));
   // Een kaart die veel breder of hoger is dan het gebied, heeft alleen maar meer zee. Dan is de tekening kleiner dan het vak
   const maat = () => { const v = o.k === 'w' ? KWERELD.w.slice(2) : KAARTEN[o.k].v[kaartVensters(o.k)[0]].slice(2), a = v[0] / v[1]; W = e.clientWidth; H = Math.min(e.clientHeight, Math.round(W / a * (o.k === 'w' ? 3 : 1.25))); W = Math.min(W, Math.round(H * a * 1.6)); };
@@ -72,6 +74,7 @@ function kaart(vak, o) {
     }
     if (mis && bij) { const m = B.p(L.mid[mis]); s += bord(hoofdL(bij), m[0], m[1], 12, f, 'mis'); }
     if (deel) s += `<text class="kdeel" x="12" y="${f + 5}" font-size="${f}">${deel}</text>`;
+    if (vizier) { const [x, y] = [vizier[0] * W, vizier[1] * H]; s += ['', ' in'].map(q => `<path class="kviz${q}" d="M${x - 16} ${y}h11m10 0h11M${x} ${y - 16}v11m0 10v11"/>`).join(''); }
     const t = vt`Kaart: ${kaartNaam(o.k, B.v)}.` + (stand ? ' ' + vt`Gekleurd: ${o.naam}.` : ''); e.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:${W}px;height:${H}px" role="img" aria-label="${esc(t)}">${s}</svg>`; svgE = e.firstChild;
   };
   // Welk land bedoelt het kind? Een klein land heeft ruimte om zich heen, maar midden in een ander land tikken is altijd dat andere land. In zee telt het land vlakbij; ver in zee telt niet
@@ -83,15 +86,24 @@ function kaart(vak, o) {
   teken();
   return { e, lees, size: teken, punt: c => { const r = svgE.getBoundingClientRect(), m = B.p(L.mid[c]); return [r.left + m[0], r.top + m[1]]; }, get venster() { return B; },
     zet: (st, fout, naam) => { stand = st; mis = fout && fout !== '-' ? fout : null; bij = naam; teken(); },
-    op: f => { e.classList.add('tik'); e.addEventListener('click', ev => { const r = svgE.getBoundingClientRect(); f(lees(ev.clientX - r.left, ev.clientY - r.top)); }); } };
+    // Tikken, of met het toetsenbord: de pijltjes schuiven een kruisje over de kaart en Enter tikt. Wie nog snel op het vorige antwoord tikte, raakt de nieuwe kaart niet meteen
+    op: f => {
+      const t0 = Date.now(), kruis = p => { vizier = p.map(v => Math.max(.01, Math.min(.99, v))); teken(); }; e.classList.add('tik'); e.tabIndex = 0; e.setAttribute('role', 'application'); e.setAttribute('aria-label', vt`Kaart: ${kaartNaam(o.k, B.v)}.` + ' ' + vt('Zoek met de pijltjes en druk op Enter.'));
+      e.addEventListener('click', ev => { if (Date.now() - t0 < KWACHT) return; const r = svgE.getBoundingClientRect(); vizier = null; f(lees(ev.clientX - r.left, ev.clientY - r.top)); });
+      e.addEventListener('keydown', ev => {
+        const v = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key]; if (!v && ev.key !== 'Enter' && ev.key !== ' ') return; ev.preventDefault(); if (ev.repeat && !v) return;
+        // Na een fout staat het kruisje op de goede plek, dus dan is Enter genoeg
+        if (v) kruis(vizier ? [vizier[0] + v[0] * 10 / W, vizier[1] + v[1] * 10 / H] : [.5, .5]); else if (!vizier) kruis([.5, .5]); else { f(lees(vizier[0] * W, vizier[1] * H)); if (stand === 'kijk') { const m = B.p(L.mid[o.c]); kruis([m[0] / W, m[1] / H]); } }
+      }); if (TOETS) { e.focus({ preventScroll: true }); kruis([.5, .5]); }
+    } };
 }
 let KMEET; const kaartBreed = (t, f) => { KMEET = KMEET || document.createElement('canvas').getContext('2d'); KMEET.font = `700 ${f}px Grandstander,sans-serif`; return KMEET.measureText(t).width; };
 // Eerst de zin en dan de kaart: een langere zin maakt de kaart soms kleiner.
 // Een kind zoekt een land op de kaart. Na een fout licht het goede land op, en tikt het kind daarop. Een tik in zee, ver van land, is geen fout
 function kaartZoek(c, kk, o, klaar, fout) {
-  const zin = t => { c.querySelector('.kzin').innerHTML = t; }; let al = false, af = false;
+  const zin = t => { c.querySelector('.kzin').innerHTML = t; }; let al = false, af = false; if (TOETS) zin(vt('Zoek met de pijltjes en druk op Enter.'));
   kk.op(x => {
-    if (af) return; if (x === o.c) { af = true; zin(o.stad ? vt`Goed zo! ${o.stad[1]} is de hoofdstad.` : vt('Goed zo!')); kk.zet('goed'); klaar(); return; } if (al) return; if (!x) { zin(vt('Tik op het land.')); return; }
+    if (af) return; if (x === o.c) { af = true; zin(o.stad ? vt`Goed zo! ${o.stad[1]} is de hoofdstad.` : vt('Goed zo!')); kk.zet('goed'); klaar(); return; } if (al) return; if (!x) { zin(vt('Tik op het land.')); zeg(vt('Tik op het land.')); return; }
     al = true; const t = vt`Kijk, hier is het: ${o.naam}.`; zin(`${t} ${vt('Tik erop.')}`); kk.zet('kijk', x, o.heet(x)); fout(`${t} ${vt('Tik erop.')}`);
   });
 }

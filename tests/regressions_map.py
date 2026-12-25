@@ -23,7 +23,7 @@ JS = r"""()=>{
   // A game with these questions. The next question comes when the test says so
   window.SPEEL=(d,go,extra)=>{S.lvl=3;S.dif[3]=d;S.gd['Hoofdsteden|3']=d;const g=GAMES[3].concat(MEER[3]).find(g=>g.name==='Hoofdsteden');open(Object.assign({},g,{go:api=>{api.d=d;api.later=f=>{window.DOOR=f};Object.assign(api,extra);return (go||steden)(api)}}),d)};
   window.TIK=(x,y)=>{const e=document.elementFromPoint(x,y);if(!e||!e.closest('.kaart'))return false;e.dispatchEvent(new MouseEvent('click',{clientX:x,clientY:y,bubbles:true}));return true};
-  window.PUNT=(k,c)=>k.kk.venster.p(kaartLees(k.m.kaart.k).mid[c])&&k.kk.punt(c);      // nothing on the other side of the earth
+  KWACHT=0;window.PUNT=(k,c)=>k.kk.venster.p(kaartLees(k.m.kaart.k).mid[c])&&k.kk.punt(c);      // nothing on the other side of the earth
   // What is wrong with the look of this question: [text] per fault
   window.NET=()=>{const f=[],st=document.querySelector('.stage').getBoundingClientRect(),box=e=>e.getBoundingClientRect(),over=(a,b,m)=>a.left<b.right-m&&b.left<a.right-m&&a.top<b.bottom-m&&b.top<a.bottom-m;
     const svg=document.querySelector('.kaart svg'),els=[['question',document.querySelector('.vraag')],['dots',document.querySelector('.prog')],['map',svg]].concat(Q('.ans').map((e,i)=>['answer '+i,e]));if(!svg)return ['no map'];
@@ -67,6 +67,45 @@ def shapes(browser, check):
 
     r = page.evaluate("()=>{const f=[],P=[[6.1,49.75],[9.55,47.15],[1.55,42.55],[20.9,42.6],[35.75,33],[45.4,39.2],[35.25,32],[47.7,29.3]],Q2=[[28.3,-29.5],[27.7,-30.35],[33.65,21.9],[28.4,9.7],[-73.3,-49.5],[-56,-31],[31.5,-26.5],[121,23.8]];P.forEach(p=>['eu','w'].forEach(k=>{if(IN(k,...p).length!==1)f.push([k,p,IN(k,...p)])}));Q2.forEach(p=>{if(IN('w',...p).length!==1)f.push(['w',p,IN('w',...p)])});return f}")
     check('small land between other land is not a hole, and no two shapes lie on top of each other', r == [], r)
+
+    # A whole round without touching the screen: arrows and Enter, also after a mistake. A tap right after the last answer does not count
+    page.evaluate("()=>{taalKies('nl');S.lvl=3;home();TOETS=true;const G=GAMES[3].concat(MEER[3]).find(g=>g.name==='Hoofdsteden');zetMoeite(G,3,1);open(G)}")
+    kaarten, ok = 0, True
+    for _ in range(12):
+        page.wait_for_timeout(500)
+        q = page.evaluate("(k=>document.querySelector('.win')?null:!!k.zoek)(document.querySelector('.stage').kaart)")
+        if q is None:
+            break
+        if not q:
+            page.locator('.ans[data-goed]').focus()
+            page.keyboard.press('Enter')
+            page.wait_for_timeout(1500)
+            continue
+        kaarten += 1
+        ok = ok and page.evaluate("document.activeElement.className.includes('kaart')&&!!document.querySelector('.kviz')&&/pijltjes/.test(document.querySelector('.kzin').textContent)")
+        if kaarten > 1:                          # the second and third: move to the place itself
+            x, y = page.evaluate("()=>{const k=document.querySelector('.stage').kaart,r=document.querySelector('.kaart svg').getBoundingClientRect(),d=k.doel();return [d[0]-r.left-r.width/2,d[1]-r.top-r.height/2]}")
+            for n, plus, minus in ((x, 'ArrowRight', 'ArrowLeft'), (y, 'ArrowDown', 'ArrowUp')):
+                for _ in range(round(abs(n) / 10)):
+                    page.keyboard.press(plus if n > 0 else minus)
+            page.keyboard.press('Enter')
+        else:                                    # the first: a corner of the map, sea or a wrong country, until the place is shown
+            for _ in range(60):
+                page.keyboard.press('ArrowRight')
+                page.keyboard.press('ArrowDown')
+                page.keyboard.press('Enter')
+                if page.evaluate("document.querySelector('.stage').kaart.kk.e.querySelector('.kijk')!==null||!!document.querySelector('.kvlak')"):
+                    break
+            page.keyboard.press('Enter')
+        page.wait_for_timeout(1700)
+    check('a round can be finished with the keyboard', ok and kaarten == 3 and page.locator('.win').count() == 1, (ok, kaarten, page.locator('.win').count()))
+    page.evaluate("()=>{TOETS=false;KWACHT=400;window.F=[];const v=document.createElement('div');v.style.cssText='width:600px;height:400px';document.body.append(v);const k=kaart(v,kaartVraag(1,'it').kaart);k.op(x=>F.push(x));window.TK=()=>{const p=k.punt('it');k.e.dispatchEvent(new MouseEvent('click',{clientX:p[0],clientY:p[1]}))};TK();window.VK=v}")
+    r = [page.evaluate('F.length')]
+    page.wait_for_timeout(450)
+    page.evaluate('TK()')
+    r += page.evaluate('F')
+    page.evaluate('()=>{VK.remove();KWACHT=0}')
+    check('a tap in the first moment of a new map does not count', r == [0, 'it'], r)
 
     # The name above a part of the world is that of the continent of the country. The middle of the country decides, roughly
     r = page.evaluate("""()=>{const L=kaartLees('w'),uit=new Set(),D={ca:'na',us:'na',cu:'ma',ht:'ma',jm:'ma',tr:'mo',ir:'mo',iq:'mo',sa:'mo',jo:'mo',lb:'mo'};let n=0;

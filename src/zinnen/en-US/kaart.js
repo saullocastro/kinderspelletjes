@@ -19,5 +19,6 @@ ZINNEN('en-US', {
   'Tik erop.': 'Tap it.',
   'Waar liggen {0}?': 'Where are {0}?',
   'Waar ligt {0}?': 'Where is {0}?',
+  'Zoek met de pijltjes en druk op Enter.': 'Use the arrow keys and press Enter.',
   'Tik op de kaart.': 'Tap the map.'
 });

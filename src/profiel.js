@@ -135,7 +135,7 @@ function haalWeg(n) {
 }
 // Een weggehaald kind terugzetten. Is er intussen een ander met die naam, dan krijgt dit kind er een letter bij. Geeft de naam terug.
 function terugKind(i) {
-  samen(); const e = S.prof.weg[i]; if (!e) return ''; const prof = Object.assign({}, S.prof, { weg: S.prof.weg.filter(q => q !== e) }), bij = n => n === S.naam ? S : prof[PN(n)], vol = n => S.namen.includes(n) && bij(n) && !isLeeg(bij(n)); let n = e.n;
+  samen(); const e = S.prof.weg[i]; if (!e) return ''; const prof = Object.assign({}, S.prof, { weg: S.prof.weg.filter(q => q !== e) }), bij = n => n === S.naam ? S : prof[PN(n)], vol = n => S.namen.includes(n) && bij(n) && heeftIets(bij(n)); let n = e.n;
   for (let l = 0; vol(n) && l < 25; l++) n = e.n.slice(0, NMAX - 2).replace(/[ '-]+$/, '') + ' ' + String.fromCharCode(66 + l);
   prof.af = zonder(prof.af, PN(n)); prof.oud = zonder(prof.oud, n); const namen = S.namen.includes(n) ? S.namen : S.namen.concat(n), o = kopie(e.o); let nw;
   // Helpt er intussen een ander kind met hetzelfde getal bij het Wiebelfeest, dan krijgt dit kind straks een nieuw

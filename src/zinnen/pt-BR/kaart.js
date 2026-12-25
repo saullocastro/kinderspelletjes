@@ -19,5 +19,6 @@ ZINNEN('pt-BR', {
   'Tik erop.': 'Toque aí.',
   'Waar liggen {0}?': 'Onde ficam {0}?',
   'Waar ligt {0}?': 'Onde fica {0}?',
+  'Zoek met de pijltjes en druk op Enter.': 'Procure com as setas e aperte Enter.',
   'Tik op de kaart.': 'Toque no mapa.'
 });

@@ -332,6 +332,12 @@ with sync_playwright() as p:
         check(f'and the two have a number of their own, {naam}', r == [True, fid], r)
         page.context.close()
 
+    # A new child with the same name who only helped, without a star yet, is not lost when the old one is put back
+    page = start(dict(GEZIN, fid=333, fst=dict(FEEST, v=3), prof=dict(GEZIN['prof'], weg=[{'n': 'Noor', 't': 1, 'o': oud}])))
+    r = page.evaluate("()=>[terugKind(0),S.naam,S.fid,S.prof['n:Noor B']&&S.prof['n:Noor B'].ster[0]]")
+    check('a child without a star who helped stays when a child of that name is put back', r == ['Noor B', 'Noor', 333, 7], r)
+    page.context.close()
+
     # A child who cannot read hears which task is left
     page = start()
     page.evaluate("()=>{S.snd=true;doeTaken(1);open(FST);ZEI.length=0;const l=feestRij(S.fst);klik('.wfp[data-k=\"'+l[0]+'\"]')}")
