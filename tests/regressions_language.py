@@ -277,6 +277,22 @@ with sync_playwright() as p:
     check('A sticker in the book is called by its name in this language', len(r[0]) == 1 and r[0][0][1] == r[1] != 'hond', r)
     page.context.close()
 
+    # ---------- Words a child should not meet, and words it should ----------
+    page = start(locale='pt-BR')
+    r = {}
+    for lang in LANGS:
+        r[lang] = page.evaluate("""l=>{S.snd=false;taalKies(l);const G=[].concat(...GAMES,...MEER).find(g=>g&&g.name==='Woordzoeker'),L=LELIJK.concat(LELIJKER[kortTaal()]),uit=[];
+          for(let k=0;k<90;k++){open(G,k%3);const n=[7,9,11][k%3],g=Q('.letters>div').map(c=>c.textContent),W=document.querySelector('.stage').ws.map(w=>w.p.map(q=>q[1]*n+q[0]));
+            for(const v of [[1,0],[0,1],[1,1],[-1,1],[-1,0],[0,-1],[-1,-1],[1,-1]])for(let s=0;s<n*n;s++){const p=[];for(let x=s%n,y=s/n|0;x>=0&&y>=0&&x<n&&y<n;x+=v[0],y+=v[1])p.push(y*n+x);const t=p.map(i=>g[i]).join('');
+              L.forEach(w=>{if(!t.startsWith(w))return;const q=p.slice(0,w.length);if(!W.some(c=>{const i=c.indexOf(q[0]);return i>=0&&(w.length<3?q.every(x=>c.includes(x)):q.every((x,j)=>c[i+j]===x))}))uit.push(w)})}}return uit}""", lang)
+    check('Woordzoeker: no rude word by chance, in any direction and language', not any(r.values()), r)
+    page.evaluate("taalKies('pt-BR')")
+    r = page.evaluate("['arvore','musica','manha','braco','bebe','pais','cafe','maca','mae'].map(w=>woordT().mooi[w])")
+    check('A Portuguese word typed without accents is written with them', r == ['árvore', 'música', 'manhã', 'braço', 'bebê', 'país', 'café', 'maçã', 'mãe'], r)
+    r = page.evaluate("['placesbr','placesgb','placesus'].map(v=>{const Q2=INHOUD[{placesbr:'pt-BR',placesgb:'en-GB',placesus:'en-US'}[v]].regio,l=LEER[v].plaats.slice(0,4).map(p=>Q2.plaats.find(q=>q[0]===p.slice(3))[1]);return new Set(l).size})")
+    check('Hoofdsteden: the first towns are not all in the same part of the country', r == [4, 4, 4], r)
+    page.context.close()
+
     # ---------- The language screen fits ----------
     r = {}
     for size in ((1180, 800), (740, 360), (390, 760), (320, 568)):

@@ -14,11 +14,13 @@ const kleurZin = (z, k, v) => { const o = inh('kleur'), w = o.vorm[v], b = o.bub
 // Winkeltje: r, n en dicht zijn in elk land hetzelfde
 const winkelNiv = i => isNl() ? WNIV[i] : Object.assign({}, WNIV[i], inh('geld').niveau[i]), winkelPrijs = () => isNl() ? WPRIJS : inh('geld').prijs;
 const geldStuk = v => { const s = inh('geld').stuk[v]; return s[0] === 'munt' ? inhoudMunt(s, v >= 100) : null; };
-const LELIJKER = { en: 'ass tit tits titties poo pee piss arse wank wanker fag faggot sex rape crap slag twat bastard bugger bollocks prick pussy coon paki spic gook hoe'.split(' '), pt: 'cu cuzao bosta caralho foda foder buceta xota xoxota viado bicha pica piroca rola cacete puto cagar mijo peido estupro sexo trouxa retardado macaco preto'.split(' ') };
+const LELIJKER = { en: 'ass tit tits titties poo pee piss arse wank wanker fag faggot sex rape crap slag twat bastard bugger bollocks prick pussy cum boob boobs porn coon paki spic gook hoe'.split(' '), pt: 'cu cuzao bosta caralho foda fode foder buceta teta tetas xota xoxota viado bicha pica piroca rola cacete puto cagar rabo mijo peido estupro sexo trouxa retardado macaco preto'.split(' ') };
 // Hoofdsteden: landen als [naam, hoofdstad], met de neutrale code erbij. van = 'van Frankrijk' als één stuk, voor het Portugees
 const landen = perTaal(() => isNl() ? STAD : [null, 1, 2].map(d => d && LANDC[d].map(c => { const l = inh('land')[d][c]; return Object.assign([l[0], l[1]], { c, van: l[2] || l[0] }); })));
 const landC = (d, p) => p.c || LANDC[d][STAD[d].indexOf(p)];
 const vulV = (z, v) => z.replace('{v}', v).replace('{h}', v).replace('{s}', v).replace('{w}', v).replace('{b}', v);
+// Elke streek om de beurt, anders hebben de vragen na elkaar hetzelfde antwoord
+const omDeBeurt = (l, van) => { const n = {}; return l.map((p, i) => [n[van(p)] = (n[van(p)] || 0) + 1, i, p]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(a => a[2]); };
 const streken = () => inh('regio').r, streekVan = c => { const r = streken()[c]; return r[3] || r[0]; };
 // De delen van het land en hun hoofdsteden. Zijn er te weinig hoofdsteden (Verenigd Koninkrijk), dan zijn de foute antwoorden andere steden
 function streekSpel(api) {
@@ -64,7 +66,7 @@ const plaatOp = perTaal(() => { const m = {}; if (!isNl()) Object.keys(PIC).conc
 const uitpak = t => { let v = ''; return (t.match(/\d[a-zà-ÿ]*/g) || []).map(x => v = v.slice(0, +x[0]) + x.slice(1)); };
 const woordT = perTaal(() => {
   const W = inh('woord'), SO = inh('soort'), sp = t => (t || '').split(' ').filter(Boolean), gb = TAAL === 'en-GB', niet = new Set((gb ? uitpak(LIJST_BRITS[1]) : []).concat(sp(W.weg))), mooi = {}, ook = {}, soort = [];
-  const l = uitpak(TAAL === 'pt-BR' ? LIJST_PT : LIJST_EN).concat(gb ? uitpak(LIJST_BRITS[0]) : []).filter(w => !niet.has(w)).concat(sp(W.bij)); l.forEach(w => { const k = kaal(w); if (k !== w && mooi[k] !== k) mooi[k] = mooi[k] || w; else if (k === w) mooi[k] = w; });
+  const l = uitpak(TAAL === 'pt-BR' ? LIJST_PT : LIJST_EN).concat(gb ? uitpak(LIJST_BRITS[0]) : []).filter(w => !niet.has(w)).concat(sp(W.bij)); l.forEach(w => { const k = kaal(w); if (k !== w && mooi[k] !== k) mooi[k] = mooi[k] || w; else if (k === w) mooi[k] = w; }); sp(W.mooi).forEach(w => { mooi[kaal(w)] = w; });
   Object.keys(SO).forEach(k => { sp(SO[k].w).forEach(w => { mooi[kaal(w)] = w.replace(/_/g, ' '); soort.push(kaal(w)); }); ook[k] = sp(SO[k].ook).map(w => { const q = w.split('='), b = kaal(q[0]); mooi[b] = (q[1] || q[0]).replace(/_/g, ' '); return b; }); });
   const nooit = new Set(sp(W.stil).map(kaal).concat(...Object.keys(ook).map(k => ook[k]))), R2 = raadW();
   return { lijst: [...new Set(l.map(kaal))], mooi, ook, tips: [...new Set(soort.concat(sp(inh('zoek')).map(kaal), Object.keys(PIC).map(k => kaal(plaatNaam(k))), inh('kruis').concat(R2[0], R2[1]).map(o => kaal(o[0]))))].filter(w => !nooit.has(w)) };
@@ -93,7 +95,7 @@ if (TALENAAN) {
   [['readen', EN, blok3('c', 'a', 't')], ['readpt', 'pt-BR', blok3('s', 'o', 'l')]].forEach(([v, taal, beeld]) => { const V = bijv(v, 'readnl', taal, { beeld, lees: it => in1(V.taal.indexOf(TAAL) >= 0 ? TAAL : V.taal.split(' ')[0], () => plaatNaam(it)) }); LEER.readnl.stap.forEach((s, i) => V.stap.push(stap(v + (i + 1), s, per(V, () => inh('lees')[i].split(' ')), () => [s.t, s.zin, s.zinz]))); });
   // Eerst de delen van het land met hun hoofdstad, dan steden. Een lange lijst wordt twee diploma's
   [['placesus', 'en-US'], ['placesgb', 'en-GB'], ['placesbr', 'pt-BR']].forEach(([v, taal]) => {
-    const Q = in1(taal, () => inh('regio')), pre = v.slice(-2), T = STREEKT[v], hoofd = Object.keys(Q.r).filter(c => Q.r[c][1]).map(c => pre + '-' + c), plaats = Q.plaats.map(p => pre + ':' + p[0]), V = bijv(v, 'placesnl', taal, { hoofd, plaats, lees: it => it[2] === ':' ? it.slice(3) : (Q.r[it.slice(3)] || [''])[0] }); Object.defineProperty(V, 'naam', { get: () => T[0], enumerable: true });
+    const Q = in1(taal, () => inh('regio')), pre = v.slice(-2), T = STREEKT[v], hoofd = Object.keys(Q.r).filter(c => Q.r[c][1]).map(c => pre + '-' + c), plaats = omDeBeurt(Q.plaats, p => p[1]).map(p => pre + ':' + p[0]), V = bijv(v, 'placesnl', taal, { hoofd, plaats, lees: it => it[2] === ':' ? it.slice(3) : (Q.r[it.slice(3)] || [''])[0] }); Object.defineProperty(V, 'naam', { get: () => T[0], enumerable: true });
     [hoofd, plaats].forEach((l, k) => { const n = l.length > 30 ? 2 : 1, h = Math.ceil(l.length / n); range(n).forEach(i => { const deel = l.slice(i * h, i * h + h), nr = n > 1 ? ` (${i + 1})` : ''; V.stap.push(stap(v + (V.stap.length + 1), { bij: [0], lvl: 0 }, () => deel, () => [T[k + 1][0] + nr, T[k + 1][1], T[k + 1][2]])); }); });
   });
   // Vreemde woorden: het onderdeel is het woord in die taal, zonder lidwoord. De stappen zijn dezelfde als bij Engels

@@ -172,7 +172,7 @@ ZINNEN('en-US', {
   /* klok = Klokkijken */
   'Ja, {0}!': 'Yes, {0}!',
   'Zet de klok op <em>{0}</em>': 'Set the clock to <em>{0}</em>',
-  'Zet de klok op {0}.': 'Set the clock to {0}.',
+  'Zet de klok op {0}.': 'Set the clock to {0}',
   /* winkel = Winkeltje */
   'Klaar!': 'Done!',
   /* klok = Klokkijken */

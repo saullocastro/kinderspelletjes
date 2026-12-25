@@ -2157,8 +2157,8 @@ INHOUD['en-US'] = {
   },
   lees: [
     'zon kat hond bus vos pet varken vis sok ei eend tent krab trommel maan bij kuiken ster boom kikker klok koe',
-    'blad boot trein regenboog kroon taart vlieger wolk slak robot tulp cactus draak spin raket citroen huis paard muis schaap boek schelp',
-    'pinguïn olifant dino paraplu sneeuwpop molen vulkaan zonnebloem sneeuwvlok zeester tractor trompet kasteel flamingo cupcake ananas'
+    'blad boot trein kroon taart vlieger wolk slak tulp huis paard muis schaap boek schelp',
+    'robot spin draak raket citroen cactus kasteel vulkaan regenboog pinguïn tractor trompet cupcake sneeuwpop molen olifant'
   ],
   hoort: [
     ['bij', 'bloem', 'The bee flies to the flower.'],
@@ -3256,8 +3256,8 @@ INHOUD['pt-BR'] = {
   // Words that sound the way they are written, easy ones first. Level 1 has no accents and no pairs of letters for one sound
   lees: [
     'zon maan bal kat eend kikker koe ei taart vlieger peer sok muis laars druiven beer boot octopus bloem huis klavertje',
-    'trein vis blad sleutel varken boek auto aap bij kaas vos wolk uil schaap spin konijn paard kasteel leeuw ballon banaan molen trommel appel robot kroon planeet',
-    'aardbei schildpad vlinder olifant paddenstoel watermeloen fiets kip lieveheersbeestje dino spook cadeau raket hond ster ananas rups zonnebloem klok vulkaan'
+    'trein vis blad sleutel varken boek auto bij kaas vos wolk schaap spin paard leeuw ballon appel robot',
+    'aap uil banaan konijn molen trommel kasteel kroon planeet aardbei raket ster klok vulkaan kip rups hond cadeau olifant ananas'
   ],
   hoort: [['bij', 'bloem', 'A abelha pousa na flor.'], ['aap', 'banaan', 'O macaco adora banana.'], ['muis', 'kaas', 'O rato adora queijo.'], ['konijn', 'wortel', 'O coelho gosta de cenoura.'], ['maan', 'ster', 'De noite, a lua e as estrelas brilham no céu.'], ['sok', 'laars', 'Primeiro você põe a meia, depois a bota.'],
     ['sleutel', 'huis', 'Com a chave, você abre a porta da casa.'], ['kip', 'ei', 'A galinha botou um ovo.'], ['blad', 'boom', 'A folha cai da árvore.'], ['trommel', 'trompet', 'Com o tambor e o trompete, você faz música.'], ['boot', 'vis', 'O barco navega no mar, e o peixe nada no mar.'], ['wolk', 'paraplu', 'A nuvem traz chuva. Abra o guarda-chuva!']],
@@ -3304,7 +3304,9 @@ INHOUD['pt-BR'] = {
     landen: { naam: 'países', noem: 'Diga {n} <em>países</em> que começam com {l}', ook: 'Taiwan Palestina Kosovo Bósnia=Bósnia_e_Herzegovina República_Centro-Africana Centro-Africana=República_Centro-Africana', hoort: 'Você acha que {w} é um país?', w: 'Afeganistão África_do_Sul Albânia Alemanha Andorra Angola Arábia_Saudita Argélia Argentina Armênia Austrália Áustria Azerbaijão Bahamas Bangladesh Barbados Barein Bélgica Belarus Belize Benin Bolívia Botsuana Brasil Brunei Bulgária Burkina_Fasso Burundi Butão Cabo_Verde Camarões Camboja Canadá Catar Cazaquistão Chade Chile China Chipre Colômbia Comores Congo Coreia_do_Norte Coreia_do_Sul Costa_do_Marfim Costa_Rica Croácia Cuba Dinamarca Djibuti Dominica Egito El_Salvador Emirados_Árabes Equador Eritreia Eslováquia Eslovênia Espanha Estados_Unidos Estônia Essuatíni Etiópia Fiji Filipinas Finlândia França Gabão Gâmbia Gana Geórgia Granada Grécia Guatemala Guiana Guiné Guiné-Bissau Guiné_Equatorial Haiti Holanda Honduras Hungria Iêmen Ilhas_Marshall Ilhas_Salomão Índia Indonésia Inglaterra Irã Iraque Irlanda Islândia Israel Itália Jamaica Japão Jordânia Kiribati Kuwait Laos Lesoto Letônia Líbano Libéria Líbia Liechtenstein Lituânia Luxemburgo Macedônia_do_Norte Madagascar Malásia Malaui Maldivas Mali Malta Marrocos Maurício Mauritânia México Mianmar Micronésia Moçambique Moldávia Mônaco Mongólia Montenegro Namíbia Nauru Nepal Nicarágua Níger Nigéria Noruega Nova_Zelândia Omã Países_Baixos Palau Panamá Papua-Nova_Guiné Paquistão Paraguai Peru Polônia Portugal Quênia Quirguistão Reino_Unido República_Dominicana República_Tcheca Romênia Ruanda Rússia Samoa San_Marino Santa_Lúcia São_Tomé_e_Príncipe Senegal Serra_Leoa Sérvia Singapura Síria Somália Sri_Lanka Sudão Sudão_do_Sul Suécia Suíça Suriname Tadjiquistão Tailândia Tanzânia Tchéquia Timor-Leste Togo Tonga Trinidad_e_Tobago Tunísia Turcomenistão Turquia Tuvalu Ucrânia Uganda Uruguai Uzbequistão Vanuatu Vaticano Venezuela Vietnã Zâmbia Zimbábue Antígua_e_Barbuda Bielorrússia' }
   },
   // Taken out of the word list: rude, violent or frightening words, words for the body, drink and tobacco, names of God
-  woord: { letters: 'abcdefgijlmnoprstv', weg: '', bij: '', stil: 'útero ovário ovários urina' },
+  woord: { letters: 'abcdefgijlmnoprstv', weg: '', bij: '', stil: 'útero ovário ovários urina',
+    // Zonder accent is dit ook een woord. Deze ziet en hoort een kind liever
+    mooi: 'agência alívio análise anúncio até avó babá balé baía baú baús bebê braço buquê calçada capitão clínica colônia comédia crédito cálculo câmbio círculo cópia cópias diálogo dominó dígito dívida dúvida dúvidas débito estágio faço força forças fábrica férias fórmula galã gambá hábitat hábito hóspede início judô júri lâmina lâminas líder líderes líquido louça louças maiô manhã março máquina máscara média médica médico metrô metrôs mágoa móveis módulo música músicas músico negócio notícia néon número olá papéis pastéis país peça peças peço pincéis polícia poça prática prático prêmio público página páginas pânico raça rádio refúgio réplica rótulo roça século série séries sítio sócio sumô tarô taça trança tranças tricô tripé tráfego término tábua vários várias veículo vídeo vínculo vítima vômito viço árbitro árvore árvores âncora ânimo ímpar íntimo óbvio ópera último última' },
   maak: [
     'floresta castelo borboleta girassol caminho cenoura estrela planeta caderno macacos pintura passeio',
     'cachoeira tartaruga biblioteca brincadeira jabuticaba bicicleta brinquedo trombeta marinheiro montanha alfabeto aventura',
@@ -4170,15 +4172,15 @@ ZINNEN('en-GB', {
   'Jij kunt rekenen met procenten, kwadraten en haakjes.': 'You can work with percentages, squares and brackets.',
   'plus over het tiental, zoals 38 + 25': 'adding with exchanging, like 38 + 25',
   'min door het tiental, zoals 62 − 35': 'subtracting with exchanging, like 62 − 35',
-  'plus tot en met 1000, met splitsen': 'adding up to 1,000 with exchanging',
-  'min tot en met 1000, met splitsen': 'subtracting up to 1,000 with exchanging',
+  'plus tot en met 1000, met splitsen': 'adding up to 1000 with exchanging',
+  'min tot en met 1000, met splitsen': 'subtracting up to 1000 with exchanging',
   'keer met splitsen, zoals 4 × 36': 'multiplying by partitioning, like 4 × 36',
   'procenten splitsen, zoals 15% van 60': 'splitting percentages, like 15% of 60',
   'twee keersommen optellen': 'adding two multiplications',
   'keersommen ongeveer uitrekenen': 'estimating multiplications',
-  'Splitsen tot en met 1000': 'Exchanging up to 1,000',
-  '{n} kan moeilijke sommen tot en met 1000 splitsen.': '{n} can solve hard sums up to 1,000 with exchanging.',
-  'Jij kunt moeilijke sommen tot en met 1000 splitsen.': 'You can solve hard sums up to 1,000 with exchanging.',
+  'Splitsen tot en met 1000': 'Exchanging up to 1000',
+  '{n} kan moeilijke sommen tot en met 1000 splitsen.': '{n} can solve hard sums up to 1000 with exchanging.',
+  'Jij kunt moeilijke sommen tot en met 1000 splitsen.': 'You can solve hard sums up to 1000 with exchanging.',
   '{n} kan procenten uitrekenen en weet wat je eerst doet in een som.': '{n} can find percentages and knows which step comes first in a calculation.',
   'Jij kunt procenten uitrekenen en weet wat je eerst doet in een som.': 'You can find percentages and know which step comes first in a calculation.',
   '{n} kan moeilijke sommen met kommagetallen en procenten.': '{n} can solve hard sums with decimals and percentages.',
@@ -4293,7 +4295,7 @@ ZINNEN('en-GB', {
   'Op soort: eten, dieren, kleren en vervoer': 'By kind: food, animals, clothes and things that go',
   'Kies een plaat, kies een kleur en tik op een vlak. Met het pijltje ga je een stap terug. Bij de lege plaat teken je zelf. Met de pijl naar beneden bewaar je je tekening.': 'Pick a picture, pick a colour and tap a space. The curved arrow takes you back one step. On the blank page, you make your own drawing. The arrow pointing down saves your drawing.',
   'Reken de som uit en tik op het antwoord. Na een fout zie je bessen of handige stapjes die je helpen. Een ≈ betekent: ongeveer.': 'Work out the sum and tap the answer. After a mistake, you see berries or handy steps to help you. The sign ≈ means: about.',
-  'Tot en met 1000, splitsen en keersommen': 'Up to 1,000, splitting numbers and multiplying',
+  'Tot en met 1000, splitsen en keersommen': 'Up to 1000, splitting numbers and multiplying',
   'Geld, maten, schatten en grote keersommen': 'Money, measuring, estimating and big multiplication',
   'Keer en delen gaan voor, kommagetallen en procenten': 'Order of operations, decimals and percentages',
   'Kommagetallen, haakjes, maten en lastige procenten': 'Decimals, brackets, measuring and tricky percentages',
@@ -4510,7 +4512,7 @@ ZINNEN('en-US', {
   /* klok = Klokkijken */
   'Ja, {0}!': 'Yes, {0}!',
   'Zet de klok op <em>{0}</em>': 'Set the clock to <em>{0}</em>',
-  'Zet de klok op {0}.': 'Set the clock to {0}.',
+  'Zet de klok op {0}.': 'Set the clock to {0}',
   /* winkel = Winkeltje */
   'Klaar!': 'Done!',
   /* klok = Klokkijken */
@@ -5153,7 +5155,7 @@ ZINNEN('en-US', {
   'Rekenen met grote getallen': 'Math with big numbers',
   'sub3': 'sub3',
   /* [] */
-  'Rekenen tot en met 1000': 'Math up to 1,000',
+  'Rekenen tot en met 1000': 'Math up to 1000',
   /* LEER */
   '{n} kan rekenen met grote getallen.': '{n} can do math with big numbers.',
   'Jij kunt rekenen met grote getallen.': 'You can do math with big numbers.',
@@ -5218,11 +5220,11 @@ ZINNEN('en-US', {
   'een klein getal bij een groot getal': 'adding a small number to a big number',
   'een klein getal van een groot getal af': 'subtracting a small number from a big number',
   'twee getallen met honderdtallen optellen': 'adding two three-digit numbers',
-  'plus tot en met 1000, met splitsen': 'adding up to 1,000 with regrouping',
-  'min tot en met 1000, met splitsen': 'subtracting up to 1,000 with regrouping',
+  'plus tot en met 1000, met splitsen': 'adding up to 1000 with regrouping',
+  'min tot en met 1000, met splitsen': 'subtracting up to 1000 with regrouping',
   'handig erbij, zoals 346 + 199': 'adding with a shortcut, like 346 + 199',
   'handig eraf, zoals 534 − 198': 'subtracting with a shortcut, like 534 − 198',
-  'van 1000 af halen': 'subtracting from 1,000',
+  'van 1000 af halen': 'subtracting from 1000',
   'ongeveer uitrekenen': 'estimating the answer',
   'keer met tientallen, zoals 6 × 70': 'multiplying by tens, like 6 × 70',
   'keer met splitsen, zoals 4 × 36': 'multiplying by breaking apart, like 4 × 36',
@@ -5250,11 +5252,11 @@ ZINNEN('en-US', {
   'Handig rekenen tot en met 100': 'Math shortcuts up to 100',
   '{n} kan handig rekenen tot en met 100.': '{n} can use math shortcuts up to 100.',
   'Jij kunt handig rekenen tot en met 100.': 'You can use math shortcuts up to 100.',
-  '{n} kan rekenen tot en met 1000.': '{n} can do math up to 1,000.',
-  'Jij kunt rekenen tot en met 1000.': 'You can do math up to 1,000.',
-  'Splitsen tot en met 1000': 'Regrouping up to 1,000',
-  '{n} kan moeilijke sommen tot en met 1000 splitsen.': '{n} can solve hard problems up to 1,000 with regrouping.',
-  'Jij kunt moeilijke sommen tot en met 1000 splitsen.': 'You can solve hard problems up to 1,000 with regrouping.',
+  '{n} kan rekenen tot en met 1000.': '{n} can do math up to 1000.',
+  'Jij kunt rekenen tot en met 1000.': 'You can do math up to 1000.',
+  'Splitsen tot en met 1000': 'Regrouping up to 1000',
+  '{n} kan moeilijke sommen tot en met 1000 splitsen.': '{n} can solve hard problems up to 1000 with regrouping.',
+  'Jij kunt moeilijke sommen tot en met 1000 splitsen.': 'You can solve hard problems up to 1000 with regrouping.',
   'Rekenen met geld en maten': 'Math with money and measurements',
   '{n} kan rekenen met geld en met maten.': '{n} can do math with money and measurements.',
   'Jij kunt rekenen met geld en met maten.': 'You can do math with money and measurements.',
@@ -6264,8 +6266,8 @@ ZINNEN('en-US', {
   'Tot en met 20, vaak over de tien heen': 'Up to 20, often going past ten',
   'Tot en met 100': 'Up to 100',
   'Tot en met 100, over de tien heen en handig rekenen': 'Up to 100, going past tens and using smart tricks',
-  'Tot en met 1000 met ronde getallen, en schatten': 'Up to 1,000 with round numbers, and estimating',
-  'Tot en met 1000, splitsen en keersommen': 'Up to 1,000, breaking numbers apart and multiplying',
+  'Tot en met 1000 met ronde getallen, en schatten': 'Up to 1000 with round numbers, and estimating',
+  'Tot en met 1000, splitsen en keersommen': 'Up to 1000, breaking numbers apart and multiplying',
   'Geld, maten, schatten en grote keersommen': 'Money, measuring, estimating, and big multiplication',
   'Keer en delen gaan voor, kommagetallen en procenten': 'Order of operations, decimals, and percents',
   'Kommagetallen, haakjes, maten en lastige procenten': 'Decimals, parentheses, measuring, and tricky percents',
@@ -10070,8 +10072,8 @@ const NLLET = 'eeeeeeeeennnnnaaaatttiiirrrooodddsslllgghhvvkkmmuubbppwwjjzzccff'
 const LELIJK = 'lul kut hoer neger pik piemel penis vagina tiet tieten kont anus reet poep pis kak stront slet seks sex porno homo flikker mof jood nazi hitler kanker tering tyfus kloot klote neuk neuken fuck shit cunt dick cock bitch nigger nigga slut whore puta merda bunda porra dood moord drugs trut teef drol bef'.split(' ');
 function zoeker(api) {
   const d = api.d, n = [7, 9, 11][d], m = [4, 6, 8][d], dirs = [[1, 0], [0, 1]].concat(d ? [[1, 1], [1, -1]] : [], d > 1 ? [[-1, 0], [0, -1], [-1, -1]] : []); let g, ws, mis = 0, uitw, vul;
-  // Elk lelijk woord naar rechts, omlaag of schuin omlaag, behalve als het gewoon in een verborgen woord zit, zoals hoer in hoera
-  const lelijk = () => { const uit = []; [[1, 0], [0, 1], [1, 1], [-1, 1]].forEach(v => range(n * n).forEach(s => { const p = []; for (let x = s % n, y = Math.floor(s / n); x >= 0 && x < n && y < n; x += v[0], y += v[1]) p.push(y * n + x); const t = p.map(i => vul[i]).join(''); (isNl() ? LELIJK : LELIJK.concat(LELIJKER[kortTaal()])).forEach(w => { if (t.indexOf(w)) return; const q = p.slice(0, w.length); if (!ws.some(a => { const c = a.p.map(k => k[1] * n + k[0]), i = c.indexOf(q[0]); return i >= 0 && q.every((k, j) => c[i + j] === k); })) uit.push(q); }); })); return uit; }, letter = () => Math.random() < .7 ? pick([...uitw]) : pick([...vindLetters()]);
+  // Elk lelijk woord, in alle acht richtingen, behalve als het gewoon in een verborgen woord zit, zoals hoer in hoera. Achterstevoren in een verborgen woord mag niet, alleen twee letters
+  const lelijk = () => { const uit = []; [[1, 0], [0, 1], [1, 1], [-1, 1], [-1, 0], [0, -1], [-1, -1], [1, -1]].forEach(v => range(n * n).forEach(s => { const p = []; for (let x = s % n, y = Math.floor(s / n); x >= 0 && x < n && y >= 0 && y < n; x += v[0], y += v[1]) p.push(y * n + x); const t = p.map(i => vul[i]).join(''); (isNl() ? LELIJK : LELIJK.concat(LELIJKER[kortTaal()])).forEach(w => { if (t.indexOf(w)) return; const q = p.slice(0, w.length); if (!ws.some(a => { const c = a.p.map(k => k[1] * n + k[0]); if (w.length < 3 && q.every(k => c.indexOf(k) >= 0)) return true; const i = c.indexOf(q[0]); return i >= 0 && q.every((k, j) => c[i + j] === k); })) uit.push(q); }); })); return uit; }, letter = () => Math.random() < .7 ? pick([...uitw]) : pick([...vindLetters()]);
   const schoon = () => { uitw = ws.map(w => w.w).join(''); vul = g.map(l => l || letter()); for (let k = 0; k < 60; k++) { const l = lelijk(); if (!l.length) return true; if (l.some(q => q.every(i => g[i]))) return false; l.forEach(q => q.forEach(i => { if (!g[i]) vul[i] = letter(); })); } return false; };
   do { g = Array(n * n).fill(''); ws = []; shuf(isNl() ? ALLW().concat(['uil', 'egel', 'vos', 'beer', 'haas', 'konijn', 'mol', 'eik', 'tent', 'wolk', 'bos']) : inh('zoek').split(' ')).filter((w, i, a) => a.indexOf(w) === i && w.length <= n && (!isNl() || w.indexOf('regen') && w.indexOf('ij') < 0)).some(w => { for (let k = 0; k < 60; k++) { const v = pick(dirs), x = rnd(n), y = rnd(n), p = [...w].map((_, i) => [x + v[0] * i, y + v[1] * i]); if (p.every((a, i) => a[0] >= 0 && a[1] >= 0 && a[0] < n && a[1] < n && (!g[a[1] * n + a[0]] || g[a[1] * n + a[0]] === w[i]))) { p.forEach((a, i) => g[a[1] * n + a[0]] = w[i]); ws.push({ w, p }); break; } } return ws.length === m; }); } while (ws.length < m || !schoon());
   const b = bord(api, n, n, { bot: 108, cls: 'letters' }), o = onder(api), cel = vul.map(l => el('div', '', l, b.e)), vond = new Set(); let van = null, nu = []; ws.forEach(w => el('span', '', w.w, o)); api.stage.ws = ws;
@@ -13632,11 +13634,13 @@ const kleurZin = (z, k, v) => { const o = inh('kleur'), w = o.vorm[v], b = o.bub
 // Winkeltje: r, n en dicht zijn in elk land hetzelfde
 const winkelNiv = i => isNl() ? WNIV[i] : Object.assign({}, WNIV[i], inh('geld').niveau[i]), winkelPrijs = () => isNl() ? WPRIJS : inh('geld').prijs;
 const geldStuk = v => { const s = inh('geld').stuk[v]; return s[0] === 'munt' ? inhoudMunt(s, v >= 100) : null; };
-const LELIJKER = { en: 'ass tit tits titties poo pee piss arse wank wanker fag faggot sex rape crap slag twat bastard bugger bollocks prick pussy coon paki spic gook hoe'.split(' '), pt: 'cu cuzao bosta caralho foda foder buceta xota xoxota viado bicha pica piroca rola cacete puto cagar mijo peido estupro sexo trouxa retardado macaco preto'.split(' ') };
+const LELIJKER = { en: 'ass tit tits titties poo pee piss arse wank wanker fag faggot sex rape crap slag twat bastard bugger bollocks prick pussy cum boob boobs porn coon paki spic gook hoe'.split(' '), pt: 'cu cuzao bosta caralho foda fode foder buceta teta tetas xota xoxota viado bicha pica piroca rola cacete puto cagar rabo mijo peido estupro sexo trouxa retardado macaco preto'.split(' ') };
 // Hoofdsteden: landen als [naam, hoofdstad], met de neutrale code erbij. van = 'van Frankrijk' als één stuk, voor het Portugees
 const landen = perTaal(() => isNl() ? STAD : [null, 1, 2].map(d => d && LANDC[d].map(c => { const l = inh('land')[d][c]; return Object.assign([l[0], l[1]], { c, van: l[2] || l[0] }); })));
 const landC = (d, p) => p.c || LANDC[d][STAD[d].indexOf(p)];
 const vulV = (z, v) => z.replace('{v}', v).replace('{h}', v).replace('{s}', v).replace('{w}', v).replace('{b}', v);
+// Elke streek om de beurt, anders hebben de vragen na elkaar hetzelfde antwoord
+const omDeBeurt = (l, van) => { const n = {}; return l.map((p, i) => [n[van(p)] = (n[van(p)] || 0) + 1, i, p]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(a => a[2]); };
 const streken = () => inh('regio').r, streekVan = c => { const r = streken()[c]; return r[3] || r[0]; };
 // De delen van het land en hun hoofdsteden. Zijn er te weinig hoofdsteden (Verenigd Koninkrijk), dan zijn de foute antwoorden andere steden
 function streekSpel(api) {
@@ -13682,7 +13686,7 @@ const plaatOp = perTaal(() => { const m = {}; if (!isNl()) Object.keys(PIC).conc
 const uitpak = t => { let v = ''; return (t.match(/\d[a-zà-ÿ]*/g) || []).map(x => v = v.slice(0, +x[0]) + x.slice(1)); };
 const woordT = perTaal(() => {
   const W = inh('woord'), SO = inh('soort'), sp = t => (t || '').split(' ').filter(Boolean), gb = TAAL === 'en-GB', niet = new Set((gb ? uitpak(LIJST_BRITS[1]) : []).concat(sp(W.weg))), mooi = {}, ook = {}, soort = [];
-  const l = uitpak(TAAL === 'pt-BR' ? LIJST_PT : LIJST_EN).concat(gb ? uitpak(LIJST_BRITS[0]) : []).filter(w => !niet.has(w)).concat(sp(W.bij)); l.forEach(w => { const k = kaal(w); if (k !== w && mooi[k] !== k) mooi[k] = mooi[k] || w; else if (k === w) mooi[k] = w; });
+  const l = uitpak(TAAL === 'pt-BR' ? LIJST_PT : LIJST_EN).concat(gb ? uitpak(LIJST_BRITS[0]) : []).filter(w => !niet.has(w)).concat(sp(W.bij)); l.forEach(w => { const k = kaal(w); if (k !== w && mooi[k] !== k) mooi[k] = mooi[k] || w; else if (k === w) mooi[k] = w; }); sp(W.mooi).forEach(w => { mooi[kaal(w)] = w; });
   Object.keys(SO).forEach(k => { sp(SO[k].w).forEach(w => { mooi[kaal(w)] = w.replace(/_/g, ' '); soort.push(kaal(w)); }); ook[k] = sp(SO[k].ook).map(w => { const q = w.split('='), b = kaal(q[0]); mooi[b] = (q[1] || q[0]).replace(/_/g, ' '); return b; }); });
   const nooit = new Set(sp(W.stil).map(kaal).concat(...Object.keys(ook).map(k => ook[k]))), R2 = raadW();
   return { lijst: [...new Set(l.map(kaal))], mooi, ook, tips: [...new Set(soort.concat(sp(inh('zoek')).map(kaal), Object.keys(PIC).map(k => kaal(plaatNaam(k))), inh('kruis').concat(R2[0], R2[1]).map(o => kaal(o[0]))))].filter(w => !nooit.has(w)) };
@@ -13711,7 +13715,7 @@ if (TALENAAN) {
   [['readen', EN, blok3('c', 'a', 't')], ['readpt', 'pt-BR', blok3('s', 'o', 'l')]].forEach(([v, taal, beeld]) => { const V = bijv(v, 'readnl', taal, { beeld, lees: it => in1(V.taal.indexOf(TAAL) >= 0 ? TAAL : V.taal.split(' ')[0], () => plaatNaam(it)) }); LEER.readnl.stap.forEach((s, i) => V.stap.push(stap(v + (i + 1), s, per(V, () => inh('lees')[i].split(' ')), () => [s.t, s.zin, s.zinz]))); });
   // Eerst de delen van het land met hun hoofdstad, dan steden. Een lange lijst wordt twee diploma's
   [['placesus', 'en-US'], ['placesgb', 'en-GB'], ['placesbr', 'pt-BR']].forEach(([v, taal]) => {
-    const Q = in1(taal, () => inh('regio')), pre = v.slice(-2), T = STREEKT[v], hoofd = Object.keys(Q.r).filter(c => Q.r[c][1]).map(c => pre + '-' + c), plaats = Q.plaats.map(p => pre + ':' + p[0]), V = bijv(v, 'placesnl', taal, { hoofd, plaats, lees: it => it[2] === ':' ? it.slice(3) : (Q.r[it.slice(3)] || [''])[0] }); Object.defineProperty(V, 'naam', { get: () => T[0], enumerable: true });
+    const Q = in1(taal, () => inh('regio')), pre = v.slice(-2), T = STREEKT[v], hoofd = Object.keys(Q.r).filter(c => Q.r[c][1]).map(c => pre + '-' + c), plaats = omDeBeurt(Q.plaats, p => p[1]).map(p => pre + ':' + p[0]), V = bijv(v, 'placesnl', taal, { hoofd, plaats, lees: it => it[2] === ':' ? it.slice(3) : (Q.r[it.slice(3)] || [''])[0] }); Object.defineProperty(V, 'naam', { get: () => T[0], enumerable: true });
     [hoofd, plaats].forEach((l, k) => { const n = l.length > 30 ? 2 : 1, h = Math.ceil(l.length / n); range(n).forEach(i => { const deel = l.slice(i * h, i * h + h), nr = n > 1 ? ` (${i + 1})` : ''; V.stap.push(stap(v + (V.stap.length + 1), { bij: [0], lvl: 0 }, () => deel, () => [T[k + 1][0] + nr, T[k + 1][1], T[k + 1][2]])); }); });
   });
   // Vreemde woorden: het onderdeel is het woord in die taal, zonder lidwoord. De stappen zijn dezelfde als bij Engels

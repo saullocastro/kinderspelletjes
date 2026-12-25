@@ -57,8 +57,8 @@ INHOUD['en-US'] = {
   },
   lees: [
     'zon kat hond bus vos pet varken vis sok ei eend tent krab trommel maan bij kuiken ster boom kikker klok koe',
-    'blad boot trein regenboog kroon taart vlieger wolk slak robot tulp cactus draak spin raket citroen huis paard muis schaap boek schelp',
-    'pinguïn olifant dino paraplu sneeuwpop molen vulkaan zonnebloem sneeuwvlok zeester tractor trompet kasteel flamingo cupcake ananas'
+    'blad boot trein kroon taart vlieger wolk slak tulp huis paard muis schaap boek schelp',
+    'robot spin draak raket citroen cactus kasteel vulkaan regenboog pinguïn tractor trompet cupcake sneeuwpop molen olifant'
   ],
   hoort: [
     ['bij', 'bloem', 'The bee flies to the flower.'],

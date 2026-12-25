@@ -5,7 +5,7 @@ ZINNEN('en-GB', {
   'Op soort: eten, dieren, kleren en vervoer': 'By kind: food, animals, clothes and things that go',
   'Kies een plaat, kies een kleur en tik op een vlak. Met het pijltje ga je een stap terug. Bij de lege plaat teken je zelf. Met de pijl naar beneden bewaar je je tekening.': 'Pick a picture, pick a colour and tap a space. The curved arrow takes you back one step. On the blank page, you make your own drawing. The arrow pointing down saves your drawing.',
   'Reken de som uit en tik op het antwoord. Na een fout zie je bessen of handige stapjes die je helpen. Een ≈ betekent: ongeveer.': 'Work out the sum and tap the answer. After a mistake, you see berries or handy steps to help you. The sign ≈ means: about.',
-  'Tot en met 1000, splitsen en keersommen': 'Up to 1,000, splitting numbers and multiplying',
+  'Tot en met 1000, splitsen en keersommen': 'Up to 1000, splitting numbers and multiplying',
   'Geld, maten, schatten en grote keersommen': 'Money, measuring, estimating and big multiplication',
   'Keer en delen gaan voor, kommagetallen en procenten': 'Order of operations, decimals and percentages',
   'Kommagetallen, haakjes, maten en lastige procenten': 'Decimals, brackets, measuring and tricky percentages',
