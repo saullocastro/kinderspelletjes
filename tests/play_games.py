@@ -2,6 +2,7 @@
 
 Usage: python3 tests/play_games.py AGE [GAME ...]     (AGE is 0 to 4; 0 = 4-5 years, 4 = 12+)
        python3 tests/play_games.py --donker AGE [GAME ...]
+       python3 tests/play_games.py --taal pt-BR AGE [GAME ...]     in another language: en-US, en-GB or pt-BR
 With --donker the games are played on the easiest level with the dark screen on, and twice a second every text on the
 screen is checked: it must be easy to read on its background (tests/contrast.js).
 """
@@ -20,6 +21,10 @@ REST = 350                                      # taps straight after a change o
 MAY_LOSE = ('Dammen', 'Mancala', 'Vier bessen', 'Omdraaien', 'Boter-kaas-en-eieren', 'Bessenveld', 'Kastanjeboom', 'Springstenen', 'Letterregen')
 DONKER = '--donker' in sys.argv
 ARGS = [a for a in sys.argv[1:] if a != '--donker']
+TAAL = 'nl-NL'
+if '--taal' in ARGS:
+    TAAL = ARGS.pop(ARGS.index('--taal') + 1)
+    ARGS.remove('--taal')
 age = int(ARGS[0])
 ONLY = ARGS[1:]                             # optional: names of the games to play
 size = {'width': 800, 'height': 1180} if age % 2 else {'width': 1180, 'height': 800}
@@ -37,7 +42,7 @@ def play(page, tap, index, level):
     if page.locator('.vr').count():              # the explanation opens and closes
         tap('.vr')
         page.wait_for_timeout(REST)
-        if page.locator('.hulp h2').text_content() != name:
+        if page.locator('.hulp h2').text_content() != page.evaluate('n=>spelNaam(n)', name):
             return name, 'explanation does not open'
         tap('.hulp .big', 1)
         page.wait_for_timeout(REST)
@@ -100,7 +105,7 @@ def free_play(page, tap, name):
         page.wait_for_timeout(100)
         if page.locator('.fk span').text_content() != '1 / 2':
             return 'album does not hold both photos'
-        page.get_by_text('Afspelen').click()
+        page.get_by_text(page.evaluate("vt('Afspelen')")).click()
         page.wait_for_function("document.querySelector('.fk span').textContent==='2 / 2'", timeout=10_000)
         return None
     if name == 'Dagtraining':
@@ -118,7 +123,7 @@ def free_play(page, tap, name):
 
 
 with sync_playwright() as p:
-    page = p.chromium.launch().new_context(viewport=size, has_touch=True, locale='nl-NL').new_page()
+    page = p.chromium.launch().new_context(viewport=size, has_touch=True, locale=TAAL).new_page()
     page.on('pageerror', lambda e: problems.append(f'script error: {e}'))
     page.on('request', lambda r: r.url.startswith('http') and problems.append(f'internet request: {r.url}'))
     if DONKER:
@@ -127,6 +132,8 @@ with sync_playwright() as p:
     if DONKER:
         page.evaluate("""c=>{const f=eval(c);window.LAAG=new Set();setInterval(()=>{const g=document.querySelector('.bar h1,.bar b');
             f().forEach(x=>LAAG.add((g?g.textContent:'')+': '+x.replace(/ [0-9.]+$/,'')))},500)}""", (ROOT / 'tests/contrast.js').read_text())
+    if page.evaluate('TAAL') != TAAL:
+        sys.exit(f'The app did not start in {TAAL}')
     page.evaluate("window.GN=''")
     page.evaluate('a=>{window.AVFILM=a}', json.loads((ROOT / 'tests/avontuur.json').read_text()))
     page.add_script_tag(path=str(ROOT / 'tests/bot.js'))

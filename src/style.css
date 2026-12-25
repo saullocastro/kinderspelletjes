@@ -437,3 +437,8 @@ h2{font-size:5vmin;font-size:clamp(26px,5vmin,46px);margin-bottom:2.5vh;text-ali
 @media (orientation:landscape) and (max-height:480px){.pscherm{padding:4px 12px 4px 21vw}.pscherm>.groot{position:absolute;left:1.5vw;top:50%;width:18vw;height:18vw;margin:-9vw 0 0}.pscherm h2{font-size:22px;margin:2px 0;text-align:center}.pscherm .tip.proefuit{font-size:17px;line-height:1.2;margin-top:2px;margin-bottom:2px;min-height:0;padding:0}.pscherm .proefrij{font-size:19px}.pscherm .tweek{margin:2px 0}.pscherm .tweek i{width:34px;height:34px}.pscherm .acties{margin-top:4px}}
 @media (max-width:360px){.kanr .tak{flex-wrap:wrap}.kanr .tak .big:not(.speelk){width:100%;max-width:none;margin:8px 0 0}.morgen{max-width:none;width:100%;margin:6px 0 0}}
 @media (max-width:360px) and (max-height:600px){.win.vol .dn{display:none}.win.vol h2{font-size:22px}.win.vol .slot{font-size:17px}.win.vol .st i{width:34px;height:34px}.win.vol .new{font-size:18px;line-height:1.15}.win.vol .new i{width:40px;height:40px}.win.vol .big.ki{font-size:16px;padding:10px 12px 6px;margin:3px}}
+/* Andere talen hebben langere namen: dan liever twee regels dan tot in de ronde hoek */
+.hint .bij{white-space:nowrap;padding:0;margin:0;background:none}
+html:not([lang="nl"]) .grid.meer .tile{padding-left:6px;padding-right:6px}
+@media (max-width:480px),(max-height:480px){html:not([lang="nl"]) .grid.meer .tile{padding-left:5px;padding-right:5px}html:not([lang="nl"]) .grid:not(.veel) .tile{padding-left:11px;padding-right:11px}html:not([lang="nl"]) .lv button{font-size:9.5px}html:not([lang="nl"]) .lv button b{font-size:12px}}
+@media (max-height:480px){html:not([lang="nl"]) .wknop .big{padding:8px 8px 5px;font-size:15px;margin:3px 2px}html:not([lang="nl"]) .wknop .bwk{padding:8px}}

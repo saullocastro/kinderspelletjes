@@ -80,7 +80,7 @@ Take care, per file (`--mens` gives the lines):
 
 ### 6. Proof, then release (now)
 
-- The bot plays every game in all four languages at every level, with the same tests: about four times as long, so in four jobs next to each other.
+- The bot plays every game in all four languages at every level, with the same tests: about four times as long, so in four jobs next to each other: `python3 tests/play_games.py --taal pt-BR AGE`.
 - `window.WWPROEFTAAL = 1` before the app starts puts ⟦ ⟧ around every translated sentence and makes it a third longer. So at 390x760, 740x360 and 1180x800: no text outside a button, no Dutch left. Then look at the screenshots of the real languages.
 - `--kaal` and `--sleutels` without mistakes in the tests that run on every change.
 - On a real tablet: a voice in each language, one that is missing, and changing between two children 50 times.
@@ -88,8 +88,7 @@ Take care, per file (`--mens` gives the lines):
 
 ## Still open, small
 
-- At 740x360 the Portuguese *Hora de arrumar* fills its tile up to the round corners: give long names two lines there, or a shorter name.
-- Boskrant: choices of eight letters or with a space (*por quê*) at 390 wide: look at it when the sentences are there.
+- Boskrant: choices of eight letters or with a space (*por quê*) at 390 wide: look at it with the longest ones.
 - The album in Fotoalbum has the name Wiebelwoud, as has the app: one name in every language, or not (*Wobblekin* was an idea).
 
 ## What can go wrong
