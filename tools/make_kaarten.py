@@ -24,11 +24,11 @@ import re
 import sys
 from collections import defaultdict
 
-from shapely.geometry import Point, Polygon, shape
+from shapely.geometry import Point, Polygon, mapping, shape
 from shapely.ops import unary_union
 
 HIER = pathlib.Path(__file__).resolve().parent.parent
-BESTAND = {'land': 'ne_10m_admin_0_countries_nld', 'iso': 'ne_10m_admin_0_countries_iso', 'deel': 'ne_10m_admin_1_states_provinces_lakes',
+BESTAND = {'land': 'ne_10m_admin_0_countries_nld', 'iso': 'ne_10m_admin_0_countries_iso', 'twist': 'ne_10m_admin_0_disputed_areas', 'deel': 'ne_10m_admin_1_states_provinces_lakes',
            'meer': 'ne_50m_lakes', 'meer10': 'ne_10m_lakes', 'plaats': 'ne_10m_populated_places_simple'}
 MAP = pathlib.Path(sys.argv[1])
 gelezen = {}
@@ -509,9 +509,13 @@ for f in lees('land'):
     if a in ('ATA', 'MAR'):
         continue
     land['cy' if a in CYPRUS else OP.get(a) or (p['ISO_A2_EH'].lower() if p['ISO_A2_EH'] not in ('-99', None) and p['ADM0_A3'] not in ('BRI', 'CLP', 'ATC', 'CSI', 'IOA') else a.lower())] += list(ringen(f['geometry']))
-for f in lees('iso'):                   # Morocco without Western Sahara
-    if f['properties']['ADM0_A3'] in ('MAR', 'SAH'):
-        land['ma' if f['properties']['ADM0_A3'] == 'MAR' else 'eh'] += list(ringen(f['geometry']))
+# Morocco without Western Sahara. Natural Earth gives the part west of the wall to Morocco, with the area once more in its list of disputed areas
+vlak = lambda soort, a: unary_union([shape(f['geometry']).buffer(0) for f in lees(soort) if f['properties']['ADM0_A3'] == a])
+west = unary_union([g for g in getattr(vlak('twist', 'MAR'), 'geoms', [vlak('twist', 'MAR')]) if g.contains(Point(-13, 25))])
+if west.is_empty:
+    sys.exit('Western Sahara is gone')
+land['ma'] += list(ringen(mapping(vlak('iso', 'MAR').difference(west))))
+land['eh'] += list(ringen(mapping(unary_union([vlak('iso', 'SAH'), west]))))
 # What this view of the world gives to nobody (Abyei, the Golan, the Ilemi triangle, ice between Chile and Argentina): land without a name.
 # Such a place is a hole that is not the Caspian Sea
 heel = unary_union([Polygon(r).buffer(0) for rr in land.values() for r in rr if opp(r) > 0 and abs(opp(r)) > .5])

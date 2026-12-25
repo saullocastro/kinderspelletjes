@@ -62,13 +62,14 @@ function kaart(vak, o) {
     s += `<path class="kland" d="${land.join('')}"/>`; if (L.dik.length) s += `<path class="kdik" d="${L.dik.map(r => kaartPad([r.map(B.p)]).slice(0, -1)).join('')}"/>`;
     const water = L.water.length ? `<path class="kwater" d="${kaartPad(wel(B.ring(L.water)))}"/>` : ''; s += water;
     const vlak = (c, kl) => { const m = B.p(L.mid[c]), g = Math.sqrt(px(c).reduce((a, r) => a + kaartOpp(r), 0)); s += `<path class="kvlak ${kl}" d="${kaartPad(px(c))}"/>${water}`; if (g < 20) s += `<circle class="kring ${kl}" cx="${m[0].toFixed(1)}" cy="${m[1].toFixed(1)}" r="${Math.max(17, g * 1.1).toFixed(1)}"/>`; return [m[0], m[1], g]; };
+    const deel = kaartRand(o.k, B.v) ? hoofdL(kaartNaam(o.k, B.v)) : ''; if (deel) vol.push([8, 2, 18 + kaartBreed(deel, f), f + 12]);
     if (mis) { const m = vlak(mis, 'mis'); s += `<path class="kkruis" d="M${m[0] - 7} ${m[1] - 7}l14 14m0 -14l-14 14"/>`; vol.push([m[0] - 9, m[1] - 9, m[0] + 9, m[1] + 9]); }
     if (stand) {
       const m = vlak(o.c, stand), st = stand === 'goed' && o.stad && L.stad[o.stad[0]], rm = m[2] < 20 ? 20 : 12; if (st) { const q = B.p(st); vol.push([q[0] - 8, q[1] - 8, q[0] + 8, q[1] + 8]); s += `<circle class="kstip" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="6"/>` + bord(o.stad[1], q[0], q[1], m[2] < 20 ? 19 : 11, f, 'st'); }
       if (o.tik && (!st || o.stad[1] !== o.naam)) s += bord(hoofdL(o.naam), m[0], m[1], rm, f);
     }
     if (mis && bij) { const m = B.p(L.mid[mis]); s += bord(hoofdL(bij), m[0], m[1], 12, f, 'mis'); }
-    if (kaartRand(o.k, B.v)) s += `<text class="kdeel" x="12" y="${f + 5}" font-size="${f}">${hoofdL(kaartNaam(o.k, B.v))}</text>`;
+    if (deel) s += `<text class="kdeel" x="12" y="${f + 5}" font-size="${f}">${deel}</text>`;
     const t = vt`Kaart: ${kaartNaam(o.k, B.v)}.` + (stand ? ' ' + vt`Gekleurd: ${o.naam}.` : ''); e.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:${W}px;height:${H}px" role="img" aria-label="${esc(t)}">${s}</svg>`; svgE = e.firstChild;
   };
   // Welk land bedoelt het kind? Een klein land heeft ruimte om zich heen, maar midden in een ander land tikken is altijd dat andere land. In zee telt het land vlakbij; ver in zee telt niet
@@ -83,12 +84,13 @@ function kaart(vak, o) {
     op: f => { e.classList.add('tik'); e.addEventListener('click', ev => { const r = svgE.getBoundingClientRect(); f(lees(ev.clientX - r.left, ev.clientY - r.top)); }); } };
 }
 let KMEET; const kaartBreed = (t, f) => { KMEET = KMEET || document.createElement('canvas').getContext('2d'); KMEET.font = `700 ${f}px Grandstander,sans-serif`; return KMEET.measureText(t).width; };
+// Eerst de zin en dan de kaart: een langere zin maakt de kaart soms kleiner.
 // Een kind zoekt een land op de kaart. Na een fout licht het goede land op, en tikt het kind daarop. Een tik in zee, ver van land, is geen fout
 function kaartZoek(c, kk, o, klaar, fout) {
   const zin = t => { c.querySelector('.kzin').innerHTML = t; }; let al = false, af = false;
   kk.op(x => {
-    if (af) return; if (x === o.c) { af = true; kk.zet('goed'); zin(o.stad ? vt`Goed zo! De hoofdstad is ${o.stad[1]}.` : vt('Goed zo!')); klaar(); return; } if (al) return; if (!x) { zin(vt('Tik op het land.')); return; }
-    al = true; const t = vt`Kijk, hier is het: ${o.naam}.`; kk.zet('kijk', x, o.heet(x)); zin(`${t} ${vt('Tik erop.')}`); fout(`${t} ${vt('Tik erop.')}`);
+    if (af) return; if (x === o.c) { af = true; zin(o.stad ? vt`Goed zo! De hoofdstad is ${o.stad[1]}.` : vt('Goed zo!')); kk.zet('goed'); klaar(); return; } if (al) return; if (!x) { zin(vt('Tik op het land.')); return; }
+    al = true; const t = vt`Kijk, hier is het: ${o.naam}.`; zin(`${t} ${vt('Tik erop.')}`); kk.zet('kijk', x, o.heet(x)); fout(`${t} ${vt('Tik erop.')}`);
   });
 }
 
@@ -105,6 +107,7 @@ const kaartWaar = (d, h, f) => {
 };
 // Is een land groot genoeg om op te tikken, ook op een kleine telefoon? Anders vragen we het niet
 const kaartTikt = perTaal(() => ({})), kaartKan = (d, c) => { const T = kaartTikt(), k = d + c; return T[k] === undefined ? T[k] = kaartKies(kaartVan(d).k, c, 290, 210, 36, 1).maat >= 9 : T[k]; };
+const kaartVraag = (d, c) => { const K1 = kaartVan(d), h = K1.heet(c), tik = vt('Tik op de kaart.'); return { q: `<h2>${kaartWaar(d, h, x => `<em>${x}</em>`)}</h2><p class="tip kzin">${tik}</p>`, say: `${kaartWaar(d, h, x => x)} ${tik}`, kaart: Object.assign(kaartBij(d, c), { tik: 1, heet: x => (K1.heet(x) || [''])[0] }) }; };
 // Een ronde: zeven vragen over hoofdsteden en plaatsen, en drie keer zoeken op de kaart. Zoeken gaat over een land dat net aan de beurt was: eerst zien, dan zelf vinden.
 // Het telt niet als bewijs: het onderdeel betekent dat een kind de hoofdstad kent, en dat zie je niet aan een tik op de kaart. In een proef wordt niet gezocht
 const KAARTL = 7, KAARTR = [0, 1, 2, -1, 3, 4, -1, 5, 6, -1];
@@ -112,7 +115,6 @@ function kaartRonde(api, L, vraag, code) {
   if (api.proef) return kies(api, L.length, vraag); const d = api.d, al = [], K1 = kaartVan(d);
   return kies(api, KAARTR.length, i => {
     if (KAARTR[i] >= 0) return vraag(KAARTR[i]); const n = KAARTR.slice(0, i).filter(x => x >= 0).length, straks = L.slice(n).filter(it => it[2] !== ':').map(code), mag = c => al.indexOf(c) < 0 && straks.indexOf(c) < 0 && kaartKan(d, c);
-    let l = L.slice(0, n).map(code).filter((c, j, a) => a.indexOf(c) === j && mag(c)); if (l.length > 1) l.pop(); if (!l.length) l = kaartLees(K1.k).codes.filter(c => K1.heet(c) && mag(c)); const c = pick(l), h = K1.heet(c), tik = vt('Tik op de kaart.'); al.push(c);
-    return { q: `<h2>${kaartWaar(d, h, x => `<em>${x}</em>`)}</h2><p class="tip kzin">${tik}</p>`, say: `${kaartWaar(d, h, x => x)} ${tik}`, kaart: Object.assign(kaartBij(d, c), { tik: 1, heet: x => (K1.heet(x) || [''])[0] }) };
+    let l = L.slice(0, n).map(code).filter((c, j, a) => a.indexOf(c) === j && mag(c)); if (l.length > 1) l.pop(); if (!l.length) l = kaartLees(K1.k).codes.filter(c => K1.heet(c) && mag(c)); const c = pick(l); al.push(c); return kaartVraag(d, c);
   });
 }

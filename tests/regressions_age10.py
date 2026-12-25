@@ -116,13 +116,17 @@ with sync_playwright() as p:
         seen = []
         for _ in range(3):
             go(page, name, 3, level, 60)
-            for _ in range(8):
-                seen.append(page.locator('.stage h2').first.text_content())
+            for _ in range(page.locator('.prog i').count()):
                 n = page.locator('.prog .on').count()
-                page.locator('.ans[data-goed]').evaluate('e=>e.click()')
+                if page.locator('.ans[data-goed]').count():
+                    seen.append(page.locator('.stage h2').first.text_content())
+                    page.locator('.ans[data-goed]').evaluate('e=>e.click()')
+                else:                       # a place to find on the map: tests/regressions_map.py
+                    page.evaluate("()=>{const [x,y]=document.querySelector('.stage').kaart.doel();document.querySelector('.kaart').dispatchEvent(new MouseEvent('click',{clientX:x,clientY:y,bubbles:true}))}")
                 page.wait_for_function("n=>document.querySelector('.win')||document.querySelectorAll('.prog .on').length>n", arg=n)
                 page.wait_for_timeout(30)
-        check(f'{name} level {level}: 24 different questions in three games', len(set(seen)) == 24, f'{len(set(seen))}')
+        many = 24 if name == 'Engels' else 21
+        check(f'{name} level {level}: {many} different questions in three games', len(set(seen)) == len(seen) == many, f'{len(set(seen))} of {len(seen)}')
     go(page, 'Engels', 3, 2, 60)
     check('Engels: the trap is one of the answers', page.evaluate("""()=>{const o=[];for(let i=0;i<40;i++){delete S.leer;shuf(ENG2[1]).forEach((x,k)=>{ENG2[1][k]=x});open(GAMES[3].find(g=>g.name==='Engels'));const w=document.querySelector('.stage h2 em').textContent,e=ENG2[1].find(x=>x[0]===w);if(e[2])o.push([...document.querySelectorAll('.ans')].some(a=>a.textContent===e[2]))}return o.length>3&&o.every(Boolean)}"""))
     done(page, 'words and facts')
