@@ -694,7 +694,7 @@ const ALLW = () => [].concat(WORDS[0], WORDS[1], WORDS[2]);
 // ---------- 4-5 jaar ----------
 function schaduw(api) {
   // Op Moeilijk lijken de keuzes op elkaar. Geen plaatje komt twee keer aan de beurt.
-  const n = [3, 4, 6][api.d], al = {}; kies(api, 6, q => { const l = api.d === 2 ? LIJKT[q % LIJKT.length] : PLAAT, s = shuf(l).slice(0, n), i = s.findIndex(p => !al[p]); [s[0], s[i]] = [s[i], s[0]]; al[s[0]] = 1; const om = api.d > 0 && rnd(2); return { cls: 'plaat' + (n === 4 ? ' vier' : ''), q: `<div class="groot${om ? '' : ' zwart'}">${stSvg(s[0])}</div>`, o: s.map(p => `<div class="${om ? 'zwart' : ''}">${stSvg(p)}</div>`), goed: s[0], fout: om ? vt('Kijk goed naar de vorm van het plaatje.') : vt('Kijk goed naar de vorm van de schaduw.'), say: om ? vt('Welke schaduw hoort bij dit plaatje?') : vt('Welk plaatje hoort bij deze schaduw?') }; });
+  const n = [3, 4, 6][api.d], al = {}; kies(api, 6, q => { const l = api.d === 2 ? LIJKT[q % LIJKT.length] : PLAAT, s = shuf(l).slice(0, n), i = s.findIndex(p => !al[p]); [s[0], s[i]] = [s[i], s[0]]; al[s[0]] = 1; const om = api.d > 0 && rnd(2); return { cls: 'plaat' + (n === 4 ? ' vier' : ''), q: `<div class="groot${om ? '' : ' zwart'}">${stSvg(s[0])}</div>`, o: s.map(p => `<div class="${om ? 'zwart' : ''}">${stSvg(p)}</div>`), goed: plaatNaam(s[0]), fout: om ? vt('Kijk goed naar de vorm van het plaatje.') : vt('Kijk goed naar de vorm van de schaduw.'), say: om ? vt('Welke schaduw hoort bij dit plaatje?') : vt('Welk plaatje hoort bij deze schaduw?') }; });
 }
 function tellen(api) {
   const top = [5, 10, 20][api.d]; let last0 = 0; const rij = leerKies('count', leerTot(top), 6); api.stage.rij = rij;
