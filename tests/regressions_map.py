@@ -68,6 +68,12 @@ def shapes(browser, check):
     r = page.evaluate("()=>{const f=[],P=[[6.1,49.75],[9.55,47.15],[1.55,42.55],[20.9,42.6],[35.75,33],[45.4,39.2],[35.25,32],[47.7,29.3]],Q2=[[28.3,-29.5],[27.7,-30.35],[33.65,21.9],[28.4,9.7],[-73.3,-49.5],[-56,-31],[31.5,-26.5],[121,23.8]];P.forEach(p=>['eu','w'].forEach(k=>{if(IN(k,...p).length!==1)f.push([k,p,IN(k,...p)])}));Q2.forEach(p=>{if(IN('w',...p).length!==1)f.push(['w',p,IN('w',...p)])});return f}")
     check('small land between other land is not a hole, and no two shapes lie on top of each other', r == [], r)
 
+    # The name above a part of the world is that of the continent of the country. The middle of the country decides, roughly
+    r = page.evaluate("""()=>{const L=kaartLees('w'),uit=new Set(),D={ca:'na',us:'na',cu:'ma',ht:'ma',jm:'ma',tr:'mo',ir:'mo',iq:'mo',sa:'mo',jo:'mo',lb:'mo'};let n=0;
+      const deel=c=>{const [x,y]=L.mid[c].map(v=>v/40);return D[c]||(x<-30?'sa':x>110&&y<-9?'oc':x<52?'af':'as')};
+      [[290,210],[330,190],[350,330],[374,300],[700,420],[1000,640]].forEach(([W,H])=>[0,1].forEach(t=>L.codes.forEach(c=>{const v=kaartKies('w',c,W,H,t?36:30,t).B.v,d=KWERELD[v][4]||v;n++;if(d!=='w'&&d!==deel(c)&&!(c==='eg'&&d==='mo'))uit.add(c+' '+d)})));return [n,[...uit]]}""")
+    check('a country is never on a map with the name of another continent', r[0] == 576 and r[1] == [], r)
+
     # Every place that is asked by tapping: the middle of every other place on that map is read as that place, and there is room around small ones
     for taal in TALEN:
         page.evaluate('t=>taalKies(t)', taal)

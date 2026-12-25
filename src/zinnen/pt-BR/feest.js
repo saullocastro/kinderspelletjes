@@ -90,7 +90,7 @@ ZINNEN('pt-BR', {
   'In het slot passen vijf schatten. Vijf vrienden bewaren er elk één. Maar de vrienden hebben het nog veel te druk.': 'Na fechadura cabem cinco tesouros. Cinco amigos guardam os tesouros, um com cada amigo. Mas os amigos ainda têm muito o que fazer.',
   'Help jij de vrienden? Dan krijg je hun schatten. Twee vrienden wachten al op jou. De anderen moet je zoeken.': 'Você ajuda os amigos? Aí você ganha os tesouros deles. Dois amigos já estão esperando. Os outros você precisa procurar.',
   'Het vorige feest was zo leuk dat er weer een komt! De vrienden hebben nieuwe plannen, en het slot is veranderd.': 'A última festa foi tão boa que vai ter outra! Os amigos têm novos planos, e a fechadura mudou.',
-  'Er passen weer vijf schatten in. Help de vrienden met hun klusjes. Twee staan er al klaar, de anderen moet je zoeken.': 'Outra vez, cabem cinco tesouros nela. Ajude os amigos com as tarefas. Dois já estão esperando, e os outros você precisa procurar.',
+  'Er passen weer vijf schatten in. Help de vrienden met hun klusjes. Twee staan er al klaar, de anderen moet je zoeken.': 'Outra vez, cabem cinco tesouros na fechadura. Ajude os amigos com as tarefas. Dois já estão esperando, e os outros você precisa procurar.',
   '{0} ligt helemaal links.': '{0} fica na ponta esquerda.',
   '{0} ligt helemaal rechts.': '{0} fica na ponta direita.',
   '{0} ligt precies in het midden.': '{0} fica bem no meio.',

@@ -19,6 +19,8 @@ function kaartLees(k) {
 // De delen van de wereld: het midden in lengte en breedte, hoeveel kilometer breed en hoog, en onder welke naam. De eerste is de hele wereld.
 // Een X in de naam van een venster: daar staat maar één land goed in beeld. Dat verklapt het bij zoeken op de kaart, dus dan doet zo'n venster niet mee
 const KWERELD = { w: [11, 11, 34600, 14300], na: [-96, 46, 8600, 6200], ma: [-76, 17, 3600, 2700], maX: [-76, 19, 1700, 1300, 'ma'], sa: [-60, -21, 6400, 7800], sn: [-66, 1, 4200, 3900, 'sa'], sg: [-57, 5, 1800, 1500, 'sa'], sz: [-61, -31, 3400, 3200, 'sa'], af: [18, 2, 8200, 8400], aw: [-2, 13, 4300, 3600, 'af'], anX: [-5, 30, 2200, 1700, 'af'], ao: [34, 1, 3300, 3300, 'af'], am: [32, -1, 1700, 1500, 'af'], az: [30, -18, 4700, 3700, 'af'], mo: [44, 29, 4300, 3400], ml: [38, 33, 1500, 1300, 'mo'], tr: [33, 38, 2700, 2200, 'mo'], as: [96, 34, 8200, 6400], zu: [81, 24, 4000, 3600, 'as'], zo: [112, 9, 4900, 4400, 'as'], oa: [125, 38, 3700, 3300, 'as'], ok: [128, 38, 1900, 1600, 'as'], oc: [147, -28, 6600, 5000] };
+// In welk werelddeel een land ligt. Alleen vensters van dat werelddeel doen mee, anders staat India op een kaart met de naam Afrika
+const KDEEL = {}; Object.entries({ na: 'ca us', ma: 'cu ht jm', sa: 'ar br cl co ec pe py sr uy ve', af: 'ao eg et gh ke ma mg ng rw sn ug zw', mo: 'eg iq ir jo lb sa tr', as: 'bd cn in jp kp kr mn my np ph pk th vn', oc: 'au nz' }).forEach(q => q[1].split(' ').forEach(c => { (KDEEL[c] = KDEEL[c] || []).push(q[0]); }));
 const kaartNaam = (k, v) => ({ nl: vt('Nederland'), us: vt('de Verenigde Staten'), gb: vt('het Verenigd Koninkrijk'), br: vt('Brazilië'), eu: vt('Europa'), w: vt('de wereld'), na: vt('Noord-Amerika'), ma: vt('Midden-Amerika'), sa: vt('Zuid-Amerika'), af: vt('Afrika'), mo: vt('het Midden-Oosten'), as: vt('Azië'), oc: vt('Oceanië') })[k === 'w' ? KWERELD[v][4] || v : k];
 // Van een punt op aarde naar een plat vlak in kilometers. De hele wereld: Equal Earth. Een deel: van boven gezien, zodat de vormen kloppen. In allebei is elk land even veel te groot of te klein
 const kaartPlat = v => {
@@ -36,7 +38,7 @@ const kaartOpp = r => { let a = 0; r.forEach((p, i) => { const q = r[(i + 1) % r
 function kaartMaat(L, B, c) { const l = B.ring(L.vorm[L.nr[c]]); if (!l.length) return { maat: 0, past: false }; let a = 0, uit = 0; l.forEach(r => { const o = kaartOpp(r); a += o; if (r.some(p => p[0] < 5 || p[1] < 5 || p[0] > B.W - 5 || p[1] > B.H - 5)) uit += o; }); return { maat: Math.sqrt(a), past: uit < a * .12 }; }
 // Het venster voor een land: het hele gebied als het land daar groot genoeg is, anders het eerste kleinere waar het wel groot genoeg is
 function kaartKies(k, c, W, H, min, tik) {
-  const L = kaartLees(k); let best = null; kaartVensters(k).filter(v => !tik || !/X/.test(v)).map((v, i) => { const B = kaartBeeld(k, v, W, H, kaartRand(k, v)); const m = kaartMaat(L, B, c); if (!i) m.past = true; return [v, B, m]; }).filter(q => q[2].past).sort((a, b) => a[2].maat - b[2].maat).forEach(q => { if (!best || best[2].maat < min) best = q; }); return { B: best[1], maat: best[2].maat };
+  const L = kaartLees(k); let best = null; kaartVensters(k).filter(v => (!tik || !/X/.test(v)) && (k !== 'w' || v === 'w' || KDEEL[c].indexOf(KWERELD[v][4] || v) >= 0)).map((v, i) => { const B = kaartBeeld(k, v, W, H, kaartRand(k, v)); const m = kaartMaat(L, B, c); if (!i) m.past = true; return [v, B, m]; }).filter(q => q[2].past).sort((a, b) => a[2].maat - b[2].maat).forEach(q => { if (!best || best[2].maat < min) best = q; }); return { B: best[1], maat: best[2].maat };
 }
 const kaartRand = (k, v) => k === 'w' && v !== 'w' ? 26 : 0;
 const kaartPad = l => l.map(r => 'M' + r.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z').join('');
@@ -89,7 +91,7 @@ let KMEET; const kaartBreed = (t, f) => { KMEET = KMEET || document.createElemen
 function kaartZoek(c, kk, o, klaar, fout) {
   const zin = t => { c.querySelector('.kzin').innerHTML = t; }; let al = false, af = false;
   kk.op(x => {
-    if (af) return; if (x === o.c) { af = true; zin(o.stad ? vt`Goed zo! De hoofdstad is ${o.stad[1]}.` : vt('Goed zo!')); kk.zet('goed'); klaar(); return; } if (al) return; if (!x) { zin(vt('Tik op het land.')); return; }
+    if (af) return; if (x === o.c) { af = true; zin(o.stad ? vt`Goed zo! ${o.stad[1]} is de hoofdstad.` : vt('Goed zo!')); kk.zet('goed'); klaar(); return; } if (al) return; if (!x) { zin(vt('Tik op het land.')); return; }
     al = true; const t = vt`Kijk, hier is het: ${o.naam}.`; zin(`${t} ${vt('Tik erop.')}`); kk.zet('kijk', x, o.heet(x)); fout(`${t} ${vt('Tik erop.')}`);
   });
 }
