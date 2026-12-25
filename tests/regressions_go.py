@@ -154,6 +154,18 @@ with sync_playwright() as p:
         r = ev("clearInterval(LOOP),[ZETTEN,ST().s.pas,STARS()]")
         check(f'a whole game comes to its end (age {a}, {r[0]} moves, {r[2]} stars)', 5 < r[0] < most and r[1] == 2, r)
 
+    # ---------- Passing too early while ahead ----------
+    ev("SPEEL(2,0,'wiebel')")
+    r = []
+    ev("LAAD(['.......','..xxx..','.......','..x.x..','.......','oo....o','..o....'])")
+    for k in range(2):
+        ev("KNOP('Pas').click()")
+        wacht(200)
+        tot("!ST().denkt||document.querySelector('.win')", 15000)
+        r.append(ev("[ST().s.rij[1],HINT().includes('open plekken')]"))
+        wacht(700)
+    check('who passes too early is told once, and may still pass', r == [[0, True], [1, False]], r)
+
     # ---------- Never slow, also on an old tablet ----------
     cdp = page.context.new_cdp_session(page)
     cdp.send('Emulation.setCPUThrottlingRate', {'rate': 6})

@@ -29,11 +29,12 @@ function go(api) {
 }
 function goPartij(api, samen) {
   const nr = api.lvl, L = GOL[nr], n = L.n, doel = L.doel, hulp = nr < 5, V = goVeld(api, n, i => tik(i)), o = onder(api), zet = V.zet; o.classList.add('gzo');
-  let s = goBegin(n), oud = [], kies = -1, wenk = -1, klaar = false, denkt = false, vraag = false, dood = [], tel = {}, toon = null, beurtNr = 0, zaad = 1 + rnd(1e8), gewaarschuwd = '';
+  let s = goBegin(n), oud = [], kies = -1, wenk = -1, klaar = false, denkt = false, vraag = false, dood = [], tel = {}, toon = null, beurtNr = 0, zaad = 1 + rnd(1e8), gewaarschuwd = '', open1 = '';
   const ik = () => samen || s.beurt === 1, kl = () => GOK[s.beurt], zegt = t => { zet(t); zeg(persoonlijk(t.replace(/&nbsp;/g, ' '))); }, gevaar = () => { const l = []; if (hulp && ik() && !klaar && !vraag) range(n * n).forEach(i => { if (s.g[i] === kl() && l.indexOf(i) < 0) { const q = goGroep(n, s.g, i); if (q.vrij.length === 1) l.push(...q.st); } }); return l; };
   const draw = () => { const k = kies >= 0 ? s.g.slice(0, kies) + kl() + s.g.slice(kies + 1) : s.g; V.teken(tel.g || k, Object.assign({ net: !tel.g && s.net >= 0 ? [s.net] : [], kies: [kies], wenk: [wenk], letop: gevaar(), dood, vrij: toon ? toon.vrij : [], groep: toon ? toon.st : [] }, tel.m)); V.kruis(kies); const weg = vraag || klaar; knop.style.display = V.s < 36 && !weg ? '' : 'none'; knop.disabled = kies < 0; pasK.style.display = doel || weg ? 'none' : ''; [terugK, tipK].forEach(b => { b.style.display = weg ? 'none' : ''; }); };
   const stand = () => samen ? vt`Zwart: ${s.pak[1]} van ${doel} &nbsp; Wit: ${s.pak[2]} van ${doel}` : vt`Jij: ${s.pak[1]} van ${doel} &nbsp; Wiebel: ${s.pak[2]} van ${doel}`;
-  const beurtT = () => { const w = samen ? (s.beurt === 1 ? vt('Zwart is aan de beurt') : vt('Wit is aan de beurt')) : vt('Jij bent aan de beurt'); return doel ? samen ? w + '<br>' + stand() : stand() : w; };
+  const standT = () => stand().split(' &nbsp; ').map(t => `<em class="gost">${t}</em>`).join(' &nbsp; ');
+  const beurtT = () => { const w = samen ? (s.beurt === 1 ? vt('Zwart is aan de beurt') : vt('Wit is aan de beurt')) : vt('Jij bent aan de beurt'); return doel ? samen ? w + '<br>' + standT() : standT() : w; };
   // Bij een andere zin staat er klein onder wie er aan de beurt is, en bij het pakspel de stand. Die tweede regel wordt niet voorgelezen
   const regel2 = () => samen || doel ? `<small>${beurtT()}</small>` : '', zet2 = t => zet(t + regel2()), zegt2 = t => { zet2(t); zeg(persoonlijk(t)); };
   // De gewone regel. Heeft de ander net gepast, dan hoort dat erbij, want dan telt Pas meteen
@@ -61,7 +62,11 @@ function goPartij(api, samen) {
   // Voor de tip denkt de Wiebel goed na, ook op Makkelijk, en zegt erbij waarom als dat duidelijk is
   const reden = i => { if (i < 0) return vt('Er valt niet veel meer te halen. Je mag passen.'); const r = goZet(s, i), b = goBuren(n, i); if (r.weg.length) return r.weg.length > 1 ? vt`Hier pak je ${r.weg.length} stenen.` : vt('Hier pak je een steen.'); if (b.some(j => s.g[j] === kl() && goGroep(n, s.g, j).vrij.length === 1) && goGroep(n, r.g, i).vrij.length > 1) return vt('Hier red je je steen.'); if (b.some(j => s.g[j] !== '.' && s.g[j] !== kl() && goGroep(n, r.g, j).vrij.length === 1)) return vt('Zo heeft de ander hier nog maar één vrijheid.'); return vt('Dit is een goede plek.'); };
   const tip = () => { if (klaar || denkt || vraag) return; tick(); denkt = true; kies = -1; toon = null; zet2(vt('Even kijken…')); draw(); const w = goWiebel(s, { sim: Math.max(600, L.sim), mis: 0, doel, komi: L.komi }, zaad++); reken(w, 1000, () => { denkt = false; const i = w.zet(doel ? .15 : .05); wenk = i; draw(); zegt2(reden(i)); }); };
-  const passen = () => { if (klaar || denkt || vraag) return; doe(goPas(s)); };
+  // Wie voorstaat maar te vroeg past, kan bij het tellen toch verliezen: open plekken tellen niet mee. Dat zeggen we één keer per stand. Nog een keer Pas, en het gebeurt
+  const passen = () => {
+    if (klaar || denkt || vraag) return; if (doel || samen || open1 === s.g || !goTel(n, s.g, []).niemand) return doe(goPas(s));
+    denkt = true; zet2(vt('Even kijken…')); draw(); const p = goPeil(s); reken(p, 700, () => { denkt = false; const v = p.van(), t = goTel(n, s.g, goDood(s, v)); if (v.reduce((a, b) => a + b, 0) <= L.komi || t.zwart - t.wit > L.komi) return doe(goPas(s)); open1 = s.g; draw(); zegt2(vt('Er zijn nog open plekken te verdelen. Speel door, of tik nog een keer op Pas.')); });
+  };
   // Twee keer gepast: welke stenen zijn verloren? De app laat het zien, en wie het er niet mee eens is, speelt verder
   const slot = () => { denkt = true; zet(vt('Even kijken…')); draw(); const p = goPeil(s); reken(p, 1500, () => { denkt = false; dood = goDood(s, p.van()); if (!dood.length) return telling(); vraag = true; draw(); zegt(vt('De stenen met een kruis kun je niet meer redden. Klopt dat?')); jaK.style.display = neeK.style.display = ''; }); };
   const antwoord = ja => { if (!vraag || klaar) return; vraag = false; jaK.style.display = neeK.style.display = 'none'; tick(); beurtNr++; if (ja) return telling(); dood = []; s = Object.assign({}, s, { pas: 0, rij: [0, 0, 0], beurt: samen ? s.beurt : 1 }); draw(); zegt2(vt('Speel maar verder. Pas als je klaar bent.')); };

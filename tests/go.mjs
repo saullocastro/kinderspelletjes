@@ -71,5 +71,6 @@ const passer = (s, L) => { let k = 0; while (s.pas < 2 && k < 60) { if (s.beurt 
 const echt = GOL.slice(3), leeg = echt.map(L => passer(goBegin(L.n), L)); check('two passes at the start end the game, and do not win it', leeg.every(u => u[0] === 2 && u[1] < 0), leeg);
 const achter = ['...o...', '.x.o...', '..xo.o.', '...oo..', '.x..o..', '..xxo..', '...xo..'], kop = [1, 2, 3].map(k => passer(bord(achter), GOL[2 + k])); check('who is behind and passes sees the count after two passes', kop.every(u => u[0] <= 3 && u[1] < 0), kop);
 const voorop = ['...x...', 'x..x..x', '..xxx..', 'xxxxxxx', '..x.xx.', 'xxxoooo', 'oooo.o.'], win = [3, 6, 9].map(k => passer(bord(voorop), GOL[k])); check('who is ahead gets the count too, after five passes at most', win.every(u => u[0] <= 5), win);
+const ver = passer(bord(['....ooo..', '...xo.ox.', '..oxxox..', '.xox.ooo.', '.xox.o.xx', 'oxxxxxx.o', '.xooooxo.', 'oxx.oxxo.', '.o.xo....']), GOL[5]); check('who is far ahead with open points left does not lose by passing', ver[0] === 2 && ver[1] > 0, ver);
 { let u = goBegin(7); u = goPas(u); const r1 = u.rij[1]; u = goZet(u, 3); u = goPas(u); check('passes in a row are counted per player, and a move starts again', r1 === 1 && u.rij[1] === 2 && goZet(goPas(u), 5).rij[1] === 0, u.rij); }
 console.log(bad ? bad + ' failed' : 'all good'); process.exit(bad ? 1 : 0);

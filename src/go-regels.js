@@ -136,15 +136,15 @@ const goRest = (s, van) => range(s.n * s.n).filter(i => s.g[i] === '.' && Math.a
 // De zet van de Wiebel, in stukjes: stap(ms) tot hij klaar is, dan zet(): een plek, of -1 als hij past
 function goWiebel(s, L, zaad) {
   const V = s.n * s.n, vol = [...s.g].filter(k => k !== '.').length, B = goSnel(s.n), ik = s.beurt; B.laad(s.g); B.zaad(zaad * 7919 + 13); B.kans(9); const mis = B.kans(1000) < L.mis * 1000;
-  // Past de ander steeds, dan stopt de Wiebel zodra hij voorstaat bij het tellen. Staat hij achter, dan speelt hij door, maar niet eindeloos
-  const past = s.rij[3 - ik] > 1, voor = () => { const t = goTel(s.n, s.g, goDood(s, P.van())), v = t.zwart - t.wit - L.komi; return ik === 1 ? v > 0 : v < 0; };
+  // Past de ander steeds, dan stopt de Wiebel zodra hij voorstaat bij het tellen, of als hij ver achterstaat, ook met alle open plekken erbij. Anders speelt hij door, maar niet eindeloos
+  const past = s.rij[3 - ik] > 1, uitgemaakt = () => { const van = P.van(), t = goTel(s.n, s.g, goDood(s, van)), k = ik === 1 ? 1 : -1, v = (t.zwart - t.wit - L.komi) * k, w = (van.reduce((a, b) => a + b, 0) - L.komi) * k; return v > 0 || v < 0 && w < -t.niemand / 2; };
   const D = goDenk(s, { sim: L.sim, doel: L.doel, komi: L.komi, zaad }), P = !L.doel && (s.pas || vol > V * .35) ? past ? goPeil(goPas(s)) : goPeil(s, GOPEIL, zaad) : null; // is alles al verdeeld, wie er ook mag? Dan kan hij passen
   // Niet opletten: ergens bij de andere stenen, zonder te zien wat er te pakken of te redden valt
   const slordig = () => { const l = range(V).filter(i => { const p = B.punt(i); if (!B.mag(p, ik) || B.oog(p, ik) || B.klem(p, ik) || goZet(s, i).fout) return false; const x = i % s.n, y = Math.floor(i / s.n); if (goBuren(s.n, i).some(j => s.g[j] !== '.' && s.g[j] !== GOK[ik] && goGroep(s.n, s.g, j).vrij.length < 2)) return false; return !vol || range(V).some(j => s.g[j] !== '.' && Math.abs(j % s.n - x) + Math.abs(Math.floor(j / s.n) - y) < 3); }); return l.length ? l[B.kans(l.length)] : -1; };
   return {
     stap: ms => { const t = Date.now(); return (!P || P.stap(ms)) && (mis && !P || Date.now() - t >= ms ? mis : D.stap(ms - (Date.now() - t))); },
     // marge: neem liever een zet die iets pakt als die bijna even goed is (voor de tip, want dat is goed te begrijpen)
-    zet: marge => { if (P && past && (voor() || ik === 2 && s.rij[1] >= GOGEDULD)) return -1; if (P) { const [a, b] = P.elk(); if (!goRest(s, a).length && !goRest(s, b).length && a.every((v, i) => Math.abs(v - b[i]) < GOZEKER)) return -1; } if (mis) { const i = slordig(); if (i >= 0) return i; if (!D.gedaan()) D.stap(20); } const l = D.zetten(), q = marge && l.find(v => v.w > l[0].w - marge && goZet(s, v.i).weg.length); return l.length ? (q || l[0]).i : -1; }
+    zet: marge => { if (P && past && (uitgemaakt() || s.rij[3 - ik] >= GOGEDULD)) return -1; if (P) { const [a, b] = P.elk(); if (!goRest(s, a).length && !goRest(s, b).length && a.every((v, i) => Math.abs(v - b[i]) < GOZEKER)) return -1; } if (mis) { const i = slordig(); if (i >= 0) return i; if (!D.gedaan()) D.stap(20); } const l = D.zetten(), q = marge && l.find(v => v.w > l[0].w - marge && goZet(s, v.i).weg.length); return l.length ? (q || l[0]).i : -1; }
   };
 }
 // Voor de telling: van wie wordt elke plek, als zwart begint en als wit begint? Het gemiddelde telt, want er is niemand meer aan de beurt

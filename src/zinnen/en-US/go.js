@@ -2,6 +2,7 @@
 ZINNEN('en-US', {
   /* GOX */
   /* goVeld */
+  'Er zijn nog open plekken te verdelen. Speel door, of tik nog een keer op Pas.': 'There are still open spots to share out. Play on, or tap Pass again.',
   'zwart': 'black',
   'wit': 'white',
   /* GOFOUT */

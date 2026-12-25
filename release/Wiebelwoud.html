@@ -501,7 +501,7 @@ html:not([lang="nl"]) .grid.meer .tile{padding-left:6px;padding-right:6px}
 @media (max-height:480px),(max-width:480px){.metk{padding:6px 8px;grid-column-gap:10px}.metk .prog i{width:10px;height:10px;margin:0 2px 3px}.metk .ansr{grid-gap:7px;margin-top:6px}.metk .ansr .ans{min-height:46px;padding:4px 6px;border-radius:16px;font-size:clamp(16px,4.6vmin,20px)}.metk .vraag h2{margin:0 0 4px;font-size:clamp(17px,5.4vmin,23px)}.metk .kzin{margin:0 0 4px;font-size:16px;min-height:2.4em}.kaart svg{border-radius:14px}}
 @media (orientation:landscape) and (max-height:345px){.metk{padding:3px 8px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.metk .prog{margin-bottom:1px}.metk .prog i{margin-bottom:1px}.metk .vraag h2{font-size:16px;margin:0 0 2px;line-height:1.08}.metk .ansr{grid-gap:4px;margin-top:2px}.metk .ansr .ans{min-height:44px;font-size:16px;line-height:1}}
 /* Go */
-.hint .gohint{flex-wrap:wrap;justify-content:center}.gohint small{display:block;flex:1 0 100%;font-size:.78em;line-height:1.15;opacity:.95}.gob{background:#e9c88c;border-radius:10px;box-shadow:0 0 0 8px #8a5a35;touch-action:manipulation}.gob .gol{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}.gob .gol svg{display:block;width:100%;height:100%}.gob button{position:relative;padding:0;min-width:0;min-height:0;border-radius:50%;background:none;display:flex;align-items:center;justify-content:center}.gob i{display:block;width:95%;height:95%;border-radius:50%;pointer-events:none}.gob i svg{display:block;width:100%;height:100%}
+.gost{font-style:normal;white-space:nowrap}.hint .gohint{flex-wrap:wrap;justify-content:center}.gohint small{display:block;flex:1 0 100%;font-size:.78em;line-height:1.15;opacity:.95}.gob{background:#e9c88c;border-radius:10px;box-shadow:0 0 0 8px #8a5a35;touch-action:manipulation}.gob .gol{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}.gob .gol svg{display:block;width:100%;height:100%}.gob button{position:relative;padding:0;min-width:0;min-height:0;border-radius:50%;background:none;display:flex;align-items:center;justify-content:center}.gob i{display:block;width:95%;height:95%;border-radius:50%;pointer-events:none}.gob i svg{display:block;width:100%;height:100%}
 .gokr{position:absolute;left:0;top:0;width:100%;height:3px;margin-top:-1px;background:#c2386b;opacity:.75;pointer-events:none}.gokr.op{width:3px;height:100%;margin:0 0 0 -1px}
 .gob button:after{content:"";position:absolute;pointer-events:none;display:none;box-sizing:border-box;border-radius:50%}.gob .net:after{display:block;width:36%;height:36%;background:#ff7a2f;border:2px solid #fff}.gob .w.net:after{border-color:#5a2a10}.gob.gokl .net:after{width:56%;height:56%;border-width:1.5px}
 .gob .kies i{opacity:.72;box-shadow:0 0 0 3px #c2386b}.gob .groep i{box-shadow:0 0 0 4px #2f8fd0}.gob .ring i{box-shadow:0 0 0 4px #c2386b}.gob .l.ring i{width:70%;height:70%;box-shadow:0 0 0 4px #c2386b,inset 0 0 0 50px rgba(255,255,255,.35)}.gob .letop i{box-shadow:0 0 0 4px #e02a1c,0 0 0 6px #fff}
@@ -5293,6 +5293,7 @@ ZINNEN('en-US', {
 ZINNEN('en-US', {
   /* GOX */
   /* goVeld */
+  'Er zijn nog open plekken te verdelen. Speel door, of tik nog een keer op Pas.': 'There are still open spots to share out. Play on, or tap Pass again.',
   'zwart': 'black',
   'wit': 'white',
   /* GOFOUT */
@@ -7884,6 +7885,7 @@ ZINNEN('pt-BR', {
 ZINNEN('pt-BR', {
   /* GOX */
   /* goVeld */
+  'Er zijn nog open plekken te verdelen. Speel door, of tik nog een keer op Pas.': 'Ainda há lugares abertos para disputar. Continue jogando ou toque em Passar de novo.',
   'zwart': 'preta',
   'wit': 'branca',
   /* GOFOUT */
@@ -14244,15 +14246,15 @@ const goRest = (s, van) => range(s.n * s.n).filter(i => s.g[i] === '.' && Math.a
 // De zet van de Wiebel, in stukjes: stap(ms) tot hij klaar is, dan zet(): een plek, of -1 als hij past
 function goWiebel(s, L, zaad) {
   const V = s.n * s.n, vol = [...s.g].filter(k => k !== '.').length, B = goSnel(s.n), ik = s.beurt; B.laad(s.g); B.zaad(zaad * 7919 + 13); B.kans(9); const mis = B.kans(1000) < L.mis * 1000;
-  // Past de ander steeds, dan stopt de Wiebel zodra hij voorstaat bij het tellen. Staat hij achter, dan speelt hij door, maar niet eindeloos
-  const past = s.rij[3 - ik] > 1, voor = () => { const t = goTel(s.n, s.g, goDood(s, P.van())), v = t.zwart - t.wit - L.komi; return ik === 1 ? v > 0 : v < 0; };
+  // Past de ander steeds, dan stopt de Wiebel zodra hij voorstaat bij het tellen, of als hij ver achterstaat, ook met alle open plekken erbij. Anders speelt hij door, maar niet eindeloos
+  const past = s.rij[3 - ik] > 1, uitgemaakt = () => { const van = P.van(), t = goTel(s.n, s.g, goDood(s, van)), k = ik === 1 ? 1 : -1, v = (t.zwart - t.wit - L.komi) * k, w = (van.reduce((a, b) => a + b, 0) - L.komi) * k; return v > 0 || v < 0 && w < -t.niemand / 2; };
   const D = goDenk(s, { sim: L.sim, doel: L.doel, komi: L.komi, zaad }), P = !L.doel && (s.pas || vol > V * .35) ? past ? goPeil(goPas(s)) : goPeil(s, GOPEIL, zaad) : null; // is alles al verdeeld, wie er ook mag? Dan kan hij passen
   // Niet opletten: ergens bij de andere stenen, zonder te zien wat er te pakken of te redden valt
   const slordig = () => { const l = range(V).filter(i => { const p = B.punt(i); if (!B.mag(p, ik) || B.oog(p, ik) || B.klem(p, ik) || goZet(s, i).fout) return false; const x = i % s.n, y = Math.floor(i / s.n); if (goBuren(s.n, i).some(j => s.g[j] !== '.' && s.g[j] !== GOK[ik] && goGroep(s.n, s.g, j).vrij.length < 2)) return false; return !vol || range(V).some(j => s.g[j] !== '.' && Math.abs(j % s.n - x) + Math.abs(Math.floor(j / s.n) - y) < 3); }); return l.length ? l[B.kans(l.length)] : -1; };
   return {
     stap: ms => { const t = Date.now(); return (!P || P.stap(ms)) && (mis && !P || Date.now() - t >= ms ? mis : D.stap(ms - (Date.now() - t))); },
     // marge: neem liever een zet die iets pakt als die bijna even goed is (voor de tip, want dat is goed te begrijpen)
-    zet: marge => { if (P && past && (voor() || ik === 2 && s.rij[1] >= GOGEDULD)) return -1; if (P) { const [a, b] = P.elk(); if (!goRest(s, a).length && !goRest(s, b).length && a.every((v, i) => Math.abs(v - b[i]) < GOZEKER)) return -1; } if (mis) { const i = slordig(); if (i >= 0) return i; if (!D.gedaan()) D.stap(20); } const l = D.zetten(), q = marge && l.find(v => v.w > l[0].w - marge && goZet(s, v.i).weg.length); return l.length ? (q || l[0]).i : -1; }
+    zet: marge => { if (P && past && (uitgemaakt() || s.rij[3 - ik] >= GOGEDULD)) return -1; if (P) { const [a, b] = P.elk(); if (!goRest(s, a).length && !goRest(s, b).length && a.every((v, i) => Math.abs(v - b[i]) < GOZEKER)) return -1; } if (mis) { const i = slordig(); if (i >= 0) return i; if (!D.gedaan()) D.stap(20); } const l = D.zetten(), q = marge && l.find(v => v.w > l[0].w - marge && goZet(s, v.i).weg.length); return l.length ? (q || l[0]).i : -1; }
   };
 }
 // Voor de telling: van wie wordt elke plek, als zwart begint en als wit begint? Het gemiddelde telt, want er is niemand meer aan de beurt
@@ -14296,11 +14298,12 @@ function go(api) {
 }
 function goPartij(api, samen) {
   const nr = api.lvl, L = GOL[nr], n = L.n, doel = L.doel, hulp = nr < 5, V = goVeld(api, n, i => tik(i)), o = onder(api), zet = V.zet; o.classList.add('gzo');
-  let s = goBegin(n), oud = [], kies = -1, wenk = -1, klaar = false, denkt = false, vraag = false, dood = [], tel = {}, toon = null, beurtNr = 0, zaad = 1 + rnd(1e8), gewaarschuwd = '';
+  let s = goBegin(n), oud = [], kies = -1, wenk = -1, klaar = false, denkt = false, vraag = false, dood = [], tel = {}, toon = null, beurtNr = 0, zaad = 1 + rnd(1e8), gewaarschuwd = '', open1 = '';
   const ik = () => samen || s.beurt === 1, kl = () => GOK[s.beurt], zegt = t => { zet(t); zeg(persoonlijk(t.replace(/&nbsp;/g, ' '))); }, gevaar = () => { const l = []; if (hulp && ik() && !klaar && !vraag) range(n * n).forEach(i => { if (s.g[i] === kl() && l.indexOf(i) < 0) { const q = goGroep(n, s.g, i); if (q.vrij.length === 1) l.push(...q.st); } }); return l; };
   const draw = () => { const k = kies >= 0 ? s.g.slice(0, kies) + kl() + s.g.slice(kies + 1) : s.g; V.teken(tel.g || k, Object.assign({ net: !tel.g && s.net >= 0 ? [s.net] : [], kies: [kies], wenk: [wenk], letop: gevaar(), dood, vrij: toon ? toon.vrij : [], groep: toon ? toon.st : [] }, tel.m)); V.kruis(kies); const weg = vraag || klaar; knop.style.display = V.s < 36 && !weg ? '' : 'none'; knop.disabled = kies < 0; pasK.style.display = doel || weg ? 'none' : ''; [terugK, tipK].forEach(b => { b.style.display = weg ? 'none' : ''; }); };
   const stand = () => samen ? vt`Zwart: ${s.pak[1]} van ${doel} &nbsp; Wit: ${s.pak[2]} van ${doel}` : vt`Jij: ${s.pak[1]} van ${doel} &nbsp; Wiebel: ${s.pak[2]} van ${doel}`;
-  const beurtT = () => { const w = samen ? (s.beurt === 1 ? vt('Zwart is aan de beurt') : vt('Wit is aan de beurt')) : vt('Jij bent aan de beurt'); return doel ? samen ? w + '<br>' + stand() : stand() : w; };
+  const standT = () => stand().split(' &nbsp; ').map(t => `<em class="gost">${t}</em>`).join(' &nbsp; ');
+  const beurtT = () => { const w = samen ? (s.beurt === 1 ? vt('Zwart is aan de beurt') : vt('Wit is aan de beurt')) : vt('Jij bent aan de beurt'); return doel ? samen ? w + '<br>' + standT() : standT() : w; };
   // Bij een andere zin staat er klein onder wie er aan de beurt is, en bij het pakspel de stand. Die tweede regel wordt niet voorgelezen
   const regel2 = () => samen || doel ? `<small>${beurtT()}</small>` : '', zet2 = t => zet(t + regel2()), zegt2 = t => { zet2(t); zeg(persoonlijk(t)); };
   // De gewone regel. Heeft de ander net gepast, dan hoort dat erbij, want dan telt Pas meteen
@@ -14328,7 +14331,11 @@ function goPartij(api, samen) {
   // Voor de tip denkt de Wiebel goed na, ook op Makkelijk, en zegt erbij waarom als dat duidelijk is
   const reden = i => { if (i < 0) return vt('Er valt niet veel meer te halen. Je mag passen.'); const r = goZet(s, i), b = goBuren(n, i); if (r.weg.length) return r.weg.length > 1 ? vt`Hier pak je ${r.weg.length} stenen.` : vt('Hier pak je een steen.'); if (b.some(j => s.g[j] === kl() && goGroep(n, s.g, j).vrij.length === 1) && goGroep(n, r.g, i).vrij.length > 1) return vt('Hier red je je steen.'); if (b.some(j => s.g[j] !== '.' && s.g[j] !== kl() && goGroep(n, r.g, j).vrij.length === 1)) return vt('Zo heeft de ander hier nog maar één vrijheid.'); return vt('Dit is een goede plek.'); };
   const tip = () => { if (klaar || denkt || vraag) return; tick(); denkt = true; kies = -1; toon = null; zet2(vt('Even kijken…')); draw(); const w = goWiebel(s, { sim: Math.max(600, L.sim), mis: 0, doel, komi: L.komi }, zaad++); reken(w, 1000, () => { denkt = false; const i = w.zet(doel ? .15 : .05); wenk = i; draw(); zegt2(reden(i)); }); };
-  const passen = () => { if (klaar || denkt || vraag) return; doe(goPas(s)); };
+  // Wie voorstaat maar te vroeg past, kan bij het tellen toch verliezen: open plekken tellen niet mee. Dat zeggen we één keer per stand. Nog een keer Pas, en het gebeurt
+  const passen = () => {
+    if (klaar || denkt || vraag) return; if (doel || samen || open1 === s.g || !goTel(n, s.g, []).niemand) return doe(goPas(s));
+    denkt = true; zet2(vt('Even kijken…')); draw(); const p = goPeil(s); reken(p, 700, () => { denkt = false; const v = p.van(), t = goTel(n, s.g, goDood(s, v)); if (v.reduce((a, b) => a + b, 0) <= L.komi || t.zwart - t.wit > L.komi) return doe(goPas(s)); open1 = s.g; draw(); zegt2(vt('Er zijn nog open plekken te verdelen. Speel door, of tik nog een keer op Pas.')); });
+  };
   // Twee keer gepast: welke stenen zijn verloren? De app laat het zien, en wie het er niet mee eens is, speelt verder
   const slot = () => { denkt = true; zet(vt('Even kijken…')); draw(); const p = goPeil(s); reken(p, 1500, () => { denkt = false; dood = goDood(s, p.van()); if (!dood.length) return telling(); vraag = true; draw(); zegt(vt('De stenen met een kruis kun je niet meer redden. Klopt dat?')); jaK.style.display = neeK.style.display = ''; }); };
   const antwoord = ja => { if (!vraag || klaar) return; vraag = false; jaK.style.display = neeK.style.display = 'none'; tick(); beurtNr++; if (ja) return telling(); dood = []; s = Object.assign({}, s, { pas: 0, rij: [0, 0, 0], beurt: samen ? s.beurt : 1 }); draw(); zegt2(vt('Speel maar verder. Pas als je klaar bent.')); };
