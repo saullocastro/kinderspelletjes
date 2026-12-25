@@ -60,6 +60,9 @@ const kind = s => { const l = [...s.g].map((c, i) => i).filter(i => s.g[i] === '
 [[0, .3], [1, .2]].forEach(([i, min]) => { const w = reeks(GOL[i], kind, wieb(GOL[i]), 80); check(`a small child can win level ${i} (${Math.round(w * 100)}%)`, w > min, w); });
 // Komi: with two equal players both colours must be able to win
 [[6, 20], [9, 14]].forEach(([i, n]) => { const w = reeks(GOL[i], wieb(GOL[i]), wieb(GOL[i]), n); check(`komi of level ${i} is fair (black wins ${Math.round(w * 100)}%)`, w > .15 && w < .85, w); });
+{ // Black has 28 points and white 21: with 5 extra white loses, with 9 extra it wins. The search has to know that
+  const kans = (komi, b) => { const w = af(goDenk(bord(['..xxoo.', '..xxooo', 'xxxxo..', 'xxxxo..', 'xxxxooo', '.xxxooo', 'xxxxooo'], b), { sim: 200, komi, zaad: 3 })); return Math.max(...w.zetten().map(v => v.w)); }, l = [kans(5, 2), kans(9, 2), kans(5, 1), kans(9, 1)];
+  check('the search counts komi for white', l[0] < .5 && l[1] > .5 && l[2] > .5 && l[3] < .5, l); }
 check('komi fits the board', GOL.every(L => L.doel ? !L.komi : L.komi >= 2 && L.komi <= 7));
 { // White is behind on the board and ahead with komi: after two passes of black it passes too.
   const rij = ['xxxxooo', '.xxxoo.', 'xxxxooo', '.xxxooo', 'xxxxoo.', 'xxxxooo', '.x.xooo'], z = komi => zet(Object.assign(bord(rij, 2), { pas: 1, rij: [0, 2, 0] }), Object.assign({}, GOL[6], { komi, mis: 0 }), 3), open = ['..x.o..', '..x.o..', '..x.o..', '.......', '..x.o..', '..x.o..', '..x.o..'];
