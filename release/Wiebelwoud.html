@@ -30,7 +30,7 @@ svg{display:block;width:100%;height:100%}
 .tile:nth-child(3n+1){border-radius:34px 46px 30px 48px}
 .tile:nth-child(3n+2){border-radius:48px 32px 46px 34px}
 .tile:nth-child(3n){border-radius:38px 48px 44px 28px}
-.tile .half{position:absolute;right:10px;top:10px;width:26px;height:26px;opacity:.95}.tile i{flex:1;min-height:0;width:100%;padding:2px 0 6px}
+.gzk button{position:relative}.gzk .half{position:absolute;left:8px;bottom:6px;width:24px;height:24px}.gzk .half circle{fill:#ffd24a}.tile .half{position:absolute;right:10px;top:10px;width:26px;height:26px;opacity:.95}.tile i{flex:1;min-height:0;width:100%;padding:2px 0 6px}
 .tile:active,.ans:active,.big:active{transform:scale(.94)}
 .tile.dark{color:#173b42}
 @media (orientation:portrait){
@@ -523,6 +523,7 @@ html.ww-donker .lv button{background:#202f33}
 html.ww-donker.ww-donker :where(.lv button){color:#dfeaec}
 html.ww-donker .lv .on{background:#173b42;color:#fff6e0}
 html.ww-donker .tile{color:#fff}
+html.ww-donker .gzk .half circle{fill:#ffd24a}
 html.ww-donker .tile.dark{color:#173b42}
 html.ww-donker .bar{color:#fff}
 html.ww-donker .rb{background:rgba(255,255,255,.24)}
@@ -4265,7 +4266,7 @@ ZINNEN('en-GB', {
 });
 // bewaar.js in en-GB: only what differs from en-US
 ZINNEN('en-GB', {
-  'Er ligt nog een kleurplaat van jou. Wil je daarmee verder?': 'You have a colouring page you were working on. Do you want to carry on with it?'
+  'Er ligt nog een kleurplaat van jou. Wil je daarmee verder?': 'You have a colouring page you were working on. Do you want to keep colouring it?'
 });
 // blokken.js in en-GB: only what is different from en-US after the list anders in inhoud_engb.js
 ZINNEN('en-GB', {
@@ -4973,7 +4974,7 @@ ZINNEN('en-US', {
   'We gaan verder waar je was gebleven.': 'Let’s pick up where you left off.',
   '{0}, nog niet af': '{0}, not finished yet',
   'Stop je halverwege? Je spel wordt bewaard, en de volgende keer kun je verder spelen.': 'If you stop halfway, your game is saved and you can keep playing next time.',
-  'Er ligt nog een kleurplaat van jou. Wil je daarmee verder?': 'You have a coloring page you were working on. Do you want to go on with it?',
+  'Er ligt nog een kleurplaat van jou. Wil je daarmee verder?': 'You have a coloring page you were working on. Do you want to keep coloring it?',
   '{0}, met een spel dat nog niet af is': '{0}, with a game that is not finished yet'
 });
 // blokken.js in en-US. Left Dutch, do not change; right the translation. {0} is a value: see node tools/taalzinnen.mjs blokken.js
@@ -10706,7 +10707,7 @@ function kleur(api, sym) {
     INK.forEach(c => { const b = btn(c === ink ? 'on' : '', '', p, () => { ink = c; p.querySelectorAll('.on').forEach(e => e.classList.remove('on')); b.classList.add('on'); tick(); }, vt('kleur')); b.style.background = c; });
     const undo = []; let un, maak;
     if (scene) {
-      const tek = scene(), merk = bewMerk(tek); sh.innerHTML = outline(tek); const vlak = [...sh.querySelectorAll('[data-f]')], bew = () => { const k = vlak.map(e => { const c = e.getAttribute('fill'), i = INK.indexOf(c); return c === '#ffffff' || i < 0 ? '.' : i.toString(36); }).join(''); bewaar(api, '', /[^.]/.test(k) ? Object.assign({ p: nr, h: merk, k }, k.indexOf('.') < 0 ? { af: 1 } : {}) : null); };
+      const tek = scene(), merk = bewMerk(tek); sh.innerHTML = outline(tek); const vlak = [...sh.querySelectorAll('[data-f]')], bew = () => { const k = vlak.map(e => { const c = e.getAttribute('fill'), i = INK.indexOf(c); return c === '#ffffff' || i < 0 ? '.' : i.toString(36); }).join(''); /* bijna vol telt als af: een klein vlakje of een wit vlak mag openblijven */ bewaar(api, '', /[^.]/.test(k) ? Object.assign({ p: nr, h: merk, k }, k.replace(/[^.]/g, '').length * 8 <= k.length ? { af: 1 } : {}) : null); };
       if (eerder) vlak.forEach((e, i) => { const c = INK[parseInt(eerder.k[i], 36)]; if (c) e.setAttribute('fill', c); });
       sh.addEventListener('pointerdown', e => { if (e.target.dataset && e.target.dataset.f) { undo.push([e.target, e.target.getAttribute('fill')]); e.target.setAttribute('fill', ink); note(420 + rnd(5) * 60, 0, .08, 'sine', .2); bew(); } });
       un = () => { const u = undo.pop(); if (u) { u[0].setAttribute('fill', u[1]); bew(); } };
@@ -12857,9 +12858,10 @@ function bewVraag(api, deel, lees, start, bij, nieuw, vraag) {
   if (!g) return start(null); const t = vraag || vt('Je was nog niet klaar met dit spel. Wil je verder spelen?'); api.say = bij ? t + ' ' + bij + '.' : t; api.kort = '';
   menuK(api, t, [[vt('Verder spelen') + (bij ? `<small>${bij}</small>` : ''), () => { api.bew = k; start(g); const w = vt('We gaan verder waar je was gebleven.'); zeg(w); }, 'verder', BEWPL.verder], [nieuw || vt('Nieuw spel'), () => { start(null); zeg(metNaam(api.say)); }, 'nieuw', BEWPL.nieuw]]);
 }
-// Een spel met een lijst puzzels: wie in de lijst de puzzel kiest waar hij nog mee bezig was, gaat gewoon verder
+// Een spel met een lijst puzzels. bewBij: de puzzel waar het kind nog mee bezig is. Wie die in de lijst kiest, gaat gewoon verder
+const bewBij = (api, lees) => { const e = bewMag(api) && S.bew && S.bew[bewSleutel(api, '')]; try { return e && lees(e.v) || null; } catch (z) { return null; } };
 function bewVan(api, lees, i) {
-  const k = bewSleutel(api, ''), e = bewMag(api) && S.bew && S.bew[k]; let g = null; try { g = e && e.v.i === i && lees(e.v) || null; } catch (z) { } if (g) { api.bew = k; zeg(vt('We gaan verder waar je was gebleven.')); } return g;
+  const g = bewBij(api, lees); if (!g || g.i !== i) return null; api.bew = bewSleutel(api, ''); zeg(vt('We gaan verder waar je was gebleven.')); return g;
 }
 // Hetzelfde voor een spel dat meteen begint, zonder keuzes vooraf: maak(null of het oude spel) geeft { size, ... } terug
 function bewSpel(api, deel, lees, maak) {
@@ -13600,7 +13602,7 @@ function maakWei(w, h) {
 // Bij vrij tekenen: f = het vrije programma, x = 1 als het kind daar bezig is. Blokken die nergens aan vastzitten, horen niet bij het programma.
 const werkMerk = l => bewMerk(JSON.stringify([l.k, l.s, l.o, l.max, l.d, l.g, l.hand, l.wei]));
 function werkLees(levels, o, v) {
-  const L = bewTal(v.q, levels.length - 1) && levels[v.q]; if (!L || v.l !== werkMerk(L) || !bewTal(v.m, 9999) || !bewTal(v.n, 9999) || typeof v.p !== 'string' || typeof v.f !== 'string' || v.p.length > 1500 || v.f.length > 1500) return null;
+  const L = bewTal(v.q, levels.length - 1) && levels[v.q]; if (!L || v.l !== werkMerk(L) || !bewTal(v.m, 9999) || !bewTal(v.n, 9999) || typeof v.p !== 'string' || typeof v.f !== 'string' || v.p.length > 6000 || v.f.length > 6000) return null;
   // Klopt het programma: na lezen en weer opschrijven staat er precies hetzelfde, met alleen blokken en getallen die er zijn
   let aantal = 0; const tal = { h: TEL, v: LEN, l: HOEK, r: HOEK, k: range(KLEUR.length) }, schrijf = l => l.map(b => { aantal++; const n = b.n || '', g = o.teken2 || b.t === 'h' ? !!tal[b.t] && tal[b.t].map(String).indexOf(n) >= 0 : b.t === 'a' || b.t === 'E' ? /^[vlr]$/.test(n) : /[vlrtb]/.test(b.t) && !n; if (!g || /[htabE]/.test(b.t) !== !!b.a || !!b.b !== (b.t === 'E')) throw new Error('blok'); return b.t + n + (b.a ? '(' + schrijf(b.a) + ')' : '') + (b.b ? '(' + schrijf(b.b) + ')' : ''); }).join(' ');
   if (schrijf(lees(v.p)) !== v.p || L.max && aantal > L.max || schrijf(lees(v.f)) !== v.f || v.f && !o.vrij) return null; let lv = L;
@@ -14190,18 +14192,19 @@ function gzOplossing(b, g, l) {
 }
 const gzBord = t => { const b = gzLees(t), n = b.n; let s = R(0, 0, n * 100, n * 100, '#f3dca4'); range(n * n).forEach(i => { if ((i % n + Math.floor(i / n)) % 2) s += R(i % n * 100, Math.floor(i / n) * 100, 100, 100, '#e9c987'); }); const op = (k, i) => gzUse(k, i % n, Math.floor(i / n)); b.water.forEach(i => { s += op('o', i); }); b.vast.forEach(i => { s += op('m', i); }); b.l.forEach((a, i) => { s += op(b.as[i] === 1 ? 'h' : 'v', a); }); b.g.forEach(a => { s += op('g', a); }); return `<svg viewBox="0 0 ${n * 100} ${n * 100}">${s}</svg>`; };
 // De lijst met alle puzzels van een bord, in groepen, met de sterren erbij. Ook voor Uitparkeren
+// o.nu = de puzzel die nog niet af is, of -1
 function puzzelLijst(api, o) {
   const { n, L, ster } = o, s = el('div', 'stkp gzg', o.defs, api.stage), op = L.filter((_, i) => ster(i)).length;
   el('h2', '', vt`Borden van ${n} bij ${n}`, s); el('p', '', vt`Je hebt ${op} van de ${L.length} puzzels opgelost.`, s); const g = el('div', 'gzk', '', s);
-  const knop = L.map((p, i) => { if (!i || o.groep(i) !== o.groep(i - 1)) el('h3', 'gzkop', o.kop(o.groep(i)), g); return btn(ster(i) ? 'op' : '', '', g, () => { tick(); rust(); s.remove(); o.start(i); }, vt`Puzzel ${i + 1}, het kan in ${p[1]} zetten`); });
-  const vul = i => { knop.slice(i, i + 12).forEach((b, k) => { const j = i + k, p = L[j]; b.innerHTML = `${o.plaat(j)}<span>${vt`<b>${j + 1}</b><small>${p[1]} zetten</small>`}</span><i class="gzs">${range(3).map(q => `<u class="${q < ster(j) ? '' : 'nt'}">${IC.star}</u>`).join('')}</i>`; }); if (i + 12 < L.length) return api.later(() => vul(i + 12), 16); const eerst = knop.find((b, k) => !ster(k)); if (eerst && op && !s.scrollTop && eerst.offsetTop + eerst.offsetHeight > s.clientHeight) s.scrollTop = Math.max(0, eerst.offsetTop - 80); }; vul(0);
+  const knop = L.map((p, i) => { if (!i || o.groep(i) !== o.groep(i - 1)) el('h3', 'gzkop', o.kop(o.groep(i)), g); return btn(ster(i) ? 'op' : '', '', g, () => { tick(); rust(); s.remove(); o.start(i); }, i === o.nu ? vt`${vt`Puzzel ${i + 1}, het kan in ${p[1]} zetten`}, nog niet af` : vt`Puzzel ${i + 1}, het kan in ${p[1]} zetten`); });
+  const vul = i => { knop.slice(i, i + 12).forEach((b, k) => { const j = i + k, p = L[j]; b.innerHTML = `${o.plaat(j)}<span>${vt`<b>${j + 1}</b><small>${p[1]} zetten</small>`}</span><i class="gzs">${range(3).map(q => `<u class="${q < ster(j) ? '' : 'nt'}">${IC.star}</u>`).join('')}</i>${j === o.nu ? `<u class="half">${IC.half}</u>` : ''}`; }); if (i + 12 < L.length) return api.later(() => vul(i + 12), 16); const eerst = knop[o.nu] || knop.find((b, k) => !ster(k)); if (eerst && (op || o.nu >= 0) && !s.scrollTop && eerst.offsetTop + eerst.offsetHeight > s.clientHeight) s.scrollTop = Math.max(0, eerst.offsetTop - 80); }; vul(0);
 }
 let gzStart = null;
 // De puzzels staan al op volgorde van het aantal zetten; drie kopjes maken er groepen van. Een puzzel houdt zijn nummer en zijn sterren.
 const GZGROEP = [['Instappers', 'tot en met 5 zetten', 0], ['Doordenkers', '6 tot en met 12 zetten', 6], ['Kampioenen', '13 zetten of meer', 13]];
 function gazelle(api) {
   const n = 5 + api.d, L = GAZELLEN[n], G2 = api.G; if (!S.gaz || typeof S.gaz !== 'object' || Array.isArray(S.gaz)) S.gaz = {}; const ster = i => { const v = S.gaz[n + '-' + i]; return v === 1 || v === 2 || v === 3 ? v : 0; }; let B2 = null, los = null, terug = null;
-  const galerij = () => { api.say = vt('Kies een puzzel. Help alle gazellen naar het water!'); const groep = i => GZGROEP.filter(q => q[2] <= L[i][1]).length - 1; puzzelLijst(api, { n, L, ster, defs: gzDefs(), plaat: i => gzBord(L[i][0]), start: i => speel(i, bewVan(api, lees, i)), groep, kop: k => { const l = range(L.length).filter(j => groep(j) === k); return vt`${GZGROEP[k][0]}<small>${GZGROEP[k][1]} · ${l.filter(ster).length} van ${l.length} opgelost</small>`; } }); };
+  const galerij = () => { api.say = vt('Kies een puzzel. Help alle gazellen naar het water!'); const groep = i => GZGROEP.filter(q => q[2] <= L[i][1]).length - 1; puzzelLijst(api, { n, L, ster, defs: gzDefs(), plaat: i => gzBord(L[i][0]), nu: (bewBij(api, lees) || { i: -1 }).i, start: i => speel(i, bewVan(api, lees, i)), groep, kop: k => { const l = range(L.length).filter(j => groep(j) === k); return vt`${GZGROEP[k][0]}<small>${GZGROEP[k][1]} · ${l.filter(ster).length} van ${l.length} opgelost</small>`; } }); };
   const speel = (i, half) => {
     const [t, min] = L[i], b = gzLees(t); let g = half ? half.g : b.g.slice(), l = half ? half.l : b.l.slice(), oud = half ? half.o : [], tel = half ? half.k : 0, kies = null, hulp = half ? half.h : 0, klaar = false, sleep = null, slik = false, rem = 0;
     el('div', '', gzDefs(), api.stage); const V = B2 = bord(api, n, n, { top: 58, bot: 84, max: 132, cls: 'gz' }), kop = pil(api, ''), o = onder(api); o.classList.add('gzo');
@@ -14304,7 +14307,7 @@ const pkBord = (t, f) => { const b = pkLees(t), n = b.n, g = PKPLEK[f], M = 12, 
 let pkStart = null;
 function parkeren(api) {
   const n = 4 + api.lvl, L = PARKEER[n], G2 = api.G; if (!S.park || typeof S.park !== 'object' || Array.isArray(S.park)) S.park = {}; const ster = i => { const v = S.park[n + '-' + i]; return v === 1 || v === 2 || v === 3 ? v : 0; }, fase = i => Math.floor(i / PKFASE), van = f => range(L.length).filter(i => fase(i) === f); let B2 = null, los = null, terug = null;
-  const galerij = () => { api.say = vt('Kies een parkeerplaats. Help Wiebel naar de uitgang!'); puzzelLijst(api, { n, L, ster, defs: pkDefs(), plaat: i => pkBord(L[i][0], fase(i)), start: i => speel(i, bewVan(api, lees, i)), groep: fase, kop: f => { const l = van(f), a = L[l[0]][1], z = L[l[l.length - 1]][1]; return vt`${PKPLEK[f][0]}<small>${a === z ? vt`${a} zetten` : vt`${a} tot en met ${z} zetten`} · ${l.filter(ster).length} van ${l.length} opgelost</small>`; } }); };
+  const galerij = () => { api.say = vt('Kies een parkeerplaats. Help Wiebel naar de uitgang!'); puzzelLijst(api, { n, L, ster, defs: pkDefs(), plaat: i => pkBord(L[i][0], fase(i)), nu: (bewBij(api, lees) || { i: -1 }).i, start: i => speel(i, bewVan(api, lees, i)), groep: fase, kop: f => { const l = van(f), a = L[l[0]][1], z = L[l[l.length - 1]][1]; return vt`${PKPLEK[f][0]}<small>${a === z ? vt`${a} zetten` : vt`${a} tot en met ${z} zetten`} · ${l.filter(ster).length} van ${l.length} opgelost</small>`; } }); };
   const speel = (i, half) => {
     const [t, min] = L[i], f = fase(i), b = pkLees(t); let p = half ? half.p : b.p.slice(), oud = half ? half.o : [], tel = half ? half.k : 0, kies = -1, hulp = half ? half.h : 0, klaar = false, sleep = null, slik = false, rem = 0;
     el('div', '', pkDefs(), api.stage); const V = B2 = bord(api, n, n, { top: 64, bot: 84, max: 132, uit: 26, cls: 'pk pk' + f }), kop = pil(api, ''), o = onder(api); o.classList.add('gzo');

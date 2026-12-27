@@ -8,7 +8,9 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-URL = (ROOT / 'release/Wiebelwoud.html').as_uri()
+# As a website: for a loose file, Chromium sometimes gives back older storage when the page is loaded again within a second
+URL = 'http://spel.test/'
+HTML = (ROOT / 'release/Wiebelwoud.html').read_bytes()
 PART = sys.argv[1] if len(sys.argv) > 1 else ''
 bad = []
 
@@ -42,6 +44,7 @@ GAMES = [('Schaken', 3, 0, None, 5), ('Schaken', 2, 1, None, 3), ('Go', 3, 1, 'w
 with sync_playwright() as p:
     browser = p.chromium.launch()
     context = browser.new_context(viewport={'width': 1180, 'height': 800}, locale='nl-NL')
+    context.route('http://spel.test/*', lambda r: r.fulfill(status=200, content_type='text/html', body=HTML) if r.request.url == URL else r.abort())
     page = context.new_page()
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
@@ -224,6 +227,29 @@ with sync_playwright() as p:
             again = ev("()=>{const v=VRAAG0();if(v)KIES0('nieuw');const i=Object.values(S.bew)[0].v.i;Q('.gzk button')[i].click();return i}")
             wacht(200)
             check(f'{name}: the same puzzle from the list goes on', ev('JSON.stringify(ST().kijk())') == old and '"zetten":2' in old, (again, old, ev('JSON.stringify(ST().kijk())')))
+
+        # ---------- What counts on after continuing: hints, whose turn it is, and playing on after the count in Go ----------
+        for name in ('Uitparkeren', 'Gazellesprong'):
+            ev("()=>{delete S.bew}")
+            begin(name, 3, 2, None)
+            speel(2)
+            ev("()=>{const b=Q('.onder .wis').find(e=>e.textContent===vt('Tip'));b.click()}")
+            begin(name, 3, 2, None)
+            ev("()=>{KIES0('nieuw')}")
+            wacht(200)
+            mark = ev("Q('.gzk button').map((b,i)=>b.querySelector('.half')?i:-1).filter(i=>i>=0).join()+'/'+Object.values(S.bew)[0].v.i")
+            check(f'{name}: the list shows which puzzle is not finished', mark.split('/')[0] == mark.split('/')[1], mark)
+            ev("()=>Q('.gzk button')[Object.values(S.bew)[0].v.i].click()")
+            wacht(200)
+            speel(1, 1)
+            check(f'{name}: a hint and the moves count on', ev("Object.values(S.bew).map(b=>[b.v.h,b.v.k]).join()") == '1,3', ev("JSON.stringify(S.bew)")[:300])
+        ev("()=>{const s=[4,4,4,0,5,5,1,4,4,4,4,4,4,0],t=new OSS.CommonMancalaGame('w','ik','wiebel').board.getStoneArray().reduce((a,b)=>a+b,0);s[13]+=t-s.reduce((a,b)=>a+b,0);S.bew={'Mancala|1|0|':{t:1,v:{s,b:2}}};S.lvl=1;OPEN0('Mancala',1,0);window.M0=JSON.stringify(s);KIES0('verder')}")
+        wacht(120)
+        turn = ev("[Q('.hint').map(e=>e.textContent).join(),ST().kan().length]")
+        tot("S.bew['Mancala|1|0|'].v.b===1")
+        check('Mancala goes on with the turn of the Wiebel', turn[1] == 0 and ev("JSON.stringify(S.bew['Mancala|1|0|'].v.s)!==M0"), turn)
+        r = ev("""()=>{S.lvl=2;S.bew={'Go|2|0|samen':{t:1,v:{z:[8,40,-1,-1,-2]}}};OPEN0('Go',2,0);const v=VRAAG0();KIES0('verder');const s=ST().go().s;return [v,s.pas,s.g.split('').filter(c=>c!=='.').length,S.bew['Go|2|0|samen'].v.z.join()]}""")
+        check('Go: a game that went on after the count is still going on', r == [True, 0, 2, '8,40,-1,-1,-2'], r)
 
         # ---------- A colouring page ----------
         ev("()=>{delete S.bew;OPEN0('Kleuren',0,0);Q('.pages button')[0].click();const pe=e=>e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));const v=Q('.sheet [data-f]');v.slice(1).forEach(pe)}")

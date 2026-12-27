@@ -124,7 +124,7 @@ function maakWei(w, h) {
 // Bij vrij tekenen: f = het vrije programma, x = 1 als het kind daar bezig is. Blokken die nergens aan vastzitten, horen niet bij het programma.
 const werkMerk = l => bewMerk(JSON.stringify([l.k, l.s, l.o, l.max, l.d, l.g, l.hand, l.wei]));
 function werkLees(levels, o, v) {
-  const L = bewTal(v.q, levels.length - 1) && levels[v.q]; if (!L || v.l !== werkMerk(L) || !bewTal(v.m, 9999) || !bewTal(v.n, 9999) || typeof v.p !== 'string' || typeof v.f !== 'string' || v.p.length > 1500 || v.f.length > 1500) return null;
+  const L = bewTal(v.q, levels.length - 1) && levels[v.q]; if (!L || v.l !== werkMerk(L) || !bewTal(v.m, 9999) || !bewTal(v.n, 9999) || typeof v.p !== 'string' || typeof v.f !== 'string' || v.p.length > 6000 || v.f.length > 6000) return null;
   // Klopt het programma: na lezen en weer opschrijven staat er precies hetzelfde, met alleen blokken en getallen die er zijn
   let aantal = 0; const tal = { h: TEL, v: LEN, l: HOEK, r: HOEK, k: range(KLEUR.length) }, schrijf = l => l.map(b => { aantal++; const n = b.n || '', g = o.teken2 || b.t === 'h' ? !!tal[b.t] && tal[b.t].map(String).indexOf(n) >= 0 : b.t === 'a' || b.t === 'E' ? /^[vlr]$/.test(n) : /[vlrtb]/.test(b.t) && !n; if (!g || /[htabE]/.test(b.t) !== !!b.a || !!b.b !== (b.t === 'E')) throw new Error('blok'); return b.t + n + (b.a ? '(' + schrijf(b.a) + ')' : '') + (b.b ? '(' + schrijf(b.b) + ')' : ''); }).join(' ');
   if (schrijf(lees(v.p)) !== v.p || L.max && aantal > L.max || schrijf(lees(v.f)) !== v.f || v.f && !o.vrij) return null; let lv = L;

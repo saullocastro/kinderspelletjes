@@ -37,9 +37,10 @@ function bewVraag(api, deel, lees, start, bij, nieuw, vraag) {
   if (!g) return start(null); const t = vraag || vt('Je was nog niet klaar met dit spel. Wil je verder spelen?'); api.say = bij ? t + ' ' + bij + '.' : t; api.kort = '';
   menuK(api, t, [[vt('Verder spelen') + (bij ? `<small>${bij}</small>` : ''), () => { api.bew = k; start(g); const w = vt('We gaan verder waar je was gebleven.'); zeg(w); }, 'verder', BEWPL.verder], [nieuw || vt('Nieuw spel'), () => { start(null); zeg(metNaam(api.say)); }, 'nieuw', BEWPL.nieuw]]);
 }
-// Een spel met een lijst puzzels: wie in de lijst de puzzel kiest waar hij nog mee bezig was, gaat gewoon verder
+// Een spel met een lijst puzzels. bewBij: de puzzel waar het kind nog mee bezig is. Wie die in de lijst kiest, gaat gewoon verder
+const bewBij = (api, lees) => { const e = bewMag(api) && S.bew && S.bew[bewSleutel(api, '')]; try { return e && lees(e.v) || null; } catch (z) { return null; } };
 function bewVan(api, lees, i) {
-  const k = bewSleutel(api, ''), e = bewMag(api) && S.bew && S.bew[k]; let g = null; try { g = e && e.v.i === i && lees(e.v) || null; } catch (z) { } if (g) { api.bew = k; zeg(vt('We gaan verder waar je was gebleven.')); } return g;
+  const g = bewBij(api, lees); if (!g || g.i !== i) return null; api.bew = bewSleutel(api, ''); zeg(vt('We gaan verder waar je was gebleven.')); return g;
 }
 // Hetzelfde voor een spel dat meteen begint, zonder keuzes vooraf: maak(null of het oude spel) geeft { size, ... } terug
 function bewSpel(api, deel, lees, maak) {
