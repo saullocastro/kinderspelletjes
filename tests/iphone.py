@@ -78,7 +78,7 @@ with sync_playwright() as p:
                     check(f'{d}: start screen {a}/{blad}{" dark" if dark else ""} fits on the screen', r[1] and r[2] >= 30, str(r))
                     if a in (0, 2) and not dark:
                         page.screenshot(path=str(SHOTS / f'{tag}-start-{a}-{blad}.png'))
-            page.evaluate("()=>{S.lvl=3;open(SCHAAK,0)}")
+            page.evaluate("()=>{S.lvl=3;delete S.bew;open(SCHAAK,0)}")
             page.wait_for_timeout(500)
             for k, partij in PARTIJEN.items():
                 page.evaluate("p=>document.querySelector('.stage').laad(p)", partij)
@@ -95,7 +95,7 @@ with sync_playwright() as p:
         check(f'{d}: all {sum(map(len, names))} games open without an error', not errors, '; '.join(errors[:3]))
         # turning the phone during a game gives the same layout as starting at that size
         if d == devices[0]:
-            page.evaluate("()=>{S.lvl=3;open(SCHAAK,0)}")
+            page.evaluate("()=>{S.lvl=3;delete S.bew;open(SCHAAK,0)}")
             page.wait_for_timeout(500)
             page.evaluate("p=>document.querySelector('.stage').laad(p)", PARTIJEN['15'])
             plek = "[...document.querySelectorAll('.schaak,.vang')].map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)].join()}).join(' ')"

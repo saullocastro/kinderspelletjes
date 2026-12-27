@@ -17,7 +17,7 @@ def check(name, ok, extra=''):
 
 
 # speel(name, age) opens a game and keeps its api in API, so that a check can end the game with API.win(n). ZEI holds what was said.
-HULP = """window.speel=(n,a,d)=>{S.lvl=a;const G=GAMES[a].concat(MEER[a]).find(g=>g.name===n);if(d!==undefined)zetMoeite(G,a,d);const o=G.go;G.go=q=>{window.API=q;return o(q)};try{open(G)}finally{G.go=o}};
+HULP = """window.speel=(n,a,d)=>{delete S.bew;S.lvl=a;const G=GAMES[a].concat(MEER[a]).find(g=>g.name===n);if(d!==undefined)zetMoeite(G,a,d);const o=G.go;G.go=q=>{window.API=q;return o(q)};try{open(G)}finally{G.go=o}};
 window.klaar=(n,o)=>{Object.assign(API,o||{});API.win(n);const w=document.querySelector('.win'),t=s=>[...w.querySelectorAll(s)].map(e=>e.textContent);return {kop:t('h2')[0],reden:t('.slot')[0]||'',nieuw:t('.new')[0]||'',knop:t('.big'),zei:ZEI[ZEI.length-1]}};0"""
 
 with sync_playwright() as p:

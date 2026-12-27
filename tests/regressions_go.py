@@ -18,7 +18,7 @@ def check(name, ok, extra=''):
 HELP = """()=>{S.snd=false;S.muz=false;window.Q=s=>[...document.querySelectorAll(s)];window.ST=()=>document.querySelector('.stage').go();window.LES=()=>document.querySelector('.stage').goles();
   window.HINT=()=>document.querySelector('.hint').textContent;window.STARS=()=>Q('.win .st i:not(.nt)').length;window.WIN=()=>document.querySelector('.win').textContent;
   window.KNOP=t=>Q('.onder .wis').find(b=>b.textContent===vt(t));window.TIK=i=>Q('.gob button')[i].click();
-  window.SPEEL=(a,d,m)=>{S.lvl=a;const G=GAMES[a].concat(MEER[a]).find(g=>g.name==='Go');zetMoeite(G,a,d);open(G);if(m){document.querySelector(`[data-k="${m}"]`).click();document.querySelector('.stage').zaai(7)}};
+  window.SPEEL=(a,d,m)=>{delete S.bew;S.lvl=a;const G=GAMES[a].concat(MEER[a]).find(g=>g.name==='Go');zetMoeite(G,a,d);open(G);if(m){document.querySelector(`[data-k="${m}"]`).click();document.querySelector('.stage').zaai(7)}};
   window.wachtPas=()=>setTimeout(()=>KNOP('Pas').click(),700);window.PASPAS=()=>{setTimeout(()=>KNOP('Pas').click(),720);setTimeout(()=>KNOP('Pas').click(),1500)};window.LAAD=(r,o)=>document.querySelector('.stage').laad(r.join(''),o)}"""
 # Black has 4 by 7 with two eyes, white the rest with two eyes: nothing is left to do
 VOL = ['.xxxoo.', 'xxxxooo', '.xxxoo.', 'xxxxooo', 'xxxxooo', 'xxxxooo', 'xxxxooo']

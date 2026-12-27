@@ -36,7 +36,7 @@ with sync_playwright() as p:
 
     def go(page, name, age, d=0, levels=None, wait=350):
         """levels: play these levels instead of the ones in the list of the age group."""
-        page.evaluate('([n,a,d,L])=>{T.length=0;S.lvl=a;const g=alleSpellen(a).find(g=>g.name===n);open(L?Object.assign({},g,{L}):g,g.vrij?undefined:d)}', [name, age, d, levels])
+        page.evaluate('([n,a,d,L])=>{T.length=0;delete S.bew;S.lvl=a;const g=alleSpellen(a).find(g=>g.name===n);open(L?Object.assign({},g,{L}):g,g.vrij?undefined:d)}', [name, age, d, levels])
         page.wait_for_timeout(wait)
 
     page = start()

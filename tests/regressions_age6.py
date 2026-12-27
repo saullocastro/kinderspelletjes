@@ -40,7 +40,7 @@ with sync_playwright() as p:
 
     def go(page, name, age, level=0, levels=None, wait=350):
         page.evaluate("""([n,a,d,L])=>{LOG.length=0;S.lvl=a;S.dif[a]=d;const G=Object.assign({},GAMES[a].concat(MEER[a],...GAMES,...MEER).find(g=>g.name===n));
-            if(L)G.L=L;G.color=G.color||'#2d7d9c';open(G)}""", [name, age, level, levels])
+            delete S.bew;if(L)G.L=L;G.color=G.color||'#2d7d9c';open(G)}""", [name, age, level, levels])
         page.wait_for_timeout(wait)
 
     page = start()

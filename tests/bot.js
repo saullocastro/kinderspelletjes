@@ -3,6 +3,7 @@ window.BOT=()=>{ const q=s=>[...document.querySelectorAll(s)],$=s=>document.quer
  const pe=(t,ty,x,y)=>t.dispatchEvent(new PointerEvent(ty,{clientX:x,clientY:y,bubbles:true,pointerId:1}));
  const wrong=m=>{(window.FOUT=window.FOUT||[]).push(n+': '+m)};
  const menu=k=>{ const m=q('.keuze .ans'); if(!m.length)return false; (m.find(x=>x.dataset.k===k)||m[0]).click(); return true };
+ { const w=$('.keuze [data-k=nieuw]'); if(w&&$('.keuze [data-k=verder]')){ w.click(); return } } // an unfinished game of an earlier round: start a new one
  if(n==='Wiebelfeest'){ if($('.wffeest')){ window.FEEST=(window.FEEST||0)+1; return } const b=$('.wfb .b3'); if(b){ b.click(); return }
    if($('.wfv')){ ($('.wfc:not(.af) .wfn')||$('.wft2 .acties .big')).click(); return }
    if($('.wfdeur')){ const o=st.op&&st.op(),g=q('.wfgat').findIndex(x=>!x.classList.contains('vol')); if(g<0||!o)$('.wfdeur .acties .big').click(); else { $(`.wfsch[data-k="${o[g]}"]`).click(); q('.wfgat')[g].click(); } return }

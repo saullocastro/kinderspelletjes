@@ -35,7 +35,7 @@ with sync_playwright() as p:
         return page
 
     def go(page, name, age, level=2, wait=350):
-        page.evaluate('([n,a,d])=>{S.lvl=a;S.dif[a]=d;const g=GAMES[a].concat(MEER[a]).find(g=>g.name===n);if(g.dif0)S.gd[n+"|"+a]=d;open(g)}', [name, age, level])
+        page.evaluate('([n,a,d])=>{S.lvl=a;S.dif[a]=d;const g=GAMES[a].concat(MEER[a]).find(g=>g.name===n);delete S.bew;if(g.dif0)S.gd[n+"|"+a]=d;open(g)}', [name, age, level])
         page.wait_for_timeout(wait)
 
     for saved in ({'me': None}, {'me': {}}, {'me': {'hat': 'kroon'}}, {'me': {'k': 9, 'hat': 'constructor'}}, {'lvl': 1.5}, {'lvl': 'x'}, {'dif': [9] * 5}, {'dif': [None] * 5}, {'ster': [1, 2], 'lvl': 4}, {'dt': {'0:Tellen': 99}, 'eigen': 5, 'dagen': 3}, {'lvl': 3, 'stars': 21}):
@@ -944,7 +944,7 @@ with sync_playwright() as p:
     page.evaluate("()=>{S.donker=true;donkerZet()}")
     kl = "s=>{const e=document.querySelector(s);return e?getComputedStyle(e).backgroundColor:null}"
     def spel(naam):
-        page.evaluate("n=>{const g=[].concat(...GAMES,...MEER).find(x=>x.name===n);S.lvl=GAMES.findIndex((l,i)=>l.concat(MEER[i]).includes(g));S.dif[S.lvl]=0;open(g)}", naam)
+        page.evaluate("n=>{const g=[].concat(...GAMES,...MEER).find(x=>x.name===n);S.lvl=GAMES.findIndex((l,i)=>l.concat(MEER[i]).includes(g));S.dif[S.lvl]=0;delete S.bew;open(g)}", naam)
         page.wait_for_timeout(400)
     spel('Japanse puzzel')
     page.locator('.jap button').nth(page.evaluate("document.querySelector('.stage').sol.indexOf(1)")).click()
@@ -1004,17 +1004,17 @@ with sync_playwright() as p:
     page = start(1000, 700)
     check('Schaken is there for 8-9, 10-11 and 12+', page.evaluate("[MEER[2],GAMES[3],MEER[4]].every(l=>l.includes(SCHAAK)) && ![0,1].some(a=>GAMES[a].concat(MEER[a]).includes(SCHAAK))"))
     for a, want in ((2, 'Makkelijk'), (3, 'Makkelijk'), (4, 'Gewoon')):
-        page.evaluate(f"()=>{{S.snd=false;S.lvl={a};S.dif[{a}]=2;open(SCHAAK)}}")
+        page.evaluate(f"()=>{{S.snd=false;S.lvl={a};S.dif[{a}]=2;delete S.bew;open(SCHAAK)}}")
         page.wait_for_timeout(200)
         check(f'Schaken starts on {want} for age group {a}', page.locator('.dif button.on').inner_text() == want)
     page.wait_for_timeout(500)
     page.locator('.dif button', has_text='Moeilijk').click()
     page.wait_for_timeout(200)
     check('a chosen difficulty for Schaken is kept for Schaken only', page.evaluate("S.gd['Schaken|4']===2 && S.dif[4]===2") and page.locator('.dif button.on').inner_text() == 'Moeilijk')
-    page.evaluate("()=>{S.dif[4]=0;home();open(SCHAAK)}")
+    page.evaluate("()=>{S.dif[4]=0;home();delete S.bew;open(SCHAAK)}")
     page.wait_for_timeout(200)
     check('Schaken remembers its own difficulty', page.locator('.dif button.on').inner_text() == 'Moeilijk')
-    page.evaluate("()=>{S.lvl=3;open(SCHAAK,0)}")
+    page.evaluate("()=>{S.lvl=3;delete S.bew;open(SCHAAK,0)}")
     page.wait_for_timeout(500)
     page.evaluate("document.querySelector('.stage').laad('1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. d4 Nf6 5. Nf3 Bf5 6. Bc4 e6 7. Bd2 c6 8. Nd5 Qd8 9. Nxf6+ gxf6 10. Bxe6 fxe6 11. O-O Bxc2 12. Qxc2 Qxd4 13. Nxd4 Bc5')")
     page.wait_for_timeout(100)
@@ -1038,7 +1038,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(100)
     check('Schaken: Zet terug after en passant brings both pawns back', page.evaluate("document.querySelector('.stage').ch.fen().split(' ')[0]") == 'rnbqkbnr/ppp1pppp/8/8/3p4/8/PPPPPPPP/RNBQKBNR')
     # Moeilijker! on the win screen raises the level of Schaken itself (found by the test agent)
-    page.evaluate("()=>{S.lvl=2;delete S.gd['Schaken|2'];S.dif[2]=0;open(SCHAAK)}")
+    page.evaluate("()=>{S.lvl=2;delete S.gd['Schaken|2'];S.dif[2]=0;delete S.bew;open(SCHAAK)}")
     page.wait_for_timeout(500)
     page.evaluate("document.querySelector('.stage').laad('6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1')")
     page.locator('.schaak [aria-label="a1"]').click()
@@ -1047,7 +1047,7 @@ with sync_playwright() as p:
     page.locator('.win button', has_text='Moeilijker!').click()
     page.wait_for_timeout(300)
     check('Moeilijker! after a win in Schaken opens Schaken on Gewoon and leaves the other games alone', page.evaluate("S.gd['Schaken|2']===1 && S.dif[2]===0") and page.locator('.dif button.on').inner_text() == 'Gewoon')
-    page.evaluate("()=>{S.lvl=3;open(SCHAAK,0)}")
+    page.evaluate("()=>{S.lvl=3;delete S.bew;open(SCHAAK,0)}")
     page.wait_for_timeout(500)
     page.evaluate("document.querySelector('.stage').laad('8/8/8/8/8/2k5/p7/6K1 b - - 0 1')")
     zet = page.evaluate("(()=>{const s=document.querySelector('.stage'),ch=s.ch,o=Math.random;let p=new Set();for(let i=0;i<40;i++){Math.random=()=>i/40;ch.load('8/8/8/8/8/2k5/p7/6K1 b - - 0 1');const z=ch.moves({verbose:true}).filter(m=>!m.promotion||m.promotion==='q');z.forEach(m=>m.promotion&&p.add(m.promotion))}Math.random=o;return [...p].join()})()")
@@ -1055,7 +1055,7 @@ with sync_playwright() as p:
     check('no page errors in the 3.9 checks', not page.errors, str(page.errors))
     page.context.close()
     page = start(640, 360)
-    page.evaluate("()=>{S.snd=false;S.lvl=3;open(SCHAAK)}")
+    page.evaluate("()=>{S.snd=false;S.lvl=3;delete S.bew;open(SCHAAK)}")
     page.wait_for_timeout(500)
     page.evaluate("document.querySelector('.stage').laad('1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5')")
     page.wait_for_timeout(100)
@@ -1071,7 +1071,7 @@ with sync_playwright() as p:
     LANG = '1. a3 h6 2. d3 a6 3. Bxh6 gxh6 4. Nd2 d6 5. h3 Bxh3 6. Nxh3 e5 7. g3 Nd7 8. f4 exf4 9. gxf4 Rh7 10. Rh2 Ne5 11. fxe5 d5 12. c4 dxc4 13. dxc4 Qxd2+ 14. Kxd2 Bxa3 15. bxa3 Ke7 16. Rh1 Kd8 17. Kc1+ Ke8 18. Bg2 Rb8 19. Bxb7 Rxb7 20. Qa4+ Kf8 21. Qxa6 Rb5 22. Qxh6+ Rxh6 23. cxb5 Rxh3 24. Rxh3 Ne7 25. Re3 Nf5 26. Kd1 Nxe3+ 27. Kd2 Nd5 28. Kc1 c6 29. bxc6 Nc3 30. e6 fxe6 31. e4 Nxe4 32. Kb1 Ke7 33. Kb2 Kf8 34. Ka2 Nf6 35. a4 Ne4 36. Rg1 Nd2 37. Rc1 Nf1 38. Rxf1+ Kg8 39. Kb1 Kh8 40. c7 Kg8 41. Kc2 Kg7 42. Rf3 Kg6 43. Rf7 Kxf7 44. Kc3 e5 45. a5 Kg6 46. c8=Q e4 47. Qb8 e3 48. Qc8 e2 49. Qd7 e1=Q+ 50. Kd3 Qxa5 51. Qg7+ Kxg7 52. Kc4 Qc3+ 53. Kxc3 *'
     for w, h in ((1024, 1366), (568, 320), (800, 560), (320, 568)):
         page.set_viewport_size({'width': w, 'height': h})
-        page.evaluate("()=>{S.lvl=3;open(SCHAAK,0)}")
+        page.evaluate("()=>{S.lvl=3;delete S.bew;open(SCHAAK,0)}")
         page.wait_for_timeout(400)
         page.evaluate("p=>document.querySelector('.stage').laad(p)", LANG)
         page.wait_for_timeout(150)
@@ -1081,7 +1081,7 @@ with sync_playwright() as p:
 
     # 3.10: bigger chess pieces, the biggest board per screen, two rows instead of tiny pieces
     page = start(360, 640)
-    page.evaluate("()=>{S.snd=false;S.lvl=3;open(SCHAAK,0)}")
+    page.evaluate("()=>{S.snd=false;S.lvl=3;delete S.bew;open(SCHAAK,0)}")
     page.wait_for_timeout(500)
     st = page.evaluate("(()=>{const s=document.querySelector('.schaak [aria-label=e1] svg'),c=s.parentElement.getBoundingClientRect(),r=s.getBoundingClientRect();return [s.getAttribute('viewBox'), r.height/c.height]})()")
     check('Schaken: the pieces fill most of their square, with their shapes kept', st[0] == '13 3 74 90' and st[1] > .9, str(st))
@@ -1099,7 +1099,7 @@ with sync_playwright() as p:
     VANG = (pathlib.Path(__file__).resolve().parent / 'vang.js').read_text()
     PARTIJEN = {"12": "1. a3 h6 2. d3 a6 3. Bxh6 gxh6 4. Nd2 d6 5. h3 Bxh3 6. Nxh3 e5 7. g3 Nd7 8. f4 exf4 9. gxf4 Rh7 10. Rh2 Ne5 11. fxe5 d5 12. c4 dxc4 13. dxc4 Qxd2+ 14. Kxd2 Bxa3 15. bxa3 Ke7 16. Rh1 Kd8 17. Kc1+ Ke8 18. Bg2 Rb8 19. Bxb7 Rxb7 20. Qa4+ Kf8 21. Qxa6 Rb5 22. Qxh6+ Rxh6 23. cxb5 Rxh3 24. Rxh3 Ne7 25. Re3 Nf5 26. Kd1 Nxe3+ 27. Kd2 Nd5 28. Kc1 c6 29. bxc6 Nc3 30. e6 fxe6 31. e4 Nxe4 *", "14": "1. a3 h6 2. d3 a6 3. Bxh6 gxh6 4. Nd2 d6 5. h3 Bxh3 6. Nxh3 e5 7. g3 Nd7 8. f4 exf4 9. gxf4 Rh7 10. Rh2 Ne5 11. fxe5 d5 12. c4 dxc4 13. dxc4 Qxd2+ 14. Kxd2 Bxa3 15. bxa3 Ke7 16. Rh1 Kd8 17. Kc1+ Ke8 18. Bg2 Rb8 19. Bxb7 Rxb7 20. Qa4+ Kf8 21. Qxa6 Rb5 22. Qxh6+ Rxh6 23. cxb5 Rxh3 24. Rxh3 Ne7 25. Re3 Nf5 26. Kd1 Nxe3+ 27. Kd2 Nd5 28. Kc1 c6 29. bxc6 Nc3 30. e6 fxe6 31. e4 Nxe4 32. Kb1 Ke7 33. Kb2 Kf8 34. Ka2 Nf6 35. a4 Ne4 36. Rg1 Nd2 37. Rc1 Nf1 38. Rxf1+ Kg8 39. Kb1 Kh8 40. c7 Kg8 41. Kc2 Kg7 42. Rf3 Kg6 43. Rf7 Kxf7 44. Kc3 e5 45. a5 Kg6 46. c8=Q e4 47. Qb8 e3 48. Qc8 e2 49. Qd7 e1=Q+ 50. Kd3 Qxa5 *", "15": "1. a3 h6 2. d3 a6 3. Bxh6 gxh6 4. Nd2 d6 5. h3 Bxh3 6. Nxh3 e5 7. g3 Nd7 8. f4 exf4 9. gxf4 Rh7 10. Rh2 Ne5 11. fxe5 d5 12. c4 dxc4 13. dxc4 Qxd2+ 14. Kxd2 Bxa3 15. bxa3 Ke7 16. Rh1 Kd8 17. Kc1+ Ke8 18. Bg2 Rb8 19. Bxb7 Rxb7 20. Qa4+ Kf8 21. Qxa6 Rb5 22. Qxh6+ Rxh6 23. cxb5 Rxh3 24. Rxh3 Ne7 25. Re3 Nf5 26. Kd1 Nxe3+ 27. Kd2 Nd5 28. Kc1 c6 29. bxc6 Nc3 30. e6 fxe6 31. e4 Nxe4 32. Kb1 Ke7 33. Kb2 Kf8 34. Ka2 Nf6 35. a4 Ne4 36. Rg1 Nd2 37. Rc1 Nf1 38. Rxf1+ Kg8 39. Kb1 Kh8 40. c7 Kg8 41. Kc2 Kg7 42. Rf3 Kg6 43. Rf7 Kxf7 44. Kc3 e5 45. a5 Kg6 46. c8=Q e4 47. Qb8 e3 48. Qc8 e2 49. Qd7 e1=Q+ 50. Kd3 Qxa5 51. Qg7+ Kxg7 52. Kc4 Qc3+ 53. Kxc3 *", "ongelijk": "1. h3 e5 2. b4 Bxb4 3. a3 Bxd2+ 4. Qxd2 b5 5. Qe3 Qf6 6. Qd2 Qxf2+ 7. Kd1 Qxg2 8. Rh2 Qxf1+ 9. Qe1 Qxe2+ 10. Rxe2 Nc6 11. Qg3 h6 12. Rg2 Ba6 13. h4 d5 14. h5 Ke7 15. Re2 Rf8 16. c4 bxc4 17. Be3 Ra8 18. Bc5+ Kd8 19. Qf2 e4 20. Raa2 Ne5 21. Nf3 Nxf3 22. Re1 Nxe1 23. Nd2 Nf3 24. Bf8 Nxd2 25. Kc1 Rc8 26. Kc2 Nf1 27. Ra1 Ke8 28. Qh2 Nxh2 29. Be7 Nxe7"}
     page = start(375, 667)
-    page.evaluate("()=>{S.snd=false;S.lvl=3;open(SCHAAK,0)}")
+    page.evaluate("()=>{S.snd=false;S.lvl=3;delete S.bew;open(SCHAAK,0)}")
     page.wait_for_timeout(500)
     fout = []
     for w, h in ((320, 568), (360, 568), (360, 640), (375, 548), (375, 568), (375, 667), (390, 548), (414, 548), (568, 320), (750, 342), (768, 1024), (704, 560), (768, 700), (848, 700)):
