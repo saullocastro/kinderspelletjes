@@ -242,6 +242,7 @@ GitHub Actions runs these checks after every change:
 - in the dark screen every text is easy to read on its background (contrast of at least 3 to 1, `tests/contrast.js`): on every screen, at the start of every game on every difficulty, and while every game is played on the easiest difficulty. Other checks make sure the colours that matter for playing stay the same, such as right answers, shadows, maze floors and board squares
 - every puzzle of *Gazellesprong* and *Uitparkeren* can be solved in exactly the number of moves that is shown, checked with separate solvers (`tests/puzzles.py`, `tests/parking.py`)
 - *Go* follows its rules (taking, ko, forbidden points, seki, counting), its levels differ in strength, a move never takes long on a slow device, and every lesson can be solved (`tests/go.mjs`, `tests/regressions_go.py`)
+- a long puzzle that was left halfway comes back exactly as it was, also on another screen size, with its own copy for every child and language, and damaged data gives a new game (`tests/regressions_save_puzzles.py`)
 - every level of *Wiebelavontuur* can be finished with all golden acorns on every difficulty: `tests/avontuur.mjs` replays a solution of each, found by a search that uses the real rules of the game
 - the Android app builds, with a throwaway key
 
