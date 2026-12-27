@@ -94,9 +94,15 @@ window.addEventListener('storage', e => {
   if (e.key !== KEY || e.newValue === null) return; clearTimeout(NAZIEN); NAZIEN = setTimeout(nazien, 150 + Math.random() * 150); if (samen() && !cur && app.querySelector('.home')) home();
 });
 const telBij = (s, k) => { const p = s.prof; if (p) p.rev = Object.assign({}, p.rev, { [k || p.van]: ((p.rev || {})[k || p.van] || 0) + 1 }); };
-// Bewaart S. Is de opslag vol, dan gaan eerst de weggehaalde kinderen eruit, het oudste het eerst.
+// Bewaart S. Is de opslag vol, dan gaan eerst de spellen eruit die nog niet af zijn, het oudste het eerst. Een ster telt meer dan een half spel.
 function schrijfS() {
-  const oud = S.prof && S.prof.weg || []; for (let n = oud.length; n >= 0; n--) { if (n < oud.length) S.prof.weg = oud.slice(0, n); try { if (!n || n === oud.length) telBij(S); const t = alsTekst(S); localStorage.setItem(KEY, t); LAATST = t; return true; } catch (e) { if (LAATST === null) break; } }
+  const b = S.bew; if (!b) return schrijfT(); const l = Object.keys(b).sort((x, y) => b[x].t - b[y].t);
+  for (let i = 0; i <= l.length; i++) { if (i === l.length) delete S.bew; else if (i) { S.bew = {}; l.slice(i).forEach(k => { S.bew[k] = b[k]; }); } if (schrijfT(true)) return true; if (LAATST === null) break; }
+  if (schrijfT()) return true; S.bew = b; return false;
+}
+// Daarna de weggehaalde kinderen, het oudste het eerst
+function schrijfT(een) {
+  const oud = S.prof && S.prof.weg || []; for (let n = oud.length; n >= 0; n--) { if (n < oud.length) S.prof.weg = oud.slice(0, n); try { if (!n || n === oud.length) telBij(S); const t = alsTekst(S); localStorage.setItem(KEY, t); LAATST = t; return true; } catch (e) { if (een || LAATST === null) break; } }
   if (S.prof) S.prof.weg = oud; return false;
 }
 // Maakt nw de nieuwe stand. Lukt het bewaren niet, dan blijft alles zoals het was. min: zoveel weggehaalde kinderen moeten blijven.

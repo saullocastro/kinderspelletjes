@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.20 (2026-12-27)
+
+Long games can be continued later:
+
+- New: a long game is kept after every move, also when the app is closed. Open it again and choose *Verder spelen* or *Nieuw spel*. A mark on the start screen shows which games are not finished
+- It works for *Schaken*, *Go*, *Dammen*, *Mancala* and *Omdraaien*, against the Wiebel and with two players, and for *Gazellesprong* and *Uitparkeren*
+@@PUZZLES@@
+- Every child has its own unfinished games. A new game replaces the old one only after its first move. On a full device, stars go first
+- *Go*: the score at the start of a game for two stays on one line on small phones, and the board no longer moves when a message appears
+
 ## 3.19 (2026-12-25)
 
 The board game Go:

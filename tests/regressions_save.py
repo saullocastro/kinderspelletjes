@@ -183,6 +183,11 @@ with sync_playwright() as p:
         r = ev("()=>{S.bew={};for(let i=0;i<60;i++)S.bew['Go|2|0|'+i]={t:i+1,v:{z:Array(300).fill(10)}};OPEN0('Go',2,0);bewaar({G:SPEL0('Go',2),age:2,d:0,ok:()=>1},'',{z:[1]});const k=Object.keys(S.bew),n=JSON.stringify(S.bew).length;const uit=[k.length<=40,k.includes('Go|2|0|'),k.includes('Go|2|0|59'),!k.includes('Go|2|0|0'),n<62000];delete S.bew;save();return uit}")
         check('at most forty games, the oldest go first', r == [True] * 5, r)
 
+        # ---------- A full device: a star counts more than an unfinished game ----------
+        r = ev("""()=>{delete S.bew;const st=S.ster[2];S.bew={'Go|2|0|':{t:1,v:{z:Array(2000).fill(10)}},'Dammen|2|0|':{t:2,v:{z:Array(2000).fill(10)}},'Schaken|2|0|':{t:3,v:{z:'e4'}}};save();const n=[];try{for(let i=0,k='x'.repeat(100000);;i++){localStorage.setItem('vulA'+i,k);n.push('vulA'+i)}}catch(e){}
+          try{for(let i=0;;i++){localStorage.setItem('vulB'+i,'y'.repeat(40));n.push('vulB'+i)}}catch(e){}S.vers.proef=Array(900).fill('abc');S.ster[2]=st+5;const ok=save(),o=JSON.parse(localStorage.getItem(KEY));n.forEach(k=>localStorage.removeItem(k));const uit=[ok,o.ster[2]===st+5,Object.keys(o.bew||{}).sort().join()];S.ster[2]=st;delete S.vers.proef;delete S.bew;save();return uit}""")
+        check('a full device: the oldest unfinished games make room, stars are kept', r == [True, True, 'Dammen|2|0|,Schaken|2|0|'], r)
+
         # ---------- Per child, and with two windows ----------
         ev("()=>{delete S.bew;S.naam='';save()}")
         r = ev("""()=>{const B={'Go|2|0|':{t:1,v:{z:[1]}},'Dammen|2|0|':{t:1,v:{x:1}}},c=o=>JSON.parse(JSON.stringify(o)),af=c(B),verder=c(B),nieuw=c(B);delete af['Go|2|0|'];verder['Go|2|0|']={t:5,v:{z:[1,2]}};nieuw['Schaken|2|0|']={t:3,v:{}};
