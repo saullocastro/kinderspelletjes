@@ -2,24 +2,28 @@
 // Lange spellen bewaren na elke zet hoe ver je bent. Wie het spel weer opent, kiest: verder spelen of een nieuw spel.
 // S.bew = { 'Schaken|2|0|': { t: tijd, v: stand } }: spel, leeftijd, moeilijkheid en wat het spel zelf nog apart wil houden (met z'n tweeën, de taal).
 const BEWMAX = 40, BEWLANG = 12000, BEWALLES = 60000; // hoeveel spellen per kind, en hoeveel tekens
-const BEWSPEL = ['Schaken', 'Go', 'Dammen', 'Mancala', 'Omdraaien', 'Gazellesprong', 'Uitparkeren'];
+const BEWSPEL = ['Schaken', 'Go', 'Dammen', 'Mancala', 'Omdraaien', 'Gazellesprong', 'Uitparkeren', 'Sudoku', 'Schuifpuzzel', 'Woordzoeker', 'Bijenveld', 'Springstenen', 'Japanse puzzel', 'Kruiswoord', 'Kruiswoordjes', 'Woordenbos', 'Letterwoorden', 'Legpuzzel', 'Wiebelpad', 'Tekenwiebel', 'Bessenrobot', 'Kleuren'];
+// Levels die zo kort zijn dat opnieuw beginnen minder moeite is dan de vraag
+const BEWKORT = { Legpuzzel: [0, 1], Schuifpuzzel: [0], Springstenen: [0], Bijenveld: [0] }, bewKort = (G, lvl) => (BEWKORT[G.name] || []).indexOf(lvl) >= 0;
 const BEWPL = { verder: svg(C(50, 50, 44, '#4c8a2e') + P('M38 26 L76 50 L38 74Z', '#fff'), 100, 100), nieuw: svg(C(50, 50, 44, '#e08a1e') + line('M50 28 V72 M28 50 H72', 12, '#fff'), 100, 100) };
 const bewSleutel = (api, deel) => [api.G.name, api.age, api.d, deel || ''].join('|');
 // In de dagtraining, bij het feest en in een les begint een spel altijd vooraan
-const bewMag = api => !DT && !api.G.feest && !api.G.vrij && !api.proef; // proef: een test zette zelf een stand neer
+const bewMag = api => !DT && !api.G.feest && !api.G.vrij && !api.proef && !bewKort(api.G, api.lvl); // proef: een test zette zelf een stand neer
 elkKind(S => {
   if (S.bew === undefined) return; const o = isObj(S.bew) ? S.bew : {}, l = Object.keys(o).filter(k => k.split('|').length === 4 && isObj(o[k]) && Number.isFinite(o[k].t) && isObj(o[k].v) && JSON.stringify(o[k].v).length <= BEWLANG);
   l.sort((a, b) => o[b].t - o[a].t); let n = 0; S.bew = {}; l.slice(0, BEWMAX).forEach(k => { n += JSON.stringify(o[k]).length + k.length; if (n <= BEWALLES) S.bew[k] = o[k]; }); if (!Object.keys(S.bew).length) delete S.bew;
 });
-// v = een klein voorwerp waarmee het spel zichzelf weer kan opbouwen, of null: dan is er niets te bewaren
+// Hulpjes voor lees(): een heel getal van 0 tot en met max, een tekst van precies n tekens, en een kort merk waaraan je ziet dat iets nog precies hetzelfde is
+const bewTal = (v, max) => Number.isInteger(v) && v >= 0 && v <= max, bewTekst = (v, n, re) => typeof v === 'string' && v.length === n && re.test(v), bewMerk = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
+// v = een klein voorwerp waarmee het spel zichzelf weer kan opbouwen, of null: dan is er niets te bewaren (een ouder spel dat er nog ligt, blijft liggen)
 function bewaar(api, deel, v) {
-  if (!bewMag(api) || !api.ok()) return; const k = bewSleutel(api, deel), b = S.bew || {}; if (v === null) { if (!b[k]) return; delete b[k]; } else { if (JSON.stringify(v).length > BEWLANG) return; b[k] = { t: Date.now(), v }; api.bew = k; }
+  if (!bewMag(api) || !api.ok()) return; const k = bewSleutel(api, deel), b = S.bew || {}; if (v === null) { if (!b[k] || api.bew !== k) return; delete b[k]; } else { if (JSON.stringify(v).length > BEWLANG) return; b[k] = { t: Date.now(), v }; api.bew = k; }
   const l = Object.keys(b).sort((x, y) => b[y].t - b[x].t); let n = 0; l.forEach((q, i) => { n += JSON.stringify(b[q]).length + q.length; if (i >= BEWMAX || n > BEWALLES) delete b[q]; }); if (Object.keys(b).length) S.bew = b; else delete S.bew; save();
 }
 // Het spel is uit: het hoeft niet meer bewaard te blijven. api.win() doet dit zelf
 const bewKlaar = api => { if (api.bew && S.bew) { delete S.bew[api.bew]; if (!Object.keys(S.bew).length) delete S.bew; } api.bew = ''; };
-// Welk spel van deze naam ligt er nog? Het nieuwste, met zijn moeilijkheid
-const bewNieuwst = (naam, age) => { const b = S.bew || {}, l = Object.keys(b).filter(k => k.indexOf(naam + '|' + age + '|') === 0).sort((x, y) => b[y].t - b[x].t); return l.length ? +l[0].split('|')[2] : -1; };
+// Welk spel van deze naam ligt er nog? Het nieuwste, met zijn moeilijkheid. Een woordspel telt alleen in zijn eigen taal
+const bewNieuwst = (naam, age) => { const b = S.bew || {}, l = Object.keys(b).filter(k => { const deel = k.split('|')[3]; return k.indexOf(naam + '|' + age + '|') === 0 && (!heeftTaal(deel) || deel === TAAL); }).sort((x, y) => b[y].t - b[x].t); return l.length ? +l[0].split('|')[2] : -1; };
 // Ligt er een spel, dan vragen we het. lees(v) kijkt het na en geeft terug wat start() nodig heeft; klopt er iets niet, dan is er geen spel.
 // start(null) begint een nieuw spel. Het oude blijft liggen tot de eerste zet, dus een verkeerde tik kost niets.
 // bij = wat er klein onder Verder spelen staat, nieuw = een andere tekst voor Nieuw spel
