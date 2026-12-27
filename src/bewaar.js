@@ -2,7 +2,7 @@
 // Lange spellen bewaren na elke zet hoe ver je bent. Wie het spel weer opent, kiest: verder spelen of een nieuw spel.
 // S.bew = { 'Schaken|2|0|': { t: tijd, v: stand } }: spel, leeftijd, moeilijkheid en wat het spel zelf nog apart wil houden (met z'n tweeën, de taal).
 const BEWMAX = 40, BEWLANG = 12000, BEWALLES = 60000; // hoeveel spellen per kind, en hoeveel tekens
-const BEWSPEL = ['Schaken', 'Go'];
+const BEWSPEL = ['Schaken', 'Go', 'Dammen', 'Mancala', 'Omdraaien', 'Gazellesprong', 'Uitparkeren'];
 const BEWPL = { verder: svg(C(50, 50, 44, '#4c8a2e') + P('M38 26 L76 50 L38 74Z', '#fff'), 100, 100), nieuw: svg(C(50, 50, 44, '#e08a1e') + line('M50 28 V72 M28 50 H72', 12, '#fff'), 100, 100) };
 const bewSleutel = (api, deel) => [api.G.name, api.age, api.d, deel || ''].join('|');
 // In de dagtraining, bij het feest en in een les begint een spel altijd vooraan
@@ -22,12 +22,19 @@ const bewKlaar = api => { if (api.bew && S.bew) { delete S.bew[api.bew]; if (!Ob
 const bewNieuwst = (naam, age) => { const b = S.bew || {}, l = Object.keys(b).filter(k => k.indexOf(naam + '|' + age + '|') === 0).sort((x, y) => b[y].t - b[x].t); return l.length ? +l[0].split('|')[2] : -1; };
 // Ligt er een spel, dan vragen we het. lees(v) kijkt het na en geeft terug wat start() nodig heeft; klopt er iets niet, dan is er geen spel.
 // start(null) begint een nieuw spel. Het oude blijft liggen tot de eerste zet, dus een verkeerde tik kost niets.
-function bewVraag(api, deel, lees, start) {
+// bij = wat er klein onder Verder spelen staat, nieuw = een andere tekst voor Nieuw spel
+function bewVraag(api, deel, lees, start, bij, nieuw) {
   const k = bewSleutel(api, deel), e = bewMag(api) && S.bew && S.bew[k]; let g = null; if (e) { try { g = lees(e.v) || null; } catch (z) { } if (!g) { delete S.bew[k]; if (!Object.keys(S.bew).length) delete S.bew; save(); } }
   if (!g) return start(null); const t = vt('Je was nog niet klaar met dit spel. Wil je verder spelen?'); api.say = t; api.kort = '';
-  menuK(api, t, [[vt('Verder spelen'), () => { api.bew = k; start(g); const w = vt('We gaan verder waar je was gebleven.'); zeg(w); }, 'verder', BEWPL.verder], [vt('Nieuw spel'), () => { start(null); zeg(metNaam(api.say)); }, 'nieuw', BEWPL.nieuw]]);
+  menuK(api, t, [[vt('Verder spelen') + (bij ? `<small>${bij}</small>` : ''), () => { api.bew = k; start(g); const w = vt('We gaan verder waar je was gebleven.'); zeg(w); }, 'verder', BEWPL.verder], [nieuw || vt('Nieuw spel'), () => { start(null); zeg(metNaam(api.say)); }, 'nieuw', BEWPL.nieuw]]);
 }
 // Hetzelfde voor een spel dat meteen begint, zonder keuzes vooraf: maak(null of het oude spel) geeft { size, ... } terug
 function bewSpel(api, deel, lees, maak) {
   let nu = null; bewVraag(api, deel, lees, g => { nu = maak(g); }); return { size: () => nu && nu.size && nu.size(), end: () => nu && nu.end && nu.end(), graad: () => nu && nu.graad && nu.graad(), terug: () => !!(nu && nu.terug) && nu.terug() };
+}
+// Voor een spel dat eerst vraagt hoe je wilt spelen. delen = { '': 'Tegen de Wiebel', samen: 'Met z’n tweeën' }: van elk kan er een spel liggen.
+// We vragen eerst naar het nieuwste. Bij Nieuw spel volgt menu(kies), en ligt er dan van die keuze ook nog een spel, dan vragen we dat ook.
+function bewKies(api, delen, lees, start, menu) {
+  const b = bewMag(api) && S.bew || {}, t = d => b[bewSleutel(api, d)], l = Object.keys(delen).filter(t).sort((x, y) => t(y).t - t(x).t), vraag = (d, f) => bewVraag(api, d, v => lees(d, v), f, delen[d]);
+  if (!l.length) return menu(d => start(d, null)); vraag(l[0], g => g ? start(l[0], g) : menu(d => d === l[0] ? start(d, null) : vraag(d, q => start(d, q))));
 }

@@ -23,9 +23,12 @@ function goVeld(api, n, tik, o) {
 }
 const goAf = () => Array.isArray(S.gol) ? S.gol : [], goSpel = () => alleSpellen(S.lvl).find(q => q.name === 'Go'), GOFOUT = f => f === 'vrij' ? vt('Dat mag niet. Je steen heeft daar geen vrijheid en pakt ook niets.') : vt('Dat mag nu niet. Dan komt hetzelfde bord weer terug. Speel eerst ergens anders.');
 function go(api) {
-  let B2 = null; const start = samen => { const nieuw = v => { B2 = goPartij(api, samen, v); if (!v) zeg(api.say); }; bewVraag(api, samen ? 'samen' : '', v => goTerug(GOL[api.lvl], samen, v.z), nieuw); }, les = goAf().length > 0;
-  const m = [[vt('Tegen de Wiebel'), () => start(false), 'wiebel'], [vt('Met z’n tweeën'), () => start(true), 'samen'], [vt('Leer Go'), () => goLesOpen(), 'les']]; menuK(api, vt('Hoe wil je spelen?'), les ? m : [m[2], m[0], m[1]]);
-  api.say = les ? vt('Hoe wil je spelen? Tegen de Wiebel of met z’n tweeën?') : vt('Ken je Go nog niet? Begin dan met Leer Go.'); return { size: () => B2 && B2.size(), terug: () => B2 && !app.querySelector('.win') ? (open(api.G), true) : false };
+  let B2 = null; const les = goAf().length > 0, start = (deel, half) => { B2 = goPartij(api, !!deel, half); };
+  bewKies(api, { '': vt('Tegen de Wiebel'), samen: vt('Met z’n tweeën') }, (deel, v) => goTerug(GOL[api.lvl], !!deel, v.z), start, kies => {
+    const m = [[vt('Tegen de Wiebel'), () => { kies(''); if (B2) zeg(api.say); }, 'wiebel'], [vt('Met z’n tweeën'), () => { kies('samen'); if (B2) zeg(api.say); }, 'samen'], [vt('Leer Go'), () => goLesOpen(), 'les']]; menuK(api, vt('Hoe wil je spelen?'), les ? m : [m[2], m[0], m[1]]);
+    api.say = les ? vt('Hoe wil je spelen? Tegen de Wiebel of met z’n tweeën?') : vt('Ken je Go nog niet? Begin dan met Leer Go.');
+  });
+  return { size: () => B2 && B2.size(), terug: () => B2 && !app.querySelector('.win') ? (open(api.G, api.d), true) : false };
 }
 // Een bewaarde partij opnieuw naspelen: z is de lijst van zetten, met -1 voor passen en -2 voor 'nee, speel verder' bij het tellen
 function goTerug(L, samen, z) {

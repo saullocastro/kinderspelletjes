@@ -56,19 +56,20 @@ let pkStart = null;
 function parkeren(api) {
   const n = 4 + api.lvl, L = PARKEER[n], G2 = api.G; if (!S.park || typeof S.park !== 'object' || Array.isArray(S.park)) S.park = {}; const ster = i => { const v = S.park[n + '-' + i]; return v === 1 || v === 2 || v === 3 ? v : 0; }, fase = i => Math.floor(i / PKFASE), van = f => range(L.length).filter(i => fase(i) === f); let B2 = null, los = null, terug = null;
   const galerij = () => { api.say = vt('Kies een parkeerplaats. Help Wiebel naar de uitgang!'); puzzelLijst(api, { n, L, ster, defs: pkDefs(), plaat: i => pkBord(L[i][0], fase(i)), start: speel, groep: fase, kop: f => { const l = van(f), a = L[l[0]][1], z = L[l[l.length - 1]][1]; return vt`${PKPLEK[f][0]}<small>${a === z ? vt`${a} zetten` : vt`${a} tot en met ${z} zetten`} · ${l.filter(ster).length} van ${l.length} opgelost</small>`; } }); };
-  const speel = i => {
-    const [t, min] = L[i], f = fase(i), b = pkLees(t); let p = b.p.slice(), oud = [], tel = 0, kies = -1, hulp = 0, klaar = false, sleep = null, slik = false, rem = 0;
+  const speel = (i, half) => {
+    const [t, min] = L[i], f = fase(i), b = pkLees(t); let p = half ? half.p : b.p.slice(), oud = half ? half.o : [], tel = half ? half.k : 0, kies = -1, hulp = half ? half.h : 0, klaar = false, sleep = null, slik = false, rem = 0;
     el('div', '', pkDefs(), api.stage); const V = B2 = bord(api, n, n, { top: 64, bot: 84, max: 132, uit: 26, cls: 'pk pk' + f }), kop = pil(api, ''), o = onder(api); o.classList.add('gzo');
     const cel = range(n * n).map(c => btn('', b.vast.has(c) ? svg(PKPLEK[f][3](), 100, 100) : c === pkCel(b, 0, n - 1) ? svg(pkPijl('#fff'), 100, 100) : '', V.e, () => { if (sleep && slik) return; if (slik) { slik = false; return; } tik(c); }, vt('vakje')));
     const uit = el('div', 'uit', `<svg viewBox="24 22 60 56">${pkPijl('#e0479b')}</svg>`, V.e); uit.style.top = b.a[0].b * 100 / n + '%'; uit.style.height = 100 / n + '%';
     const as = b.a.map((q, k) => { const e = el('div', k ? 'st' : 'st w', pkStuk(b, k), V.e); e.style.width = (q.d ? 1 : q.l) * 100 / n + '%'; e.style.height = (q.d ? q.l : 1) * 100 / n + '%'; return e; });
     const zet1 = (k, v) => { const q = b.a[k]; as[k].style.left = (q.d ? q.b : v) * 100 / n + '%'; as[k].style.top = (q.d ? v : q.b) * 100 / n + '%'; }, wie = c => pkVol(b, p)[c], mag = () => kies >= 0 && !klaar ? pkZetten(b, p).filter(z => z.i === kies) : [], toet = () => { note(392, 0, .1, 'square', .08); note(392, .15, .16, 'square', .08); };
     const teken = () => { p.forEach((v, k) => { zet1(k, v); as[k].classList.toggle('kies', kies === k); }); const m = mag(); cel.forEach((e, c) => { e.classList.toggle('mag', m.some(z => z.vak === c)); e.classList.remove('wenk'); }); kop(vt`Puzzel&nbsp;${i + 1} &nbsp; Zetten:&nbsp;${tel} &nbsp; Het&nbsp;kan&nbsp;in&nbsp;${min}`); };
+    const bewaarZ = () => bewaar(api, '', tel ? { i, t, p, k: tel, h: hulp, o: oud.slice(-40) } : null);
     const doe = z => {
-      tel++; oud.push(p.slice()); p[z.i] = z.naar; kies = z.i; veeg(z.i ? 150 : 190, z.i ? 210 : 280, 0, .16, 'triangle', .22); teken(); if (!pkKlaar(b, p)) return;
+      tel++; oud.push(p.slice()); p[z.i] = z.naar; kies = z.i; veeg(z.i ? 150 : 190, z.i ? 210 : 280, 0, .16, 'triangle', .22); teken(); if (!pkKlaar(b, p)) return bewaarZ();
       klaar = true; kies = -1; teken(); const k = tel, w = k <= min && !hulp ? 3 : k <= Math.ceil(min * 1.5) + 1 ? 2 : 1, sl = n + '-' + i, was = van(f).every(ster); S.park[sl] = Math.max(w, ster(i)); save(); pkStart = null;
       api.later(() => { good(); uit.classList.add('op'); as[0].classList.add('weg'); veeg(200, 560, .1, .7, 'triangle', .22); }, 260);
-      G2.na = { t: i + 1 < L.length ? vt('Volgende puzzel') : '', f: () => { pkStart = [n, i + 1]; open(G2); } }; G2.weer = { t: vt('Opnieuw'), f: () => { pkStart = [n, i]; open(G2); } };
+      G2.na = { t: i + 1 < L.length ? vt('Volgende puzzel') : '', f: () => { pkStart = [n, i + 1]; open(G2, api.d); } }; G2.weer = { t: vt('Opnieuw'), f: () => { pkStart = [n, i]; open(G2, api.d); } };
       api.later(() => { api.slot = [k > min ? vt`Jij deed ${k} zetten. Het kan in ${min}.` : hulp ? vt('Zonder tip krijg je drie sterren.') : '', !was && van(f).every(ster) ? vt`${PKPLEK[f][0]}: alles opgelost!` : ''].filter(Boolean).join(' '); api.win(w); }, 1350);
     };
     const tik = c => { if (klaar) return; const z = mag().find(q => q.vak === c); if (z) return doe(z); const w = wie(c); kies = w && w < 99 ? w - 1 : -1; teken(); if (kies >= 0) mag().length ? tick() : toet(); };
@@ -79,12 +80,17 @@ function parkeren(api) {
       sleep.p = Math.max(Math.min(0, ...sleep.m), Math.min(Math.max(0, ...sleep.m), (b.a[k].d ? dy : dx) / V.s)); as[k].classList.add('vrij'); zet1(k, p[k] + sleep.p);
     }, laat = e => { if (!sleep || e.pointerId !== sleep.id) return; const k = sleep.i, v = Math.round(sleep.p); sleep = null; as[k].classList.remove('vrij'); if (slik) { const z = v && mag().find(q => q.naar === p[k] + v); if (z) doe(z); else teken(); rem = setTimeout(() => { slik = false; }, 120); } };
     window.addEventListener('pointermove', beweeg); window.addEventListener('pointerup', laat); window.addEventListener('pointercancel', laat); los = () => { window.removeEventListener('pointermove', beweeg); window.removeEventListener('pointerup', laat); window.removeEventListener('pointercancel', laat); };
-    btn('wis', vt('Stap terug'), o, () => { if (klaar || (sleep && slik) || !oud.length) return; p = oud.pop(); tel--; kies = -1; tick(); teken(); }); btn('wis', vt('Opnieuw'), o, () => { if (klaar || (sleep && slik)) return; oud = []; tel = 0; hulp = 0; p = b.p.slice(); kies = -1; tick(); teken(); });
-    btn('wis', vt('Tip'), o, eens(() => { if (klaar || (sleep && slik)) return; const z = pkOplossing(b, p); if (!z || !z.length) return; hulp++; tick(); kies = z[0].i; teken(); cel[z[0].vak].classList.add('wenk'); })); const naarG = () => { if (klaar) return; tick(); pkStart = null; open(G2); }; btn('wis', vt('Alle puzzels'), o, naarG); terug = () => { naarG(); return true; };
-    api.kort = vt('Rijd met Wiebel naar de uitgang.'); api.say = [api.kort, vt('Sleep de auto’s aan de kant. Ze rijden alleen vooruit en achteruit.')].join(' '); zeg(api.say);
+    btn('wis', vt('Stap terug'), o, () => { if (klaar || (sleep && slik) || !oud.length) return; p = oud.pop(); tel--; kies = -1; tick(); teken(); bewaarZ(); }); btn('wis', vt('Opnieuw'), o, () => { if (klaar || (sleep && slik)) return; oud = []; tel = 0; hulp = 0; p = b.p.slice(); kies = -1; tick(); teken(); bewaarZ(); });
+    btn('wis', vt('Tip'), o, eens(() => { if (klaar || (sleep && slik)) return; const z = pkOplossing(b, p); if (!z || !z.length) return; hulp++; if (tel) bewaarZ(); tick(); kies = z[0].i; teken(); cel[z[0].vak].classList.add('wenk'); })); const naarG = () => { if (klaar) return; tick(); pkStart = 'lijst'; open(G2, api.d); }; btn('wis', vt('Alle puzzels'), o, naarG); terug = () => { naarG(); return true; };
+    api.kort = vt('Rijd met Wiebel naar de uitgang.'); api.say = [api.kort, vt('Sleep de auto’s aan de kant. Ze rijden alleen vooruit en achteruit.')].join(' '); if (!half) zeg(api.say);
     api.stage.volg = () => { if (klaar) return null; const z = pkOplossing(b, p)[0]; return [cel[pkCel(b, z.i, p[z.i])], cel[z.vak]]; }; api.stage.kijk = () => ({ p: p.slice(), zetten: tel, min, klaar, fase: f }); teken();
   };
-  const st = pkStart; pkStart = null; if (st && st[0] === n && L[st[1]]) speel(st[1]); else galerij();
+  const st = pkStart; pkStart = null; if (st && st[0] === n && L[st[1]]) speel(st[1]); else if (st) galerij(); else {
+    // Een stand klopt als elke auto op het bord staat en ze niet op elkaar staan
+    const klopt = (b, p) => Array.isArray(p) && p.length === b.a.length && p.every((v, k) => Number.isInteger(v) && v >= 0 && v + b.a[k].l <= n) && pkVol(b, p).filter(Boolean).length === b.vast.size + b.a.reduce((t, q) => t + q.l, 0);
+    const lees = v => { if (!L[v.i] || L[v.i][0] !== v.t) return null; const b = pkLees(v.t); return klopt(b, v.p) && !pkKlaar(b, v.p) && Array.isArray(v.o) && v.o.length && v.o.every(q => klopt(b, q)) && Number.isInteger(v.k) && v.k >= v.o.length && Number.isInteger(v.h) && v.h >= 0 ? v : null; };
+    bewVraag(api, '', lees, v => v ? speel(v.i, v) : galerij(), '', vt('Alle puzzels'));
+  }
   return { size: () => B2 && B2.size(), end: () => los && los(), terug: () => !!terug && !app.querySelector('.win') && terug() };
 }
 const park = L => ({ name: 'Uitparkeren', go: parkeren, L, say: 'Kies een parkeerplaats. Help Wiebel naar de uitgang!', lijst: 'Alle puzzels', get icon() { return R(6, 6, 88, 88, '#b4bfbb', 12) + line('M50 8 V92 M8 50 H92', 2.5, '#fff') + at(`<g transform="translate(100 0) rotate(90)">${PKKORT.blauw()}</g>`, 10, 8, .36) + at(pkWiebel(), 12, 52, .42); } });
