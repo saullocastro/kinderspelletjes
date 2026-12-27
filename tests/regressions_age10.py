@@ -81,7 +81,7 @@ with sync_playwright() as p:
         return page
 
     def go(page, name, age, level=2, wait=150):
-        page.evaluate('([n,a,d])=>{S.lvl=a;S.dif[a]=d;const g=GAMES[a].concat(MEER[a]).find(g=>g.name===n);S.gd[n+"|"+a]=d;open(g)}', [name, age, level])
+        page.evaluate('([n,a,d])=>{S.lvl=a;S.dif[a]=d;delete S.bew;const g=GAMES[a].concat(MEER[a]).find(g=>g.name===n);S.gd[n+"|"+a]=d;open(g)}', [name, age, level])
         page.wait_for_timeout(wait)
 
     def done(page, name):

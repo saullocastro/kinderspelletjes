@@ -175,6 +175,7 @@ The app sends nothing anywhere, and the Android app opts out of Google backup. W
 | `src/go-regels.js`, `src/go.js` | Go: the rules, the counting and the opponent; the board and the lessons |
 | `src/uitleg.js` | The explanation of every game |
 | `src/louis.js` | *Louis de ontsnapper*: the airport hall, the queue and little Louis who runs away |
+| `src/bewaar.js` | Unfinished games: keeping them after every move, and the question whether to continue |
 | `src/naam.js` | *Wie ben jij?*: the names of the children and how the games use them |
 | `src/leren.js`, `src/leerstof.js` | What each child knows and practises, diplomas, badges and the overview for parents; the subjects and their steps |
 | `src/boskrant.js`, `src/rekenen.js` | The spelling game Boskrant with its words and rules; the sums for ages 8 to 11 |
@@ -242,6 +243,8 @@ GitHub Actions runs these checks after every change:
 - in the dark screen every text is easy to read on its background (contrast of at least 3 to 1, `tests/contrast.js`): on every screen, at the start of every game on every difficulty, and while every game is played on the easiest difficulty. Other checks make sure the colours that matter for playing stay the same, such as right answers, shadows, maze floors and board squares
 - every puzzle of *Gazellesprong* and *Uitparkeren* can be solved in exactly the number of moves that is shown, checked with separate solvers (`tests/puzzles.py`, `tests/parking.py`)
 - *Go* follows its rules (taking, ko, forbidden points, seki, counting), its levels differ in strength, a move never takes long on a slow device, and every lesson can be solved (`tests/go.mjs`, `tests/regressions_go.py`)
+- an unfinished game is kept after every move and continues exactly where it was, also with damaged data, two windows and several children (`tests/regressions_save.py`)
+- a long puzzle that was left halfway comes back exactly as it was, also on another screen size, with its own copy for every child and language, and damaged data gives a new game (`tests/regressions_save_puzzles.py`)
 - every level of *Wiebelavontuur* can be finished with all golden acorns on every difficulty: `tests/avontuur.mjs` replays a solution of each, found by a search that uses the real rules of the game
 - the Android app builds, with a throwaway key
 
@@ -251,7 +254,7 @@ To run them yourself:
 pip install playwright
 playwright install chromium
 python3 tests/offline.py
-python3 tests/regressions.py        # and regressions_shared.py, _age4.py, _age6.py, _age8.py, _age10.py, _map.py, _feest.py, _children.py, _learning.py, _spelling.py and _language.py
+python3 tests/regressions.py        # and regressions_shared.py, _age4.py, _age6.py, _age8.py, _age10.py, _map.py, _feest.py, _children.py, _learning.py, _spelling.py, _save.py, _save_puzzles.py and _language.py
 python3 tests/taalmist.py pt-BR     # a sentence without translation? also en-US and en-GB
 python3 tests/play_games.py --taal pt-BR 1
 python3 tests/puzzles.py

@@ -24,11 +24,11 @@ svg{display:block;width:100%;height:100%}
 @media (orientation:portrait){.lv button b{font-size:2.4vw;font-size:clamp(13px,2.4vw,20px)}}
 .lv .on{background:#173b42;color:#fff6e0}
 .grid{position:relative;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;grid-gap:14px;padding:20px 20px 20px 12px;min-height:0}
-.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;min-width:0;padding:8px 6px 10px;color:#fff;font-size:1.9vw;font-size:clamp(16px,1.9vw,25px);line-height:1.05;transition:transform .12s}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;min-width:0;padding:8px 6px 10px;color:#fff;font-size:1.9vw;font-size:clamp(16px,1.9vw,25px);line-height:1.05;transition:transform .12s}
 .tile:nth-child(3n+1){border-radius:34px 46px 30px 48px}
 .tile:nth-child(3n+2){border-radius:48px 32px 46px 34px}
 .tile:nth-child(3n){border-radius:38px 48px 44px 28px}
-.tile i{flex:1;min-height:0;width:100%;padding:2px 0 6px}
+.gzk button{position:relative}.gzk .half{position:absolute;left:8px;bottom:6px;width:24px;height:24px}.gzk .half circle{fill:#ffd24a}.tile .half{position:absolute;right:10px;top:10px;width:26px;height:26px;opacity:.95}.tile i{flex:1;min-height:0;width:100%;padding:2px 0 6px}
 .tile:active,.ans:active,.big:active{transform:scale(.94)}
 .tile.dark{color:#173b42}
 @media (orientation:portrait){
@@ -507,3 +507,6 @@ html:not([lang="nl"]) .grid.meer .tile{padding-left:6px;padding-right:6px}
 .gob .dood i{opacity:.5}.gob .dood:after{display:block;width:64%;height:64%;border-radius:0;background:linear-gradient(45deg,transparent 42%,#e02a1c 42%,#e02a1c 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,#e02a1c 42%,#e02a1c 58%,transparent 58%)}
 .gob .t1:after,.gob .t2:after{display:block;width:34%;height:34%;border-radius:5px;background:#1d2733;border:2px solid #8ea3b8}.gob .t2:after{background:#fffdf2;border-color:#8f6b43}.gob .z.t1 i,.gob .w.t2 i{box-shadow:0 0 0 3px #ffd24a}.gob .z.t1:after,.gob .w.t2:after{display:none}
 .gob button:focus-visible{outline:4px solid #2f8fd0;outline-offset:-2px}.onder .gozet:not([disabled]),.onder .goja{background:#e6623f;color:#173b42}.onder .gozet[disabled]{opacity:.45}
+/* Verder spelen: hoe je speelde, klein eronder */
+.keuze .ans small{display:block;font-size:.72em;opacity:.85;margin-top:2px}
+@media (max-width:480px),(max-height:480px){.tile .half{width:20px;height:20px;right:6px;top:6px}}@media (orientation:landscape) and (max-height:420px){.tile .half{width:14px;height:14px;right:4px;top:4px}}

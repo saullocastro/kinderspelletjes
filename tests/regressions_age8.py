@@ -29,7 +29,7 @@ with sync_playwright() as p:
         page.add_init_script(f"if(!localStorage.getItem('wiebelwoud1'))localStorage.setItem('wiebelwoud1',{json.dumps(json.dumps(dict({'snd': False, 'muz': False}, **(saved or {}))))})")
         page.goto(URL)
         # GA(name, age, level numbers of the game, or null, difficulty); ZEI: everything that was said
-        page.evaluate("""()=>{window.GA=(n,a,L,d)=>{S.lvl=a;home();let g=alleSpellen(a).find(g=>g.name===n)||[].concat(...GAMES,...MEER).find(g=>g.name===n);if(L)g=Object.assign({},g,{L});open(g,d||0)};
+        page.evaluate("""()=>{window.GA=(n,a,L,d)=>{delete S.bew;S.lvl=a;home();let g=alleSpellen(a).find(g=>g.name===n)||[].concat(...GAMES,...MEER).find(g=>g.name===n);if(L)g=Object.assign({},g,{L});open(g,d||0)};
             window.Q=s=>[...document.querySelectorAll(s)];window.HINT=()=>document.querySelector('.hint').textContent;window.ST=()=>document.querySelector('.stage')}""")
         return page
 
@@ -185,7 +185,7 @@ with sync_playwright() as p:
 
     # ---- Schaken
     page = start()
-    page.evaluate("()=>{S.lvl=3;home();open(SCHAAK,0)}")
+    page.evaluate("()=>{S.lvl=3;home();delete S.bew;open(SCHAAK,0)}")
     page.wait_for_timeout(300)
     check('Schaken starts with the whole game', page.evaluate("ST().ch.fen()").startswith('rnbqkbnr/pppppppp') and page.locator('.dif button').count() == 3)
     V = lambda v: page.evaluate("v=>Q('.schaak button').find(b=>b.getAttribute('aria-label')===v).click()", v)
@@ -204,7 +204,7 @@ with sync_playwright() as p:
     V('f7')
     page.wait_for_selector('.win', timeout=4000)
     check('Schaken explains stalemate', 'pat' in page.locator('.win .slot').text_content() and page.locator('.win .st i:not(.nt)').count() == 2)
-    page.evaluate("()=>{home();open(SCHAAK,0)}")
+    page.evaluate("()=>{home();delete S.bew;open(SCHAAK,0)}")
     page.wait_for_timeout(500)
     page.locator('.onder button', has_text='Leer de stukken').click()
     page.wait_for_timeout(500)

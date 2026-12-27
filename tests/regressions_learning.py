@@ -33,7 +33,7 @@ with sync_playwright() as p:
             page.add_init_script(f"if(!localStorage.getItem('wiebelwoud1'))localStorage.setItem('wiebelwoud1',{json.dumps(json.dumps(saved))})")
         page.goto(URL)
         page.evaluate(VAST, 7)
-        page.evaluate("()=>{S.snd=S.muz=false;window.NUDAG=400;leerDag=()=>NUDAG;window.speel=(n,a,d)=>{S.lvl=a;open(GAMES[a].concat(MEER[a]).find(g=>g.name===n),d)};window.zet=(v,l,k,h,d)=>{const L=leerWees();L.i[v]=L.i[v]||{};l.forEach(i=>L.i[v][i]=leerIn({d:d===undefined?NUDAG-1:d,k,h}))}}")
+        page.evaluate("()=>{S.snd=S.muz=false;window.NUDAG=400;leerDag=()=>NUDAG;window.speel=(n,a,d)=>{delete S.bew;S.lvl=a;open(GAMES[a].concat(MEER[a]).find(g=>g.name===n),d)};window.zet=(v,l,k,h,d)=>{const L=leerWees();L.i[v]=L.i[v]||{};l.forEach(i=>L.i[v][i]=leerIn({d:d===undefined?NUDAG-1:d,k,h}))}}")
         return page
 
     page = start()

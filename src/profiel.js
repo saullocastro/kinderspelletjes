@@ -4,7 +4,7 @@
 // van = van wie de losse gegevens zijn, eigen = welke sleutels bij een kind horen, sinds = de dag van de eerste splitsing.
 // oud = namen van vóór de splitsing die nog niet kozen, weg = de laatste weggehaalde kinderen, af = namen die weg zijn en rev = hoe vaak een kind bewaard is (die twee zijn voor een tweede venster).
 // Foto's, eigen vragen, geluid, muziek, het donkere scherm en het Wiebelfeest (fst, zie feest.js) zijn van het hele gezin en blijven waar ze zijn.
-const EIGEN = ['me', 'lvl', 'blad', 'ster', 'dif', 'gd', 'dt', 'dagen', 'boek', 'av', 'gaz', 'park', 'jap', 'vers', 'qz', 'les', 'gol', 'leer', 'taal', 'fid'], GEZIN = ['naam', 'namen', 'prof', 'snd', 'muz', 'donker', 'eigen', 'stars', 'fst'];
+const EIGEN = ['me', 'lvl', 'blad', 'ster', 'dif', 'gd', 'dt', 'dagen', 'boek', 'av', 'gaz', 'park', 'jap', 'vers', 'qz', 'les', 'gol', 'bew', 'leer', 'taal', 'fid'], GEZIN = ['naam', 'namen', 'prof', 'snd', 'muz', 'donker', 'eigen', 'stars', 'fst'];
 // KVOOR: alles van vóór de eerste splitsing. KNA: de stand die er was voordat een volwassene een kopie terugzette.
 const KVOOR = KEY + '-voor-profiel', KNA = KEY + '-na-profiel', RUIMTE = 150000, PN = n => 'n:' + n;
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), kopie = o => JSON.parse(JSON.stringify(o)), leesK = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -28,7 +28,7 @@ function profNa() {
   kinderen(p).concat(PN(S.naam)).forEach(k => { const n = k.slice(2); if (n && n.length <= NMAX && GOEDN.test(n) && !S.namen.includes(n)) S.namen.push(n); });
 }
 profNa();
-const isLeeg = o => !(o.ster || []).some(Boolean) && !(o.boek || []).length && !(o.dagen || []).length && ![o.av, o.gaz, o.park].some(v => isObj(v) && Object.keys(v).length) && !(isObj(o.leer) && [o.leer.d, o.leer.b].some(v => isObj(v) && Object.keys(v).length));
+const isLeeg = o => !(o.ster || []).some(Boolean) && !(o.boek || []).length && !(o.dagen || []).length && ![o.av, o.gaz, o.park, o.bew].some(v => isObj(v) && Object.keys(v).length) && !(isObj(o.leer) && [o.leer.d, o.leer.b].some(v => isObj(v) && Object.keys(v).length));
 const sterren = o => (o.ster || []).reduce((a, b) => a + b, 0), sterTekst = o => sterren(o) === 1 ? vt('1 ster') : vt`${sterren(o)} sterren`;
 // Sterren en diploma's samen, voor alles wat bewaard of teruggezet wordt
 const dipAantal = o => isObj(o.leer) && isObj(o.leer.d) ? Object.keys(o.leer.d).length : 0, dipTekst = o => dipAantal(o) === 1 ? vt('1 diploma') : vt`${dipAantal(o)} diploma’s`, watTekst = o => dipAantal(o) ? vt`${sterTekst(o)} en ${dipTekst(o)}` : sterTekst(o);
@@ -56,6 +56,8 @@ const alleKinderen = s => { const r = {}; kinderen(s.prof).forEach(k => { r[k] =
 // Heeft het andere venster een kind minder vaak bewaard dan wij, dan had het ons nieuwste nog niet gezien: dan is het onze nieuwer.
 const lijst3 = (b, w, z) => z.filter(v => !b.some(q => zelfde(q, v)) || w.some(q => zelfde(q, v))).concat(w.filter(v => !b.some(q => zelfde(q, v)) && !z.some(q => zelfde(q, v))));
 function beide(k, b, w, z) { // allebei veranderd: dan telt alles wat verdiend is
+  // Spellen die nog niet af zijn: per spel telt wat veranderde, en anders het nieuwste. Is het in één venster uit, dan is het uit
+  if (k === 'bew') { const B = b || {}, W = w || {}, Z = z || {}, o = {}; Object.keys(Object.assign({}, W, Z)).forEach(q => { const v = zelfde(W[q], B[q]) ? Z[q] : zelfde(Z[q], B[q]) || !Z[q] ? W[q] : !W[q] || W[q].t < Z[q].t ? Z[q] : W[q]; if (v) o[q] = v; }); return Object.keys(o).length ? o : undefined; }
   const meest = (f, o) => { Object.keys(z).forEach(q => { o[q] = o[q] === undefined ? z[q] : f(o[q], z[q]); }); return o; };
   if (w === undefined || z === undefined) return w === undefined ? z : w; if (k === 'ster') return w.map((v, i) => Math.max(v, z[i], b ? z[i] + v - b[i] : 0));
   if (k === 'leer') return leerSamen(w, z); if (k === 'fid') return Math.min(w, z); if (k === 'gaz' || k === 'park') return meest(Math.max, w); if (k === 'av') return meest((x, y) => (x - 1 | y - 1) + 1, w); if (k === 'jap') return w.map((v, i) => v | z[i]);
@@ -92,9 +94,15 @@ window.addEventListener('storage', e => {
   if (e.key !== KEY || e.newValue === null) return; clearTimeout(NAZIEN); NAZIEN = setTimeout(nazien, 150 + Math.random() * 150); if (samen() && !cur && app.querySelector('.home')) home();
 });
 const telBij = (s, k) => { const p = s.prof; if (p) p.rev = Object.assign({}, p.rev, { [k || p.van]: ((p.rev || {})[k || p.van] || 0) + 1 }); };
-// Bewaart S. Is de opslag vol, dan gaan eerst de weggehaalde kinderen eruit, het oudste het eerst.
+// Bewaart S. Is de opslag vol, dan gaan eerst de spellen eruit die nog niet af zijn, het oudste het eerst. Een ster telt meer dan een half spel.
 function schrijfS() {
-  const oud = S.prof && S.prof.weg || []; for (let n = oud.length; n >= 0; n--) { if (n < oud.length) S.prof.weg = oud.slice(0, n); try { if (!n || n === oud.length) telBij(S); const t = alsTekst(S); localStorage.setItem(KEY, t); LAATST = t; return true; } catch (e) { if (LAATST === null) break; } }
+  const b = S.bew; if (!b) return schrijfT(); const l = Object.keys(b).sort((x, y) => b[x].t - b[y].t);
+  for (let i = 0; i <= l.length; i++) { if (i === l.length) delete S.bew; else if (i) { S.bew = {}; l.slice(i).forEach(k => { S.bew[k] = b[k]; }); } if (schrijfT(true)) return true; if (LAATST === null) break; }
+  if (schrijfT()) return true; S.bew = b; return false;
+}
+// Daarna de weggehaalde kinderen, het oudste het eerst
+function schrijfT(een) {
+  const oud = S.prof && S.prof.weg || []; for (let n = oud.length; n >= 0; n--) { if (n < oud.length) S.prof.weg = oud.slice(0, n); try { if (!n || n === oud.length) telBij(S); const t = alsTekst(S); localStorage.setItem(KEY, t); LAATST = t; return true; } catch (e) { if (een || LAATST === null) break; } }
   if (S.prof) S.prof.weg = oud; return false;
 }
 // Maakt nw de nieuwe stand. Lukt het bewaren niet, dan blijft alles zoals het was. min: zoveel weggehaalde kinderen moeten blijven.
