@@ -35,7 +35,7 @@ with sync_playwright() as p:
         return page
 
     def go(page, name, age, level=2, wait=350):
-        page.evaluate('([n,a,d])=>{S.lvl=a;S.dif[a]=d;const g=GAMES[a].concat(MEER[a]).find(g=>g.name===n);if(g.dif0)S.gd[n+"|"+a]=d;open(g)}', [name, age, level])
+        page.evaluate('([n,a,d])=>{delete S.bew;S.lvl=a;S.dif[a]=d;const g=GAMES[a].concat(MEER[a]).find(g=>g.name===n);if(g.dif0)S.gd[n+"|"+a]=d;open(g)}', [name, age, level])
         page.wait_for_timeout(wait)
 
     for saved in ({'me': None}, {'me': {}}, {'me': {'hat': 'kroon'}}, {'me': {'k': 9, 'hat': 'constructor'}}, {'lvl': 1.5}, {'lvl': 'x'}, {'dif': [9] * 5}, {'dif': [None] * 5}, {'ster': [1, 2], 'lvl': 4}, {'dt': {'0:Tellen': 99}, 'eigen': 5, 'dagen': 3}, {'lvl': 3, 'stars': 21}):
@@ -944,7 +944,7 @@ with sync_playwright() as p:
     page.evaluate("()=>{S.donker=true;donkerZet()}")
     kl = "s=>{const e=document.querySelector(s);return e?getComputedStyle(e).backgroundColor:null}"
     def spel(naam):
-        page.evaluate("n=>{const g=[].concat(...GAMES,...MEER).find(x=>x.name===n);S.lvl=GAMES.findIndex((l,i)=>l.concat(MEER[i]).includes(g));S.dif[S.lvl]=0;open(g)}", naam)
+        page.evaluate("n=>{const g=[].concat(...GAMES,...MEER).find(x=>x.name===n);delete S.bew;S.lvl=GAMES.findIndex((l,i)=>l.concat(MEER[i]).includes(g));S.dif[S.lvl]=0;open(g)}", naam)
         page.wait_for_timeout(400)
     spel('Japanse puzzel')
     page.locator('.jap button').nth(page.evaluate("document.querySelector('.stage').sol.indexOf(1)")).click()
