@@ -244,6 +244,7 @@ GitHub Actions runs these checks after every change:
 - every puzzle of *Gazellesprong* and *Uitparkeren* can be solved in exactly the number of moves that is shown, checked with separate solvers (`tests/puzzles.py`, `tests/parking.py`)
 - *Go* follows its rules (taking, ko, forbidden points, seki, counting), its levels differ in strength, a move never takes long on a slow device, and every lesson can be solved (`tests/go.mjs`, `tests/regressions_go.py`)
 - an unfinished game is kept after every move and continues exactly where it was, also with damaged data, two windows and several children (`tests/regressions_save.py`)
+- a long puzzle that was left halfway comes back exactly as it was, also on another screen size, with its own copy for every child and language, and damaged data gives a new game (`tests/regressions_save_puzzles.py`)
 - every level of *Wiebelavontuur* can be finished with all golden acorns on every difficulty: `tests/avontuur.mjs` replays a solution of each, found by a search that uses the real rules of the game
 - the Android app builds, with a throwaway key
 
@@ -253,7 +254,7 @@ To run them yourself:
 pip install playwright
 playwright install chromium
 python3 tests/offline.py
-python3 tests/regressions.py        # and regressions_shared.py, _age4.py, _age6.py, _age8.py, _age10.py, _map.py, _feest.py, _children.py, _learning.py, _spelling.py, _save.py and _language.py
+python3 tests/regressions.py        # and regressions_shared.py, _age4.py, _age6.py, _age8.py, _age10.py, _map.py, _feest.py, _children.py, _learning.py, _spelling.py, _save.py, _save_puzzles.py and _language.py
 python3 tests/taalmist.py pt-BR     # a sentence without translation? also en-US and en-GB
 python3 tests/play_games.py --taal pt-BR 1
 python3 tests/puzzles.py

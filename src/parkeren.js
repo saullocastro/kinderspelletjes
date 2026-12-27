@@ -55,7 +55,7 @@ const pkBord = (t, f) => { const b = pkLees(t), n = b.n, g = PKPLEK[f], M = 12, 
 let pkStart = null;
 function parkeren(api) {
   const n = 4 + api.lvl, L = PARKEER[n], G2 = api.G; if (!S.park || typeof S.park !== 'object' || Array.isArray(S.park)) S.park = {}; const ster = i => { const v = S.park[n + '-' + i]; return v === 1 || v === 2 || v === 3 ? v : 0; }, fase = i => Math.floor(i / PKFASE), van = f => range(L.length).filter(i => fase(i) === f); let B2 = null, los = null, terug = null;
-  const galerij = () => { api.say = vt('Kies een parkeerplaats. Help Wiebel naar de uitgang!'); puzzelLijst(api, { n, L, ster, defs: pkDefs(), plaat: i => pkBord(L[i][0], fase(i)), start: speel, groep: fase, kop: f => { const l = van(f), a = L[l[0]][1], z = L[l[l.length - 1]][1]; return vt`${PKPLEK[f][0]}<small>${a === z ? vt`${a} zetten` : vt`${a} tot en met ${z} zetten`} · ${l.filter(ster).length} van ${l.length} opgelost</small>`; } }); };
+  const galerij = () => { api.say = vt('Kies een parkeerplaats. Help Wiebel naar de uitgang!'); puzzelLijst(api, { n, L, ster, defs: pkDefs(), plaat: i => pkBord(L[i][0], fase(i)), start: i => speel(i, bewVan(api, lees, i)), groep: fase, kop: f => { const l = van(f), a = L[l[0]][1], z = L[l[l.length - 1]][1]; return vt`${PKPLEK[f][0]}<small>${a === z ? vt`${a} zetten` : vt`${a} tot en met ${z} zetten`} · ${l.filter(ster).length} van ${l.length} opgelost</small>`; } }); };
   const speel = (i, half) => {
     const [t, min] = L[i], f = fase(i), b = pkLees(t); let p = half ? half.p : b.p.slice(), oud = half ? half.o : [], tel = half ? half.k : 0, kies = -1, hulp = half ? half.h : 0, klaar = false, sleep = null, slik = false, rem = 0;
     el('div', '', pkDefs(), api.stage); const V = B2 = bord(api, n, n, { top: 64, bot: 84, max: 132, uit: 26, cls: 'pk pk' + f }), kop = pil(api, ''), o = onder(api); o.classList.add('gzo');
@@ -85,12 +85,10 @@ function parkeren(api) {
     api.kort = vt('Rijd met Wiebel naar de uitgang.'); api.say = [api.kort, vt('Sleep de auto’s aan de kant. Ze rijden alleen vooruit en achteruit.')].join(' '); if (!half) zeg(api.say);
     api.stage.volg = () => { if (klaar) return null; const z = pkOplossing(b, p)[0]; return [cel[pkCel(b, z.i, p[z.i])], cel[z.vak]]; }; api.stage.kijk = () => ({ p: p.slice(), zetten: tel, min, klaar, fase: f }); teken();
   };
-  const st = pkStart; pkStart = null; if (st && st[0] === n && L[st[1]]) speel(st[1]); else if (st) galerij(); else {
-    // Een stand klopt als elke auto op het bord staat en ze niet op elkaar staan
-    const klopt = (b, p) => Array.isArray(p) && p.length === b.a.length && p.every((v, k) => Number.isInteger(v) && v >= 0 && v + b.a[k].l <= n) && pkVol(b, p).filter(Boolean).length === b.vast.size + b.a.reduce((t, q) => t + q.l, 0);
-    const lees = v => { if (!L[v.i] || L[v.i][0] !== v.t) return null; const b = pkLees(v.t); return klopt(b, v.p) && !pkKlaar(b, v.p) && Array.isArray(v.o) && v.o.length && v.o.every(q => klopt(b, q)) && Number.isInteger(v.k) && v.k >= v.o.length && Number.isInteger(v.h) && v.h >= 0 ? v : null; };
-    bewVraag(api, '', lees, v => v ? speel(v.i, v) : galerij(), '', vt('Alle puzzels'));
-  }
+  // Een stand klopt als elke auto op het bord staat en ze niet op elkaar staan
+  const klopt = (b, p) => Array.isArray(p) && p.length === b.a.length && p.every((v, k) => Number.isInteger(v) && v >= 0 && v + b.a[k].l <= n) && pkVol(b, p).filter(Boolean).length === b.vast.size + b.a.reduce((t, q) => t + q.l, 0);
+  const lees = v => { if (!L[v.i] || L[v.i][0] !== v.t) return null; const b = pkLees(v.t); return klopt(b, v.p) && !pkKlaar(b, v.p) && Array.isArray(v.o) && v.o.every(q => klopt(b, q)) && Number.isInteger(v.k) && v.k > 0 && v.k >= v.o.length && Number.isInteger(v.h) && v.h >= 0 ? v : null; };
+  const st = pkStart; pkStart = null; if (st && st[0] === n && L[st[1]]) speel(st[1]); else if (st) galerij(); else bewVraag(api, '', lees, v => v ? speel(v.i, v) : galerij(), '', vt('Alle puzzels'));
   return { size: () => B2 && B2.size(), end: () => los && los(), terug: () => !!terug && !app.querySelector('.win') && terug() };
 }
 const park = L => ({ name: 'Uitparkeren', go: parkeren, L, say: 'Kies een parkeerplaats. Help Wiebel naar de uitgang!', lijst: 'Alle puzzels', get icon() { return R(6, 6, 88, 88, '#b4bfbb', 12) + line('M50 8 V92 M8 50 H92', 2.5, '#fff') + at(`<g transform="translate(100 0) rotate(90)">${PKKORT.blauw()}</g>`, 10, 8, .36) + at(pkWiebel(), 12, 52, .42); } });

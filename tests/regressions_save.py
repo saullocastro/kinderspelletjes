@@ -107,8 +107,7 @@ with sync_playwright() as p:
         # ---------- To the end: nothing is left to continue ----------
         ev("()=>{delete S.bew;save()}")
         begin('Omdraaien', 4, 0, 'samen')
-        ev("async()=>{for(let i=0;i<60&&Q('.omd .mag').length;i++){ZET0(i);await new Promise(r=>setTimeout(r,15))}}")
-        kept = ev('!!S.bew')
+        kept = ev("async()=>{let k=false;for(let i=0;i<60&&Q('.omd .mag').length;i++){ZET0(i);k=k||!!S.bew;await new Promise(r=>setTimeout(r,15))}return k}")
         tot("document.querySelector('.win')")
         check('a finished game is gone', kept and ev('S.bew===undefined') and ev("JSON.parse(localStorage.getItem(KEY)).bew===undefined"))
         begin('Uitparkeren', 1, 0, None)
@@ -156,6 +155,10 @@ with sync_playwright() as p:
         ev("()=>{S.lvl=2;S.blad=1;home()}")
         r = ev("()=>{const b=Q('.tile').filter(e=>e.querySelector('.half'));return b.map(e=>[e.getAttribute('aria-label'),e.querySelector('.half').getBoundingClientRect().right<=e.getBoundingClientRect().right])}")
         check('the tile shows that a game is not finished', r == [['Go, nog niet af', True]], r)
+        ev("()=>{S.blad=0;home()}")
+        r = ev("Q('.tile').filter(e=>e.querySelector('.half')).map(e=>e.getAttribute('aria-label'))")
+        check('the button to the other page shows it too', r == ['Meer spellen, met een spel dat nog niet af is'], r)
+        ev("()=>{S.blad=1;home()}")
         ev("()=>{S.dif[2]=2;Q('.tile').find(e=>e.querySelector('.half')).click()}")
         wacht(100)
         check('the tile opens the level of that game', ev('VRAAG0()') and ev("Q('.dif .on')[0].textContent.includes('Makkelijk')") and ev('S.dif[2]') == 2)
@@ -182,6 +185,61 @@ with sync_playwright() as p:
         check('the store itself is checked', r == [0, 0, 0, 0, 0, 0, 'Go|2|0|', 0], r)
         r = ev("()=>{S.bew={};for(let i=0;i<60;i++)S.bew['Go|2|0|'+i]={t:i+1,v:{z:Array(300).fill(10)}};OPEN0('Go',2,0);bewaar({G:SPEL0('Go',2),age:2,d:0,ok:()=>1},'',{z:[1]});const k=Object.keys(S.bew),n=JSON.stringify(S.bew).length;const uit=[k.length<=40,k.includes('Go|2|0|'),k.includes('Go|2|0|59'),!k.includes('Go|2|0|0'),n<62000];delete S.bew;save();return uit}")
         check('at most forty games, the oldest go first', r == [True] * 5, r)
+
+        # ---------- Lost: gone at once, also when the child leaves before the end screen ----------
+        r = ev("""()=>{delete S.bew;S.lvl=3;delete S.bew;S.bew={'Schaken|3|0|':{t:1,v:{z:'f3 e5'}}};OPEN0('Schaken',3,0);KIES0('verder');const s=ST(),had=!!S.bew;s.ch.move('g4');s.ch.move('Qh4#');return had}""")
+        ev("()=>{const s=ST();home()}")
+        ev("""()=>{S.bew={'Omdraaien|4|0|samen':{t:1,v:{g:'1'.repeat(34)+'20',b:1,l:0}}};OPEN0('Omdraaien',4,0);KIES0('verder')}""")
+        voor = ev("!!S.bew")
+        ev("()=>{const m=Q('.omd .mag');if(m[0])m[0].click();home()}")
+        check('a game for two that is over is gone at once', voor and ev('S.bew===undefined'), ev('JSON.stringify(S.bew)'))
+
+        # ---------- Taking back everything that is kept, after more than forty moves ----------
+        for name in ('Uitparkeren', 'Gazellesprong'):
+            ev("n=>{delete S.bew;S.snd=false}", name)
+            begin(name, 3, 2, None)
+            n = ev("""()=>{const s=ST();let n=0;for(let i=0;i<46;i++){const v=s.volg();v[0].click();v[1].click();if(s.kijk().klaar)break;const w=Q('.onder .wis')[0];if(i%2&&0)w.click();n=s.kijk().zetten;
+              if(i>0&&n<46){const l=Q('.bord button.mag');if(l.length){l[0].click()}}}return s.kijk().zetten}""")
+            if n < 41 or ev('ST().kijk().klaar'):
+                # there and back again with the same piece, until more than forty moves are made
+                begin(name, 3, 2, None)
+                ev("""()=>{const s=ST();let v=null;for(const b of Q('.bord>button')){b.click();const m=Q('.bord button.mag');if(m.length){v=[b,m[0]];break}}window.HEEN=v;for(let i=0;i<43;i++){const m=Q('.bord button.mag');m[m.length-1].click()}}""")
+            n = ev('ST().kijk().zetten')
+            begin(name, 3, 2, None)
+            ev("KIES0('verder')")
+            wacht(200)
+            ev("()=>{for(let i=0;i<60;i++)Q('.onder .wis')[0].click()}")
+            left = ev('ST().kijk().zetten')
+            begin(name, 3, 2, None)
+            check(f'{name}: after {n} moves and taking back all that is kept, the game is still there', n > 41 and left == n - 40 and ev('VRAAG0()'), (n, left))
+
+        # ---------- The same puzzle, chosen from the list ----------
+        for name in ('Uitparkeren', 'Gazellesprong'):
+            ev("()=>{delete S.bew}")
+            begin(name, 3, 1, None)
+            speel(2)
+            old = ev('JSON.stringify(ST().kijk())')
+            ev("terug()")
+            wacht(200)
+            again = ev("()=>{const v=VRAAG0();if(v)KIES0('nieuw');const i=Object.values(S.bew)[0].v.i;Q('.gzk button')[i].click();return i}")
+            wacht(200)
+            check(f'{name}: the same puzzle from the list goes on', ev('JSON.stringify(ST().kijk())') == old and '"zetten":2' in old, (again, old, ev('JSON.stringify(ST().kijk())')))
+
+        # ---------- A colouring page ----------
+        ev("()=>{delete S.bew;OPEN0('Kleuren',0,0);Q('.pages button')[0].click();const pe=e=>e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));const v=Q('.sheet [data-f]');v.slice(1).forEach(pe)}")
+        half = ev("bewNieuwst('Kleuren',0)")
+        ev("()=>{Q('.sheet [data-f]').forEach(e=>e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})))}")
+        vol = ev("bewNieuwst('Kleuren',0)")
+        ev("OPEN0('Kleuren',0,0)")
+        vraag = ev("Q('.keuze h2')[0].textContent")
+        ev("KIES0('verder')")
+        check('a full colouring page has no mark, and comes back in colour', half == 0 and vol == -1 and 'kleurplaat' in vraag and ev("Q('.sheet [data-f]').every(e=>e.getAttribute('fill')!=='#ffffff')"), (half, vol, vraag))
+
+        # ---------- The help only promises what is true ----------
+        r = ev("""()=>{S.lvl=3;const G=SPEL0('Sudoku',4),t=()=>{const h=document.querySelector('.hulpk').textContent.includes('bewaard');hulp(G);return h};open(G,0);hulp(G);const a=t();const F=Object.assign({},G,{feest:()=>0});open(F,0);hulp(F);const b=document.querySelector('.hulpk').textContent.includes('bewaard');home();return [a,b]}""")
+        check('the help promises to keep a game, but not in a task of the party', r == [True, False], r)
+        r = ev("""()=>['Legpuzzel|2|3|','Go|2|0|zomaar','Go|7|0|','Niets|2|0|','__proto__|2|0|','Go|2|0|samen','Woordzoeker|2|0|pt-BR'].map(k=>{const s=schoon({lvl:2,bew:{[k]:{t:Date.now()+1e10,v:{a:1}}}});return s.bew&&s.bew[k]?s.bew[k].t<=Date.now():0})""")
+        check('only real games are kept, and a wrong clock does no harm', r == [0, 0, 0, 0, 0, True, True], r)
 
         # ---------- A full device: a star counts more than an unfinished game ----------
         r = ev("""()=>{delete S.bew;const st=S.ster[2];S.bew={'Go|2|0|':{t:1,v:{z:Array(2000).fill(10)}},'Dammen|2|0|':{t:2,v:{z:Array(2000).fill(10)}},'Schaken|2|0|':{t:3,v:{z:'e4'}}};save();const n=[];try{for(let i=0,k='x'.repeat(100000);;i++){localStorage.setItem('vulA'+i,k);n.push('vulA'+i)}}catch(e){}

@@ -51,7 +51,7 @@ function goPartij(api, samen, half) {
   const regel = (praat, let1) => { if (!s.pas) return let1 ? zegt2(let1) : zet(beurtT()); const t = samen ? vt('De ander past. Pas jij ook, dan tellen we de punten.') : vt('De Wiebel past. Pas jij ook, dan tellen we de punten.'); zet2(t); if (praat) zeg(persoonlijk((let1 ? let1 + ' ' : '') + t)); };
   // Beide spelers moeten altijd iets kunnen doen dat niet hun eigen oog vult. Bij het pakspel is het anders afgelopen
   const kan = () => range(n * n).some(i => s.g[i] === '.' && !goOog(n, s.g, i, kl()) && !goZet(s, i).fout);
-  const uitslag = v => { klaar = true; draw(); const w = v > 0, gl = !v; if (samen) api.duo = gl ? vt('Gelijkspel!') : w ? vt('Zwart wint!') : vt('Wit wint!'); else api.tegen = 1; api.later(() => api.win(samen ? 1 : w ? 3 : gl ? 2 : 0), tel.g ? 2600 : 1500); };
+  const uitslag = v => { klaar = true; if (samen || v <= 0) bewWeg(api); draw(); const w = v > 0, gl = !v; if (samen) api.duo = gl ? vt('Gelijkspel!') : w ? vt('Zwart wint!') : vt('Wit wint!'); else api.tegen = 1; api.later(() => api.win(samen ? 1 : w ? 3 : gl ? 2 : 0), tel.g ? 2600 : 1500); };
   const bewaarG = () => bewaar(api, samen ? 'samen' : '', z.length ? { z } : null);
   const verder = () => {
     denkt = false; if (doel) { if (s.pak[1] >= doel || s.pak[2] >= doel) { const w = s.pak[1] >= doel; zet(samen ? (w ? vt('Zwart heeft genoeg stenen!') : vt('Wit heeft genoeg stenen!')) : w ? vt('Jij hebt genoeg stenen!') : vt('De Wiebel heeft genoeg stenen.')); return uitslag(w ? 1 : -1); } if (!kan()) { zegt(vt('Het bord is vol. Wie de meeste stenen pakte, wint.')); return uitslag(s.pak[1] - s.pak[2]); } }

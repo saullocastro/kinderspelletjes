@@ -405,5 +405,5 @@ ZINNEN('pt-BR', {
   'Je oefent: {0}': 'Você treina: {0}',
   'Lees voor': 'Ler em voz alta',
   'Sluiten': 'Fechar',
-  'Stop je halverwege? Je kleurplaat wordt bewaard. Een eigen tekening bewaar je zelf met de pijl.': 'Se você parar no meio, o desenho que está colorindo fica salvo. Um desenho feito por você, salve com a seta.'
+  'Stop je halverwege? Je kleurplaat wordt bewaard. Een eigen tekening bewaar je zelf met de pijl.': 'Se você parar no meio, o desenho que você está colorindo fica salvo. Um desenho feito por você, salve com a seta.'
 });
