@@ -404,5 +404,6 @@ ZINNEN('en-US', {
   /* hulp */
   'Je oefent: {0}': 'You’re practicing: {0}',
   'Lees voor': 'Read aloud',
-  'Sluiten': 'Close'
+  'Sluiten': 'Close',
+  'Stop je halverwege? Je kleurplaat wordt bewaard. Een eigen tekening bewaar je zelf met de pijl.': 'If you stop halfway, your coloring page is saved. If you draw your own picture, save it with the arrow.'
 });
