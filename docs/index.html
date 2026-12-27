@@ -26,11 +26,11 @@ svg{display:block;width:100%;height:100%}
 @media (orientation:portrait){.lv button b{font-size:2.4vw;font-size:clamp(13px,2.4vw,20px)}}
 .lv .on{background:#173b42;color:#fff6e0}
 .grid{position:relative;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;grid-gap:14px;padding:20px 20px 20px 12px;min-height:0}
-.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;min-width:0;padding:8px 6px 10px;color:#fff;font-size:1.9vw;font-size:clamp(16px,1.9vw,25px);line-height:1.05;transition:transform .12s}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;min-width:0;padding:8px 6px 10px;color:#fff;font-size:1.9vw;font-size:clamp(16px,1.9vw,25px);line-height:1.05;transition:transform .12s}
 .tile:nth-child(3n+1){border-radius:34px 46px 30px 48px}
 .tile:nth-child(3n+2){border-radius:48px 32px 46px 34px}
 .tile:nth-child(3n){border-radius:38px 48px 44px 28px}
-.tile i{flex:1;min-height:0;width:100%;padding:2px 0 6px}
+.tile .half{position:absolute;right:10px;top:10px;width:26px;height:26px;opacity:.95}.tile i{flex:1;min-height:0;width:100%;padding:2px 0 6px}
 .tile:active,.ans:active,.big:active{transform:scale(.94)}
 .tile.dark{color:#173b42}
 @media (orientation:portrait){
@@ -4957,6 +4957,15 @@ ZINNEN('en-US', {
   'Zoek de lampionnen!': 'Find the lanterns!',
   'Naar de kaart': 'Back to the map'
 });
+// bewaar.js in en-US
+ZINNEN('en-US', {
+  'Je was nog niet klaar met dit spel. Wil je verder spelen?': 'You haven’t finished this game yet. Do you want to keep playing?',
+  'Verder spelen': 'Keep playing',
+  'Nieuw spel': 'New game',
+  'We gaan verder waar je was gebleven.': 'Let’s go on where you left off.',
+  '{0}, nog niet af': '{0}, not finished yet',
+  'Stop je halverwege? Je spel wordt bewaard, en de volgende keer kun je verder spelen.': 'If you stop halfway, your game is saved and you can keep playing next time.'
+});
 // blokken.js in en-US. Left Dutch, do not change; right the translation. {0} is a value: see node tools/taalzinnen.mjs blokken.js
 ZINNEN('en-US', {
   /* pijlen = Pijlenpad */
@@ -7549,6 +7558,15 @@ ZINNEN('pt-BR', {
   'Zoek de lampionnen!': 'Ache as lanternas!',
   'Naar de kaart': 'Voltar ao mapa'
 });
+// bewaar.js in pt-BR
+ZINNEN('pt-BR', {
+  'Je was nog niet klaar met dit spel. Wil je verder spelen?': 'Você ainda não terminou este jogo. Quer continuar jogando?',
+  'Verder spelen': 'Continuar jogando',
+  'Nieuw spel': 'Jogo novo',
+  'We gaan verder waar je was gebleven.': 'Vamos continuar de onde você parou.',
+  '{0}, nog niet af': '{0}, ainda não terminado',
+  'Stop je halverwege? Je spel wordt bewaard, en de volgende keer kun je verder spelen.': 'Se você parar no meio, o jogo fica salvo e você pode continuar da próxima vez.'
+});
 // blokken.js in pt-BR. Left Dutch, do not change; right the translation. {0} is a value: see node tools/taalzinnen.mjs blokken.js
 ZINNEN('pt-BR', {
   /* pijlen = Pijlenpad */
@@ -10107,6 +10125,7 @@ const IC = {
   trap: ic('M10 86 H34 V62 H58 V38 H82 V12', 'currentColor'), weer: svg(line('M80 36 A34 34 0 1 0 84 56', 10, 'currentColor') + P('M92 14 L88 48 L60 32Z', 'currentColor'), 100, 100), huis: ic('M12 50 L50 16 L88 50 M26 44 V84 H74 V44', 'currentColor'), verder: ic('M12 50 H84 M56 20 L86 50 L56 80', 'currentColor'),
   lijst: svg([[12, 12], [54, 12], [12, 54], [54, 54]].map(q => R(q[0], q[1], 34, 34, 'currentColor', 8)).join(''), 100, 100), klaar: svg(P(starPath(50, 54, 46, 21), 'currentColor'), 100, 100), kruis: ic('M24 24 L76 76 M76 24 L24 76', 'currentColor'),
   lees: svg(P('M12 38 H32 L56 16 V84 L32 62 H12Z', 'currentColor') + line('M70 36 Q80 50 70 64 M82 24 Q98 50 82 76', 8, 'currentColor'), 100, 100), blad: svg(P('M88 10 Q92 86 34 88 L12 94 L16 70 Q14 12 88 10Z', 'currentColor'), 100, 100),
+  half: svg(C(50, 50, 46, '#fff') + R(30, 26, 14, 48, K, 5) + R(56, 26, 14, 48, K, 5), 100, 100),
   start: svg(P('M22 10 L90 50 L22 90Z', K), 100, 100),
   oog: svg(P('M4 50 Q50 4 96 50 Q50 96 4 50Z', '#fff') + C(50, 50, 19, K) + C(56, 44, 6, '#fff') + `<path d="M4 50 Q50 4 96 50 Q50 96 4 50Z" fill="none" stroke="${K}" stroke-width="7" stroke-linejoin="round"/>`, 100, 100)
 };
@@ -10209,7 +10228,7 @@ function home() {
   AGE.forEach((l, i) => { const b = btn(i === S.lvl ? 'on' : '', vt`<b>${l.n}</b>jaar`, lv, () => { S.lvl = i; S.blad = 0; save(); tick(); home(); app.querySelector('.grid').classList.add('nieuw'); zeg(vt`Spelletjes voor ${AGE[i].zeg}`); }, vt`${l.n} jaar`); b.setAttribute('aria-pressed', i === S.lvl); });
   DT = null; const B2 = S.blad === 1, L = B2 ? MEER[S.lvl].concat(STK, TERUG) : GAMES[S.lvl].concat(FST, VERDER), g = el('div', 'grid' + (L.length > 15 ? ' meer veel vol' : L.length > 12 ? ' meer veel' : L.length > 9 ? ' meer' : ''), '', h);
   const kn = el('div', 'hkn', '', h); h.insertBefore(kn, h.firstChild); btn('info', 'i', kn, () => { tick(); open(OVER); }, vt('Over dit spel')); geluidKnoppen(kn, 'info', () => zeg(groet())); donkerKnop(kn); taalKnop(kn);
-  L.forEach((G, i) => { const c = G === STK ? ['#2450c8'] : G === FST ? [FST.color] : G === VERDER || G === TERUG ? (donkerAan() ? ['#2c4247'] : ['#fff6e0', 1]) : KL[i % KL.length], b = btn('tile' + (c[1] ? ' dark' : ''), `<i aria-hidden="true">${svg(tegelPlaat(G), 100, 100)}</i>${afbreek(spelNaam(G.name))}`, g, () => { tick(); if (G.blad !== undefined) { S.blad = G.blad; save(); home(); app.querySelector('.grid').classList.add('nieuw'); } else open(G); }); b.style.background = c[0]; b.style.animationDelay = i * .04 + 's'; G.color = c[0]; G.dark = c[1]; });
+  L.forEach((G, i) => { const half = G.go ? bewNieuwst(G.name, S.lvl) : -1, c = G === STK ? ['#2450c8'] : G === FST ? [FST.color] : G === VERDER || G === TERUG ? (donkerAan() ? ['#2c4247'] : ['#fff6e0', 1]) : KL[i % KL.length], b = btn('tile' + (c[1] ? ' dark' : ''), `<i aria-hidden="true">${svg(tegelPlaat(G), 100, 100)}</i>${afbreek(spelNaam(G.name))}`, g, () => { tick(); if (G.blad !== undefined) { S.blad = G.blad; save(); home(); app.querySelector('.grid').classList.add('nieuw'); } else open(G, half < 0 ? undefined : half); }, half < 0 ? '' : vt`${spelNaam(G.name)}, nog niet af`); if (half >= 0) el('u', 'half', IC.half, b); b.style.background = c[0]; b.style.animationDelay = i * .04 + 's'; G.color = c[0]; G.dark = c[1]; });
   if (TOETS) { const f = app.querySelector('.lv .on'); if (f) f.focus({ preventScroll: true }); }
 }
 // Hoe moeilijk een spel begint. Meestal één keuze per leeftijd; een spel met dif0 (zoals Schaken) onthoudt zijn eigen keuze
@@ -10246,7 +10265,7 @@ function open(G, dtd) {
     later: (f, ms) => { let rest = ms, t0 = Date.now(); const stap = () => { if (my !== tok) return; const n = Date.now(); if (!PAUZE) rest -= n - t0; t0 = n; if (rest <= 3 && !PAUZE) f(); else setTimeout(stap, PAUZE ? 120 : Math.min(rest, 250)); }; setTimeout(stap, Math.min(ms, 250)); },
     win: n => {
       if (my !== tok || stage.querySelector('.win')) return; rust(800); if (n) tada(); else { note(392, 0, .2); note(330, .18, .3); }
-      const a = Math.floor(S.ster[age] / PER); S.ster[age] += n; save(); const z = Math.floor(S.ster[age] / PER);
+      const a = Math.floor(S.ster[age] / PER); S.ster[age] += n; bewKlaar(api); save(); const z = Math.floor(S.ster[age] / PER);
       bar.querySelector('.cnt span').textContent = S.ster[age]; pasTitel();
       // api.duo = 'Rood wint!': met z'n tweeën gespeeld, de zin zegt wie er wint. Dan geen naam en geen Moeilijker!
       const lr = leerNa(api), duo = api.duo, txt = duo || lof(n, age, api.tegen), slot = [duo ? vt('Goed gespeeld, allebei!') : '', api.slot ? persoonlijk(api.slot) : ''].filter(Boolean).join(' '), NS = stikkers(age)[a], nw = z > a && !!NS;
@@ -12506,7 +12525,7 @@ const WIE = { name: 'Wie ben jij?', go: wie, say: '', vrij: 1, color: '#f2b134',
 // van = van wie de losse gegevens zijn, eigen = welke sleutels bij een kind horen, sinds = de dag van de eerste splitsing.
 // oud = namen van vóór de splitsing die nog niet kozen, weg = de laatste weggehaalde kinderen, af = namen die weg zijn en rev = hoe vaak een kind bewaard is (die twee zijn voor een tweede venster).
 // Foto's, eigen vragen, geluid, muziek, het donkere scherm en het Wiebelfeest (fst, zie feest.js) zijn van het hele gezin en blijven waar ze zijn.
-const EIGEN = ['me', 'lvl', 'blad', 'ster', 'dif', 'gd', 'dt', 'dagen', 'boek', 'av', 'gaz', 'park', 'jap', 'vers', 'qz', 'les', 'gol', 'leer', 'taal', 'fid'], GEZIN = ['naam', 'namen', 'prof', 'snd', 'muz', 'donker', 'eigen', 'stars', 'fst'];
+const EIGEN = ['me', 'lvl', 'blad', 'ster', 'dif', 'gd', 'dt', 'dagen', 'boek', 'av', 'gaz', 'park', 'jap', 'vers', 'qz', 'les', 'gol', 'bew', 'leer', 'taal', 'fid'], GEZIN = ['naam', 'namen', 'prof', 'snd', 'muz', 'donker', 'eigen', 'stars', 'fst'];
 // KVOOR: alles van vóór de eerste splitsing. KNA: de stand die er was voordat een volwassene een kopie terugzette.
 const KVOOR = KEY + '-voor-profiel', KNA = KEY + '-na-profiel', RUIMTE = 150000, PN = n => 'n:' + n;
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), kopie = o => JSON.parse(JSON.stringify(o)), leesK = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -12530,7 +12549,7 @@ function profNa() {
   kinderen(p).concat(PN(S.naam)).forEach(k => { const n = k.slice(2); if (n && n.length <= NMAX && GOEDN.test(n) && !S.namen.includes(n)) S.namen.push(n); });
 }
 profNa();
-const isLeeg = o => !(o.ster || []).some(Boolean) && !(o.boek || []).length && !(o.dagen || []).length && ![o.av, o.gaz, o.park].some(v => isObj(v) && Object.keys(v).length) && !(isObj(o.leer) && [o.leer.d, o.leer.b].some(v => isObj(v) && Object.keys(v).length));
+const isLeeg = o => !(o.ster || []).some(Boolean) && !(o.boek || []).length && !(o.dagen || []).length && ![o.av, o.gaz, o.park, o.bew].some(v => isObj(v) && Object.keys(v).length) && !(isObj(o.leer) && [o.leer.d, o.leer.b].some(v => isObj(v) && Object.keys(v).length));
 const sterren = o => (o.ster || []).reduce((a, b) => a + b, 0), sterTekst = o => sterren(o) === 1 ? vt('1 ster') : vt`${sterren(o)} sterren`;
 // Sterren en diploma's samen, voor alles wat bewaard of teruggezet wordt
 const dipAantal = o => isObj(o.leer) && isObj(o.leer.d) ? Object.keys(o.leer.d).length : 0, dipTekst = o => dipAantal(o) === 1 ? vt('1 diploma') : vt`${dipAantal(o)} diploma’s`, watTekst = o => dipAantal(o) ? vt`${sterTekst(o)} en ${dipTekst(o)}` : sterTekst(o);
@@ -12558,6 +12577,8 @@ const alleKinderen = s => { const r = {}; kinderen(s.prof).forEach(k => { r[k] =
 // Heeft het andere venster een kind minder vaak bewaard dan wij, dan had het ons nieuwste nog niet gezien: dan is het onze nieuwer.
 const lijst3 = (b, w, z) => z.filter(v => !b.some(q => zelfde(q, v)) || w.some(q => zelfde(q, v))).concat(w.filter(v => !b.some(q => zelfde(q, v)) && !z.some(q => zelfde(q, v))));
 function beide(k, b, w, z) { // allebei veranderd: dan telt alles wat verdiend is
+  // Spellen die nog niet af zijn: per spel telt wat veranderde, en anders het nieuwste. Is het in één venster uit, dan is het uit
+  if (k === 'bew') { const B = b || {}, W = w || {}, Z = z || {}, o = {}; Object.keys(Object.assign({}, W, Z)).forEach(q => { const v = zelfde(W[q], B[q]) ? Z[q] : zelfde(Z[q], B[q]) || !Z[q] ? W[q] : !W[q] || W[q].t < Z[q].t ? Z[q] : W[q]; if (v) o[q] = v; }); return Object.keys(o).length ? o : undefined; }
   const meest = (f, o) => { Object.keys(z).forEach(q => { o[q] = o[q] === undefined ? z[q] : f(o[q], z[q]); }); return o; };
   if (w === undefined || z === undefined) return w === undefined ? z : w; if (k === 'ster') return w.map((v, i) => Math.max(v, z[i], b ? z[i] + v - b[i] : 0));
   if (k === 'leer') return leerSamen(w, z); if (k === 'fid') return Math.min(w, z); if (k === 'gaz' || k === 'park') return meest(Math.max, w); if (k === 'av') return meest((x, y) => (x - 1 | y - 1) + 1, w); if (k === 'jap') return w.map((v, i) => v | z[i]);
@@ -12719,6 +12740,39 @@ function houdKnop(cls, t, par, f) {
 const anderen = () => kinderen(S.prof).filter(k => S.namen.includes(k.slice(2))).slice(0, 3).map(k => `<i>${wSvg(S.prof[k].me.k, S.prof[k].me)}</i>`).join('');
 const wieNu = () => !S.namen.length ? vt('Wie ben jij?') : !S.naam ? vt('Wie speelt er nu?') : S.namen.length > 1 || anderen() ? vt`${S.naam} speelt nu` : groet();
 const poppetje = q => { const o = PN(q) === S.prof.van ? S : S.prof[PN(q)]; return o ? wSvg(o.me.k, o.me) : svg(C(50, 50, 40, 'rgba(23,59,66,.18)') + tx('?', 50, 70, 58, 'currentColor'), 100, 100); };
+// ---------- Een spel dat nog niet af is ----------
+// Lange spellen bewaren na elke zet hoe ver je bent. Wie het spel weer opent, kiest: verder spelen of een nieuw spel.
+// S.bew = { 'Schaken|2|0|': { t: tijd, v: stand } }: spel, leeftijd, moeilijkheid en wat het spel zelf nog apart wil houden (met z'n tweeën, de taal).
+const BEWMAX = 40, BEWLANG = 12000, BEWALLES = 60000; // hoeveel spellen per kind, en hoeveel tekens
+const BEWSPEL = ['Schaken', 'Go'];
+const BEWPL = { verder: svg(C(50, 50, 44, '#4c8a2e') + P('M38 26 L76 50 L38 74Z', '#fff'), 100, 100), nieuw: svg(C(50, 50, 44, '#e08a1e') + line('M50 28 V72 M28 50 H72', 12, '#fff'), 100, 100) };
+const bewSleutel = (api, deel) => [api.G.name, api.age, api.d, deel || ''].join('|');
+// In de dagtraining, bij het feest en in een les begint een spel altijd vooraan
+const bewMag = api => !DT && !api.G.feest && !api.G.vrij && !api.proef; // proef: een test zette zelf een stand neer
+elkKind(S => {
+  if (S.bew === undefined) return; const o = isObj(S.bew) ? S.bew : {}, l = Object.keys(o).filter(k => k.split('|').length === 4 && isObj(o[k]) && Number.isFinite(o[k].t) && isObj(o[k].v) && JSON.stringify(o[k].v).length <= BEWLANG);
+  l.sort((a, b) => o[b].t - o[a].t); let n = 0; S.bew = {}; l.slice(0, BEWMAX).forEach(k => { n += JSON.stringify(o[k]).length + k.length; if (n <= BEWALLES) S.bew[k] = o[k]; }); if (!Object.keys(S.bew).length) delete S.bew;
+});
+// v = een klein voorwerp waarmee het spel zichzelf weer kan opbouwen, of null: dan is er niets te bewaren
+function bewaar(api, deel, v) {
+  if (!bewMag(api) || !api.ok()) return; const k = bewSleutel(api, deel), b = S.bew || {}; if (v === null) { if (!b[k]) return; delete b[k]; } else { if (JSON.stringify(v).length > BEWLANG) return; b[k] = { t: Date.now(), v }; api.bew = k; }
+  const l = Object.keys(b).sort((x, y) => b[y].t - b[x].t); let n = 0; l.forEach((q, i) => { n += JSON.stringify(b[q]).length + q.length; if (i >= BEWMAX || n > BEWALLES) delete b[q]; }); if (Object.keys(b).length) S.bew = b; else delete S.bew; save();
+}
+// Het spel is uit: het hoeft niet meer bewaard te blijven. api.win() doet dit zelf
+const bewKlaar = api => { if (api.bew && S.bew) { delete S.bew[api.bew]; if (!Object.keys(S.bew).length) delete S.bew; } api.bew = ''; };
+// Welk spel van deze naam ligt er nog? Het nieuwste, met zijn moeilijkheid
+const bewNieuwst = (naam, age) => { const b = S.bew || {}, l = Object.keys(b).filter(k => k.indexOf(naam + '|' + age + '|') === 0).sort((x, y) => b[y].t - b[x].t); return l.length ? +l[0].split('|')[2] : -1; };
+// Ligt er een spel, dan vragen we het. lees(v) kijkt het na en geeft terug wat start() nodig heeft; klopt er iets niet, dan is er geen spel.
+// start(null) begint een nieuw spel. Het oude blijft liggen tot de eerste zet, dus een verkeerde tik kost niets.
+function bewVraag(api, deel, lees, start) {
+  const k = bewSleutel(api, deel), e = bewMag(api) && S.bew && S.bew[k]; let g = null; if (e) { try { g = lees(e.v) || null; } catch (z) { } if (!g) { delete S.bew[k]; if (!Object.keys(S.bew).length) delete S.bew; save(); } }
+  if (!g) return start(null); const t = vt('Je was nog niet klaar met dit spel. Wil je verder spelen?'); api.say = t; api.kort = '';
+  menuK(api, t, [[vt('Verder spelen'), () => { api.bew = k; start(g); const w = vt('We gaan verder waar je was gebleven.'); zeg(w); }, 'verder', BEWPL.verder], [vt('Nieuw spel'), () => { start(null); zeg(metNaam(api.say)); }, 'nieuw', BEWPL.nieuw]]);
+}
+// Hetzelfde voor een spel dat meteen begint, zonder keuzes vooraf: maak(null of het oude spel) geeft { size, ... } terug
+function bewSpel(api, deel, lees, maak) {
+  let nu = null; bewVraag(api, deel, lees, g => { nu = maak(g); }); return { size: () => nu && nu.size && nu.size(), end: () => nu && nu.end && nu.end(), graad: () => nu && nu.graad && nu.graad(), terug: () => !!(nu && nu.terug) && nu.terug() };
+}
 // ---------- Louis de ontsnapper ----------
 // Op het vliegveld staan jullie in de rij om de koffer af te geven. Kleine Louis rent steeds weg.
 // Tik op Louis om erheen te lopen. Ben je te lang weg, dan gaat er iemand voor je.
@@ -12935,8 +12989,9 @@ const stuk = (t, wit, groot) => {
 };
 const WAARDE = { p: 100, n: 310, b: 320, r: 500, q: 900, k: 0 };
 // na: alleen bij het pionnenspel uit de lessen; dan wint wie het eerst een dame heeft, en gaat het verder met na(sterren)
-function schaken(api, na) {
-  const d = api.d, ch = new OSS.Chess(...(na ? ['4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1'] : [])), b = bord(api, 8, 8, { top: 58, bot: 74, max: 92, cls: 'schaak', rand: 30 }), o = onder(api), zet = pil(api, ''), vak = i => 'abcdefgh'[i % 8] + (8 - Math.floor(i / 8));
+const schaken = (api, na) => na ? schaakspel(api, na) : bewSpel(api, '', v => { const c = new OSS.Chess(); if (typeof v.z !== 'string' || !v.z) return null; v.z.split(' ').forEach(m => c.move(m)); return c.isGameOver() ? null : c; }, c => schaakspel(api, null, c));
+function schaakspel(api, na, half) {
+  const d = api.d, ch = half || new OSS.Chess(...(na ? ['4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1'] : [])), b = bord(api, 8, 8, { top: 58, bot: 74, max: 92, cls: 'schaak', rand: 30 }), o = onder(api), zet = pil(api, ''), vak = i => 'abcdefgh'[i % 8] + (8 - Math.floor(i / 8));
   // Geslagen stukken: wat de Wiebel van jou pakte boven het bord, wat jij van de Wiebel pakte eronder
   const vang = [el('div', 'vang', '', api.stage), el('div', 'vang', '', api.stage)];
   const leg = () => { const r = [[], []]; ch.history({ verbose: true }).forEach(m => { if (m.captured) r[m.color === 'b' ? 0 : 1].push(m.captured); }); vang.forEach((e, k) => { const l = r[k].sort((p, q) => WAARDE[q] - WAARDE[p] || (p < q ? -1 : 1)); e.innerHTML = l.map(t => stuk(t, k === 0, 1)).join(''); const n = l.length; e.setAttribute('role', 'img'); e.setAttribute('aria-label', n === 1 ? k ? vt('Jij pakte 1 stuk') : vt('De Wiebel pakte 1 stuk') : k ? vt`Jij pakte ${n} stukken` : vt`De Wiebel pakte ${n} stukken`); }); plaats(); };
@@ -12986,11 +13041,13 @@ function schaken(api, na) {
     zet(gelijk ? (ch.isStalemate() ? vt('Pat: gelijkspel') : vt('Gelijkspel')) : dame ? (wint ? vt('Jij hebt het eerst een dame!') : vt('De Wiebel heeft het eerst een dame.')) : wint ? vt('Schaakmat! Jij wint!') : vt('Schaakmat. De Wiebel wint deze keer. Goed gespeeld!'));
     const n = wint ? 3 : gelijk ? 2 : 0; api.later(() => na ? na(n) : api.win(n), 1500); return true;
   };
+  // Na elke zet bewaren, ook als de Wiebel nog moet: dan denkt hij straks verder
+  const bewaarS = () => { if (!na) bewaar(api, '', ch.history().length ? { z: ch.history().join(' ') } : null); };
   const beurt = () => { if (ch.isCheck()) { const t = vt('Schaak! Je koning is in gevaar. Red hem!'); zet(t); zeg(t); } else zet(ch.history().length ? vt('Jij bent aan de beurt') : na ? vt('Wie heeft het eerst een dame? Jij speelt met wit.') : vt('Jij bent aan de beurt, met wit')); };
   // Waarom kan dit stuk niet weg? Een stuk dat zonder de koning wel zou kunnen, beschermt de koning.
   const vast = (v, s) => { if (ch.isCheck()) return vt('Je koning staat schaak. Red hem eerst!'); if (s.type === 'k') return vt('Je koning kan nu nergens veilig heen. Kies een ander stuk.'); const kan = range(64).some(i => { const t = ch.get(vak(i)); return (!t || t.color === 'b') && (s.type === 'p' ? (vak(i)[0] === v[0] ? !t && +vak(i)[1] === +v[1] + 1 : !!t && ch.attackers(vak(i), 'w').indexOf(v) >= 0) : ch.attackers(vak(i), 'w').indexOf(v) >= 0); }); return kan ? vt('Dit stuk beschermt je koning en moet blijven staan.') : vt('Dit stuk kan nu niet weg. Kies een ander stuk.'); };
   const tik = i => {
-    if (klaar || denkt) return; const v = vak(i); if (kies >= 0 && doel.indexOf(v) >= 0) { const m = ch.move({ from: vak(kies), to: v, promotion: 'q' }); laatst = [m.from, m.to]; weg = m.flags.indexOf('e') >= 0 ? m.to[0] + m.from[1] : ''; if (na && m.promotion) dame = 'w'; kies = -1; doel = []; note(m.captured ? 620 : 480, 0, .1); draw(); if (eind()) return; denkt = true; draw(); zet(vt('De Wiebel denkt na…')); api.later(denk, 450); return; }
+    if (klaar || denkt) return; const v = vak(i); if (kies >= 0 && doel.indexOf(v) >= 0) { const m = ch.move({ from: vak(kies), to: v, promotion: 'q' }); laatst = [m.from, m.to]; weg = m.flags.indexOf('e') >= 0 ? m.to[0] + m.from[1] : ''; if (na && m.promotion) dame = 'w'; kies = -1; doel = []; note(m.captured ? 620 : 480, 0, .1); draw(); if (eind()) return; bewaarS(); denkt = true; draw(); zet(vt('De Wiebel denkt na…')); api.later(denk, 450); return; }
     const s = ch.get(v); if (s && s.color === 'w') { kies = i; doel = ch.moves({ square: v, verbose: true }).map(m => m.to); if (!doel.length) { bad(); const t = vast(v, s); zet(t); zeg(t); } else { tick(); beurtT(); } } else { kies = -1; doel = []; } draw();
   };
   // terug naar de gewone tekst, zonder hem nog eens voor te lezen
@@ -13005,16 +13062,16 @@ function schaken(api, na) {
     ch.move(best); laatst = [best.from, best.to]; weg = ''; note(best.captured ? 300 : 390, 0, .1); denkt = false;
     // En passant: de pion slaat schuin naar een leeg vakje en jouw pion ernaast verdwijnt. Dat laten we zien en zeggen.
     if (na && best.promotion) dame = 'b'; const ep = best.flags.indexOf('e') >= 0; weg = ep ? best.to[0] + best.from[1] : '';
-    draw(); if (eind()) return; if (ep) { const t = ch.isCheck() ? vt('En passant! De Wiebel sloeg je pion. Schaak!') : vt('En passant! De Wiebel sloeg je pion'); zet(t); zeg(persoonlijk(t)); api.later(() => { if (!klaar && !denkt) beurt(); }, 3500); } else beurt(); };
+    draw(); if (eind()) return; bewaarS(); if (ep) { const t = ch.isCheck() ? vt('En passant! De Wiebel sloeg je pion. Schaak!') : vt('En passant! De Wiebel sloeg je pion'); zet(t); zeg(persoonlijk(t)); api.later(() => { if (!klaar && !denkt) beurt(); }, 3500); } else beurt(); };
     // Makkelijk: de Wiebel gokt vaak, vooral in het begin, en ziet een groot stuk soms over het hoofd
     if (d === 0) { if (Math.random() < (ch.history().length < 20 ? .6 : .5)) { best = pick(z.filter(m => !m.captured || WAARDE[m.captured] < 500).concat(z.slice(0, 1))); return zetten(); } if (rnd(2)) { const k = z.filter(m => !m.captured || WAARDE[m.captured] < 500); if (k.length) z.splice(0, z.length, ...k); best = z[0]; } }
     // Steeds één zet bekijken en dan het scherm weer laten bijwerken
     let n = 0, k = 0, t = -1e9, m0 = best, l = z; const stapje = () => { if (!api.ok()) return; if (PAUZE) { stopt += 120; return setTimeout(stapje, 120); } const tot = Date.now() + 25; try { do { const m = l[k++]; ch.move(m); let v; try { v = zoek(n, t, 1e9); } finally { ch.undo(); } if (v > t) { t = v; m0 = m; } if (k === l.length) { best = m0; if (++n >= [1, 2, 4][d]) return zetten(); k = 0; t = -1e9; l = [best].concat(z.filter(q => q !== best)); } } while (Date.now() < tot); } catch (e) { if (e !== 0) throw e; return zetten(); } setTimeout(stapje, 0); }; stapje();
   };
-  btn('wis', vt('Zet terug'), o, () => { if (klaar || denkt || ch.history().length < 2) return; ch.undo(); ch.undo(); kies = -1; doel = []; laatst = []; weg = ''; tick(); draw(); beurtT(); }); btn('wis', na ? vt('Alle lessen') : vt('Leer de stukken'), o, () => { tick(); lesOpen(); });
+  btn('wis', vt('Zet terug'), o, () => { if (klaar || denkt || ch.history().length < 2) return; ch.undo(); ch.undo(); kies = -1; doel = []; laatst = []; weg = ''; tick(); draw(); beurtT(); bewaarS(); }); btn('wis', na ? vt('Alle lessen') : vt('Leer de stukken'), o, () => { tick(); lesOpen(); });
   plaats();
   // voor de tests: laad een stand (FEN) of een hele partij (PGN)
-  api.stage.laad = f => { if (/^1\./.test(f)) ch.loadPgn(f); else ch.load(f); draw(); }; api.stage.ch = ch; draw(); beurt(); api.say = na ? vt('Alleen de pionnen en de koningen doen mee. Wie het eerst met een pion aan de overkant komt, krijgt een dame en wint!') : vt('Jij speelt met wit. Tik op een stuk en dan op een stip. Zet de koning van de Wiebel vast!'); return b;
+  api.stage.laad = f => { api.proef = 1; if (/^1\./.test(f)) ch.loadPgn(f); else ch.load(f); draw(); }; api.stage.ch = ch; if (half) { const m = ch.history({ verbose: true }).pop(); laatst = [m.from, m.to]; weg = m.flags.indexOf('e') >= 0 ? m.to[0] + m.from[1] : ''; } draw(); if (ch.turn() === 'w') beurt(); else { denkt = true; draw(); zet(vt('De Wiebel denkt na…')); api.later(denk, 900); } api.say = na ? vt('Alleen de pionnen en de koningen doen mee. Wie het eerst met een pion aan de overkant komt, krijgt een dame en wint!') : vt('Jij speelt met wit. Tik op een stuk en dan op een stip. Zet de koning van de Wiebel vast!'); return b;
 }
 
 // ---------- Leer de stukken: korte lessen, daarna schaakmat in één zet en een spel met alleen pionnen ----------
@@ -14292,13 +14349,20 @@ function goVeld(api, n, tik, o) {
 }
 const goAf = () => Array.isArray(S.gol) ? S.gol : [], goSpel = () => alleSpellen(S.lvl).find(q => q.name === 'Go'), GOFOUT = f => f === 'vrij' ? vt('Dat mag niet. Je steen heeft daar geen vrijheid en pakt ook niets.') : vt('Dat mag nu niet. Dan komt hetzelfde bord weer terug. Speel eerst ergens anders.');
 function go(api) {
-  let B2 = null; const start = samen => { B2 = goPartij(api, samen); zeg(api.say); }, les = goAf().length > 0;
+  let B2 = null; const start = samen => { const nieuw = v => { B2 = goPartij(api, samen, v); if (!v) zeg(api.say); }; bewVraag(api, samen ? 'samen' : '', v => goTerug(GOL[api.lvl], samen, v.z), nieuw); }, les = goAf().length > 0;
   const m = [[vt('Tegen de Wiebel'), () => start(false), 'wiebel'], [vt('Met z’n tweeën'), () => start(true), 'samen'], [vt('Leer Go'), () => goLesOpen(), 'les']]; menuK(api, vt('Hoe wil je spelen?'), les ? m : [m[2], m[0], m[1]]);
   api.say = les ? vt('Hoe wil je spelen? Tegen de Wiebel of met z’n tweeën?') : vt('Ken je Go nog niet? Begin dan met Leer Go.'); return { size: () => B2 && B2.size(), terug: () => B2 && !app.querySelector('.win') ? (open(api.G), true) : false };
 }
-function goPartij(api, samen) {
+// Een bewaarde partij opnieuw naspelen: z is de lijst van zetten, met -1 voor passen en -2 voor 'nee, speel verder' bij het tellen
+function goTerug(L, samen, z) {
+  if (!Array.isArray(z) || !z.length || z.length > 1500) return null; let s = goBegin(L.n); const oud = [];
+  for (let k = 0; k < z.length; k++) { const i = z[k]; if (!Number.isInteger(i) || i < -2 || i >= L.n * L.n || (i < 0 && L.doel) || L.doel && (s.pak[1] >= L.doel || s.pak[2] >= L.doel)) return null; if (i === -2) { s = goNee(s, samen); continue; } if (s.pas > 1) return null; oud.push([s, k]); s = i < 0 ? goPas(s) : goZet(s, i); if (s.fout) return null; }
+  return L.doel && (s.pak[1] >= L.doel || s.pak[2] >= L.doel) ? null : { s, oud, z: z.slice() };
+}
+const goNee = (s, samen) => Object.assign({}, s, { pas: 0, rij: [0, 0, 0], beurt: samen ? s.beurt : 1 });
+function goPartij(api, samen, half) {
   const nr = api.lvl, L = GOL[nr], n = L.n, doel = L.doel, hulp = nr < 5, V = goVeld(api, n, i => tik(i)), o = onder(api), zet = V.zet; o.classList.add('gzo');
-  let s = goBegin(n), oud = [], kies = -1, wenk = -1, klaar = false, denkt = false, vraag = false, dood = [], tel = {}, toon = null, beurtNr = 0, zaad = 1 + rnd(1e8), gewaarschuwd = '', open1 = '';
+  let s = half ? half.s : goBegin(n), oud = half ? half.oud : [], z = half ? half.z : [], kies = -1, wenk = -1, klaar = false, denkt = false, vraag = false, dood = [], tel = {}, toon = null, beurtNr = 0, zaad = 1 + rnd(1e8), gewaarschuwd = '', open1 = '';
   const ik = () => samen || s.beurt === 1, kl = () => GOK[s.beurt], zegt = t => { zet(t); zeg(persoonlijk(t.replace(/&nbsp;/g, ' '))); }, gevaar = () => { const l = []; if (hulp && ik() && !klaar && !vraag) range(n * n).forEach(i => { if (s.g[i] === kl() && l.indexOf(i) < 0) { const q = goGroep(n, s.g, i); if (q.vrij.length === 1) l.push(...q.st); } }); return l; };
   const draw = () => { const k = kies >= 0 ? s.g.slice(0, kies) + kl() + s.g.slice(kies + 1) : s.g; V.teken(tel.g || k, Object.assign({ net: !tel.g && s.net >= 0 ? [s.net] : [], kies: [kies], wenk: [wenk], letop: gevaar(), dood, vrij: toon ? toon.vrij : [], groep: toon ? toon.st : [] }, tel.m)); V.kruis(kies); const weg = vraag || klaar; knop.style.display = V.s < 36 && !weg ? '' : 'none'; knop.disabled = kies < 0; pasK.style.display = doel || weg ? 'none' : ''; [terugK, tipK].forEach(b => { b.style.display = weg ? 'none' : ''; }); };
   const stand = () => samen ? vt`Zwart: ${s.pak[1]} van ${doel} &nbsp; Wit: ${s.pak[2]} van ${doel}` : vt`Jij: ${s.pak[1]} van ${doel} &nbsp; Wiebel: ${s.pak[2]} van ${doel}`;
@@ -14311,14 +14375,16 @@ function goPartij(api, samen) {
   // Beide spelers moeten altijd iets kunnen doen dat niet hun eigen oog vult. Bij het pakspel is het anders afgelopen
   const kan = () => range(n * n).some(i => s.g[i] === '.' && !goOog(n, s.g, i, kl()) && !goZet(s, i).fout);
   const uitslag = v => { klaar = true; draw(); const w = v > 0, gl = !v; if (samen) api.duo = gl ? vt('Gelijkspel!') : w ? vt('Zwart wint!') : vt('Wit wint!'); else api.tegen = 1; api.later(() => api.win(samen ? 1 : w ? 3 : gl ? 2 : 0), tel.g ? 2600 : 1500); };
+  const bewaarG = () => bewaar(api, samen ? 'samen' : '', z.length ? { z } : null);
   const verder = () => {
     denkt = false; if (doel) { if (s.pak[1] >= doel || s.pak[2] >= doel) { const w = s.pak[1] >= doel; zet(samen ? (w ? vt('Zwart heeft genoeg stenen!') : vt('Wit heeft genoeg stenen!')) : w ? vt('Jij hebt genoeg stenen!') : vt('De Wiebel heeft genoeg stenen.')); return uitslag(w ? 1 : -1); } if (!kan()) { zegt(vt('Het bord is vol. Wie de meeste stenen pakte, wint.')); return uitslag(s.pak[1] - s.pak[2]); } }
-    else if (s.pas > 1) return slot();
+    bewaarG(); if (s.pas > 1) return slot();
     if (!ik()) { denkt = true; zet2(vt('De Wiebel denkt na…')); draw(); return api.later(denk, 350); }
     draw(); const l = gevaar(), sl = l.join(); if (l.length && sl !== gewaarschuwd) { gewaarschuwd = sl; return regel(true, l.length > 1 && goGroep(n, s.g, l[0]).st.length > 1 ? vt('Pas op! Deze stenen hebben samen nog maar één vrijheid.') : vt('Pas op! Deze steen heeft nog maar één vrijheid.')); } if (!l.length) gewaarschuwd = '';
     regel(true);
   };
-  const doe = r => { oud.push(s); const w = s.beurt === 1; s = r; kies = wenk = -1; toon = null; beurtNr++; if (r.net >= 0) { note(w ? 440 : 330, 0, .09); if (r.weg.length) note(w ? 660 : 250, .09, .14); } else tick(); verder(); };
+  // Na elke zet bewaren. Een stand van de tests, zonder zetten, blijft erbuiten
+  const doe = r => { oud.push([s, z.length]); z.push(r.net >= 0 ? r.net : -1); const w = s.beurt === 1; s = r; kies = wenk = -1; toon = null; beurtNr++; if (r.net >= 0) { note(w ? 440 : 330, 0, .09); if (r.weg.length) note(w ? 660 : 250, .09, .14); } else tick(); verder(); };
   // Denkt in korte stukjes, zodat het scherm blijft werken. Na ruim een seconde speelt hij het beste dat hij dan weet
   const reken = (w, ms, na) => { const nu = beurtNr, my = () => api.ok() && nu === beurtNr && !klaar; let eind = Date.now() + ms; const stap = () => { if (!my()) return; if (PAUZE) { eind += 120; return setTimeout(stap, 120); } if (w.stap(18) || Date.now() >= eind) return na(); setTimeout(stap, 0); }; stap(); };
   const denk = () => { const w = goWiebel(s, L, zaad++); reken(w, 1000, () => { const i = w.zet(); doe(i < 0 ? goPas(s) : goZet(s, i)); }); };
@@ -14338,7 +14404,7 @@ function goPartij(api, samen) {
   };
   // Twee keer gepast: welke stenen zijn verloren? De app laat het zien, en wie het er niet mee eens is, speelt verder
   const slot = () => { denkt = true; zet(vt('Even kijken…')); draw(); const p = goPeil(s); reken(p, 1500, () => { denkt = false; dood = goDood(s, p.van()); if (!dood.length) return telling(); vraag = true; draw(); zegt(vt('De stenen met een kruis kun je niet meer redden. Klopt dat?')); jaK.style.display = neeK.style.display = ''; }); };
-  const antwoord = ja => { if (!vraag || klaar) return; vraag = false; jaK.style.display = neeK.style.display = 'none'; tick(); beurtNr++; if (ja) return telling(); dood = []; s = Object.assign({}, s, { pas: 0, rij: [0, 0, 0], beurt: samen ? s.beurt : 1 }); draw(); zegt2(vt('Speel maar verder. Pas als je klaar bent.')); };
+  const antwoord = ja => { if (!vraag || klaar) return; vraag = false; jaK.style.display = neeK.style.display = 'none'; tick(); beurtNr++; if (ja) return telling(); dood = []; s = goNee(s, samen); z.push(-2); bewaarG(); draw(); zegt2(vt('Speel maar verder. Pas als je klaar bent.')); };
   // Tellen: eerst zwart, dan wit. Elke plek krijgt een stip en telt voor een punt
   const telling = () => {
     klaar = true; const t = goTel(n, s.g, dood), g = [...s.g].map((k, i) => dood.indexOf(i) >= 0 ? '.' : k).join(''); dood = []; tel = { g, m: { t1: [], t2: [] } }; draw(); const per = Math.ceil(n * n / 40);
@@ -14346,11 +14412,11 @@ function goPartij(api, samen) {
     kleur(1, () => kleur(2, () => { const w = t.wit + L.komi, v = t.zwart - w; const tk = vt`Zwart: ${t.zwart} punten.<br>Wit: ${t.wit} en ${L.komi} extra, dat is ${w}.`; zet(tk); zeg(tk.replace('<br>', ' ')); api.slot = vt`Zwart heeft ${t.zwart} punten en wit heeft er ${w}.`; api.uitslag = v; uitslag(v); }));
   };
   const knop = btn('wis gozet', vt('Zet hier'), o, () => { if (kies < 0 || klaar || denkt || vraag) return; doe(goZet(s, kies)); }), pasK = btn('wis', vt('Pas'), o, eens(passen));
-  const terugK = btn('wis', vt('Zet terug'), o, () => { if (klaar || denkt || vraag || !oud.length) return; do s = oud.pop(); while (!samen && s.beurt !== 1 && oud.length); beurtNr++; kies = wenk = -1; toon = null; tick(); draw(); regel(true); }), tipK = btn('wis', vt('Tip'), o, eens(tip)), jaK = btn('wis goja', vt('Ja, tel de punten'), o, () => antwoord(true)), neeK = btn('wis', vt('Nee, speel verder'), o, () => antwoord(false)); jaK.style.display = neeK.style.display = 'none';
+  const terugK = btn('wis', vt('Zet terug'), o, () => { if (klaar || denkt || vraag || !oud.length) return; do { const q = oud.pop(); s = q[0]; z.length = q[1]; } while (!samen && s.beurt !== 1 && oud.length); bewaarG(); beurtNr++; kies = wenk = -1; toon = null; tick(); draw(); regel(true); }), tipK = btn('wis', vt('Tip'), o, eens(tip)), jaK = btn('wis goja', vt('Ja, tel de punten'), o, () => antwoord(true)), neeK = btn('wis', vt('Nee, speel verder'), o, () => antwoord(false)); jaK.style.display = neeK.style.display = 'none';
   // voor de tests: een eigen stand en vast toeval
-  api.stage.laad = (g, q) => { g = g.replace(/[^xo.]/g, ''); s = Object.assign({ n, g, beurt: 1, pak: [0, 0, 0], pas: 0, rij: [0, 0, 0], oud: [g] }, q); oud = []; kies = -1; dood = []; klaar = denkt = vraag = false; beurtNr++; verder(); }; api.stage.zaai = z => { zaad = z; }; api.stage.go = () => ({ s, kies, wenk, klaar, denkt, vraag, dood, tel, doel, L, klein: V.s < 36 });
+  api.stage.laad = (g, q) => { api.proef = 1; g = g.replace(/[^xo.]/g, ''); s = Object.assign({ n, g, beurt: 1, pak: [0, 0, 0], pas: 0, rij: [0, 0, 0], oud: [g] }, q); oud = []; z = []; kies = -1; dood = []; klaar = denkt = vraag = false; beurtNr++; verder(); }; api.stage.zaai = z => { zaad = z; }; api.stage.go = () => ({ s, kies, wenk, klaar, denkt, vraag, dood, tel, doel, L, klein: V.s < 36 });
   api.say = doel ? (samen ? (doel > 1 ? vt`Zwart begint. Wie pakt het eerst ${doel} stenen?` : vt('Zwart begint. Wie pakt het eerst een steen?')) : doel > 1 ? vt`Jij speelt met zwart. Wie pakt het eerst ${doel} stenen?` : vt('Jij speelt met zwart. Wie pakt het eerst een steen?')) : (samen ? vt('Zwart begint.') : vt('Jij speelt met zwart en begint.')) + ' ' + vt`Daarom krijgt wit ${L.komi} punten extra. Wie heeft aan het eind het grootste gebied?`;
-  draw(); zet(doel ? (samen ? stand() : doel > 1 ? vt`Pak ${doel} stenen van de Wiebel` : vt('Pak een steen van de Wiebel')) : vt`Zwart begint. Wit krijgt ${L.komi} punten extra.`); const sz = V.size; V.size = () => { sz(); draw(); }; V.ruim([GOFOUT('vrij'), GOFOUT('ko'), vt('Pas op! Deze stenen hebben samen nog maar één vrijheid.')].map(t => t + regel2())); return V;
+  if (half) verder(); else { draw(); zet(doel ? (samen ? stand() : doel > 1 ? vt`Pak ${doel} stenen van de Wiebel` : vt('Pak een steen van de Wiebel')) : vt`Zwart begint. Wit krijgt ${L.komi} punten extra.`); } const sz = V.size; V.size = () => { sz(); draw(); }; V.ruim([GOFOUT('vrij'), GOFOUT('ko'), vt('Pas op! Deze stenen hebben samen nog maar één vrijheid.')].map(t => t + regel2())); return V;
 }
 
 // ---------- Leer Go: korte lessen met een paar kleine borden ----------
@@ -15100,8 +15166,8 @@ const NIV = G => { const n = UITLEG[G.name][2]; return n.length > 3 ? (G.L || [0
 // Buiten het Nederlands blijft de hoofdletter staan: I, English en Monday horen altijd met een hoofdletter
 const klein1 = t => !isNl() || /^(Engels|Nederlands|Europa|Wiebel|Louis)/.test(t) ? t : t[0].toLowerCase() + t.slice(1);
 function hulp(G, geluid) {
-  const st = app.querySelector('.stage'), oud = st.querySelector('.hulp'); rust(); if (oud) { oud.remove(); stil(); PAUZE = false; return; } if (st.querySelector('.win')) return; if (!G.vrij) leerBadge('asker'); PAUZE = true; stilLang(); const u = UITLEG[G.name], h = el('div', 'hulp', '', st), k = el('div', 'hulpk', `<h2>${spelNaam(G.name)}</h2><p class="lr">${vt`Je oefent: ${klein1(u[0])}`}</p><p>${u[1]}</p>` + (u[2].length ? '<ul>' + NIV(G).map((t, i) => `<li><b>${DIF[i]}:</b> ${klein1(t)}</li>`).join('') + '</ul>' : ''), h), a = el('div', 'acties', '', k); knopI('big b2', 'lees', vt('Lees voor'), a, () => { geluid(); zeg(u[1]); }); knopI('big', 'kruis', vt('Sluiten'), a, () => { stil(); tick(); rust(); h.remove(); PAUZE = false; });
-  if (S.lvl === 0) zeg(u[1]); // wie nog niet leest, hoort de uitleg meteen
+  const st = app.querySelector('.stage'), oud = st.querySelector('.hulp'); rust(); if (oud) { oud.remove(); stil(); PAUZE = false; return; } if (st.querySelector('.win')) return; if (!G.vrij) leerBadge('asker'); PAUZE = true; stilLang(); const u = UITLEG[G.name], bt = BEWSPEL.includes(G.name) && !G.vrij ? ' ' + vt('Stop je halverwege? Je spel wordt bewaard, en de volgende keer kun je verder spelen.') : '', h = el('div', 'hulp', '', st), k = el('div', 'hulpk', `<h2>${spelNaam(G.name)}</h2><p class="lr">${vt`Je oefent: ${klein1(u[0])}`}</p><p>${u[1]}${bt}</p>` + (u[2].length ? '<ul>' + NIV(G).map((t, i) => `<li><b>${DIF[i]}:</b> ${klein1(t)}</li>`).join('') + '</ul>' : ''), h), a = el('div', 'acties', '', k); knopI('big b2', 'lees', vt('Lees voor'), a, () => { geluid(); zeg(u[1] + bt); }); knopI('big', 'kruis', vt('Sluiten'), a, () => { stil(); tick(); rust(); h.remove(); PAUZE = false; });
+  if (S.lvl === 0) zeg(u[1] + bt); // wie nog niet leest, hoort de uitleg meteen
 }
 // ---------- De spellen in een andere taal ----------
 // Wat een spel per taal anders heeft. In het Nederlands geeft elke functie hier de lijst die bij het spel zelf staat; in de andere talen

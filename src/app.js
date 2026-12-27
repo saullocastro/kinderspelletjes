@@ -74,6 +74,7 @@ const IC = {
   trap: ic('M10 86 H34 V62 H58 V38 H82 V12', 'currentColor'), weer: svg(line('M80 36 A34 34 0 1 0 84 56', 10, 'currentColor') + P('M92 14 L88 48 L60 32Z', 'currentColor'), 100, 100), huis: ic('M12 50 L50 16 L88 50 M26 44 V84 H74 V44', 'currentColor'), verder: ic('M12 50 H84 M56 20 L86 50 L56 80', 'currentColor'),
   lijst: svg([[12, 12], [54, 12], [12, 54], [54, 54]].map(q => R(q[0], q[1], 34, 34, 'currentColor', 8)).join(''), 100, 100), klaar: svg(P(starPath(50, 54, 46, 21), 'currentColor'), 100, 100), kruis: ic('M24 24 L76 76 M76 24 L24 76', 'currentColor'),
   lees: svg(P('M12 38 H32 L56 16 V84 L32 62 H12Z', 'currentColor') + line('M70 36 Q80 50 70 64 M82 24 Q98 50 82 76', 8, 'currentColor'), 100, 100), blad: svg(P('M88 10 Q92 86 34 88 L12 94 L16 70 Q14 12 88 10Z', 'currentColor'), 100, 100),
+  half: svg(C(50, 50, 46, '#fff') + R(30, 26, 14, 48, K, 5) + R(56, 26, 14, 48, K, 5), 100, 100),
   start: svg(P('M22 10 L90 50 L22 90Z', K), 100, 100),
   oog: svg(P('M4 50 Q50 4 96 50 Q50 96 4 50Z', '#fff') + C(50, 50, 19, K) + C(56, 44, 6, '#fff') + `<path d="M4 50 Q50 4 96 50 Q50 96 4 50Z" fill="none" stroke="${K}" stroke-width="7" stroke-linejoin="round"/>`, 100, 100)
 };
@@ -176,7 +177,7 @@ function home() {
   AGE.forEach((l, i) => { const b = btn(i === S.lvl ? 'on' : '', vt`<b>${l.n}</b>jaar`, lv, () => { S.lvl = i; S.blad = 0; save(); tick(); home(); app.querySelector('.grid').classList.add('nieuw'); zeg(vt`Spelletjes voor ${AGE[i].zeg}`); }, vt`${l.n} jaar`); b.setAttribute('aria-pressed', i === S.lvl); });
   DT = null; const B2 = S.blad === 1, L = B2 ? MEER[S.lvl].concat(STK, TERUG) : GAMES[S.lvl].concat(FST, VERDER), g = el('div', 'grid' + (L.length > 15 ? ' meer veel vol' : L.length > 12 ? ' meer veel' : L.length > 9 ? ' meer' : ''), '', h);
   const kn = el('div', 'hkn', '', h); h.insertBefore(kn, h.firstChild); btn('info', 'i', kn, () => { tick(); open(OVER); }, vt('Over dit spel')); geluidKnoppen(kn, 'info', () => zeg(groet())); donkerKnop(kn); taalKnop(kn);
-  L.forEach((G, i) => { const c = G === STK ? ['#2450c8'] : G === FST ? [FST.color] : G === VERDER || G === TERUG ? (donkerAan() ? ['#2c4247'] : ['#fff6e0', 1]) : KL[i % KL.length], b = btn('tile' + (c[1] ? ' dark' : ''), `<i aria-hidden="true">${svg(tegelPlaat(G), 100, 100)}</i>${afbreek(spelNaam(G.name))}`, g, () => { tick(); if (G.blad !== undefined) { S.blad = G.blad; save(); home(); app.querySelector('.grid').classList.add('nieuw'); } else open(G); }); b.style.background = c[0]; b.style.animationDelay = i * .04 + 's'; G.color = c[0]; G.dark = c[1]; });
+  L.forEach((G, i) => { const half = G.go ? bewNieuwst(G.name, S.lvl) : -1, c = G === STK ? ['#2450c8'] : G === FST ? [FST.color] : G === VERDER || G === TERUG ? (donkerAan() ? ['#2c4247'] : ['#fff6e0', 1]) : KL[i % KL.length], b = btn('tile' + (c[1] ? ' dark' : ''), `<i aria-hidden="true">${svg(tegelPlaat(G), 100, 100)}</i>${afbreek(spelNaam(G.name))}`, g, () => { tick(); if (G.blad !== undefined) { S.blad = G.blad; save(); home(); app.querySelector('.grid').classList.add('nieuw'); } else open(G, half < 0 ? undefined : half); }, half < 0 ? '' : vt`${spelNaam(G.name)}, nog niet af`); if (half >= 0) el('u', 'half', IC.half, b); b.style.background = c[0]; b.style.animationDelay = i * .04 + 's'; G.color = c[0]; G.dark = c[1]; });
   if (TOETS) { const f = app.querySelector('.lv .on'); if (f) f.focus({ preventScroll: true }); }
 }
 // Hoe moeilijk een spel begint. Meestal één keuze per leeftijd; een spel met dif0 (zoals Schaken) onthoudt zijn eigen keuze
@@ -213,7 +214,7 @@ function open(G, dtd) {
     later: (f, ms) => { let rest = ms, t0 = Date.now(); const stap = () => { if (my !== tok) return; const n = Date.now(); if (!PAUZE) rest -= n - t0; t0 = n; if (rest <= 3 && !PAUZE) f(); else setTimeout(stap, PAUZE ? 120 : Math.min(rest, 250)); }; setTimeout(stap, Math.min(ms, 250)); },
     win: n => {
       if (my !== tok || stage.querySelector('.win')) return; rust(800); if (n) tada(); else { note(392, 0, .2); note(330, .18, .3); }
-      const a = Math.floor(S.ster[age] / PER); S.ster[age] += n; save(); const z = Math.floor(S.ster[age] / PER);
+      const a = Math.floor(S.ster[age] / PER); S.ster[age] += n; bewKlaar(api); save(); const z = Math.floor(S.ster[age] / PER);
       bar.querySelector('.cnt span').textContent = S.ster[age]; pasTitel();
       // api.duo = 'Rood wint!': met z'n tweeën gespeeld, de zin zegt wie er wint. Dan geen naam en geen Moeilijker!
       const lr = leerNa(api), duo = api.duo, txt = duo || lof(n, age, api.tegen), slot = [duo ? vt('Goed gespeeld, allebei!') : '', api.slot ? persoonlijk(api.slot) : ''].filter(Boolean).join(' '), NS = stikkers(age)[a], nw = z > a && !!NS;
