@@ -55,7 +55,7 @@ function schaakspel(api, na, half) {
       else if (zij) { e.style.left = (x - 12 - br) + 'px'; e.style.top = (k ? y + h - hoog : y) + 'px'; }
       else { e.style.left = (x + (w - br) / 2) + 'px'; e.style.top = (k ? y + h + 6 : y - 30) + 'px'; } }); };
   const sz = b.size; b.size = () => { sz(); plaats(); };
-  let kies = -1, doel = [], klaar = false, denkt = false, laatst = [], weg = '', dame = '';
+  let kies = -1, doel = [], klaar = false, denkt = false, laatst = [], weg = '', dame = '', einde = 0;
   // Makkelijk: een eigen stuk dat de Wiebel zomaar kan pakken, krijgt een rode rand
   const letop = (v, s) => { if (d || klaar || denkt || !s || s.color !== 'w' || s.type === 'k' || ch.turn() !== 'w') return false; const a = ch.attackers(v, 'b'); return a.length > 0 && (!ch.attackers(v, 'w').length || Math.min(...a.map(q => WAARDE[ch.get(q).type] || 9999)) < WAARDE[s.type]); };
   const cel = range(64).map(i => btn((i + Math.floor(i / 8)) % 2 ? 'don' : '', '', b.e, () => tik(i), vak(i)));
@@ -65,8 +65,10 @@ function schaakspel(api, na, half) {
     if (gelijk) api.slot = ch.isStalemate() ? (ik ? vt('Dit heet pat: de Wiebel staat niet schaak, maar kan geen zet meer doen. Dan wint niemand.') : vt('Dit heet pat: jij staat niet schaak, maar kunt geen zet meer doen. Dan wint niemand.')) : ch.isInsufficientMaterial() ? vt('Er zijn te weinig stukken over om nog schaakmat te zetten.') : ch.isThreefoldRepetition() ? vt('Dezelfde stand kwam drie keer op het bord. Dan wint niemand.') : vt('Er is heel lang niets geslagen en geen pion verzet. Dan wint niemand.');
     else if (!wint) api.tegen = 1;
     zet(gelijk ? (ch.isStalemate() ? vt('Pat: gelijkspel') : vt('Gelijkspel')) : dame ? (wint ? vt('Jij hebt het eerst een dame!') : vt('De Wiebel heeft het eerst een dame.')) : wint ? vt('Schaakmat! Jij wint!') : vt('Schaakmat. De Wiebel wint deze keer. Goed gespeeld!'));
-    const n = wint ? 3 : gelijk ? 2 : 0; api.later(() => na ? na(n) : api.win(n), 1500); return true;
+    const n = wint ? 3 : gelijk ? 2 : 0, e = ++einde; api.terug = !na && ch.history().length >= hoeveel() ? { t: vt('Zet terug'), f: zetTerug } : null; api.later(() => { if (klaar && e === einde) na ? na(n) : api.win(n); }, 1500); return true;
   };
+  // Zet terug: jouw zet en die van de Wiebel. Het kan ook als het spel uit is, bij schaakmat of gelijkspel. Deed jij de laatste zet, dan alleen die
+  const hoeveel = () => ch.turn() === 'b' ? 1 : 2, zetTerug = () => { const n = hoeveel(); if (denkt || ch.history().length < n) return; for (let i = 0; i < n; i++) ch.undo(); einde++; klaar = false; dame = ''; api.tegen = 0; api.slot = ''; kies = -1; doel = []; laatst = []; weg = ''; stil(); tick(); draw(); beurtT(); bewaarS(); };
   // Na elke zet bewaren, ook als de Wiebel nog moet: dan denkt hij straks verder
   const bewaarS = () => { if (!na) bewaar(api, '', ch.history().length ? { z: ch.history().join(' ') } : null); };
   const beurt = () => { if (ch.isCheck()) { const t = vt('Schaak! Je koning is in gevaar. Red hem!'); zet(t); zeg(t); } else zet(ch.history().length ? vt('Jij bent aan de beurt') : na ? vt('Wie heeft het eerst een dame? Jij speelt met wit.') : vt('Jij bent aan de beurt, met wit')); };
@@ -94,7 +96,7 @@ function schaakspel(api, na, half) {
     // Steeds één zet bekijken en dan het scherm weer laten bijwerken
     let n = 0, k = 0, t = -1e9, m0 = best, l = z; const stapje = () => { if (!api.ok()) return; if (PAUZE) { stopt += 120; return setTimeout(stapje, 120); } const tot = Date.now() + 25; try { do { const m = l[k++]; ch.move(m); let v; try { v = zoek(n, t, 1e9); } finally { ch.undo(); } if (v > t) { t = v; m0 = m; } if (k === l.length) { best = m0; if (++n >= [1, 2, 4][d]) return zetten(); k = 0; t = -1e9; l = [best].concat(z.filter(q => q !== best)); } } while (Date.now() < tot); } catch (e) { if (e !== 0) throw e; return zetten(); } setTimeout(stapje, 0); }; stapje();
   };
-  btn('wis', vt('Zet terug'), o, () => { if (klaar || denkt || ch.history().length < 2) return; ch.undo(); ch.undo(); kies = -1; doel = []; laatst = []; weg = ''; tick(); draw(); beurtT(); bewaarS(); }); btn('wis', na ? vt('Alle lessen') : vt('Leer de stukken'), o, () => { tick(); lesOpen(); });
+  btn('wis', vt('Zet terug'), o, zetTerug); btn('wis', na ? vt('Alle lessen') : vt('Leer de stukken'), o, () => { tick(); lesOpen(); });
   plaats();
   // voor de tests: laad een stand (FEN) of een hele partij (PGN)
   api.stage.laad = f => { api.proef = 1; if (/^1\./.test(f)) ch.loadPgn(f); else ch.load(f); draw(); }; api.stage.ch = ch; if (half) { const m = ch.history({ verbose: true }).pop(); laatst = [m.from, m.to]; weg = m.flags.indexOf('e') >= 0 ? m.to[0] + m.from[1] : ''; } draw(); if (ch.turn() === 'w') beurt(); else { denkt = true; draw(); zet(vt('De Wiebel denkt na…')); api.later(denk, 900); } api.say = na ? vt('Alleen de pionnen en de koningen doen mee. Wie het eerst met een pion aan de overkant komt, krijgt een dame en wint!') : vt('Jij speelt met wit. Tik op een stuk en dan op een stip. Zet de koning van de Wiebel vast!'); return b;

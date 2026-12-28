@@ -75,6 +75,7 @@ const IC = {
   lijst: svg([[12, 12], [54, 12], [12, 54], [54, 54]].map(q => R(q[0], q[1], 34, 34, 'currentColor', 8)).join(''), 100, 100), klaar: svg(P(starPath(50, 54, 46, 21), 'currentColor'), 100, 100), kruis: ic('M24 24 L76 76 M76 24 L24 76', 'currentColor'),
   lees: svg(P('M12 38 H32 L56 16 V84 L32 62 H12Z', 'currentColor') + line('M70 36 Q80 50 70 64 M82 24 Q98 50 82 76', 8, 'currentColor'), 100, 100), blad: svg(P('M88 10 Q92 86 34 88 L12 94 L16 70 Q14 12 88 10Z', 'currentColor'), 100, 100),
   half: svg(C(50, 50, 46, '#fff') + R(30, 26, 14, 48, K, 5) + R(56, 26, 14, 48, K, 5), 100, 100),
+  terug: ic('M36 16 L12 40 L36 64 M14 40 H62 A23 23 0 0 1 62 86 H34', 'currentColor'),
   start: svg(P('M22 10 L90 50 L22 90Z', K), 100, 100),
   oog: svg(P('M4 50 Q50 4 96 50 Q50 96 4 50Z', '#fff') + C(50, 50, 19, K) + C(56, 44, 6, '#fff') + `<path d="M4 50 Q50 4 96 50 Q50 96 4 50Z" fill="none" stroke="${K}" stroke-width="7" stroke-linejoin="round"/>`, 100, 100)
 };
@@ -215,7 +216,7 @@ function open(G, dtd) {
     later: (f, ms) => { let rest = ms, t0 = Date.now(); const stap = () => { if (my !== tok) return; const n = Date.now(); if (!PAUZE) rest -= n - t0; t0 = n; if (rest <= 3 && !PAUZE) f(); else setTimeout(stap, PAUZE ? 120 : Math.min(rest, 250)); }; setTimeout(stap, Math.min(ms, 250)); },
     win: n => {
       if (my !== tok || stage.querySelector('.win')) return; rust(800); if (n) tada(); else { note(392, 0, .2); note(330, .18, .3); }
-      const a = Math.floor(S.ster[age] / PER); S.ster[age] += n; bewKlaar(api); save(); const z = Math.floor(S.ster[age] / PER);
+      /* na Zet terug kan hetzelfde spel nog eens uit zijn: dan alleen de sterren die het nog niet gaf */ const a = Math.floor(S.ster[age] / PER); S.ster[age] += Math.max(0, n - (api.gaf || 0)); api.gaf = Math.max(n, api.gaf || 0); bewKlaar(api); save(); const z = Math.floor(S.ster[age] / PER);
       bar.querySelector('.cnt span').textContent = S.ster[age]; pasTitel();
       // api.duo = 'Rood wint!': met z'n tweeën gespeeld, de zin zegt wie er wint. Dan geen naam en geen Moeilijker!
       const lr = leerNa(api), duo = api.duo, txt = duo || lof(n, age, api.tegen), slot = [duo ? vt('Goed gespeeld, allebei!') : '', api.slot ? persoonlijk(api.slot) : ''].filter(Boolean).join(' '), NS = stikkers(age)[a], nw = z > a && !!NS;
@@ -225,7 +226,9 @@ function open(G, dtd) {
       if (n) el('div', 'st', [0, 1, 2].map(i => `<i class="${i < n ? '' : 'nt'}" style="animation-delay:${.2 + i * .2}s">${IC.star}</i>`).join(''), w);
       if (nw) el('div', 'new', `<span>${vt`Nieuwe sticker: ${plaatNaam(NS)}!`}</span><i>${stSvg(NS)}</i>`, w); if (lr) el('div', 'new lr', `<span>${lr.t}</span><i>${lr.svg}</i>`, w);
       if (DT) dtKlaar(n);
-      const b = el('div', 'bt', '', w); if (DT) DT.i < DT.l.length ? knopI('big', 'verder', vt('Volgende oefening'), b, dtVolg) : knopI('big', 'klaar', vt('Bekijk je resultaat'), b, dtVolg); else { if (G.feest) knopI('big b3', 'verder', vt('Terug naar het feest'), b, G.feest); else if (G.lijst) { if (G.na && G.na.t) knopI('big b3', G.na.i || 'verder', G.na.t, b, G.na.f); if (G.weer && G.weer.t) knopI('big', 'weer', G.weer.t, b, G.weer.f); } else if (lr && lr.f) knopI('big b3', lr.i, lr.knop, b, lr.f); else if (n > 1 && d < 2 && !duo) knopI('big b3', 'trap', vt('Moeilijker!'), b, () => { zetMoeite(G, age, d + 1); save(); open(G); }); knopI('big', G.lijst ? 'lijst' : 'weer', G.lijst || vt('Nog een keer'), b, () => open(G, d)); knopI('big b2', 'huis', vt('Ander spel'), b, home); }
+      // api.terug = { t, f }: na het einde toch nog een zet terug. Verloren: als eerste knop. Niet in de training of bij het feest, daar telt het al
+      const zt = !DT && !G.feest && !G.lijst && api.terug, ztk = () => knopI('big ' + (n ? 'b2' : 'b3'), 'terug', zt.t, b, () => { w0.remove(); zt.f(); });
+      const b = el('div', 'bt', '', w); if (zt && !n) ztk(); if (DT) DT.i < DT.l.length ? knopI('big', 'verder', vt('Volgende oefening'), b, dtVolg) : knopI('big', 'klaar', vt('Bekijk je resultaat'), b, dtVolg); else { if (G.feest) knopI('big b3', 'verder', vt('Terug naar het feest'), b, G.feest); else if (G.lijst) { if (G.na && G.na.t) knopI('big b3', G.na.i || 'verder', G.na.t, b, G.na.f); if (G.weer && G.weer.t) knopI('big', 'weer', G.weer.t, b, G.weer.f); } else if (lr && lr.f) knopI('big b3', lr.i, lr.knop, b, lr.f); else if (n > 1 && d < 2 && !duo) knopI('big b3', 'trap', vt('Moeilijker!'), b, () => { zetMoeite(G, age, d + 1); save(); open(G); }); knopI('big', G.lijst ? 'lijst' : 'weer', G.lijst || vt('Nog een keer'), b, () => open(G, d)); if (zt && n) ztk(); knopI('big b2', 'huis', vt('Ander spel'), b, home); }
       zeg([txt, slot, nw ? vt('Je hebt een nieuwe sticker!') : '', lr ? lr.zeg : ''].filter(Boolean).join(' '));
     }
   };

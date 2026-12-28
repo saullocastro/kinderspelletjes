@@ -2,6 +2,8 @@
 
 ## 3.21 (2026-12-28)
 
+*Schaken*: *Zet terug* now also works when the game is over. After checkmate or a draw, take back your last move and try something else, right away on the board or with the button on the last screen. A game gives its stars only once.
+
 Small improvements to unfinished games:
 
 - Long programs of *Wiebelpad*, *Tekenwiebel* and *Bessenrobot* come back much faster, about three to five times for very long ones, and stand exactly where they were

@@ -265,6 +265,89 @@ with sync_playwright() as p:
           while(k<v.length){v[k].dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));k++;if(bewNieuwst('Kleuren',0)<0)break}const los=v.length-k;if(los!==(v.length<6?0:Math.max(1,v.length>>3)))uit.push([d,i,v.length,los])}return uit}""")
         check('a tiny spot that was missed does not keep the mark, on every page with six areas or more', r == [], r)
 
+        # ---------- Schaken: Zet terug after the end, for a loss, a win and a draw ----------
+        def schaak(z, d=2, age=3):
+            ev("([z,d,a])=>{delete S.bew;S.bew={['Schaken|'+a+'|'+d+'|']:{t:1,v:{z}}};OPEN0('Schaken',a,d);KIES0('verder')}", [z, d, age])
+            wacht(500)
+
+        def zet(van, naar):
+            page.locator(f'.schaak [aria-label="{van}"]').click()
+            page.locator(f'.schaak [aria-label="{naar}"]').click()
+
+        def terugknop():
+            wacht(900)  # a tap right after the screen changed does not count
+            page.locator('.win .bt button', has_text='Zet terug').click()
+            wacht(900)
+        PARTIJ = "ST().ch.history().join(' ')"
+        BEW = "S.bew?Object.values(S.bew).map(e=>e.v.z).join():''"
+        STAT = "[ST().ch.isGameOver(),!!document.querySelector('.win'),document.querySelector('.hint').textContent]"
+        ev("()=>{S.ster[3]=0}")
+        schaak('f3 e5 g4')
+        tot("!!document.querySelector('.win')", 20000)
+        r = ev("[ST().ch.isCheckmate(),ST().ch.turn(),document.querySelector('.win .bt button').textContent.trim(),S.ster[3],S.bew===undefined]")
+        check('Schaken lost: Zet terug is the first button', r == [True, 'w', 'Zet terug', 0, True], r)
+        wacht(500)
+        terugknop()
+        r = ev(f"[{PARTIJ},{BEW},{STAT}]")
+        check('Schaken lost: your last move and the mate are taken back, and the game is kept again', r == ['f3 e5', 'f3 e5', [False, False, 'Jij bent aan de beurt']], r)
+        zet('e2', 'e4')
+        tot("ST().ch.turn()==='w'&&ST().ch.history().length===4", 20000)
+        check('Schaken lost: the game goes on after that', ev(BEW).startswith('f3 e5 e4 '), ev(BEW))
+        # right away on the board, before the last screen comes
+        schaak('f3 e5 g4')
+        tot("ST().ch.isGameOver()", 20000)
+        page.locator('.onder button', has_text='Zet terug').click()
+        wacht(2200)
+        r = ev(f"[{PARTIJ},{STAT}]")
+        check('Schaken: Zet terug on the board right after the mate, and no last screen follows', r == ['f3 e5', [False, False, 'Jij bent aan de beurt']], r)
+        # a win gives its stars once
+        ev("()=>{S.ster[3]=0}")
+        for k in range(2):
+            if not k:
+                schaak('e4 e5 Bc4 Nc6 Qh5 Nf6')
+            zet('h5', 'f7')
+            tot("!!document.querySelector('.win')")
+            wacht(500)
+            r = ev("[ST().ch.isCheckmate(),S.ster[3],document.querySelectorAll('.win .st i:not(.nt)').length,document.querySelector('.cnt span').textContent]")
+            check(f'Schaken won, time {k + 1}: three stars in all', r == [True, 3, 3, '3'], r)
+            terugknop()
+            r = ev(f"[{PARTIJ},{STAT}[0]]")
+            check(f'Schaken won, time {k + 1}: only your own last move is taken back', r == ['e4 e5 Bc4 Nc6 Qh5 Nf6', False], r)
+        # a draw first and a win of the same game later: two stars and then one more is not lost
+        ev("()=>{S.ster[3]=0}")
+        schaak('e3 a5 Qh5 Ra6 Qxa5 h5 h4 Rah6 Qxc7 f6 Qxd7+ Kf7 Qxb7 Qd3 Qxb8 Qh7 Qxc8 Kg6')
+        zet('c8', 'e6')
+        tot("!!document.querySelector('.win')")
+        r = ev("[ST().ch.isStalemate(),S.ster[3],!!document.querySelector('.win .slot')]")
+        wacht(500)
+        terugknop()
+        ev("()=>{ST().laad('6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1')}")
+        zet('a1', 'a8')
+        tot("!!document.querySelector('.win')")
+        r += ev("[S.ster[3],!!document.querySelector('.win .slot')]")
+        check('Schaken: a draw taken back and then won gives three stars, without the words of the draw', r == [True, 2, True, 3, False], r)
+        # not where the result already counts
+        ev("()=>{delete S.bew;open(Object.assign({},SPEL0('Schaken',3),{feest:()=>{}}),2);ST().laad('1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6')}")
+        wacht(700)
+        zet('h5', 'f7')
+        tot("!!document.querySelector('.win')")
+        check('Schaken in the party: no Zet terug on the last screen', ev("!Q('.win .bt button').some(b=>/Zet terug/.test(b.textContent))"))
+        # the last screen with one more button fits, in every language
+        r = []
+        for w, h in ((320, 568), (390, 780), (568, 320), (760, 390), (820, 1180), (1180, 800)):
+            page.set_viewport_size({'width': w, 'height': h})
+            for z, m in (('f3 e5 g4', None), ('e4 e5 Bc4 Nc6 Qh5 Nf6', ('h5', 'f7'))):
+                schaak(z, 2 if m is None else 0)
+                if m:
+                    zet(*m)
+                tot("!!document.querySelector('.win')", 20000)
+                wacht(300)
+                k = ev("()=>{const w=document.querySelector('.wk'),b=[...w.querySelectorAll('button')].map(e=>e.getBoundingClientRect());return [w.scrollHeight-w.clientHeight,b.length,b.every(q=>q.left>=0&&q.right<=innerWidth&&q.bottom<=innerHeight+1)]}")
+                if k[0] > 1 or not k[2] or k[1] != (3 if m is None else 4):
+                    r.append((w, h, z[:5], k))
+        page.set_viewport_size({'width': 1180, 'height': 800})
+        check('Schaken: the last screen with Zet terug fits', r == [], r)
+
         # ---------- The mark in the list of puzzles covers nothing ----------
         r = []
         for w, h in ((320, 568), (360, 640), (390, 780), (568, 320), (820, 1180)):
