@@ -313,6 +313,33 @@ with sync_playwright() as p:
             terugknop()
             r = ev(f"[{PARTIJ},{STAT}[0]]")
             check(f'Schaken won, time {k + 1}: only your own last move is taken back', r == ['e4 e5 Bc4 Nc6 Qh5 Nf6', False], r)
+        # the stars this game gave are kept with it: home, continue, and the same mate again gives nothing more
+        ev("()=>{home();OPEN0('Schaken',3,2);KIES0('verder')}")
+        wacht(700)
+        zet('h5', 'f7')
+        tot("!!document.querySelector('.win')")
+        r = ev("[S.ster[3],S.bew===undefined]")
+        check('Schaken won, taken back, left and continued: the same mate gives no stars again', r == [3, True], r)
+        # with the keyboard: the button on the board, behind the last screen, does nothing
+        ev("()=>{Q('.onder button').find(b=>/Zet terug/.test(b.textContent)).click()}")
+        r = ev("[ST().ch.isCheckmate(),!!document.querySelector('.win')]")
+        check('Schaken: Zet terug on the board does nothing behind the last screen', r == [True, True], r)
+        # a double tap on the last screen takes back once
+        wacht(900)
+        k = page.locator('.win .bt button', has_text='Zet terug').bounding_box()
+        ev("([x,y])=>{const b=Q('.onder button').find(b=>/Zet terug/.test(b.textContent));Object.assign(b.style,{position:'fixed',left:(x-60)+'px',top:(y-20)+'px',width:'120px',height:'40px',zIndex:15})}", [k['x'] + k['width'] / 2, k['y'] + k['height'] / 2])
+        page.mouse.click(k['x'] + k['width'] / 2, k['y'] + k['height'] / 2)
+        wacht(120)
+        page.mouse.click(k['x'] + k['width'] / 2, k['y'] + k['height'] / 2)
+        r = ev(PARTIJ)
+        check('Schaken: a double tap on Zet terug takes back once', r == 'e4 e5 Bc4 Nc6 Qh5 Nf6', r)
+        # a new game gives stars again
+        ev("()=>{home();OPEN0('Schaken',3,2);KIES0('nieuw')}")
+        ev("()=>{ST().laad('6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1')}")
+        wacht(700)
+        zet('a1', 'a8')
+        tot("!!document.querySelector('.win')")
+        check('Schaken: a new game gives its own stars', ev('S.ster[3]') == 6, ev('S.ster[3]'))
         # a draw first and a win of the same game later: two stars and then one more is not lost
         ev("()=>{S.ster[3]=0}")
         schaak('e3 a5 Qh5 Ra6 Qxa5 h5 h4 Rah6 Qxc7 f6 Qxd7+ Kf7 Qxb7 Qd3 Qxb8 Qh7 Qxc8 Kg6')

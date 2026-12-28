@@ -227,7 +227,7 @@ function open(G, dtd) {
       if (nw) el('div', 'new', `<span>${vt`Nieuwe sticker: ${plaatNaam(NS)}!`}</span><i>${stSvg(NS)}</i>`, w); if (lr) el('div', 'new lr', `<span>${lr.t}</span><i>${lr.svg}</i>`, w);
       if (DT) dtKlaar(n);
       // api.terug = { t, f }: na het einde toch nog een zet terug. Verloren: als eerste knop. Niet in de training of bij het feest, daar telt het al
-      const zt = !DT && !G.feest && !G.lijst && api.terug, ztk = () => knopI('big ' + (n ? 'b2' : 'b3'), 'terug', zt.t, b, () => { w0.remove(); zt.f(); });
+      const zt = !DT && !G.feest && !G.lijst && api.terug, ztk = () => knopI('big ' + (n ? 'b2' : 'b3'), 'terug', zt.t, b, () => { w0.remove(); zt.f(); rust(600); });
       const b = el('div', 'bt', '', w); if (zt && !n) ztk(); if (DT) DT.i < DT.l.length ? knopI('big', 'verder', vt('Volgende oefening'), b, dtVolg) : knopI('big', 'klaar', vt('Bekijk je resultaat'), b, dtVolg); else { if (G.feest) knopI('big b3', 'verder', vt('Terug naar het feest'), b, G.feest); else if (G.lijst) { if (G.na && G.na.t) knopI('big b3', G.na.i || 'verder', G.na.t, b, G.na.f); if (G.weer && G.weer.t) knopI('big', 'weer', G.weer.t, b, G.weer.f); } else if (lr && lr.f) knopI('big b3', lr.i, lr.knop, b, lr.f); else if (n > 1 && d < 2 && !duo) knopI('big b3', 'trap', vt('Moeilijker!'), b, () => { zetMoeite(G, age, d + 1); save(); open(G); }); knopI('big', G.lijst ? 'lijst' : 'weer', G.lijst || vt('Nog een keer'), b, () => open(G, d)); if (zt && n) ztk(); knopI('big b2', 'huis', vt('Ander spel'), b, home); }
       zeg([txt, slot, nw ? vt('Je hebt een nieuwe sticker!') : '', lr ? lr.zeg : ''].filter(Boolean).join(' '));
     }

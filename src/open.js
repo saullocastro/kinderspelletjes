@@ -15,7 +15,7 @@ const stuk = (t, wit, groot) => {
 };
 const WAARDE = { p: 100, n: 310, b: 320, r: 500, q: 900, k: 0 };
 // na: alleen bij het pionnenspel uit de lessen; dan wint wie het eerst een dame heeft, en gaat het verder met na(sterren)
-const schaken = (api, na) => na ? schaakspel(api, na) : bewSpel(api, '', v => { const c = new OSS.Chess(); if (typeof v.z !== 'string' || !v.z) return null; v.z.split(' ').forEach(m => c.move(m)); return c.isGameOver() ? null : c; }, c => schaakspel(api, null, c));
+const schaken = (api, na) => na ? schaakspel(api, na) : bewSpel(api, '', v => { const c = new OSS.Chess(); if (typeof v.z !== 'string' || !v.z) return null; v.z.split(' ').forEach(m => c.move(m)); if (c.isGameOver()) return null; c.gaf = bewTal(v.g, 3) ? v.g : 0; return c; }, c => schaakspel(api, null, c));
 function schaakspel(api, na, half) {
   const d = api.d, ch = half || new OSS.Chess(...(na ? ['4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1'] : [])), b = bord(api, 8, 8, { top: 58, bot: 74, max: 92, cls: 'schaak', rand: 30 }), o = onder(api), zet = pil(api, ''), vak = i => 'abcdefgh'[i % 8] + (8 - Math.floor(i / 8));
   // Geslagen stukken: wat de Wiebel van jou pakte boven het bord, wat jij van de Wiebel pakte eronder
@@ -68,9 +68,11 @@ function schaakspel(api, na, half) {
     const n = wint ? 3 : gelijk ? 2 : 0, e = ++einde; api.terug = !na && ch.history().length >= hoeveel() ? { t: vt('Zet terug'), f: zetTerug } : null; api.later(() => { if (klaar && e === einde) na ? na(n) : api.win(n); }, 1500); return true;
   };
   // Zet terug: jouw zet en die van de Wiebel. Het kan ook als het spel uit is, bij schaakmat of gelijkspel. Deed jij de laatste zet, dan alleen die
-  const hoeveel = () => ch.turn() === 'b' ? 1 : 2, zetTerug = () => { const n = hoeveel(); if (denkt || ch.history().length < n) return; for (let i = 0; i < n; i++) ch.undo(); einde++; klaar = false; dame = ''; api.tegen = 0; api.slot = ''; kies = -1; doel = []; laatst = []; weg = ''; stil(); tick(); draw(); beurtT(); bewaarS(); };
+  const hoeveel = () => ch.turn() === 'b' ? 1 : 2, zetTerug = () => { const n = hoeveel(); if (denkt || ch.history().length < n || api.stage.querySelector('.win')) return; for (let i = 0; i < n; i++) ch.undo(); einde++; klaar = false; dame = ''; api.tegen = 0; api.slot = ''; kies = -1; doel = []; laatst = []; weg = ''; stil(); tick(); draw(); beurtT(); bewaarS(); };
+  // g: de sterren die dit spel al gaf, voor wie na het einde een zet terugnam en later verder speelt
+  if (half) api.gaf = half.gaf;
   // Na elke zet bewaren, ook als de Wiebel nog moet: dan denkt hij straks verder
-  const bewaarS = () => { if (!na) bewaar(api, '', ch.history().length ? { z: ch.history().join(' ') } : null); };
+  const bewaarS = () => { if (!na) bewaar(api, '', ch.history().length ? Object.assign({ z: ch.history().join(' ') }, api.gaf ? { g: api.gaf } : {}) : null); };
   const beurt = () => { if (ch.isCheck()) { const t = vt('Schaak! Je koning is in gevaar. Red hem!'); zet(t); zeg(t); } else zet(ch.history().length ? vt('Jij bent aan de beurt') : na ? vt('Wie heeft het eerst een dame? Jij speelt met wit.') : vt('Jij bent aan de beurt, met wit')); };
   // Waarom kan dit stuk niet weg? Een stuk dat zonder de koning wel zou kunnen, beschermt de koning.
   const vast = (v, s) => { if (ch.isCheck()) return vt('Je koning staat schaak. Red hem eerst!'); if (s.type === 'k') return vt('Je koning kan nu nergens veilig heen. Kies een ander stuk.'); const kan = range(64).some(i => { const t = ch.get(vak(i)); return (!t || t.color === 'b') && (s.type === 'p' ? (vak(i)[0] === v[0] ? !t && +vak(i)[1] === +v[1] + 1 : !!t && ch.attackers(vak(i), 'w').indexOf(v) >= 0) : ch.attackers(vak(i), 'w').indexOf(v) >= 0); }); return kan ? vt('Dit stuk beschermt je koning en moet blijven staan.') : vt('Dit stuk kan nu niet weg. Kies een ander stuk.'); };
