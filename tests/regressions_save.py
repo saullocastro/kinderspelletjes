@@ -261,6 +261,28 @@ with sync_playwright() as p:
         ev("KIES0('verder')")
         check('a full colouring page has no mark, and comes back in colour', half == 0 and vol == -1 and 'kleurplaat' in vraag and ev("Q('.sheet [data-f]').every(e=>e.getAttribute('fill')!=='#ffffff')"), (half, vol, vraag))
 
+        r = ev("""()=>{const uit=[];for(let d=0;d<3;d++)for(let i=0;;i++){delete S.bew;OPEN0('Kleuren',0,d);const b=Q('.pages button');if(i>=b.length-1)break;b[i].click();const v=Q('.sheet [data-f]');let k=0;
+          while(k<v.length){v[k].dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));k++;if(bewNieuwst('Kleuren',0)<0)break}const los=v.length-k;if(los!==(v.length<6?0:Math.max(1,v.length>>3)))uit.push([d,i,v.length,los])}return uit}""")
+        check('a tiny spot that was missed does not keep the mark, on every page with six areas or more', r == [], r)
+
+        # ---------- The mark in the list of puzzles covers nothing ----------
+        r = []
+        for w, h in ((320, 568), (360, 640), (390, 780), (568, 320), (820, 1180)):
+            page.set_viewport_size({'width': w, 'height': h})
+            for name in ('Uitparkeren', 'Gazellesprong'):
+                ev("()=>{delete S.bew}")
+                begin(name, 3, 2, None)
+                speel(1)
+                ev("terug()")
+                wacht(100)
+                ev("KIES0('nieuw')")
+                wacht(200)
+                k = ev("()=>{const h=Q('.gzk .half')[0],a=h.getBoundingClientRect(),raakt=e=>{const b=e.getBoundingClientRect();return b.width&&b.left<a.right&&b.right>a.left&&b.top<a.bottom&&b.bottom>a.top};return [...h.parentNode.querySelectorAll('.gzs u,b,small,.gzk svg:first-child')].filter(e=>!h.contains(e)&&raakt(e)).length}")
+                if k:
+                    r.append((name, w, h, k))
+        page.set_viewport_size({'width': 1180, 'height': 800})
+        check('the mark in the list covers no star, number or picture', r == [], r)
+
         # ---------- The help only promises what is true ----------
         r = ev("""()=>{S.lvl=3;const G=SPEL0('Sudoku',4),t=()=>{const h=document.querySelector('.hulpk').textContent.includes('bewaard');hulp(G);return h};open(G,0);hulp(G);const a=t();const F=Object.assign({},G,{feest:()=>0});open(F,0);hulp(F);const b=document.querySelector('.hulpk').textContent.includes('bewaard');home();return [a,b]}""")
         check('the help promises to keep a game, but not in a task of the party', r == [True, False], r)

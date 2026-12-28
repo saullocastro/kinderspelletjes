@@ -136,6 +136,17 @@ with sync_playwright() as p:
         zet(page, 3, 'Tekenwiebel', 0)
         n = ev("()=>{const b=S.bew['Tekenwiebel|3|0|'].v;b.f=Array(700).fill('v50 r90').join(' ');b.x=1;OPEN(3,'Tekenwiebel',0);return VRAAG()&&b.f.length}")
         check('a very long program is read back too', n > 5000, n)
+        # ---------- A program comes back in one go: in its own place, without saving again after every block ----------
+        plek = "(()=>{const w=WERK(),r=w.getTopBlocks(false).find(b=>b.type==='w_start').getSvgRoot().getBoundingClientRect();return [Math.round(r.left),Math.round(r.top)]})()"
+        ev("()=>{delete S.bew;OPEN(3,'Tekenwiebel',0)}")
+        page.wait_for_timeout(400)
+        leeg = ev(plek)
+        ev("ZET.Tekenwiebel&&BOUW('v50 h3(r90 v50) k2')")
+        page.wait_for_timeout(300)
+        ev("()=>{S.bew['Tekenwiebel|3|0|'].v.p=Array(40).fill('v50 h3(r90 v50) k2').join(' ');OPEN(3,'Tekenwiebel',0);window.N0=0;const s=schrijfS;schrijfS=()=>{window.N0++;return s()};KIES('verder')}")
+        page.wait_for_timeout(600)
+        r = ev(f"[PROG()===Array(40).fill('v50 h3(r90 v50) k2').join(' '),{plek},N0]")
+        check('a program comes back in its own place, without saving after every block', r[0] and r[1] == leeg and r[2] <= 2, (r, leeg))
     check('small', max(sizes.values()) <= 1500, sizes)
     if ONLY:
         sys.exit('\nFailed: ' + ', '.join(bad) if bad or errors else 0)
