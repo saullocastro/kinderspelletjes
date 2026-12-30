@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="nl.wiebelwoud.app" android:versionCode="27" android:versionName="3.21">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="nl.wiebelwoud.app" android:versionCode="28" android:versionName="3.22">
   <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34"/>
   <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
-  <application android:label="Wiebelwoud" android:icon="@mipmap/ic" android:allowBackup="false" android:fullBackupContent="false" android:hardwareAccelerated="true" android:theme="@android:style/Theme.Material.Light.NoActionBar.Fullscreen">
+  <!-- Een spel mag op het scherm van de auto (Android Auto, telefoon met Android 15 of nieuwer), alleen als de auto stilstaat -->
+  <application android:appCategory="game" android:label="Wiebelwoud" android:icon="@mipmap/ic" android:allowBackup="false" android:fullBackupContent="false" android:hardwareAccelerated="true" android:theme="@android:style/Theme.Material.Light.NoActionBar.Fullscreen">
     <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:screenOrientation="fullUser" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode">
-      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/><category android:name="android.intent.category.CAR_LAUNCHER"/></intent-filter>
     </activity>
   </application>
 </manifest>

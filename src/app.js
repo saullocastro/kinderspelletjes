@@ -514,7 +514,7 @@ function race(api, nacht) {
     const Y = d => py - (d - y) * H * .5;
     x.fillStyle = nacht ? '#24544a' : '#8bc34a'; x.fillRect(0, 0, cv.w, H); x.fillStyle = nacht ? '#5b5f94' : '#d9b27c'; x.fillRect(rx, 0, w, H); x.fillStyle = nacht ? '#ffd24a' : '#b98c55'; x.fillRect(rx - 8, 0, 8, H); x.fillRect(rx + w, 0, 8, H);
     x.fillStyle = nacht ? '#8f94c9' : '#efd3a4'; const o = (y * H * .5) % 90; for (let k = 1; k < 3; k++) for (let j = -90; j < H; j += 90) x.fillRect(rx + lw * k - 5, j + o, 10, 45);
-    for (let i = Math.floor(y - 1); i < y + 3; i++) { const g = Math.max(70, rx * .8), q = ((i * 7) % 3 + 3) % 3, im = [sp.boom, sp.bloem, sp.pad][q]; if (im.complete) { x.drawImage(im, rx - g - 12, Y(i) - g / 2, g, g); x.drawImage(im, rx + w + 12, Y(i + .5) - g / 2, g, g); } }
+    for (let i = Math.floor(y - 1); i < y + 3; i++) { /* op een breed en laag scherm (de auto) niet groter dan bij de hoogte past, en dan meer naast elkaar */ const g = Math.max(70, Math.min(rx * .8, H * .42)), st = g * 1.35; for (let k = 0; !k || (k + 1) * st < rx; k++) { const im = [sp.boom, sp.bloem, sp.pad][(((i + k) * 7) % 3 + 3) % 3], h = k % 2 / 2; if (im.complete) { x.drawImage(im, rx - g - 12 - k * st, Y(i + h) - g / 2, g, g); x.drawImage(im, rx + w + 12 + k * st, Y(i + .5 - h) - g / 2, g, g); } } }
     const fy = Y(len); if (fy > -80) for (let i = 0; i < 12; i++) for (let j = 0; j < 2; j++) { x.fillStyle = (i + j) % 2 ? K : '#fff'; x.fillRect(rx + i * w / 12, fy + j * w / 12, w / 12 + 1, w / 12); }
     it.forEach(i => {
       const Q = Y(i.d), X = rx + lw * (i.l + .5); if (i.x || Q < -100 || Q > H + 100) return;

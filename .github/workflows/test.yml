@@ -144,6 +144,22 @@ jobs:
       - name: Play every game on every difficulty
         run: python tests/play_games.py --taal ${{ matrix.lang }} ${{ matrix.age }}
 
+  car:
+    name: Car screens (Android Auto)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install the test browser
+        run: |
+          pip install playwright==1.63.0
+          playwright install --with-deps chromium
+      - name: Every game fits on six car screens
+        run: python tests/car_screens.py
+
   iphone:
     name: iPhone (the browser engine of Safari)
     runs-on: ubuntu-24.04
@@ -176,7 +192,7 @@ jobs:
       - name: Install the Android build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y aapt apksigner zipalign dalvik-exchange libandroid-23-java
+          sudo apt-get install -y aapt apksigner zipalign dalvik-exchange libandroid-23-java android-framework-res
       - name: Build with a throwaway key
         run: |
           export KEYSTORE="$RUNNER_TEMP/test.jks" KEYPASS=only-for-this-test
