@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.22 (2026-12-30)
+
+Wiebelwoud in the parked car:
+
+- The Android app can be shown on the touchscreen of a car with Android Auto, only while the car is parked. It needs a phone with Android 15 or later and one setting on the phone, see [In a parked car](README.md#in-a-parked-car-android-auto). Not yet tried in a real car
+- *Letterwoorden* and *Draaifles*: on wide, low screens the keyboard stands next to the word, so that all buttons fit
+- *Notenrace* and *Nachtrace*: the trees and flowers beside the road are no longer huge on wide, low screens
+- *Wie hoor je?*: the bottom row of pictures no longer touches the edge on screens about 720 high
+
 ## 3.21 (2026-12-28)
 
 *Schaken*: *Zet terug* now also works when the game is over. After checkmate or a draw, take back your last move and try something else, right away on the board or with the button on the last screen. A game gives its stars only once.

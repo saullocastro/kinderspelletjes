@@ -120,6 +120,14 @@ For the owner of the repository: GitHub Pages must be set to *GitHub Actions* un
 
 The web version is also in every release, as the files that end in `-iPhone-web.zip` and `-iPad-web.zip` (the same app, with a short guide in Dutch and English), for anyone who wants to put it on another website. Every version is checked with the browser engine of Safari on four iPhones, standing up and on their side (`tests/iphone.py`).
 
+### In a parked car (Android Auto)
+
+From version 3.22, Wiebelwoud can be shown on the touchscreen of a car with Android Auto, for example while charging. Android Auto offers games only while the car is parked. The app runs on the phone, so the phone needs Android 15 or later and the car needs a touchscreen. Names, stars and unfinished games are those on the phone. This has been checked on simulated screen sizes, not yet in a real car.
+
+1. Install the APK on the phone, as on a tablet.
+2. Android Auto hides apps that do not come from Google Play. To show them, open the settings of Android Auto on the phone (*Settings* > *Apps* > *Android Auto* > *Additional settings in the app*) and tap *Version* until it offers the settings for developers. Then choose *Developer settings* in the menu with three dots, and switch on *Unknown sources*. The names differ a little between phones.
+3. Connect the phone to the car, and look for Wiebelwoud among the apps on the car screen. If it is missing, check *Customize launcher* in the settings of Android Auto.
+
 ### Computer
 
 Download the file that ends in `.html` from the [latest release](https://github.com/saullocastro/kinderspelletjes/releases/latest) and open it in a browser. Everything is inside that one file.
@@ -215,7 +223,7 @@ This needs Python 3 only.
 On Ubuntu, with a JDK installed:
 
 ```
-sudo apt install aapt apksigner zipalign dalvik-exchange libandroid-23-java
+sudo apt install aapt apksigner zipalign dalvik-exchange libandroid-23-java android-framework-res
 KEYSTORE=path/to/key.jks KEYPASS=your-password ./build_apk.sh
 ```
 
@@ -246,6 +254,7 @@ GitHub Actions runs these checks after every change:
 - an unfinished game is kept after every move and continues exactly where it was, also with damaged data, two windows and several children (`tests/regressions_save.py`)
 - a long puzzle that was left halfway comes back exactly as it was, also on another screen size, with its own copy for every child and language, and damaged data gives a new game (`tests/regressions_save_puzzles.py`)
 - every level of *Wiebelavontuur* can be finished with all golden acorns on every difficulty: `tests/avontuur.mjs` replays a solution of each, found by a search that uses the real rules of the game
+- every game fits on six car screens, from 800x480 to 1920x720 (`tests/car_screens.py`)
 - the Android app builds, with a throwaway key
 
 To run them yourself:
