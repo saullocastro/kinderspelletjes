@@ -122,7 +122,7 @@ The web version is also in every release, as the files that end in `-iPhone-web.
 
 ### In a parked car (Android Auto)
 
-From version 3.22, Wiebelwoud can be shown on the touchscreen of a car with Android Auto, for example while charging. Android Auto offers games only while the car is parked. The app runs on the phone, so the phone needs Android 15 or later and the car needs a touchscreen. Names, stars and unfinished games are those on the phone. This has been checked on simulated screen sizes, not yet in a real car.
+From version 3.22, Wiebelwoud can be shown on the touchscreen of a car with Android Auto, for example while charging. Android Auto offers games only while the car is parked. The app runs on the phone, so the phone needs Android 15 or later and the car needs a touchscreen. Names, stars and unfinished games are those on the phone. This has been checked on simulated screen sizes, not yet in a real car. When the app moves between the phone and the car screen, it may begin again at the start screen: stars and the games that save themselves stay, but a short game or a drawing that was not saved is lost. Choosing photos and saving drawings may not work on the car screen.
 
 1. Install the APK on the phone, as on a tablet.
 2. Android Auto hides apps that do not come from Google Play. To show them, open the settings of Android Auto on the phone (*Settings* > *Apps* > *Android Auto* > *Additional settings in the app*) and tap *Version* until it offers the settings for developers. Then choose *Developer settings* in the menu with three dots, and switch on *Unknown sources*. The names differ a little between phones.
